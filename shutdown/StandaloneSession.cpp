@@ -19,7 +19,7 @@
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <Nux/Nux.h>
 #include <Nux/NuxTimerTickSource.h>
 #include <Nux/WindowThread.h>

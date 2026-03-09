@@ -20,7 +20,7 @@
 #include "LockScreenAccelerators.h"
 
 #include <NuxGraphics/Events.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 namespace unity
 {

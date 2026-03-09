@@ -25,7 +25,7 @@
 #include <Nux/Nux.h>
 #include <NuxCore/Animation.h>
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <libdbusmenu-glib/client.h>
 #include <libdbusmenu-glib/menuitem.h>
 

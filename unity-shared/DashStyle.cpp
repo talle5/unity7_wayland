@@ -27,7 +27,7 @@
 
 #include <glib.h>
 #include <gdk/gdk.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <pango/pango.h>
 
 #include <NuxCore/Color.h>

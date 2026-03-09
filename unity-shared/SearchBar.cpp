@@ -26,7 +26,7 @@
 #include <Nux/TextEntry.h>
 #include <NuxCore/Logger.h>
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <glib/gi18n-lib.h>
 
 #include "SearchBar.h"

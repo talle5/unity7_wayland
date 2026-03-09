@@ -22,7 +22,7 @@
 #include <Nux/NuxTimerTickSource.h>
 #include <NuxCore/AnimationController.h>
 #include <NuxCore/Logger.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/BackgroundEffectHelper.h"
 #include "EdgeBarrierController.h"

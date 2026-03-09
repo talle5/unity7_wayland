@@ -22,7 +22,7 @@
 
 #include <Nux/Nux.h>
 #include <Nux/View.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <gdk/gdkx.h>
 
 #include "unity-shared/Introspectable.h"

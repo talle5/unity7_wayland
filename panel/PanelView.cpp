@@ -46,12 +46,8 @@ const double SCRUB_VELOCITY_THRESHOLD = 0.05;
 const RawPixel REFINE_GRADIENT_MIDPOINT = 959;
 }
 
-
-NUX_IMPLEMENT_OBJECT_TYPE(PanelView);
-
-PanelView::PanelView(MockableBaseWindow* parent, menu::Manager::Ptr const& menus, NUX_FILE_LINE_DECL)
-  : View(NUX_FILE_LINE_PARAM)
-  , parent_(parent)
+PanelView::PanelView(MockableBaseWindow* parent, menu::Manager::Ptr const& menus)
+  : parent_(parent)
   , menus_(menus)
   , remote_(menus_->Indicators())
   , is_dirty_(true)

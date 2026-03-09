@@ -18,7 +18,7 @@
  *              William Hua <william.hua@canonical.com>
  */
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <NuxCore/Logger.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>

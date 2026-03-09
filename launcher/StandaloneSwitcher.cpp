@@ -31,7 +31,7 @@
 #include "NuxGraphics/GraphicsEngine.h"
 #include <Nux/NuxTimerTickSource.h>
 #include <NuxCore/AnimationController.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "SwitcherController.h"
 #include "SwitcherView.h"

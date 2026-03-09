@@ -20,7 +20,7 @@
 #include "config.h"
 
 #include <glib.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <pango/pangocairo.h>
 
 #include <Nux/Nux.h>

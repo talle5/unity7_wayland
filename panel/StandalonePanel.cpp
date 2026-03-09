@@ -18,16 +18,8 @@
  *
  */
 
-#include <Nux/Nux.h>
-#include <Nux/NuxTimerTickSource.h>
-#include <Nux/VLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/WindowThread.h>
-#include <NuxCore/AnimationController.h>
-#include <NuxGraphics/GraphicsEngine.h>
-#include <NuxCore/Logger.h>
 #include <UnityCore/DBusIndicators.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/UnitySettings.h"

@@ -23,7 +23,7 @@
 #include "StaticCairoText.h"
 
 #include <gdk/gdk.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include <NuxCore/Size.h>
 

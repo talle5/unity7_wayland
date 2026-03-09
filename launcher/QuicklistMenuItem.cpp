@@ -19,7 +19,7 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/UBusMessages.h"

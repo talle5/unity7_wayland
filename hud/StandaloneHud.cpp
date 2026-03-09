@@ -25,7 +25,7 @@
 #include "Nux/TextureArea.h"
 #include "Nux/WindowThread.h"
 #include "NuxGraphics/GraphicsEngine.h"
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "HudView.h"
 #include "unity-shared/DashStyle.h"

@@ -24,7 +24,7 @@
 #include <UnityCore/GLibWrapper.h>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "PanelIndicatorEntryView.h"
 

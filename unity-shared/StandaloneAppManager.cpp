@@ -22,7 +22,7 @@
 
 #include <NuxCore/Logger.h>
 #include <glib.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <signal.h>
 
 #include "unity-shared/ApplicationManager.h"

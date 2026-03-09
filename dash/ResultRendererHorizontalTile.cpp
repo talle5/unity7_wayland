@@ -25,7 +25,7 @@
 #include <sstream>
 
 #include <pango/pangocairo.h>
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/TextureCache.h"

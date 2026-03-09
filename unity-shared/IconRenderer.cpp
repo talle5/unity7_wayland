@@ -35,7 +35,7 @@
 #include "unity-shared/WindowManager.h"
 #include "GraphicsUtils.h"
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include <pango/pango.h>
 #include <pango/pangocairo.h>

@@ -20,7 +20,7 @@
 #include "config.h"
 #include "TextInput.h"
 
-#include <gtk/gtk.h>
+#include <gtkmm-4.0/gtkmm.h>
 #include <glib/gi18n-lib.h>
 
 #include <Nux/LayeredLayout.h>
