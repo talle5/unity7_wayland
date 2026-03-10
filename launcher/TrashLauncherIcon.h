@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -50,7 +50,7 @@ protected:
   std::string GetName() const;
 
 private:
-  void OpenInstanceLauncherIcon(Time timestamp) override;
+  void OpenInstanceLauncherIcon(unsigned long timestamp) override;
   MenuItemsVector GetMenus();
 
   static void UpdateTrashIconCb(GObject* source, GAsyncResult* res, gpointer data);

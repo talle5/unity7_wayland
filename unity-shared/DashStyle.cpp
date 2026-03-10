@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -30,11 +30,11 @@
 #include <gtkmm-4.0/gtkmm.h>
 #include <pango/pango.h>
 
-#include <NuxCore/Color.h>
-#include <NuxCore/Logger.h>
-#include <NuxGraphics/ImageSurface.h>
-#include <NuxGraphics/CairoGraphics.h>
-#include <Nux/PaintLayer.h>
+#include "../NuxCore/Color.h"
+#include "../NuxCore/Logger.h"
+#include "../NuxGraphics/ImageSurface.h"
+#include "../NuxGraphics/CairoGraphics.h"
+#include "../Nux/PaintLayer.h"
 #include <UnityCore/GLibWrapper.h>
 
 #include "CairoTexture.h"
@@ -58,7 +58,7 @@ Style* style_instance = nullptr;
 const int STATES = 5;
 
 // These cairo overrides may also be reused somewhere...
-void cairo_set_source_rgba(cairo_t* cr, nux::Color const& color)
+void cairo_set_source_rgba(cairo_t* cr, nux::RGBA const& color)
 {
   ::cairo_set_source_rgba(cr, color.red, color.green, color.blue, color.alpha);
 }
@@ -129,7 +129,7 @@ struct Style::Impl : sigc::trackable
                       std::string const& text);
 
   void Text(cairo_t* cr,
-            nux::Color const& color,
+            nux::RGBA const& color,
             std::string const& label,
             int font_size,
             double horizMargin = 4.0,
@@ -184,25 +184,25 @@ struct Style::Impl : sigc::trackable
 
   cairo_font_options_t* default_font_options_;
 
-  std::vector<nux::Color> button_label_border_color_;
+  std::vector<nux::RGBA> button_label_border_color_;
   std::vector<double>     button_label_border_size_;
   double                  button_label_border_radius_;
   double                  button_label_text_size_;
 
-  std::vector<nux::Color> button_label_text_color_;
-  std::vector<nux::Color> button_label_fill_color_;
+  std::vector<nux::RGBA> button_label_text_color_;
+  std::vector<nux::RGBA> button_label_fill_color_;
 
   std::vector<double>    button_label_overlay_opacity_;
   std::vector<BlendMode> button_label_overlay_mode_;
   std::vector<int>       button_label_blur_size_;
 
-  nux::Color            regular_text_color_;
+  nux::RGBA            regular_text_color_;
   double                regular_text_size_;
   BlendMode             regular_text_mode_;
   FontWeight            regular_text_weight_;
 
   double                separator_size_;
-  nux::Color            separator_color_;
+  nux::RGBA            separator_color_;
   double                separator_overlay_opacity_;
   BlendMode             separator_overlay_mode_;
   int                   separator_blur_size_;
@@ -210,13 +210,13 @@ struct Style::Impl : sigc::trackable
   int                   scrollbar_size_;
   int                   scrollbar_overlay_size_;
   int                   scrollbar_buttons_size_;
-  nux::Color            scrollbar_color_;
-  nux::Color            scrollbar_overlay_color_;
-  nux::Color            scrollbar_track_color_;
+  nux::RGBA            scrollbar_color_;
+  nux::RGBA            scrollbar_overlay_color_;
+  nux::RGBA            scrollbar_track_color_;
   double                scrollbar_corner_radius_;
   double                scrollbar_overlay_corner_radius_;
 
-  nux::Color text_color_;
+  nux::RGBA text_color_;
 
   int text_width_;
   int text_height_;
@@ -696,11 +696,11 @@ void Style::Impl::Blur(cairo_t* cr, int size)
 void Style::Impl::SetDefaultValues()
 {
   // button-label
-  button_label_border_color_[nux::VISUAL_STATE_NORMAL] = nux::Color(0.53, 1.0, 0.66, 0.5);
-  button_label_border_color_[nux::VISUAL_STATE_PRESSED] = nux::Color(1.0, 1.0, 1.0, 0.8);
-  button_label_border_color_[nux::VISUAL_STATE_PRELIGHT] = nux::Color(0.06, 0.13, 1.0, 0.5);
-  //button_label_border_color_[nux::NUX_STATE_SELECTED] = nux::Color(0.07, 0.2, 0.33, 0.5);
-  //button_label_border_color_[nux::NUX_STATE_INSENSITIVE] = nux::Color(0.39, 0.26, 0.12, 0.5);
+  button_label_border_color_[nux::VISUAL_STATE_NORMAL] = nux::RGBA(0.53, 1.0, 0.66, 0.5);
+  button_label_border_color_[nux::VISUAL_STATE_PRESSED] = nux::RGBA(1.0, 1.0, 1.0, 0.8);
+  button_label_border_color_[nux::VISUAL_STATE_PRELIGHT] = nux::RGBA(0.06, 0.13, 1.0, 0.5);
+  //button_label_border_color_[nux::NUX_STATE_SELECTED] = nux::RGBA(0.07, 0.2, 0.33, 0.5);
+  //button_label_border_color_[nux::NUX_STATE_INSENSITIVE] = nux::RGBA(0.39, 0.26, 0.12, 0.5);
 
   button_label_border_size_[nux::VISUAL_STATE_NORMAL]          = 0.5;
   button_label_border_size_[nux::VISUAL_STATE_PRESSED]          = 2.0;
@@ -749,7 +749,7 @@ void Style::Impl::SetDefaultValues()
 
   // separator
   separator_size_           = 1.0;
-  separator_color_ = nux::Color(1.0, 1.0, 1.0, 0.15);
+  separator_color_ = nux::RGBA(1.0, 1.0, 1.0, 0.15);
   separator_overlay_opacity_ = 0.47;
   separator_overlay_mode_    = BlendMode::NORMAL;
   separator_blur_size_       = 6;
@@ -1411,7 +1411,7 @@ void Style::Impl::GetTextExtents(int& width,
 }
 
 void Style::Impl::Text(cairo_t*    cr,
-                       nux::Color const&  color,
+                       nux::RGBA const&  color,
                        std::string const& label,
                        int text_size,
                        double horizMargin,
@@ -1720,7 +1720,7 @@ nux::AbstractPaintLayer* Style::FocusOverlay(int width, int height)
               width,
               height);
 
-  cairo_set_source_rgba(cr, nux::Color(1.0f, 1.0f, 1.0f, 0.2f));
+  cairo_set_source_rgba(cr, nux::RGBA(1.0f, 1.0f, 1.0f, 0.2f));
   cairo_fill(cr);
 
   // Create the texture layer
@@ -1867,7 +1867,7 @@ bool Style::ButtonFocusOverlay(cairo_t* cr, float alpha)
   double w, h;
   get_actual_cairo_size(cr, &w, &h);
 
-  nux::Color color(nux::color::White);
+  nux::RGBA color(nux::color::White);
   color.alpha = alpha;
   cairo_set_line_width(cr, pimpl->button_label_border_size_[nux::VISUAL_STATE_NORMAL]);
 
@@ -2006,7 +2006,7 @@ bool Style::MultiRangeFocusOverlay(cairo_t* cr,
                             h,
                             segment);
 
-  cairo_set_source_rgba(cr, nux::Color(1.0f, 1.0f, 1.0f, 0.5f));
+  cairo_set_source_rgba(cr, nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f));
   cairo_fill_preserve(cr);
   cairo_stroke(cr);
 
@@ -2229,7 +2229,7 @@ RawPixel Style::GetSeparatorGarnishSize() const
   return pimpl->separator_blur_size_;
 }
 
-nux::Color const& Style::GetTextColor() const
+nux::RGBA const& Style::GetTextColor() const
 {
   return pimpl->text_color_;
 }
@@ -2466,17 +2466,17 @@ RawPixel Style::GetScrollbarCornerRadius() const
   return pimpl->scrollbar_corner_radius_;
 }
 
-nux::Color Style::GetOverlayScrollbarColor() const
+nux::RGBA Style::GetOverlayScrollbarColor() const
 {
   return pimpl->scrollbar_overlay_color_;
 }
 
-nux::Color Style::GetScrollbarColor() const
+nux::RGBA Style::GetScrollbarColor() const
 {
   return pimpl->scrollbar_color_;
 }
 
-nux::Color Style::GetScrollbarTrackColor() const
+nux::RGBA Style::GetScrollbarTrackColor() const
 {
   return pimpl->scrollbar_track_color_;
 }

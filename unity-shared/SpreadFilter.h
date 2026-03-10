@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2014 Canonical Ltd
 *
@@ -22,9 +22,9 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <NuxCore/Animation.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../NuxCore/Animation.h"
 #include <UnityCore/ConnectionManager.h>
 #include "Introspectable.h"
 
@@ -58,8 +58,8 @@ private:
   void OnWindowChanged();
   void UpdateFilteredWindows();
 
-  nux::ObjectPtr<SearchBar> search_bar_;
-  nux::ObjectPtr<nux::BaseWindow> view_window_;
+  std::shared_ptr<SearchBar> search_bar_;
+  std::shared_ptr<nux::BaseWindow> view_window_;
   nux::animation::AnimateValue<double> fade_animator_;
   std::set<uint64_t> filtered_windows_;
   connection::Manager title_connections_;

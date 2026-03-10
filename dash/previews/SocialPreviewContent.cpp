@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,7 +23,7 @@
 
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
-#include <Nux/Layout.h>
+#include "../Nux/Layout.h"
 
 #include "SocialPreviewContent.h"
 
@@ -51,7 +51,7 @@ inline nux::Geometry GetBubbleGeometry(nux::Geometry const& geo, double scale)
   return nux::Geometry(geo.x + (geo.width - width)/2, geo.y + (geo.height - height)/2, width, height);
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(SocialPreviewContent);
+
 
 SocialPreviewContent::SocialPreviewContent(std::string const& text, NUX_FILE_LINE_DECL)
 : View(NUX_FILE_LINE_PARAM)
@@ -90,7 +90,7 @@ void SocialPreviewContent::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw
   gfx_engine.GetRenderStates().GetBlend(alpha, src, dest);
   gfx_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> tex = cr_bubble_->GetTexture()->GetDeviceTexture();
+  std::shared_ptr<nux::IOpenGLBaseTexture> tex = cr_bubble_->GetTexture()->GetDeviceTexture();
 
   nux::Geometry geo_bubble(GetBubbleGeometry(geo, scale));
 
@@ -100,7 +100,7 @@ void SocialPreviewContent::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw
                       tex->GetHeight(),
                       tex,
                       texxform,
-                      nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                      nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
   gfx_engine.GetRenderStates().SetBlend(alpha, src, dest);
 
@@ -139,7 +139,7 @@ void SocialPreviewContent::SetupViews()
   text_->mouse_click.connect(on_mouse_down);
 
   nux::Layout* layout = new nux::Layout();
-  layout->AddView(text_.GetPointer(), 1);
+  layout->AddView(text_.get(), 1);
 
   mouse_click.connect(on_mouse_down);
 
@@ -291,12 +291,12 @@ void SocialPreviewContent::DrawBubble(cairo_t* cr,
             180.0f * G_PI / 180.0f,
             270.0f * G_PI / 180.0f);
 
-  nux::Color color_fill(1.0, 1.0, 1.0, 0.2);
+  nux::RGBA color_fill(1.0, 1.0, 1.0, 0.2);
   cairo_set_source_rgba(cr, color_fill.red, color_fill.green, color_fill.blue, color_fill.alpha);
   cairo_fill_preserve(cr);
 
   cairo_set_operator(cr, CAIRO_OPERATOR_DEST_OUT);
-  nux::Color color_stroke(1.0, 1.0, 1.0, 0.5);
+  nux::RGBA color_stroke(1.0, 1.0, 1.0, 0.5);
   cairo_set_source_rgba(cr, color_stroke.red, color_stroke.green, color_stroke.blue, color_stroke.alpha);
   cairo_stroke(cr);
 }

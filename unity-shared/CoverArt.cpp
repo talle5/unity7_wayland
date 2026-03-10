@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -25,8 +25,8 @@
 #include "CoverArt.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/CairoTexture.h"
-#include <NuxCore/Logger.h>
-#include <Nux/VLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/VLayout.h"
 #include "DashStyle.h"
 #include "IconLoader.h"
 #include "PreviewStyle.h"
@@ -47,7 +47,7 @@ const RawPixel THUMBNAIL_SIZE = 512_em;
 const int IMAGE_TIMEOUT = 30;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(CoverArt);
+
 
 CoverArt::CoverArt()
   : View(NUX_TRACKER_LOCATION)
@@ -373,7 +373,7 @@ void CoverArt::DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw)
                         base.y + (float(base.GetHeight() - imageDest.GetHeight()) / 2),
                         imageDest.width,
                         imageDest.height,
-                        texture_screenshot_.GetPointer()->GetDeviceTexture(),
+                        texture_screenshot_.get()->GetDeviceTexture(),
                         texxform,
                         nux::color::White);
   }

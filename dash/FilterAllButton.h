@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -36,7 +36,7 @@ namespace dash
 
 class FilterAllButton : public FilterBasicButton
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterAllButton, FilterBasicButton);
+  
 public:
    FilterAllButton(NUX_FILE_LINE_PROTO);
 

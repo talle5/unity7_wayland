@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2014 Canonical Ltd
  *
@@ -19,9 +19,9 @@
 
 #include "ScopeView.h"
 
-#include <NuxCore/Logger.h>
-#include <Nux/HScrollBar.h>
-#include <Nux/VScrollBar.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HScrollBar.h"
+#include "../Nux/VScrollBar.h"
 
 #include "unity-shared/DashStyle.h"
 
@@ -136,7 +136,7 @@ private:
 };
 
 
-NUX_IMPLEMENT_OBJECT_TYPE(ScopeView);
+
 
 ScopeView::ScopeView(Scope::Ptr const& scope, nux::Area* show_filters)
 : nux::View(NUX_TRACKER_LOCATION)
@@ -341,7 +341,7 @@ void ScopeView::OnCategoryOrderChanged(std::vector<unsigned int> const& order)
   category_order_ = order;
 
   for (auto const& group : category_views_)
-    scroll_layout_->RemoveChildObject(group.GetPointer());
+    scroll_layout_->RemoveChildObject(group.get());
 
   if (scope_)
   {
@@ -353,7 +353,7 @@ void ScopeView::OnCategoryOrderChanged(std::vector<unsigned int> const& order)
       if (category_views_.size() <= desired_category_index)
         continue;
 
-      scroll_layout_->AddView(category_views_[desired_category_index].GetPointer(), 0);
+      scroll_layout_->AddView(category_views_[desired_category_index].get(), 0);
     }
   }
 
@@ -453,7 +453,7 @@ void ScopeView::OnCategoryAdded(Category const& category)
   //////////////////////////////////////////////////
 
   PlacesGroup::Ptr group(CreatePlacesGroup(category));
-  AddChild(group.GetPointer());
+  AddChild(group.get());
   group->SetName(name);
   group->SetIcon(icon_hint);
   group->SetExpanded(false);
@@ -531,7 +531,7 @@ void ScopeView::OnCategoryAdded(Category const& category)
 
   /* We need the full range of method args so we can specify the offset
    * of the group into the layout */
-  scroll_layout_->AddView(group.GetPointer(), 0, nux::MinorDimensionPosition::MINOR_POSITION_START,
+  scroll_layout_->AddView(group.get(), 0, nux::MinorDimensionPosition::MINOR_POSITION_START,
                           nux::MinorDimensionSize::MINOR_SIZE_FULL, 100.0f,
                           (nux::LayoutPosition)view_index);
 
@@ -603,8 +603,8 @@ void ScopeView::OnCategoryRemoved(Category const& category)
   if (order_pos != category_order_.end())
     category_order_.erase(order_pos);
 
-  scroll_layout_->RemoveChildObject(group.GetPointer());
-  RemoveChild(group.GetPointer());
+  scroll_layout_->RemoveChildObject(group.get());
+  RemoveChild(group.get());
 
   //////////////////////////////////////////////////
   // Update current focus category position && result index
@@ -624,8 +624,8 @@ void ScopeView::ClearCategories()
 {
   for (auto const& group : category_views_)
   {
-    RemoveChild(group.GetPointer());
-    scroll_layout_->RemoveChildObject(group.GetPointer());
+    RemoveChild(group.get());
+    scroll_layout_->RemoveChildObject(group.get());
   }
 
   counts_.clear();
@@ -1216,7 +1216,7 @@ void ScopeView::PushResultFocus(const char* reason)
     nux::Area* focus_area = nux::GetWindowCompositor().GetKeyFocusArea();
     while(focus_area)
     {
-      if (focus_area == group.GetPointer())
+      if (focus_area == group.get())
       {
         current_focus_category_position_ = current_category_position;
         current_focus_variant_ = group->GetCurrentFocus();

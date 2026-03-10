@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,9 +20,9 @@
 #ifndef ICONRENDERER_H
 #define ICONRENDERER_H
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <Nux/View.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../Nux/View.h"
 
 #include "AbstractIconRenderer.h"
 
@@ -47,12 +47,12 @@ public:
 protected:
   void RenderElement(nux::GraphicsEngine& GfxContext,
                      RenderArg const& arg,
-                     nux::ObjectPtr<nux::IOpenGLBaseTexture> const& icon,
-                     nux::Color const& bkg_color,
-                     nux::Color const& colorify,
+                     std::shared_ptr<nux::IOpenGLBaseTexture> const& icon,
+                     nux::RGBA const& bkg_color,
+                     nux::RGBA const& colorify,
                      float alpha,
                      bool force_filter,
-                     std::vector<nux::Vector4> const& xform_coords);
+                     std::vector<nux::Vec4> const& xform_coords);
 
   void RenderIndicators(nux::GraphicsEngine& GfxContext,
                         RenderArg const& arg,
@@ -62,7 +62,7 @@ protected:
                         nux::Geometry const& geo);
 
   void RenderProgressToTexture(nux::GraphicsEngine& GfxContext,
-                               nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture,
+                               std::shared_ptr<nux::IOpenGLBaseTexture> const& texture,
                                float progress_fill,
                                float bias);
 

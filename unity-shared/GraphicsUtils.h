@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -20,17 +20,17 @@
 #ifndef UNITY_GRAPHICS_ADAPTER
 #define UNITY_GRAPHICS_ADAPTER
 
-#include <Nux/Nux.h>
+
 
 namespace unity
 {
 namespace graphics
 {
 
-void PushOffscreenRenderTarget(nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture);
+void PushOffscreenRenderTarget(std::shared_ptr<nux::IOpenGLBaseTexture> const& texture);
 void PopOffscreenRenderTarget();
 
-void ClearGeometry(nux::Geometry const& geo, nux::Color const& color = nux::Color(0.0f, 0.0f, 0.0f, 0.0f));
+void ClearGeometry(nux::Geometry const& geo, nux::RGBA const& color = nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f));
 
 }
 }

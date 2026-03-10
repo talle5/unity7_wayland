@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,9 +23,9 @@
 #ifndef ACTIONBUTTON_H
 #define ACTIONBUTTON_H
 
-#include <Nux/Nux.h>
-#include <Nux/CairoWrapper.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/CairoWrapper.h"
+#include "../Nux/AbstractButton.h"
 #include "unity-shared/Introspectable.h"
 
 namespace unity
@@ -94,9 +94,9 @@ private:
   std::string extra_hint_;
   std::string extra_font_hint_;
 
-  nux::ObjectPtr<IconTexture> image_;
-  nux::ObjectPtr<unity::StaticCairoText> static_text_;
-  nux::ObjectPtr<unity::StaticCairoText> extra_text_;
+  std::shared_ptr<IconTexture> image_;
+  std::shared_ptr<unity::StaticCairoText> static_text_;
+  std::shared_ptr<unity::StaticCairoText> extra_text_;
 
   void UpdateScale(double scale);
 };

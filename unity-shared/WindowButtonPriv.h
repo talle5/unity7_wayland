@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -21,7 +21,7 @@
 #ifndef WINDOW_BUTTON_PRIVATE_H
 #define WINDOW_BUTTON_PRIVATE_H
 
-#include <Nux/Button.h>
+#include "../Nux/Button.h"
 
 #include "unity-shared/DecorationStyle.h"
 #include "unity-shared/Introspectable.h"
@@ -73,17 +73,17 @@ private:
   panel::WindowButtonType type_;
   int monitor_;
 
-  nux::ObjectPtr<nux::BaseTexture> normal_tex_;
-  nux::ObjectPtr<nux::BaseTexture> prelight_tex_;
-  nux::ObjectPtr<nux::BaseTexture> pressed_tex_;
-  nux::ObjectPtr<nux::BaseTexture> unfocused_tex_;
-  nux::ObjectPtr<nux::BaseTexture> unfocused_prelight_tex_;
-  nux::ObjectPtr<nux::BaseTexture> unfocused_pressed_tex_;
-  nux::ObjectPtr<nux::BaseTexture> disabled_tex_;
-  nux::ObjectPtr<nux::BaseTexture> normal_dash_tex_;
-  nux::ObjectPtr<nux::BaseTexture> prelight_dash_tex_;
-  nux::ObjectPtr<nux::BaseTexture> pressed_dash_tex_;
-  nux::ObjectPtr<nux::BaseTexture> disabled_dash_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> normal_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> prelight_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> pressed_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> unfocused_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> unfocused_prelight_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> unfocused_pressed_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> disabled_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> normal_dash_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> prelight_dash_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> pressed_dash_tex_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> disabled_dash_tex_;
 };
 
 } // internal namespace

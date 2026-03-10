@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -39,8 +39,8 @@ class BFBLauncherIcon : public SimpleLauncherIcon
 public:
   BFBLauncherIcon();
 
-  virtual nux::Color BackgroundColor() const;
-  virtual nux::Color GlowColor();
+  virtual nux::RGBA BackgroundColor() const;
+  virtual nux::RGBA GlowColor();
 
   void ActivateLauncherIcon(ActionArg arg);
   void SetHideMode(LauncherHideMode hide_mode);
@@ -55,7 +55,7 @@ private:
   void UpdateDefaultSearchText();
   void UpdateIcon();
 
-  nux::Color background_color_;
+  nux::RGBA background_color_;
   dash::GSettingsScopesReader::Ptr reader_;
   LauncherHideMode launcher_hide_mode_;
   UBusManager ubus_manager_;

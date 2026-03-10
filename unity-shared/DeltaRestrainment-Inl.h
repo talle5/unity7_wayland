@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /* Compiz unity plugin
  * unity.cpp
  *
@@ -21,23 +21,18 @@
 #ifndef _UNITY_DELTA_RESTRAINMENT_INL_H
 #define _UNITY_DELTA_RESTRAINMENT_INL_H
 
-#include <NuxCore/Rect.h>
-#include <NuxCore/Point.h>
-#include <Nux/Utils.h>
+#include "../Nux/Utils.h"
+#include "../NuxCore/Point.h"
+#include "../NuxCore/Rect.h"
 
 namespace unity
 {
 namespace util
 {
-void restrainDelta (int                 &dx,
-                    int                 &dy,
-                    const nux::Geometry &rect,
-                    const nux::Point    &currentPoint);
+void restrainDelta(int &dx, int &dy, const nux::Geometry &rect,
+                   const nux::Point2D<float> &currentPoint);
 
-void applyDelta (int dx,
-                 int dy,
-                 int &x,
-                 int &y);
+void applyDelta(int dx, int dy, int &x, int &y);
 }
 }
 

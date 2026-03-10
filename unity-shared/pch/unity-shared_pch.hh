@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -27,7 +27,7 @@
 #include <map>
 #include <memory>
 
-#include <Nux/Nux.h>
+
 #include <sigc++/sigc++.h>
 #include <boost/utility.hpp>
 #include <boost/algorithm/string.hpp>

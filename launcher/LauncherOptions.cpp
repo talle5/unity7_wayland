@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010, 2011 Canonical Ltd
  *
@@ -33,7 +33,7 @@ Options::Options()
   , auto_hide_animation(FADE_AND_SLIDE)
   , backlight_mode(BACKLIGHT_NORMAL)
   , reveal_trigger(RevealTrigger::EDGE)
-  , background_color(nux::Color(95, 18, 45))
+  , background_color(nux::RGBA(95, 18, 45))
   , background_alpha(0.6667)
   , icon_size(48)
   , tile_size(54)

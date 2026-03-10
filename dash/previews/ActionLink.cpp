@@ -20,8 +20,8 @@
  */
 
 #include "ActionLink.h"
-#include <NuxCore/Logger.h>
-#include <Nux/VLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/VLayout.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/StaticCairoText.h"
@@ -124,7 +124,7 @@ void ActionLink::BuildLayout(std::string const& label)
   nux::VLayout* layout = new nux::VLayout();
   if (static_text_)
   {
-    layout->AddView(static_text_.GetPointer(),
+    layout->AddView(static_text_.get(),
                     1, nux::MINOR_POSITION_START, nux::MINOR_SIZE_FULL,
                     100.0f, nux::NUX_LAYOUT_END);
   }
@@ -161,7 +161,7 @@ void ActionLink::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
   GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
   GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::Color col = nux::color::Black;
+  nux::RGBA col = nux::color::Black;
   col.alpha = 0;
   GfxContext.QRP_Color(geo.x,
                        geo.y,

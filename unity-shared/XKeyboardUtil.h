@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2012 Canonical Ltd
  *
@@ -20,7 +20,6 @@
 #ifndef UNITYSHARED_XKEYBOARDUTIL_H
 #define UNITYSHARED_XKEYBOARDUTIL_H
 
-#include <X11/Xlib.h>
 
 namespace unity
 {

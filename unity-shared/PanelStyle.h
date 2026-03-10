@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010, 2011 Canonical Ltd
  *
@@ -22,8 +22,8 @@
 #ifndef PANEL_STYLE_H
 #define PANEL_STYLE_H
 
-#include <NuxCore/ObjectPtr.h>
-#include <NuxCore/Property.h>
+#include "../NuxCore/ObjectPtr.h"
+#include "../NuxCore/Property.h"
 
 #include <gtkmm-4.0/gtkmm.h>
 #include <UnityCore/GLibWrapper.h>
@@ -45,7 +45,7 @@ namespace panel
 {
 using WindowButtonType = decoration::WindowButtonType;
 using WindowState = decoration::WidgetState;
-using BaseTexturePtr = nux::ObjectPtr<nux::BaseTexture>;
+using BaseTexturePtr = std::shared_ptr<nux::IOpenGLBaseTexture>;
 
 enum class PanelItem
 {

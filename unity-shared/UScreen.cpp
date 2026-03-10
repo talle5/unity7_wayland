@@ -17,9 +17,9 @@
  */
 
 #include "UScreen.h"
-#include <NuxCore/Logger.h>
-#include <NuxCore/NuxCore.h>
-#include <NuxGraphics/GraphicsDisplay.h>
+#include "../NuxCore/Logger.h"
+#include "../NuxCore/NuxCore.h"
+#include "../NuxGraphics/GraphicsDisplay.h"
 
 namespace unity
 {

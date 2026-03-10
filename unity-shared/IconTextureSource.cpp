@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -25,7 +25,7 @@ namespace unity
 {
 namespace ui
 {
-NUX_IMPLEMENT_OBJECT_TYPE(IconTextureSource);
+
 
 namespace
 {
@@ -39,14 +39,14 @@ IconTextureSource::IconTextureSource()
   , last_render_center_(RENDERERS_SIZE)
   , last_logical_center_(RENDERERS_SIZE)
   , last_rotation_(RENDERERS_SIZE)
-  , transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(TRANSFORM_SIZE, std::vector<nux::Vector4>(4)))
+  , transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(TRANSFORM_SIZE, std::vector<nux::Vec4>(4)))
 {
   auto reset_count_cb = sigc::mem_fun(this, &IconTextureSource::ResetLastCount);
   Settings::Instance().dpi_changed.connect(reset_count_cb);
   Settings::Instance().font_scaling.changed.connect(sigc::hide(reset_count_cb));
 }
 
-std::vector<nux::Vector4> & IconTextureSource::GetTransform(TransformIndex index, int monitor)
+std::vector<nux::Vec4> & IconTextureSource::GetTransform(TransformIndex index, int monitor)
 {
   return transformations_[monitor][index];
 }
@@ -57,7 +57,7 @@ void IconTextureSource::RememberCenters(int monitor, nux::Point3 const& render, 
   last_logical_center_[monitor] = logical;
 }
 
-void IconTextureSource::RememberRotation(int monitor, nux::Vector3 const& rotation)
+void IconTextureSource::RememberRotation(int monitor, nux::Vec3 const& rotation)
 {
   last_rotation_[monitor] = rotation;
 }
@@ -72,7 +72,7 @@ nux::Point3 const& IconTextureSource::LastLogicalCenter(int monitor) const
   return last_logical_center_[monitor];
 }
 
-nux::Vector3 const& IconTextureSource::LastRotation(int monitor) const
+nux::Vec3 const& IconTextureSource::LastRotation(int monitor) const
 {
   return last_rotation_[monitor];
 }
@@ -117,12 +117,12 @@ void IconTextureSource::ResetLastCount()
   std::fill(last_count_.begin(), last_count_.end(), 0);
 }
 
-nux::BaseTexture* IconTextureSource::Emblem() const
+nux::IOpenGLBaseTexture* IconTextureSource::Emblem() const
 {
   return nullptr;
 }
 
-nux::BaseTexture* IconTextureSource::CountTexture(double scale)
+nux::IOpenGLBaseTexture* IconTextureSource::CountTexture(double scale)
 {
   return nullptr;
 }

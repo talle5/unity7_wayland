@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -18,16 +18,16 @@
  */
 
 #include "GraphicsUtils.h"
-#include <NuxGraphics/GLTextureResourceManager.h>
+#include "../NuxGraphics/GLTextureResourceManager.h"
 
 namespace unity
 {
 namespace graphics
 {
 
-std::stack<nux::ObjectPtr<nux::IOpenGLBaseTexture>> rendering_stack;
+std::stack<std::shared_ptr<nux::IOpenGLBaseTexture>> rendering_stack;
 
-void PushOffscreenRenderTarget_(nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture)
+void PushOffscreenRenderTarget_(std::shared_ptr<nux::IOpenGLBaseTexture> const& texture)
 {  
   int width = texture->GetWidth();
   int height = texture->GetHeight();
@@ -45,7 +45,7 @@ void PushOffscreenRenderTarget_(nux::ObjectPtr<nux::IOpenGLBaseTexture> const& t
   graphics_engine->EmptyClippingRegion();
 }
 
-void PushOffscreenRenderTarget(nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture)
+void PushOffscreenRenderTarget(std::shared_ptr<nux::IOpenGLBaseTexture> const& texture)
 {
   PushOffscreenRenderTarget_(texture);
   rendering_stack.push(texture);
@@ -58,7 +58,7 @@ void PopOffscreenRenderTarget()
   rendering_stack.pop();
   if (!rendering_stack.empty())
   {
-    nux::ObjectPtr<nux::IOpenGLBaseTexture>& texture = rendering_stack.top();
+    std::shared_ptr<nux::IOpenGLBaseTexture>& texture = rendering_stack.top();
     PushOffscreenRenderTarget_(texture);
   }
   else
@@ -67,7 +67,7 @@ void PopOffscreenRenderTarget()
   }
 }
 
-void ClearGeometry(nux::Geometry const& geo, nux::Color const& color)
+void ClearGeometry(nux::Geometry const& geo, nux::RGBA const& color)
 {
   nux::GraphicsEngine* graphics_engine = nux::GetGraphicsDisplay()->GetGraphicsEngine();
 

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef RESULTVIEW_H
 #define RESULTVIEW_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include <dee.h>
 
 #include <UnityCore/GLibSignal.h>
@@ -51,7 +51,7 @@ struct ResultViewTexture
   unsigned int category_index;
   nux::Geometry abs_geo;
   int row_index;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> texture;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture;
 };
 
 
@@ -64,7 +64,7 @@ public:
     PREVIEW
   };
 
-  NUX_DECLARE_OBJECT_TYPE(ResultView, nux::View);
+  
 
   ResultView(NUX_FILE_LINE_DECL);
   virtual ~ResultView();

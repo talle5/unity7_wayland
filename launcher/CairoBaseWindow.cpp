@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -18,8 +18,8 @@
  */
 
 
-#include <Nux/Nux.h>
-#include <Nux/WindowCompositor.h>
+
+#include "../Nux/WindowCompositor.h"
 
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/CairoTexture.h"
@@ -40,7 +40,7 @@ namespace
   const int FADE_DURATION = 80;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(CairoBaseWindow);
+
 
 CairoBaseWindow::CairoBaseWindow(int monitor)
   : cv_(Settings::Instance().em(monitor))
@@ -108,7 +108,7 @@ void CairoBaseWindow::Draw(nux::GraphicsEngine& gfxContext, bool forceDraw)
     gfxContext.SetScissor(0, 0, gfxContext.GetWindowWidth(), gfxContext.GetWindowHeight());
     gfxContext.GetRenderStates().EnableScissor(false);
 
-    nux::ObjectPtr <nux::IOpenGLBaseTexture> bkg_texture = gfxContext.CreateTextureFromBackBuffer(base.x, base.y, base.width, base.height);
+    std::shared_ptr <nux::IOpenGLBaseTexture> bkg_texture = gfxContext.CreateTextureFromBackBuffer(base.x, base.y, base.width, base.height);
 
     if (bkg_texture.IsValid())
     {
@@ -146,7 +146,7 @@ void CairoBaseWindow::Draw(nux::GraphicsEngine& gfxContext, bool forceDraw)
   rop.SrcBlend = GL_ONE;
   rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
 
-  nux::ColorLayer layer(nux::Color(0x00000000), use_blurred_background_, rop);
+  nux::ColorLayer layer(nux::RGBA(0x00000000), use_blurred_background_, rop);
   nux::GetPainter().PushDrawLayer(gfxContext, base, &layer);
 
   nux::TexCoordXForm texxform_bg;

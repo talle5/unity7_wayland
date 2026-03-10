@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2013 Canonical Ltd.
  *
@@ -22,10 +22,10 @@
  */
 
 #include <list>
-#include <Nux/Nux.h>
-#include <Nux/InputArea.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+
+#include "../Nux/InputArea.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 
 namespace unity
 {

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -24,11 +24,11 @@
 #ifndef COVERART_H
 #define COVERART_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include <UnityCore/ApplicationPreview.h>
 #include <UnityCore/GLibSource.h>
-#include <NuxCore/ObjectPtr.h>
+#include "../NuxCore/ObjectPtr.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/Introspectable.h"
 #include "ThumbnailGenerator.h"
@@ -43,8 +43,8 @@ namespace previews
 class CoverArt : public nux::View, public unity::debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<CoverArt> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(CoverArt, nux::View);
+  typedef std::shared_ptr<CoverArt> Ptr;
+  
 
   CoverArt();
   virtual ~CoverArt();
@@ -84,7 +84,7 @@ protected:
 private:
   void UpdateScale(double scale);
 
-  nux::ObjectPtr<nux::BaseTexture> texture_screenshot_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture_screenshot_;
   StaticCairoText* overlay_text_;
 
   std::string image_hint_;
@@ -95,7 +95,7 @@ private:
 
   // Spinner
   bool waiting_;
-  nux::ObjectPtr<nux::BaseTexture> spin_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
   glib::Source::UniquePtr spinner_timeout_;
   glib::Source::UniquePtr frame_timeout_;
   nux::Matrix4 rotate_matrix_;

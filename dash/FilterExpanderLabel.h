@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -25,17 +25,16 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/View.h>
-#include <Nux/VLayout.h>
+#include "../Nux/GridHLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
+#include "unity-shared/ExpanderView.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
-#include "unity-shared/ExpanderView.h"
 
 namespace nux
 {
@@ -50,54 +49,54 @@ class HSeparator;
 namespace dash
 {
 
-class FilterExpanderLabel : public nux::View,  public debug::Introspectable
+class FilterExpanderLabel : public nux::View, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterExpanderLabel, nux::View);
-public:
-  FilterExpanderLabel(std::string const& label, NUX_FILE_LINE_PROTO);
 
-  void SetRightHandView(nux::View* view);
-  void SetLabel(std::string const& label);
-  void SetContents(nux::Layout* layout);
+    public:
+    FilterExpanderLabel(std::string const &label, NUX_FILE_LINE_PROTO);
 
-  virtual void SetFilter(Filter::Ptr const& filter) = 0;
-  virtual std::string GetFilterType() = 0;
+    void SetRightHandView(nux::View *view);
+    void SetLabel(std::string const &label);
+    void SetContents(nux::Layout *layout);
 
-  ExpanderView* expander_view() const { return expander_view_; }
+    virtual void SetFilter(Filter::Ptr const &filter) = 0;
+    virtual std::string GetFilterType()               = 0;
 
-  nux::Property<double> scale;
-  nux::Property<bool> expanded;
+    ExpanderView *expander_view() const { return expander_view_; }
 
-protected:
-  nux::Area* FindAreaUnderMouse(const nux::Point&, nux::NuxEventType) override;
-  virtual bool AcceptKeyNavFocus();
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+    nux::Property<double> scale;
+    nux::Property<bool> expanded;
 
-  virtual void ClearRedirectedRenderChildArea() = 0;
+    protected:
+    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &, nux::NuxEventType) override;
+    virtual bool AcceptKeyNavFocus();
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  // Introspection
-  virtual std::string GetName() const;
-  virtual void AddProperties(debug::IntrospectionData&);
+    virtual void ClearRedirectedRenderChildArea() = 0;
 
-private:
-  void BuildLayout();
-  void UpdateLayoutSizes();
-  void DoExpandChange(bool change);
-  bool ShouldBeHighlighted();
-  void UpdateScale(double scale);
+    // Introspection
+    virtual std::string GetName() const;
+    virtual void AddProperties(debug::IntrospectionData &);
 
-  nux::VLayout* layout_;
-  nux::LinearLayout* top_bar_layout_;
-  ExpanderView* expander_view_;
-  nux::LinearLayout* expander_layout_;
-  nux::View* right_hand_contents_;
-  StaticCairoText* cairo_label_;
-  nux::VLayout* arrow_layout_;
-  IconTexture* expand_icon_;
+    private:
+    void BuildLayout();
+    void UpdateLayoutSizes();
+    void DoExpandChange(bool change);
+    bool ShouldBeHighlighted();
+    void UpdateScale(double scale);
 
-  nux::ObjectPtr<nux::Layout> contents_;
-  std::unique_ptr<nux::AbstractPaintLayer> focus_layer_;
+    nux::VLayout *layout_;
+    nux::LinearLayout *top_bar_layout_;
+    ExpanderView *expander_view_;
+    nux::LinearLayout *expander_layout_;
+    nux::View *right_hand_contents_;
+    StaticCairoText *cairo_label_;
+    nux::VLayout *arrow_layout_;
+    IconTexture *expand_icon_;
+
+    std::shared_ptr<nux::Layout> contents_;
+    std::unique_ptr<nux::AbstractPaintLayer> focus_layer_;
 };
 
 } // namespace dash

@@ -23,10 +23,10 @@
 #include <string>
 #include <vector>
 
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/Nux.h>
-#include <Nux/PaintLayer.h>
-#include <Nux/View.h>
+#include "../NuxGraphics/GraphicsEngine.h"
+
+#include "../Nux/PaintLayer.h"
+#include "../Nux/View.h"
 #include <UnityCore/Scope.h>
 
 #include "unity-shared/IconTexture.h"
@@ -51,7 +51,7 @@ namespace dash
 
 class ScopeBar : public nux::View, public unity::debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(ScopeBar, nux::View);
+  
   typedef std::vector<ScopeBarIcon*> ScopeIcons;
 
 public:

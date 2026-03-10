@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -23,10 +23,10 @@
 #include <gtkmm-4.0/gtkmm.h>
 #include <glib/gi18n-lib.h>
 
-#include <Nux/LayeredLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <NuxCore/Logger.h>
+#include "../Nux/LayeredLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../NuxCore/Logger.h"
 
 #include "CairoTexture.h"
 #include "StaticCairoText.h"
@@ -66,7 +66,7 @@ const RawPixel PANGO_ENTRY_FONT_SIZE = 14_em;
 
 nux::logging::Logger logger("unity.textinput");
 
-std::shared_ptr<nux::AbstractPaintLayer> CreateWarningLayer(nux::BaseTexture* texture)
+std::shared_ptr<nux::AbstractPaintLayer> CreateWarningLayer(nux::IOpenGLBaseTexture* texture)
 {
   // Create the texture layer
   nux::TexCoordXForm texxform;
@@ -86,23 +86,23 @@ std::shared_ptr<nux::AbstractPaintLayer> CreateWarningLayer(nux::BaseTexture* te
 }
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(TextInput);
+
 
 TextInput::TextInput(NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)
   , activator_icon(ACTIVATOR_ICON)
   , activator_icon_size(DEFAULT_ICON_SIZE)
-  , background_color(nux::Color(0.0f, 0.0f, 0.0f, 0.35f))
-  , border_color(nux::Color(1.0f, 1.0f, 1.0f, 0.7f))
+  , background_color(nux::RGBA(0.0f, 0.0f, 0.0f, 0.35f))
+  , border_color(nux::RGBA(1.0f, 1.0f, 1.0f, 0.7f))
   , border_radius(BORDER_RADIUS)
   , input_hint("")
   , hint_font_name(HINT_LABEL_DEFAULT_FONT_NAME)
   , hint_font_size(HINT_LABEL_FONT_SIZE)
-  , hint_color(nux::Color(1.0f, 1.0f, 1.0f, 0.5f))
+  , hint_color(nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f))
   , show_activator(false)
   , show_lock_warnings(false)
   , scale(1.0)
-  , bg_layer_(new nux::ColorLayer(nux::Color(0xff595853), true))
+  , bg_layer_(new nux::ColorLayer(nux::RGBA(0xff595853), true))
   , caps_lock_on(false)
   , last_width_(-1)
   , last_height_(-1)
@@ -203,8 +203,8 @@ TextInput::TextInput(NUX_FILE_LINE_DECL)
   });
 
   //background
-  background_color.changed.connect([this] (nux::Color color) { UpdateBackground(true); });
-  border_color.changed.connect([this] (nux::Color color) { UpdateBackground(true); });
+  background_color.changed.connect([this] (nux::RGBA color) { UpdateBackground(true); });
+  border_color.changed.connect([this] (nux::RGBA color) { UpdateBackground(true); });
   border_radius.changed.connect([this] (int radius) { UpdateBackground(true); });
 }
 
@@ -285,13 +285,13 @@ void TextInput::UpdateHintColor()
   hint_->SetTextColor(hint_color);
 }
 
-nux::ObjectPtr<nux::BaseTexture> TextInput::LoadActivatorIcon(std::string const& icon_file, int icon_size)
+std::shared_ptr<nux::IOpenGLBaseTexture> TextInput::LoadActivatorIcon(std::string const& icon_file, int icon_size)
 {
   TextureCache& cache = TextureCache::GetDefault();
   return cache.FindTexture(icon_file, icon_size, icon_size);
 }
 
-nux::ObjectPtr<nux::BaseTexture> TextInput::LoadWarningIcon(int icon_size)
+std::shared_ptr<nux::IOpenGLBaseTexture> TextInput::LoadWarningIcon(int icon_size)
 {
   auto* theme = gtk_icon_theme_get_default();
   GtkIconLookupFlags flags = GTK_ICON_LOOKUP_FORCE_SIZE;
@@ -318,7 +318,7 @@ nux::ObjectPtr<nux::BaseTexture> TextInput::LoadWarningIcon(int icon_size)
   else
   {
     dash::previews::Style& preview_style = dash::previews::Style::Instance();
-    return nux::ObjectPtr<nux::BaseTexture>(preview_style.GetWarningIcon());
+    return std::shared_ptr<nux::IOpenGLBaseTexture>(preview_style.GetWarningIcon());
   }
 }
 
@@ -455,7 +455,7 @@ void TextInput::PaintWarningTooltip(nux::GraphicsEngine& graphics_engine)
                                warning_tooltip_->GetWidth(),
                                warning_tooltip_->GetHeight()};
 
-  auto const& warning_layer = CreateWarningLayer(warning_tooltip_.GetPointer());
+  auto const& warning_layer = CreateWarningLayer(warning_tooltip_.get());
   nux::GetPainter().PushDrawLayer(graphics_engine, tooltip_geo, warning_layer.get());
 }
 

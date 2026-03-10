@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2010, 2011, 2012 Canonical Ltd
 *
@@ -21,7 +21,7 @@
 #include "config.h"
 
 #include <glib.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/Variant.h>
 

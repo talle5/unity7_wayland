@@ -23,7 +23,6 @@
 #include <memory>
 #include <string>
 
-#include <X11/X.h>
 
 namespace unity {
 
@@ -34,7 +33,7 @@ public:
 
   virtual ~ApplicationStarter() {}
 
-  virtual bool Launch(std::string const& application_name, Time timestamp) = 0;
+  virtual bool Launch(std::string const& application_name, unsigned long timestamp) = 0;
 };
 
 }

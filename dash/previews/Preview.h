@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef PREVIEW_H
 #define PREVIEW_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include <UnityCore/Preview.h>
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/PreviewStyle.h"
@@ -55,8 +55,8 @@ class PreviewContainer;
 class Preview : public nux::View, public debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<Preview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(Preview, nux::View);
+  typedef std::shared_ptr<Preview> Ptr;
+  
 
   Preview(dash::Preview::Ptr preview_model);
   virtual ~Preview();
@@ -111,11 +111,11 @@ protected:
 
   nux::VLayout* full_data_layout_;
 
-  nux::ObjectPtr<CoverArt> image_;
-  nux::ObjectPtr<StaticCairoText> title_;
-  nux::ObjectPtr<StaticCairoText> subtitle_;
-  nux::ObjectPtr<StaticCairoText> description_;
-  nux::ObjectPtr<PreviewInfoHintWidget> preview_info_hints_;
+  std::shared_ptr<CoverArt> image_;
+  std::shared_ptr<StaticCairoText> title_;
+  std::shared_ptr<StaticCairoText> subtitle_;
+  std::shared_ptr<StaticCairoText> description_;
+  std::shared_ptr<PreviewInfoHintWidget> preview_info_hints_;
 
   typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
 
@@ -123,7 +123,7 @@ protected:
 
   // Need to declare this as a pointer to avoid a circular header
   // dependency issue between Preview.h and PreviewContainer.h
-  nux::ObjectPtr<PreviewContainer> preview_container_;
+  std::shared_ptr<PreviewContainer> preview_container_;
 };
 
 }

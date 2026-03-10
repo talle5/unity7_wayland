@@ -1,0 +1,96 @@
+{
+	"configurations" : 
+	[
+		{
+			"abstractTargets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "PkgConfig::GLIB::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-PkgConfig__GLIB-Debug-64e8fe04043c2c46780e.json",
+					"name" : "PkgConfig::GLIB",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "PkgConfig::GTK4::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-PkgConfig__GTK4-Debug-fee3ba529c17a3be213f.json",
+					"name" : "PkgConfig::GTK4",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "PkgConfig::SIGCPP::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-PkgConfig__SIGCPP-Debug-f0385f64597ff5c12e60.json",
+					"name" : "PkgConfig::SIGCPP",
+					"projectIndex" : 0
+				}
+			],
+			"directories" : 
+			[
+				{
+					"abstractTargetIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-9ad1a58d4644cf6543fa.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.20"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"abstractTargetIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "Unity7-Wayland",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "nux_wayland::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-nux_wayland-Debug-92a8fc8992c92e400eed.json",
+					"name" : "nux_wayland",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/talles/Documentos/code/c++/unity/build",
+		"source" : "/home/talles/Documentos/code/c++/unity"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 9
+	}
+}

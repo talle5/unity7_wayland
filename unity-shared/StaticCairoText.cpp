@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -25,10 +25,10 @@
 #include <gdk/gdk.h>
 #include <gtkmm-4.0/gtkmm.h>
 
-#include <NuxCore/Size.h>
+#include "../NuxCore/Size.h"
 
-#include <Nux/TextureArea.h>
-#include <NuxGraphics/CairoGraphics.h>
+#include "../Nux/TextureArea.h"
+#include "../NuxGraphics/CairoGraphics.h"
 
 #include <pango/pangocairo.h>
 
@@ -309,7 +309,7 @@ void StaticCairoText::Draw(GraphicsEngine& gfxContext, bool forceDraw)
 
   for (BaseTexturePtr tex : pimpl->textures2D_)
   {
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> text_tex = tex->GetDeviceTexture();
+    std::shared_ptr<nux::IOpenGLBaseTexture> text_tex = tex->GetDeviceTexture();
     if (!text_tex)
       break;
 

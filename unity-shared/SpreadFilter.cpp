@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2014 Canonical Ltd
 *
@@ -19,7 +19,7 @@
 
 #include "SpreadFilter.h"
 
-#include <Nux/HLayout.h>
+#include "../Nux/HLayout.h"
 #include <UnityCore/GLibWrapper.h>
 
 #include "AnimationUtils.h"
@@ -65,12 +65,12 @@ Filter::Filter()
   search_bar_->live_search_wait = DEFAULT_SEARCH_WAIT;
   text.SetGetterFunction([this] { return search_bar_->search_string(); });
   text.SetSetterFunction([this] (std::string const& t) { search_bar_->search_string = t; return false; });
-  debug::Introspectable::AddChild(search_bar_.GetPointer());
+  debug::Introspectable::AddChild(search_bar_.get());
 
   auto layout = new nux::HLayout(NUX_TRACKER_LOCATION);
   layout->SetVerticalExternalMargin(0);
   layout->SetHorizontalExternalMargin(0);
-  layout->AddView(search_bar_.GetPointer());
+  layout->AddView(search_bar_.get());
 
   view_window_ = new nux::BaseWindow(GetName().c_str());
   view_window_->SetLayout(layout);
@@ -79,7 +79,7 @@ Filter::Filter()
   view_window_->ShowWindow(true);
   view_window_->PushToFront();
   view_window_->SetOpacity(0.0f);
-  view_window_->SetEnterFocusInputArea(search_bar_.GetPointer());
+  view_window_->SetEnterFocusInputArea(search_bar_.get());
   view_window_->SetInputFocus();
   if (Settings::Instance().launcher_position() == LauncherPosition::LEFT)
     view_window_->SetXY(OFFSET_X.CP(cv) + std::max(work_area.x, launcher_width), OFFSET_Y.CP(cv) + work_area.y);

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -20,8 +20,8 @@
  *
  */
 
-#include <Nux/Nux.h>
-#include <Nux/VLayout.h>
+
+#include "../Nux/VLayout.h"
 #include <glib.h>
 #include "config.h"
 #include <glib/gi18n-lib.h>
@@ -46,7 +46,7 @@ namespace
   const int RATINGS_GAP = 2;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(PreviewRatingsWidget);
+
 
 PreviewRatingsWidget::PreviewRatingsWidget(NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)

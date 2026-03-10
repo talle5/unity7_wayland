@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2014 Canonical Ltd
  *
@@ -22,11 +22,11 @@
 
 #include <string>
 
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/Nux.h>
-#include <Nux/HLayout.h>
-#include <Nux/View.h>
-#include <Nux/VLayout.h>
+#include "../NuxGraphics/GraphicsEngine.h"
+
+#include "../Nux/HLayout.h"
+#include "../Nux/View.h"
+#include "../Nux/VLayout.h"
 #include <UnityCore/Scope.h>
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/ConnectionManager.h>
@@ -48,7 +48,7 @@ class ScopeScrollView;
 
 class ScopeView : public nux::View, public unity::debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(ScopeView, nux::View);
+  
   typedef std::vector<PlacesGroup::Ptr> CategoryGroups;
   typedef std::unordered_map<PlacesGroup::Ptr, unsigned int> ResultCounts;
 

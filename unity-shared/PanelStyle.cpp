@@ -18,8 +18,8 @@
  *              Marco Trevisan <3v1n0@ubuntu.com>
  */
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
+
+#include "../NuxCore/Logger.h"
 
 #include "config.h"
 #include "PanelStyle.h"
@@ -238,10 +238,10 @@ BaseTexturePtr GetFallbackWindowButton(WindowButtonType type, WindowState state,
   return texture_ptr_from_cairo_graphics(cairo_graphics);
 }
 
-nux::BaseTexture* ButtonFactory(std::string const& file, WindowButtonType type, WindowState state, int monitor, double scale)
+nux::IOpenGLBaseTexture* ButtonFactory(std::string const& file, WindowButtonType type, WindowState state, int monitor, double scale)
 {
   nux::Size size;
-  nux::BaseTexture* texture = nullptr;
+  nux::IOpenGLBaseTexture* texture = nullptr;
   gdk_pixbuf_get_file_info(file.c_str(), &size.width, &size.height);
 
   size.width = std::round(size.width * scale);
@@ -252,7 +252,7 @@ nux::BaseTexture* ButtonFactory(std::string const& file, WindowButtonType type, 
     return texture;
 
   auto const& fallback = GetFallbackWindowButton(type, state, monitor);
-  texture = fallback.GetPointer();
+  texture = fallback.get();
   texture->Reference();
 
   return texture;
@@ -282,7 +282,7 @@ BaseTexturePtr Style::GetDashWindowButton(WindowButtonType type, WindowState sta
     auto const& file = decoration::Style::Get()->ThemedFilePath(base_filename, {PKGDATADIR});
 
     if (file.empty())
-      return static_cast<nux::BaseTexture*>(nullptr);
+      return static_cast<nux::IOpenGLBaseTexture*>(nullptr);
 
     return ButtonFactory(file, type, state, monitor, scale);
   };

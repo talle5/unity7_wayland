@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,23 +23,23 @@
 #ifndef UNITY_CAIROTEXTURE_H
 #define UNITY_CAIROTEXTURE_H
 
-#include <Nux/Nux.h>
-#include <NuxGraphics/CairoGraphics.h>
-#include <NuxGraphics/NuxGraphics.h>
-#include <NuxGraphics/GLTextureResourceManager.h>
+
+#include "../NuxGraphics/CairoGraphics.h"
+#include "../NuxGraphics/NuxGraphics.h"
+#include "../NuxGraphics/GLTextureResourceManager.h"
 
 namespace unity
 {
 
-typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
 // Create a texture from the CairoGraphics object.
 //
 // Returns a new BaseTexture that has a ref count of 1.
-inline nux::BaseTexture* texture_from_cairo_graphics(nux::CairoGraphics& cg)
+inline nux::IOpenGLBaseTexture* texture_from_cairo_graphics(nux::CairoGraphics& cg)
 {
   nux::NBitmapData* bitmap = cg.GetBitmap();
-  nux::BaseTexture* tex = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
+  nux::IOpenGLBaseTexture* tex = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
   tex->Update(bitmap);
   delete bitmap;
   return tex;

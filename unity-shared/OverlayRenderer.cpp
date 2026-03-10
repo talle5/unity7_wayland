@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2013 Canonical Ltd
  *
@@ -20,9 +20,9 @@
 
 #include "OverlayRenderer.h"
 
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/PaintLayer.h>
-#include <NuxCore/Logger.h>
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Nux/PaintLayer.h"
+#include "../NuxCore/Logger.h"
 
 #include "DashStyle.h"
 #include "unity-shared/BackgroundEffectHelper.h"
@@ -43,7 +43,7 @@ const RawPixel EXCESS_BORDER = 10_em;
 const RawPixel LEFT_CORNER_OFFSET = 10_em;
 const RawPixel TOP_CORNER_OFFSET = 10_em;
 
-const nux::Color LINE_COLOR = nux::color::White * 0.07f;
+const nux::RGBA LINE_COLOR = nux::color::White * 0.07f;
 const RawPixel GRADIENT_HEIGHT = 50_em;
 const RawPixel VERTICAL_PADDING = 20_em;
 
@@ -67,7 +67,7 @@ public:
   void UpdateTextures();
   void LoadScaledTextures();
   void ComputeLargerGeometries(nux::Geometry& larger_absolute_geo, nux::Geometry& larger_content_geo, bool force_edges);
-  void OnBgColorChanged(nux::Color const& new_color);
+  void OnBgColorChanged(nux::RGBA const& new_color);
 
   void Draw(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geometry, bool force_draw);
   void DrawContent(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geometry);
@@ -78,26 +78,26 @@ public:
   std::shared_ptr<nux::ColorLayer> bg_darken_layer_;
 
   nux::Geometry blur_geo_;
-  nux::ObjectPtr <nux::IOpenGLBaseTexture> bg_blur_texture_;
-  nux::ObjectPtr <nux::IOpenGLBaseTexture> bg_shine_texture_;
+  std::shared_ptr <nux::IOpenGLBaseTexture> bg_blur_texture_;
+  std::shared_ptr <nux::IOpenGLBaseTexture> bg_shine_texture_;
 
   std::unique_ptr<nux::TextureLayer> bg_refine_gradient_;
 
-  nux::ObjectPtr<nux::BaseTexture> horizontal_texture_;
-  nux::ObjectPtr<nux::BaseTexture> horizontal_texture_mask_;
-  nux::ObjectPtr<nux::BaseTexture> right_texture_;
-  nux::ObjectPtr<nux::BaseTexture> right_texture_mask_;
-  nux::ObjectPtr<nux::BaseTexture> left_texture_;
-  nux::ObjectPtr<nux::BaseTexture> top_left_texture_;
-  nux::ObjectPtr<nux::BaseTexture> top_texture_;
-  nux::ObjectPtr<nux::BaseTexture> bottom_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> horizontal_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> horizontal_texture_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> right_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> right_texture_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> left_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> top_left_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> top_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> bottom_texture_;
 
-  nux::ObjectPtr<nux::BaseTexture> corner_;
-  nux::ObjectPtr<nux::BaseTexture> corner_mask_;
-  nux::ObjectPtr<nux::BaseTexture> left_corner_;
-  nux::ObjectPtr<nux::BaseTexture> left_corner_mask_;
-  nux::ObjectPtr<nux::BaseTexture> right_corner_;
-  nux::ObjectPtr<nux::BaseTexture> right_corner_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> corner_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> corner_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> left_corner_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> left_corner_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> right_corner_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> right_corner_mask_;
 
   // temporary variable that stores the number of backgrounds we have rendered
   int bgs;
@@ -109,14 +109,14 @@ public:
   void InitSlInverseTextureMaskShader();
 
 #ifndef NUX_OPENGLES_20
-  nux::ObjectPtr<nux::IOpenGLAsmShaderProgram> inverse_texture_mask_asm_prog_;
-  nux::ObjectPtr<nux::IOpenGLAsmShaderProgram> inverse_texture_rect_mask_asm_prog_;
+  std::shared_ptr<nux::IOpenGLAsmShaderProgram> inverse_texture_mask_asm_prog_;
+  std::shared_ptr<nux::IOpenGLAsmShaderProgram> inverse_texture_rect_mask_asm_prog_;
 #endif
-  nux::ObjectPtr<nux::IOpenGLShaderProgram> inverse_texture_mask_prog_;
+  std::shared_ptr<nux::IOpenGLShaderProgram> inverse_texture_mask_prog_;
 
-  void RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::Color &color0);
-  void RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::Color &color0);
-  void RenderInverseMask(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::Color &color0);
+  void RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::RGBA &color0);
+  void RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::RGBA &color0);
+  void RenderInverseMask(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::RGBA &color0);
 
 };
 
@@ -156,7 +156,7 @@ void OverlayRendererImpl::LoadScaledTextures()
   right_corner_mask_ = style.GetDashRightCornerMask(scale);
 }
 
-void OverlayRendererImpl::OnBgColorChanged(nux::Color const& new_color)
+void OverlayRendererImpl::OnBgColorChanged(nux::RGBA const& new_color)
 {
   bg_layer_->SetColor(new_color);
 
@@ -186,7 +186,7 @@ void OverlayRendererImpl::UpdateTextures()
   rop.Blend = true;
   rop.SrcBlend = GL_ZERO;
   rop.DstBlend = GL_SRC_COLOR;
-  nux::Color darken_colour = nux::Color(0.9f, 0.9f, 0.9f, 1.0f);
+  nux::RGBA darken_colour = nux::RGBA(0.9f, 0.9f, 0.9f, 1.0f);
 
   //When we are in low gfx mode then our darken layer will act as a background.
   if (Settings::Instance().low_gfx())
@@ -267,7 +267,7 @@ void OverlayRendererImpl::InitASMInverseTextureMaskShader()
 #endif
 }
 
-void OverlayRendererImpl::RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> device_texture, nux::TexCoordXForm &texxform, const nux::Color &color)
+void OverlayRendererImpl::RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> device_texture, nux::TexCoordXForm &texxform, const nux::RGBA &color)
 {
 #ifndef NUX_OPENGLES_20
   if (!inverse_texture_mask_asm_prog_.IsValid() || !inverse_texture_rect_mask_asm_prog_.IsValid())
@@ -288,7 +288,7 @@ void OverlayRendererImpl::RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context
   CHECKGL(glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0));
   CHECKGL(glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0));
 
-  nux::ObjectPtr<nux::IOpenGLAsmShaderProgram> shader_program = inverse_texture_mask_asm_prog_;
+  std::shared_ptr<nux::IOpenGLAsmShaderProgram> shader_program = inverse_texture_mask_asm_prog_;
   if (device_texture->Type().IsDerivedFromType(nux::IOpenGLRectangleTexture::StaticObjectType))
   {
     shader_program = inverse_texture_rect_mask_asm_prog_;
@@ -340,8 +340,8 @@ void OverlayRendererImpl::RenderInverseMask_ASM(nux::GraphicsEngine& gfx_context
 
 void OverlayRendererImpl::InitSlInverseTextureMaskShader()
 {
-  nux::ObjectPtr<nux::IOpenGLVertexShader> VS = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateVertexShader();
-  nux::ObjectPtr<nux::IOpenGLPixelShader> PS = nux::GetGraphicsDisplay()->GetGpuDevice()->CreatePixelShader();
+  std::shared_ptr<nux::IOpenGLVertexShader> VS = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateVertexShader();
+  std::shared_ptr<nux::IOpenGLPixelShader> PS = nux::GetGraphicsDisplay()->GetGpuDevice()->CreatePixelShader();
   std::string VSString;
   std::string PSString;
 
@@ -383,7 +383,7 @@ void OverlayRendererImpl::InitSlInverseTextureMaskShader()
   inverse_texture_mask_prog_->Link();
 }
 
-void OverlayRendererImpl::RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::Color &color0)
+void OverlayRendererImpl::RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::RGBA &color0)
 {
   if (!inverse_texture_mask_prog_.IsValid())
     InitSlInverseTextureMaskShader();
@@ -398,7 +398,7 @@ void OverlayRendererImpl::RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_contex
     fx + width,  fy,          0.0f, 1.0f, texxform0.u1, texxform0.v0, 0, 0, color0.red, color0.green, color0.blue, color0.alpha,
   };
 
-  nux::ObjectPtr<nux::IOpenGLShaderProgram> ShaderProg;
+  std::shared_ptr<nux::IOpenGLShaderProgram> ShaderProg;
 
   if (DeviceTexture->Type().IsDerivedFromType(nux::IOpenGLTexture2D::StaticObjectType))
   {
@@ -449,7 +449,7 @@ void OverlayRendererImpl::RenderInverseMask_GLSL(nux::GraphicsEngine& gfx_contex
   ShaderProg->End();
 }
 
-void OverlayRendererImpl::RenderInverseMask(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, nux::ObjectPtr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::Color &color0)
+void OverlayRendererImpl::RenderInverseMask(nux::GraphicsEngine& gfx_context, int x, int y, int width, int height, std::shared_ptr<nux::IOpenGLBaseTexture> DeviceTexture, nux::TexCoordXForm &texxform0, const nux::RGBA &color0)
 {
   if (nux::GetWindowThread()->GetGraphicsEngine().UsingGLSLCodePath())
   {
@@ -1073,7 +1073,7 @@ void OverlayRendererImpl::DrawContent(nux::GraphicsEngine& gfx_context, nux::Geo
       texxform_absolute_bg.flip_v_coord = false;
       texxform_absolute_bg.uoffset = (1.0f / bg_shine_texture_->GetWidth()) * parent->x_offset;
       texxform_absolute_bg.voffset = (1.0f / bg_shine_texture_->GetHeight()) * parent->y_offset;
-      nux::Color shine_colour = nux::color::White;
+      nux::RGBA shine_colour = nux::color::White;
 
       nux::GetPainter().PushTextureLayer(gfx_context, larger_content_geo,
                                         bg_shine_texture_,

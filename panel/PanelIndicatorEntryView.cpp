@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -18,8 +18,8 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
+
+#include "../NuxCore/Logger.h"
 #include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibWrapper.h>
 
@@ -489,7 +489,7 @@ void PanelIndicatorEntryView::Refresh()
   DrawEntryContent(cr, width, height, pixbuf, icon_scalable, layout);
 
   entry_texture_ = texture_ptr_from_cairo_graphics(cg);
-  SetTexture(entry_texture_.GetPointer());
+  SetTexture(entry_texture_.get());
 
   SetVisible(true);
   refreshed.emit(this);

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -88,12 +88,12 @@ void BFBLauncherIcon::OnOverlayShown(GVariant *data, bool visible)
   }
 }
 
-nux::Color BFBLauncherIcon::BackgroundColor() const
+nux::RGBA BFBLauncherIcon::BackgroundColor() const
 {
   return background_color_;
 }
 
-nux::Color BFBLauncherIcon::GlowColor()
+nux::RGBA BFBLauncherIcon::GlowColor()
 {
   return background_color_;
 }

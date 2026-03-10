@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef PLACES_VSCROLLBAR_H
 #define PLACES_VSCROLLBAR_H
 
-#include <Nux/VScrollBar.h>
+#include "../Nux/VScrollBar.h"
 
 namespace unity
 {
@@ -44,7 +44,7 @@ private:
   void OnStyleChanged();
 
 private:
-  nux::ObjectPtr<nux::BaseTexture> slider_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> slider_texture_;
 };
 
 } // namespace dash

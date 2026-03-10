@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -317,7 +317,7 @@ public:
     menu.push_back(menu_item);
   }
 
-  void OpenFormatPrompt(Time timestamp)
+  void OpenFormatPrompt(unsigned long timestamp)
   {
     glib::Object<GDesktopAppInfo> gd_desktop_app_info(g_desktop_app_info_new("gnome-disks.desktop"));
 
@@ -492,7 +492,7 @@ WindowList VolumeLauncherIcon::GetStorageWindows() const
   return file_manager_->WindowsForLocation(GetVolumeUri());
 }
 
-void VolumeLauncherIcon::OpenInstanceLauncherIcon(Time timestamp)
+void VolumeLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 {
   pimpl_->OpenInFileManager(timestamp);
 }

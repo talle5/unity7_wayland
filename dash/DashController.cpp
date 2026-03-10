@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -19,8 +19,8 @@
 
 #include "DashController.h"
 
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
 #include <UnityCore/GLibWrapper.h>
 #include "UnityCore/GSettingsScopes.h"
 
@@ -125,7 +125,7 @@ Controller::Controller(Controller::WindowCreator const& create_window)
 void Controller::SetupWindow()
 {
   window_ = create_window_();
-  window_->SetBackgroundColor(nux::Color(0.0f, 0.0f, 0.0f, 0.0f));
+  window_->SetBackgroundColor(nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f));
   window_->SetConfigureNotifyCallback(&Controller::OnWindowConfigure, this);
   window_->ShowWindow(false);
   window_->SetOpacity(0.0f);
@@ -147,10 +147,10 @@ void Controller::SetupWindow()
 void Controller::SetupDashView()
 {
   view_ = new DashView(std::make_shared<GSettingsScopes>(), std::make_shared<ApplicationStarterImp>());
-  AddChild(view_.GetPointer());
+  AddChild(view_.get());
 
   nux::HLayout* layout = new nux::HLayout(NUX_TRACKER_LOCATION);
-  layout->AddView(view_.GetPointer(), 1);
+  layout->AddView(view_.get(), 1);
   layout->SetContentDistribution(nux::MAJOR_POSITION_START);
   layout->SetVerticalExternalMargin(0);
   layout->SetHorizontalExternalMargin(0);
@@ -207,7 +207,7 @@ int Controller::Monitor() const
 
 nux::BaseWindow* Controller::window() const
 {
-  return window_.GetPointer();
+  return window_.get();
 }
 
 // We update the @geo that's sent in with our desired width and height
@@ -403,7 +403,7 @@ void Controller::HideDash()
 
   auto& wc = nux::GetWindowCompositor();
   auto *key_focus_area = wc.GetKeyFocusArea();
-  if (key_focus_area && key_focus_area->IsChildOf(view_.GetPointer()))
+  if (key_focus_area && key_focus_area->IsChildOf(view_.get()))
     wc.SetKeyFocusArea(nullptr, nux::KEY_NAV_NONE);
 
   WindowManager::Default().RestoreInputFocus();
@@ -526,7 +526,7 @@ nux::Geometry Controller::GetInputWindowGeometry()
   return geo;
 }
 
-nux::ObjectPtr<DashView> const& Controller::Dash() const
+std::shared_ptr<DashView> const& Controller::Dash() const
 {
   return view_;
 }

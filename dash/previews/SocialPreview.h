@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -41,8 +41,8 @@ class SocialPreviewComments;
 class SocialPreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<SocialPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(SocialPreview, Preview);
+  typedef std::shared_ptr<SocialPreview> Ptr;
+  
 
   SocialPreview(dash::Preview::Ptr social_preview_model);
   ~SocialPreview();
@@ -73,10 +73,10 @@ protected:
   nux::VLayout* icon_layout_;
   nux::Layout* actions_layout_;
 
-  nux::ObjectPtr<IconTexture> avatar_;
-  nux::ObjectPtr<SocialPreviewContent> content_;
-  nux::ObjectPtr<SocialPreviewComments> comments_;
-  nux::ObjectPtr<StaticCairoText> comments_hint_;
+  std::shared_ptr<IconTexture> avatar_;
+  std::shared_ptr<SocialPreviewContent> content_;
+  std::shared_ptr<SocialPreviewComments> comments_;
+  std::shared_ptr<StaticCairoText> comments_hint_;
 };
 
 }

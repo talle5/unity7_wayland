@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2013 Canonical Ltd
  *
@@ -25,8 +25,8 @@ namespace unity
 namespace animation
 {
 
-template <class VALUE_TYPE>
-void Start(na::AnimateValue<VALUE_TYPE>& animation, VALUE_TYPE start, VALUE_TYPE finish)
+template <class T>
+void Start(na::AnimateValue<T>& animation, T start, T finish)
 {
   animation.Stop();
   animation.SetStartValue(start).SetFinishValue(finish);
@@ -46,8 +46,8 @@ void Start(na::AnimateValue<VALUE_TYPE>& animation, VALUE_TYPE start, VALUE_TYPE
   }
 }
 
-template <class VALUE_TYPE>
-void StartOrReverse(na::AnimateValue<VALUE_TYPE>& animation, VALUE_TYPE start, VALUE_TYPE finish)
+template <class T>
+void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish)
 {
   if (animation.CurrentState() == na::Animation::State::Running)
   {

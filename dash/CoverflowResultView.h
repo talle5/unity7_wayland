@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -29,7 +29,7 @@ namespace dash
 
 class CoverflowResultView : public ResultView
 {
-  NUX_DECLARE_OBJECT_TYPE(CoverflowResultView, ResultView);
+  
 
 public:
   CoverflowResultView(NUX_FILE_LINE_DECL);

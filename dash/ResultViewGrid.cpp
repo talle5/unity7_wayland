@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -20,10 +20,10 @@
  *
  */
 #include <algorithm>
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
-#include <Nux/VLayout.h>
-#include <NuxGraphics/GdkGraphics.h>
+
+#include "../NuxCore/Logger.h"
+#include "../Nux/VLayout.h"
+#include "../NuxGraphics/GdkGraphics.h"
 #include <unity-protocol.h>
 #include <boost/algorithm/string.hpp>
 
@@ -61,7 +61,7 @@ namespace
   const std::string APPLICATION_URI_PREFIX = "application://";
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ResultViewGrid);
+
 
 ResultViewGrid::ResultViewGrid(NUX_FILE_LINE_DECL)
   : ResultView(NUX_FILE_LINE_PARAM)
@@ -745,7 +745,7 @@ void ResultViewGrid::DrawRow(nux::GraphicsEngine& GfxContext, ResultListBounds c
         opacity = saturation_progress + (1.0-saturation_progress) * UNFOCUSED_GHOST_ICON_OPACITY_REF;
       }
       auto const& bg_color = WindowManager::Default().average_color();
-      nux::Color tint(opacity + (1.0f-opacity) * bg_color.red,
+      nux::RGBA tint(opacity + (1.0f-opacity) * bg_color.red,
                      opacity + (1.0f-opacity) * bg_color.green,
                      opacity + (1.0f-opacity) * bg_color.blue,
                      opacity);
@@ -910,36 +910,7 @@ std::tuple<int, int> ResultViewGrid::GetResultPosition(const unsigned int& index
 */
 bool ResultViewGrid::DndSourceDragBegin()
 {
-#ifdef USE_X11
-  drag_index_ = GetIndexAtPosition(last_mouse_down_x_, last_mouse_down_y_);
-
-  if (drag_index_ >= GetNumResults())
-    return false;
-
-  Reference();
-
-  ResultIterator iter(GetIteratorAtRow(drag_index_));
-  current_drag_result_ = *iter;
-  if (current_drag_result_.empty())
-    current_drag_result_.uri = current_drag_result_.uri.substr(current_drag_result_.uri.find(":") + 1);
-
-  if (boost::starts_with(current_drag_result_.uri, APPLICATION_URI_PREFIX))
-  {
-    auto desktop_id = current_drag_result_.uri.substr(APPLICATION_URI_PREFIX.size());
-    auto desktop_path = DesktopUtilities::GetDesktopPathById(desktop_id);
-
-    if (!desktop_path.empty())
-      current_drag_result_.uri = "file://" + desktop_path;
-  }
-
-  LOG_DEBUG (logger) << "Dnd begin at " <<
-                     last_mouse_down_x_ << ", " << last_mouse_down_y_ << " - using; "
-                     << current_drag_result_.uri;
-
-  return true;
-#else
   return false;
-#endif
 }
 
 nux::NBitmapData*
@@ -978,26 +949,6 @@ const char* ResultViewGrid::DndSourceGetDataForType(const char* type, int* size,
 
 void ResultViewGrid::DndSourceDragFinished(nux::DndAction result)
 {
-#ifdef USE_X11
-  UnReference();
-  last_mouse_down_x_ = -1;
-  last_mouse_down_y_ = -1;
-  current_drag_result_.clear();
-  drag_index_ = ~0;
-
-  // We need this because the drag can start in a ResultViewGrid and can
-  // end in another ResultViewGrid
-  EmitMouseLeaveSignal(0, 0, 0, 0);
-
-  // We need an extra mouse motion to highlight the icon under the mouse
-  // as soon as dnd finish
-  Display* display = nux::GetGraphicsDisplay()->GetX11Display();
-  if (display)
-  {
-    XWarpPointer(display, None, None, 0, 0, 0, 0, 0, 0);
-    XSync(display, 0);
-  }
-#endif
 }
 
 int

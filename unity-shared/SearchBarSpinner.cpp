@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -19,7 +19,7 @@
 
 #include "SearchBarSpinner.h"
 
-#include <Nux/VLayout.h>
+#include "../Nux/VLayout.h"
 
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/RawPixel.h"
@@ -27,7 +27,7 @@
 namespace unity
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(SearchBarSpinner);
+
 
 SearchBarSpinner::SearchBarSpinner()
   : nux::View(NUX_TRACKER_LOCATION)

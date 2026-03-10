@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012-2013 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef MUSIC_PAYMENT_PREVIEW_H
 #define MUSIC_PAYMENT_PREVIEW_H
 
-#include <Nux/Nux.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/AbstractButton.h"
 #include <UnityCore/PaymentPreview.h>
 #include "ActionButton.h"
 #include "ActionLink.h"
@@ -51,8 +51,8 @@ class PreviewInfoHintWidget;
 class MusicPaymentPreview : public PaymentPreview
 {
 public:
-  typedef nux::ObjectPtr<MusicPaymentPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(MusicPaymentPreview, Preview);
+  typedef std::shared_ptr<MusicPaymentPreview> Ptr;
+  
 
   MusicPaymentPreview(dash::Preview::Ptr preview_model);
 
@@ -96,33 +96,33 @@ protected:
 
 protected:
   // content elements
-  nux::ObjectPtr<CoverArt> image_;
-  nux::ObjectPtr<StaticCairoText> intro_;
-  nux::ObjectPtr<StaticCairoText> title_;
-  nux::ObjectPtr<StaticCairoText> subtitle_;
-  nux::ObjectPtr<StaticCairoText> email_label_;
-  nux::ObjectPtr<StaticCairoText> email_;
-  nux::ObjectPtr<StaticCairoText> payment_label_;
-  nux::ObjectPtr<StaticCairoText> payment_;
-  nux::ObjectPtr<StaticCairoText> password_label_;
-  nux::ObjectPtr<TextInput> password_entry_;
-  nux::ObjectPtr<StaticCairoText> purchase_hint_;
-  nux::ObjectPtr<StaticCairoText> purchase_prize_;
-  nux::ObjectPtr<StaticCairoText> purchase_type_;
-  nux::ObjectPtr<StaticCairoText> change_payment_;
-  nux::ObjectPtr<StaticCairoText> forgotten_password_;
-  nux::ObjectPtr<StaticCairoText> error_label_;
-  nux::ObjectPtr<nux::HLayout> form_layout_;
+  std::shared_ptr<CoverArt> image_;
+  std::shared_ptr<StaticCairoText> intro_;
+  std::shared_ptr<StaticCairoText> title_;
+  std::shared_ptr<StaticCairoText> subtitle_;
+  std::shared_ptr<StaticCairoText> email_label_;
+  std::shared_ptr<StaticCairoText> email_;
+  std::shared_ptr<StaticCairoText> payment_label_;
+  std::shared_ptr<StaticCairoText> payment_;
+  std::shared_ptr<StaticCairoText> password_label_;
+  std::shared_ptr<TextInput> password_entry_;
+  std::shared_ptr<StaticCairoText> purchase_hint_;
+  std::shared_ptr<StaticCairoText> purchase_prize_;
+  std::shared_ptr<StaticCairoText> purchase_type_;
+  std::shared_ptr<StaticCairoText> change_payment_;
+  std::shared_ptr<StaticCairoText> forgotten_password_;
+  std::shared_ptr<StaticCairoText> error_label_;
+  std::shared_ptr<nux::HLayout> form_layout_;
 
   dash::PaymentPreview* payment_preview_model_;
   // do we want to type?
   std::string error_message_;
 
   // actions
-  std::map<std::string, nux::ObjectPtr<nux::AbstractButton>> buttons_map_;
+  std::map<std::string, std::shared_ptr<nux::AbstractButton>> buttons_map_;
 
   // lock texture
-  nux::ObjectPtr<IconTexture> lock_texture_;
+  std::shared_ptr<IconTexture> lock_texture_;
 
   typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
   LayerPtr details_bg_layer_;

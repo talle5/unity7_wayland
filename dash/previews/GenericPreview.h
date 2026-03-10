@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -37,8 +37,8 @@ namespace previews
 class GenericPreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<GenericPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(GenericPreview, Preview);
+  typedef std::shared_ptr<GenericPreview> Ptr;
+  
 
   GenericPreview(dash::Preview::Ptr preview_model);
   ~GenericPreview();

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 
 #include "JSONParser.h"
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 namespace unity
 {
@@ -131,21 +131,21 @@ void Parser::ReadDoubles(std::string const& node_name,
 void Parser::ReadColor(std::string const& node_name,
                        std::string const& member_name,
                        std::string const& opacity_name,
-                       nux::Color& color) const
+                       nux::RGBA& color) const
 {
   JsonObject* object = GetNodeObject(node_name);
 
   if (!object)
     return;
 
-  color = nux::Color(glib::gchar_to_string(json_object_get_string_member(object, member_name.c_str())));
+  color = nux::RGBA(glib::gchar_to_string(json_object_get_string_member(object, member_name.c_str())));
   color.alpha = json_object_get_double_member(object, opacity_name.c_str());
 }
 
 void Parser::ReadColors(std::string const& node_name,
                         std::string const& member_name,
                         std::string const& opacity_name,
-                        std::vector<nux::Color>& colors) const
+                        std::vector<nux::RGBA>& colors) const
 {
   JsonArray* array = GetArray(node_name, member_name);
   if (!array)
@@ -155,7 +155,7 @@ void Parser::ReadColors(std::string const& node_name,
                                       colors.size());
   for (std::size_t i = 0; i < size; ++i)
   {
-    colors[i] = nux::Color(glib::gchar_to_string(json_array_get_string_element(array, i)));
+    colors[i] = nux::RGBA(glib::gchar_to_string(json_array_get_string_element(array, i)));
   }
 
   array = GetArray(node_name, opacity_name);

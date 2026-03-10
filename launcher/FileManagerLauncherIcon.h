@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -32,7 +32,7 @@ namespace launcher
 class FileManagerLauncherIcon : public ApplicationLauncherIcon, public StorageLauncherIcon
 {
 public:
-  typedef nux::ObjectPtr<FileManagerLauncherIcon> Ptr;
+  typedef std::shared_ptr<FileManagerLauncherIcon> Ptr;
 
   FileManagerLauncherIcon(ApplicationPtr const&, DeviceLauncherSection::Ptr const&, FileManager::Ptr const& = nullptr);
 

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2015 Canonical Ltd
  *
@@ -23,11 +23,9 @@
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/DesktopUtilities.h>
 #include <zeitgeist.h>
-
-#include "QuicklistMenuItemLabel.h"
 #include "unity-shared/DesktopApplicationManager.h"
 #include "unity-shared/GnomeFileManager.h"
 
@@ -89,7 +87,7 @@ WindowList TrashLauncherIcon::GetStorageWindows() const
   return windows;
 }
 
-void TrashLauncherIcon::OpenInstanceLauncherIcon(Time timestamp)
+void TrashLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 {
   file_manager_->OpenTrash(timestamp);
 }
@@ -173,11 +171,7 @@ void TrashLauncherIcon::UpdateTrashIconCb(GObject* source, GAsyncResult* res, gp
 
 nux::DndAction TrashLauncherIcon::OnQueryAcceptDrop(DndData const& dnd_data)
 {
-#ifdef USE_X11
-  return nux::DNDACTION_MOVE;
-#else
   return nux::DNDACTION_NONE;
-#endif
 }
 
 bool TrashLauncherIcon::OnShouldHighlightOnDrag(DndData const& dnd_data)

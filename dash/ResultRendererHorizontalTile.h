@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -36,7 +36,7 @@ namespace dash
 class ResultRendererHorizontalTile : public ResultRendererTile
 {
 public:
-  NUX_DECLARE_OBJECT_TYPE(ResultRendererHorizontalTile, ResultRendererTile);
+  
 
   ResultRendererHorizontalTile(NUX_FILE_LINE_PROTO);
   virtual ~ResultRendererHorizontalTile() {}
@@ -46,7 +46,7 @@ public:
                       ResultRendererState state,
                       nux::Geometry const& geometry,
                       int x_offset, int y_offset,
-                      nux::Color const& color,
+                      nux::RGBA const& color,
                       float saturate);
 
   virtual nux::NBitmapData* GetDndImage(Result const& row) const;
@@ -57,9 +57,9 @@ protected:
 private:
   void ReloadTextures();
 
-  nux::BaseTexture* DrawHighlight(std::string const& texid,
+  nux::IOpenGLBaseTexture* DrawHighlight(std::string const& texid,
                                   int width, int height);
-  nux::BaseTexture* DrawNormal(std::string const& texid,
+  nux::IOpenGLBaseTexture* DrawNormal(std::string const& texid,
                                   int width, int height);
 };
 

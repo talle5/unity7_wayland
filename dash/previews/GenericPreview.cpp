@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,12 +23,12 @@
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/GridHLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/GridHLayout.h"
 #include <UnityCore/GenericPreview.h>
-#include <Nux/AbstractButton.h>
+#include "../Nux/AbstractButton.h"
 
 #include "GenericPreview.h"
 #include "PreviewInfoHintWidget.h"
@@ -48,7 +48,7 @@ namespace
 
 DECLARE_LOGGER(logger, "unity.dash.preview.generic");
 
-NUX_IMPLEMENT_OBJECT_TYPE(GenericPreview);
+
 
 GenericPreview::GenericPreview(dash::Preview::Ptr preview_model)
 : Preview(preview_model)
@@ -121,8 +121,8 @@ void GenericPreview::SetupViews()
   /////////////////////
   // Image
   image_ = new CoverArt();
-  AddChild(image_.GetPointer());
-  UpdateCoverArtImage(image_.GetPointer());
+  AddChild(image_.get());
+  UpdateCoverArtImage(image_.get());
   /////////////////////
 
     /////////////////////
@@ -139,20 +139,20 @@ void GenericPreview::SetupViews()
       preview_data_layout_->SetSpaceBetweenChildren(style.GetSpaceBetweenTitleAndSubtitle().CP(scale));
 
       title_ = new StaticCairoText(preview_model_->title, true, NUX_TRACKER_LOCATION);
-      AddChild(title_.GetPointer());
+      AddChild(title_.get());
       title_->SetLines(-1);
       title_->SetFont(style.title_font().c_str());
       title_->mouse_click.connect(on_mouse_down);
-      preview_data_layout_->AddView(title_.GetPointer(), 1);
+      preview_data_layout_->AddView(title_.get(), 1);
 
       if (!preview_model_->subtitle.Get().empty())
       {
         subtitle_ = new StaticCairoText(preview_model_->subtitle, true, NUX_TRACKER_LOCATION);
-        AddChild(subtitle_.GetPointer());
+        AddChild(subtitle_.get());
         subtitle_->SetLines(-1);
         subtitle_->SetFont(style.subtitle_size_font().c_str());
         subtitle_->mouse_click.connect(on_mouse_down);
-        preview_data_layout_->AddView(subtitle_.GetPointer(), 1);
+        preview_data_layout_->AddView(subtitle_.get(), 1);
       }
       /////////////////////
 
@@ -171,21 +171,21 @@ void GenericPreview::SetupViews()
       if (!preview_model_->description.Get().empty())
       {
         description_ = new StaticCairoText(preview_model_->description, false, NUX_TRACKER_LOCATION); // not escaped!
-        AddChild(description_.GetPointer());
+        AddChild(description_.get());
         description_->SetFont(style.description_font().c_str());
         description_->SetTextAlignment(StaticCairoText::NUX_ALIGN_TOP);
         description_->SetLines(-style.GetDescriptionLineCount());
         description_->SetLineSpacing(style.GetDescriptionLineSpacing());
         description_->mouse_click.connect(on_mouse_down);
-        preview_info_layout_->AddView(description_.GetPointer());
+        preview_info_layout_->AddView(description_.get());
       }
 
       if (!preview_model_->GetInfoHints().empty())
       {
         preview_info_hints_ = new PreviewInfoHintWidget(preview_model_, style.GetInfoHintIconSizeWidth().CP(scale));
-        AddChild(preview_info_hints_.GetPointer());
+        AddChild(preview_info_hints_.get());
         preview_info_hints_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-        preview_info_layout_->AddView(preview_info_hints_.GetPointer());
+        preview_info_layout_->AddView(preview_info_hints_.get());
       }
       /////////////////////
 
@@ -201,7 +201,7 @@ void GenericPreview::SetupViews()
     full_data_layout_->AddView(actions_layout_, 0);
     /////////////////////
   
-  image_data_layout_->AddView(image_.GetPointer(), 0);
+  image_data_layout_->AddView(image_.get(), 0);
 
   image_data_layout_->AddLayout(full_data_layout_, 1);
 

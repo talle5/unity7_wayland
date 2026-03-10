@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,9 +23,8 @@
 #ifndef UNITYSHELL_FILTERMULTIRANGE_H
 #define UNITYSHELL_FILTERMULTIRANGE_H
 
-#include <Nux/Nux.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 #include <UnityCore/MultiRangeFilter.h>
 
 #include "FilterAllButton.h"
@@ -41,49 +40,53 @@ class FilterMultiRangeButton;
 
 class FilterMultiRangeWidget : public FilterExpanderLabel
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterMultiRangeWidget, FilterExpanderLabel);
-  typedef nux::ObjectPtr<FilterMultiRangeButton> FilterMultiRangeButtonPtr;
-public:
-  FilterMultiRangeWidget(NUX_FILE_LINE_PROTO);
 
-  void SetFilter(Filter::Ptr const& filter);
-  std::string GetFilterType();
+    typedef std::shared_ptr<FilterMultiRangeButton> FilterMultiRangeButtonPtr;
 
-protected:
-  void InitTheme();
+    public:
+    FilterMultiRangeWidget(NUX_FILE_LINE_PROTO);
 
-  nux::Area* FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type);
+    void SetFilter(Filter::Ptr const &filter);
+    std::string GetFilterType();
 
-  void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
+    protected:
+    void InitTheme();
 
-  void ClearRedirectedRenderChildArea();
+    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                  nux::NuxEventType event_type);
 
-private:
-  void OnAllActivated(nux::View* view);
-  void OnOptionAdded(dash::FilterOption::Ptr const& new_filter);
-  void OnOptionRemoved(dash::FilterOption::Ptr const& removed_filter);
-  void OnActiveChanged(bool value);
+    void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
 
-  void UpdateMouseFocus(nux::Point const& abs_cursor_position);
-  virtual void Click(FilterMultiRangeButtonPtr const& button);
+    void ClearRedirectedRenderChildArea();
 
-  bool CheckDrag();
+    private:
+    void OnAllActivated(nux::View *view);
+    void OnOptionAdded(dash::FilterOption::Ptr const &new_filter);
+    void OnOptionRemoved(dash::FilterOption::Ptr const &removed_filter);
+    void OnActiveChanged(bool value);
 
-  nux::HLayout* layout_;
-  FilterAllButton* all_button_;
+    void UpdateMouseFocus(nux::Point2D<float> const &abs_cursor_position);
+    virtual void Click(FilterMultiRangeButtonPtr const &button);
 
-  std::vector<FilterMultiRangeButtonPtr> buttons_;
-  MultiRangeFilter::Ptr filter_;
+    bool CheckDrag();
 
-  FilterMultiRangeButtonPtr mouse_down_button_;
-  FilterMultiRangeButtonPtr mouse_down_left_active_button_;
-  FilterMultiRangeButtonPtr mouse_down_right_active_button_;
-  bool dragging_;
+    nux::HLayout *layout_;
+    FilterAllButton *all_button_;
 
-  friend class TestFilterMultiRangeWidget;
+    std::vector<FilterMultiRangeButtonPtr> buttons_;
+    MultiRangeFilter::Ptr filter_;
+
+    FilterMultiRangeButtonPtr mouse_down_button_;
+    FilterMultiRangeButtonPtr mouse_down_left_active_button_;
+    FilterMultiRangeButtonPtr mouse_down_right_active_button_;
+    bool dragging_;
+
+    friend class TestFilterMultiRangeWidget;
 };
 
 } // unityshell dash

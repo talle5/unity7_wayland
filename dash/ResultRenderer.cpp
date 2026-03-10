@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -25,7 +25,7 @@
 
 #include <gtkmm-4.0/gtkmm.h>
 #include <unity-protocol.h>
-#include <NuxGraphics/GdkGraphics.h>
+#include "../NuxGraphics/GdkGraphics.h"
 #include <UnityCore/GLibWrapper.h>
 
 namespace unity
@@ -114,7 +114,7 @@ double const DEFAULT_SCALE = 1.0;
 
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ResultRenderer);
+
 
 ResultRenderer::ResultRenderer(NUX_FILE_LINE_DECL)
   : InitiallyUnownedObject(NUX_FILE_LINE_PARAM)
@@ -127,7 +127,7 @@ void ResultRenderer::Render(nux::GraphicsEngine& GfxContext,
                             Result& /*row*/,
                             ResultRendererState /*state*/,
                             nux::Geometry const& geometry, int /*x_offset*/, int /*y_offset*/,
-                            nux::Color const& color,
+                            nux::RGBA const& color,
                             float saturate)
 {
   nux::GetPainter().PushDrawSliceScaledTextureLayer(GfxContext, geometry, nux::eBUTTON_NORMAL, nux::color::White, nux::eAllCorners);

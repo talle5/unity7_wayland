@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *
@@ -17,7 +17,7 @@
  * Authored by: Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <Nux/Nux.h>
+
 #include "PanelIndicatorEntryDropdownView.h"
 #include "unity-shared/WindowManager.h"
 #include "unity-shared/PanelStyle.h"
@@ -62,7 +62,7 @@ void PanelIndicatorEntryDropdownView::Push(PanelIndicatorEntryView::Ptr const& c
 
   children_.push_back(child);
   child->GetEntry()->add_parent(proxy_);
-  debug::Introspectable::AddChild(child.GetPointer());
+  debug::Introspectable::AddChild(child.get());
   SetProxyVisibility(true);
 }
 
@@ -83,7 +83,7 @@ void PanelIndicatorEntryDropdownView::Insert(PanelIndicatorEntryView::Ptr const&
 
   children_.insert(it, child);
   child->GetEntry()->add_parent(proxy_);
-  debug::Introspectable::AddChild(child.GetPointer());
+  debug::Introspectable::AddChild(child.get());
   SetProxyVisibility(true);
 }
 

@@ -21,10 +21,10 @@
 
 #include <string>
 
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/Nux.h>
-#include <Nux/HLayout.h>
-#include <Nux/View.h>
+#include "../NuxGraphics/GraphicsEngine.h"
+
+#include "../Nux/HLayout.h"
+#include "../Nux/View.h"
 
 #include "unity-shared/IconTexture.h"
 
@@ -35,7 +35,7 @@ namespace dash
 
 class ScopeBarIcon : public IconTexture
 {
-  NUX_DECLARE_OBJECT_TYPE(ScopeBarIcon, IconTexture);
+  
 public:
   ScopeBarIcon(std::string id, std::string icon_hint, std::string name);
 

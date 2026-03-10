@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -39,8 +39,8 @@ class PreviewRatingsWidget;
 class ApplicationPreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<ApplicationPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(ApplicationPreview, Preview);
+  typedef std::shared_ptr<ApplicationPreview> Ptr;
+  
 
   ApplicationPreview(dash::Preview::Ptr preview_model);
   ~ApplicationPreview();
@@ -68,11 +68,11 @@ protected:
   ScrollView* app_info_scroll_;
   nux::Layout* actions_layout_;
 
-  nux::ObjectPtr<IconTexture> app_icon_;
-  nux::ObjectPtr<PreviewRatingsWidget> app_rating_;
-  nux::ObjectPtr<StaticCairoText> license_;
-  nux::ObjectPtr<StaticCairoText> last_update_;
-  nux::ObjectPtr<StaticCairoText> copywrite_;
+  std::shared_ptr<IconTexture> app_icon_;
+  std::shared_ptr<PreviewRatingsWidget> app_rating_;
+  std::shared_ptr<StaticCairoText> license_;
+  std::shared_ptr<StaticCairoText> last_update_;
+  std::shared_ptr<StaticCairoText> copywrite_;
 };
 
 }

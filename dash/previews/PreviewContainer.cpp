@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -21,7 +21,7 @@
  */
 
 #include "PreviewContainer.h"
-#include <Nux/HLayout.h>
+#include "../Nux/HLayout.h"
 
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IntrospectableWrappers.h"
@@ -115,8 +115,8 @@ public:
       // the parents layout will not change based on the previews.
       preview->SetReconfigureParentLayoutOnGeometryChange(false);
 
-      AddChild(preview.GetPointer());
-      AddView(preview.GetPointer());
+      AddChild(preview.get());
+      AddView(preview.get());
       preview->SetVisible(false);
       preview->scale = scale();
     }
@@ -201,8 +201,8 @@ public:
         animating_ = false;
         if (current_preview_)
         {
-          RemoveChild(current_preview_.GetPointer());
-          RemoveChildObject(current_preview_.GetPointer());
+          RemoveChild(current_preview_.get());
+          RemoveChildObject(current_preview_.get());
           current_preview_.Release();
         }
         if (swipe_.preview)
@@ -391,7 +391,7 @@ private:
   glib::Source::UniquePtr preview_wait_timer_;
   glib::Source::UniquePtr _frame_timeout;
   bool waiting_preview_;
-  nux::ObjectPtr<nux::BaseTexture> spin_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
   glib::Source::UniquePtr frame_timeout_;
   nux::Matrix4 rotate_matrix_;
@@ -403,7 +403,7 @@ private:
   int relative_nav_index_;
 };
 
-NUX_IMPLEMENT_OBJECT_TYPE(PreviewContainer);
+
 
 PreviewContainer::PreviewContainer(NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)
@@ -541,7 +541,7 @@ void PreviewContainer::DrawContent(nux::GraphicsEngine& gfx_engine, bool force_d
     // This is necessary when doing redirected rendering.
     // Clean the area below this view before drawing anything.
     gfx_engine.GetRenderStates().SetBlend(false);
-    gfx_engine.QRP_Color(GetX(), GetY(), GetWidth(), GetHeight(), nux::Color(0.0f, 0.0f, 0.0f, 0.0f));
+    gfx_engine.QRP_Color(GetX(), GetY(), GetWidth(), GetHeight(), nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f));
   }
 
   // Paint using ProcessDraw2. ProcessDraw is overrided  by empty impl so we can control z order.

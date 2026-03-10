@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2014 Canonical Ltd
  *
@@ -19,12 +19,12 @@
 
 #include "config.h"
 
-#include <Nux/Nux.h>
-#include <Nux/LayeredLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/TextEntry.h>
-#include <NuxCore/Logger.h>
+
+#include "../Nux/LayeredLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/TextEntry.h"
+#include "../NuxCore/Logger.h"
 
 #include <gtkmm-4.0/gtkmm.h>
 #include <glib/gi18n-lib.h>
@@ -93,7 +93,7 @@ DECLARE_LOGGER(logger, "unity.dash.searchbar");
 namespace unity
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(SearchBar);
+
 
 SearchBar::SearchBar(NUX_FILE_LINE_DECL)
   : SearchBar(false)
@@ -116,7 +116,7 @@ SearchBar::SearchBar(bool show_filter_hint, NUX_FILE_LINE_DECL)
 {
   dash::Style& style = dash::Style::Instance();
 
-  bg_layer_.reset(new nux::ColorLayer(nux::Color(0xff595853), true));
+  bg_layer_.reset(new nux::ColorLayer(nux::RGBA(0xff595853), true));
 
   layout_ = new nux::HLayout(NUX_TRACKER_LOCATION);
   SetLayout(layout_);
@@ -132,7 +132,7 @@ SearchBar::SearchBar(bool show_filter_hint, NUX_FILE_LINE_DECL)
   nux::HLayout* hint_layout = new nux::HLayout(NUX_TRACKER_LOCATION);
 
   hint_ = new StaticCairoText("");
-  hint_->SetTextColor(nux::Color(1.0f, 1.0f, 1.0f, 0.5f));
+  hint_->SetTextColor(nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f));
   hint_->SetFont(HINT_LABEL_DEFAULT_FONT.c_str());
   hint_layout->AddView(hint_,  0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
 

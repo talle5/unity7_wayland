@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -25,7 +25,7 @@
 #ifndef RESULTRENDERER_H
 #define RESULTRENDERER_H
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/Result.h>
 
 namespace unity
@@ -33,10 +33,10 @@ namespace unity
 namespace dash
 {
 
-class ResultRenderer : public nux::InitiallyUnownedObject
+class ResultRenderer
 {
 public:
-  NUX_DECLARE_OBJECT_TYPE(ResultRenderer, nux::InitiallyUnownedObject);
+  
 
   enum ResultRendererState
   {
@@ -55,7 +55,7 @@ public:
                       ResultRendererState state,
                       nux::Geometry const& geometry,
                       int x_offset, int y_offset,
-                      nux::Color const& color,
+                      nux::RGBA const& color,
                       float saturate);
 
   // this is just to start preloading images and text that the renderer might

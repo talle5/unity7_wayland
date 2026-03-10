@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-12 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #include <list>
 
 #include <gio/gio.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 #include "DevicesSettingsImp.h"
 #include <UnityCore/GLibSignal.h>

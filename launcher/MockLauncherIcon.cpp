@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -25,7 +25,7 @@ namespace unity
 namespace launcher
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(MockLauncherIcon);
+
 
 }
 }

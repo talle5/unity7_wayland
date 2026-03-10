@@ -35,7 +35,7 @@ double const DEFAULT_SCALE          = 1.0;
 
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ScopeBarIcon);
+
 
 ScopeBarIcon::ScopeBarIcon(std::string id_, std::string icon_hint, std::string name_)
   : IconTexture(icon_hint, TEXTURE_SIZE)

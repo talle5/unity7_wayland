@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012-2015 Canonical Ltd
  *
@@ -21,9 +21,9 @@
 #ifndef PLACES_OVERLAY_VSCROLLBAR_H
 #define PLACES_OVERLAY_VSCROLLBAR_H
 
-#include <Nux/Nux.h>
-#include <Nux/InputAreaProximity.h>
-#include <NuxCore/Animation.h>
+
+#include "../Nux/InputAreaProximity.h"
+#include "../NuxCore/Animation.h"
 #include <UnityCore/ConnectionManager.h>
 #include <memory>
 

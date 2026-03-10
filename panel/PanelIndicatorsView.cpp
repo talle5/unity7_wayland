@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2012 Canonical Ltd
  *
@@ -18,11 +18,11 @@
  *              Neil Jagdish Patel <neil.patel@canonical.com>
  */
 
-#include <Nux/Nux.h>
-#include <Nux/Area.h>
-#include <Nux/HLayout.h>
 
-#include <NuxCore/Logger.h>
+#include "../Nux/Area.h"
+#include "../Nux/HLayout.h"
+
+#include "../NuxCore/Logger.h"
 
 #include "PanelIndicatorsView.h"
 #include "PanelIndicatorEntryDropdownView.h"
@@ -35,7 +35,7 @@ namespace panel
 {
 using namespace indicator;
 
-NUX_IMPLEMENT_OBJECT_TYPE(PanelIndicatorsView);
+
 
 PanelIndicatorsView::PanelIndicatorsView()
 : View(NUX_TRACKER_LOCATION)
@@ -56,11 +56,11 @@ void PanelIndicatorsView::EnableDropdownMenu(bool enable, indicator::Indicators:
   if (enable && indicators)
   {
     dropdown_ = new PanelIndicatorEntryDropdownView(GetName(), indicators);
-    AddEntryView(dropdown_.GetPointer());
+    AddEntryView(dropdown_.get());
   }
   else
   {
-    RemoveEntryView(dropdown_.GetPointer());
+    RemoveEntryView(dropdown_.get());
     dropdown_.Release();
   }
 }
@@ -122,7 +122,7 @@ void PanelIndicatorsView::SetMaximumEntriesWidth(int max_width)
   for (auto* area : layout_->GetChildren())
   {
     auto en = static_cast<PanelIndicatorEntryView*>(area);
-    if (en == dropdown_.GetPointer())
+    if (en == dropdown_.get())
       continue;
 
     accumolated_width += en->GetBaseWidth();
@@ -145,14 +145,14 @@ void PanelIndicatorsView::SetMaximumEntriesWidth(int max_width)
   if (accumolated_width < max_width)
   {
     while (!dropdown_->Empty() && dropdown_->Top()->GetBaseWidth() < (max_width - accumolated_width))
-      AddEntryView(dropdown_->Pop().GetPointer());
+      AddEntryView(dropdown_->Pop().get());
   }
   else
   {
     for (auto const& hidden : to_hide)
     {
-      layout_->RemoveChildObject(hidden.GetPointer());
-      RemoveChild(hidden.GetPointer());
+      layout_->RemoveChildObject(hidden.get());
+      RemoveChild(hidden.get());
       dropdown_->Push(hidden);
     }
   }
@@ -363,7 +363,7 @@ void PanelIndicatorsView::ClearEntries()
     auto* entry = it->second;
     ++it;
 
-    if (entry != dropdown_.GetPointer())
+    if (entry != dropdown_.get())
       RemoveEntryView(entry);
   }
 

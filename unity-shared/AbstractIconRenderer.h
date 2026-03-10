@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef ABSTRACTICONRENDERER_H
 #define ABSTRACTICONRENDERER_H
 
-#include <Nux/Nux.h>
+
 
 #include "Introspectable.h"
 #include "IconTextureSource.h"
@@ -69,8 +69,8 @@ public:
   IconTextureSource* icon;
   nux::Point3   render_center;
   nux::Point3   logical_center;
-  nux::Vector3  rotation;
-  nux::Color    colorify;
+  nux::Vec3  rotation;
+  nux::RGBA    colorify;
   float         alpha;
   float         saturation;
   float         backlight_intensity;

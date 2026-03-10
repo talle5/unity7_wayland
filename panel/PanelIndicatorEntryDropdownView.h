@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *
@@ -31,7 +31,7 @@ namespace panel
 class PanelIndicatorEntryDropdownView : public PanelIndicatorEntryView
 {
 public:
-  typedef nux::ObjectPtr<PanelIndicatorEntryDropdownView> Ptr;
+  typedef std::shared_ptr<PanelIndicatorEntryDropdownView> Ptr;
 
   PanelIndicatorEntryDropdownView(std::string const& id, indicator::Indicators::Ptr const&);
 

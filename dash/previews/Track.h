@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,16 +23,15 @@
 #ifndef TRACK_H
 #define TRACK_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+#include "../Nux/View.h"
+#include "PreviewPlayer.h"
+#include "unity-shared/Introspectable.h"
 #include <UnityCore/ConnectionManager.h>
 #include <UnityCore/Tracks.h>
-#include "unity-shared/Introspectable.h"
-#include "PreviewPlayer.h"
 
 namespace nux
 {
-  class LayeredLayout;
+class LayeredLayout;
 }
 
 namespace unity
@@ -47,66 +46,68 @@ namespace previews
 
 class Track : public nux::View, public debug::Introspectable
 {
-public:
-  typedef nux::ObjectPtr<Track> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(Track, nux::View);
+    public:
+    typedef std::shared_ptr<Track> Ptr;
 
-  Track(NUX_FILE_LINE_PROTO);
+    Track(NUX_FILE_LINE_PROTO);
 
-  void Update(dash::Track const& track_row);
+    void Update(dash::Track const &track_row);
 
-  nux::Property<double> scale;
+    nux::Property<double> scale;
 
-protected:
-  virtual void Draw(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void PreLayoutManagement();
-  virtual nux::Area* FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type);
+    protected:
+    virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void PreLayoutManagement();
+    virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                          nux::NuxEventType event_type);
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-  void SetupBackground();
-  void SetupViews();
+    void SetupBackground();
+    void SetupViews();
 
-  bool HasStatusFocus() const;
+    bool HasStatusFocus() const;
 
-  void OnTrackControlMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void OnTrackControlMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void OnTrackControlMouseEnter(int x, int y, unsigned long button_flags,
+                                  unsigned long key_flags);
+    void OnTrackControlMouseLeave(int x, int y, unsigned long button_flags,
+                                  unsigned long key_flags);
 
-  void UpdateTrackState();
+    void UpdateTrackState();
 
-protected:
-  std::string uri_;
-  PlayerState play_state_;
-  float progress_;
-  PreviewPlayer player_;
+    protected:
+    std::string uri_;
+    PlayerState play_state_;
+    float progress_;
+    PreviewPlayer player_;
 
-  unity::StaticCairoText* track_number_;
-  unity::StaticCairoText* title_;
-  unity::StaticCairoText* duration_;
+    unity::StaticCairoText *track_number_;
+    unity::StaticCairoText *title_;
+    unity::StaticCairoText *duration_;
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
-  LayerPtr focus_layer_;
-  LayerPtr progress_layer_;
+    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    LayerPtr focus_layer_;
+    LayerPtr progress_layer_;
 
-  nux::Layout* title_layout_;
-  nux::Layout* duration_layout_;
-  nux::View* status_play_layout_;
-  nux::View* status_pause_layout_;
-  nux::View* track_number_layout_;
-  nux::LayeredLayout* track_status_layout_;
-  IconTexture* status_play_;
-  IconTexture* status_pause_;
+    nux::Layout *title_layout_;
+    nux::Layout *duration_layout_;
+    nux::View *status_play_layout_;
+    nux::View *status_pause_layout_;
+    nux::View *track_number_layout_;
+    nux::LayeredLayout *track_status_layout_;
+    IconTexture *status_play_;
+    IconTexture *status_pause_;
 
-  bool mouse_over_;
-  connection::Wrapper player_connection_;
+    bool mouse_over_;
+    connection::Wrapper player_connection_;
 
-private:
-  void UpdateScale(double scale);
+    private:
+    void UpdateScale(double scale);
 };
 
 }

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2014 Canonical Ltd
  *
@@ -18,8 +18,8 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <Nux/Nux.h>
-#include <NuxGraphics/CairoGraphics.h>
+
+#include "../NuxGraphics/CairoGraphics.h"
 
 #include "PlacesVScrollBar.h"
 #include "unity-shared/CairoTexture.h"

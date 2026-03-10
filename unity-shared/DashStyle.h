@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -22,9 +22,9 @@
 
 #include "DashStyleInterface.h"
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/View.h"
+#include "../Nux/AbstractButton.h"
 
 #include <cairo.h>
 
@@ -37,7 +37,7 @@ namespace unity
 {
 namespace dash
 {
-typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
 enum class StockIcon {
   CHECKMARK,
@@ -152,7 +152,7 @@ public:
                    double   width,
                    double   height);
 
-  nux::Color const& GetTextColor() const;
+  nux::RGBA const& GetTextColor() const;
 
   RawPixel GetTileGIconSize() const;
   RawPixel GetTileImageSize() const;
@@ -247,9 +247,9 @@ public:
   RawPixel GetOverlayScrollbarCornerRadius() const;
   RawPixel GetScrollbarCornerRadius() const;
 
-  nux::Color GetOverlayScrollbarColor() const;
-  nux::Color GetScrollbarColor() const;
-  nux::Color GetScrollbarTrackColor() const;
+  nux::RGBA GetOverlayScrollbarColor() const;
+  nux::RGBA GetScrollbarColor() const;
+  nux::RGBA GetScrollbarTrackColor() const;
 
   // Places Group
   RawPixel GetCategoryIconSize() const;

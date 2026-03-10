@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -56,10 +56,10 @@ class PanelView : public unity::debug::Introspectable,
     void SetOpacity(float opacity);
     void SetOpacityMaximizedToggle(bool enabled);
 
-    Window GetTrayXid() const;
+    unsigned long GetTrayXid() const;
     int GetStoredDashWidth() const;
 
-    bool IsMouseInsideIndicator(nux::Point const &mouse_position) const;
+    bool IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const;
 
     ui::EdgeBarrierSubscriber::Result
     HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
@@ -78,7 +78,7 @@ class PanelView : public unity::debug::Introspectable,
 
     private:
     std::string GetPanelName() const;
-    void OnBackgroundUpdate(nux::Color const &);
+    void OnBackgroundUpdate(nux::RGBA const &);
     void OnOverlayShown(GVariant *data);
     void OnOverlayHidden(GVariant *data);
     void OnSpreadInitiate();
@@ -128,7 +128,7 @@ class PanelView : public unity::debug::Introspectable,
     connection::Manager on_indicator_updated_connections_;
     connection::Manager maximized_opacity_toggle_connections_;
     BackgroundEffectHelper bg_effect_helper_;
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> bg_blur_texture_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
     UBusManager ubus_manager_;
 };
 

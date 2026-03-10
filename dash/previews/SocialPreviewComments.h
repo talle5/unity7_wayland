@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,9 +23,9 @@
 #ifndef SOCIAL_PREVIEW_COMMENTS_H
 #define SOCIAL_PREVIEW_COMMENTS_H
 
-#include <Nux/Nux.h>
-#include <Nux/CairoWrapper.h>
-#include <NuxCore/ObjectPtr.h>
+
+#include "../Nux/CairoWrapper.h"
+#include "../NuxCore/ObjectPtr.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/Introspectable.h"
 #include <UnityCore/SocialPreview.h>
@@ -41,8 +41,8 @@ namespace previews
 class SocialPreviewComments : public nux::View, public unity::debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<SocialPreviewComments> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(SocialPreviewComments, nux::View);
+  typedef std::shared_ptr<SocialPreviewComments> Ptr;
+  
 
   SocialPreviewComments(dash::Preview::Ptr preview_model, NUX_FILE_LINE_PROTO);
 
@@ -51,7 +51,7 @@ public:
   sigc::signal<void> request_close() const { return preview_container_.request_close; }
 
 protected:
-  typedef nux::ObjectPtr<StaticCairoText> StaticCairoTextPtr;
+  typedef std::shared_ptr<StaticCairoText> StaticCairoTextPtr;
   typedef std::pair<StaticCairoTextPtr, StaticCairoTextPtr> Comment;
   std::list<Comment> comments_;
 

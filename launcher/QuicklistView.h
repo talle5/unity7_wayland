@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -21,13 +21,12 @@
 #ifndef QUICKLISTVIEW_H
 #define QUICKLISTVIEW_H
 
-#include <Nux/Nux.h>
-#include <Nux/VLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/BaseWindow.h>
-#include <Nux/TextureArea.h>
-#include <NuxGraphics/GraphicsEngine.h>
-#include <NuxGraphics/CairoGraphics.h>
+#include "../Nux/BaseWindow.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/TextureArea.h"
+#include "../Nux/VLayout.h"
+#include "../NuxGraphics/CairoGraphics.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
@@ -43,133 +42,140 @@ namespace unity
 
 class QuicklistView : public CairoBaseWindow, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(QuicklistView, unity::CairoBaseWindow);
-public:
-  QuicklistView(int monitor = 0);
 
-  void SetText(std::string const& text);
+    public:
+    QuicklistView(int monitor = 0);
 
-  void RemoveAllMenuItem();
+    void SetText(std::string const &text);
 
-  void AddMenuItem(QuicklistMenuItem* item);
+    void RemoveAllMenuItem();
 
-  void RenderQuicklistView();
+    void AddMenuItem(QuicklistMenuItem *item);
 
-  void SetQuicklistPosition(int x, int y);
-  void ShowQuicklistWithTipAt(int x, int y, bool restore_input_focus = false);
+    void RenderQuicklistView();
 
-  void Show(bool restore_input_focus = false);
-  void Hide();
-  void HideAndEndQuicklistNav();
+    void SetQuicklistPosition(int x, int y);
+    void ShowQuicklistWithTipAt(int x, int y, bool restore_input_focus = false);
 
-  virtual nux::Area* FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type) override;
+    void Show(bool restore_input_focus = false);
+    void Hide();
+    void HideAndEndQuicklistNav();
 
-  int GetNumItems();
-  QuicklistMenuItem* GetNthItems(int index);
-  QuicklistMenuItemType GetNthType(int index);
-  int GetItemIndex(QuicklistMenuItem* item);
-  std::list<QuicklistMenuItem::Ptr> GetChildren();
-  void SelectFirstItem();
+    virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                          nux::NuxEventType event_type) override;
 
-  void TestMenuItems(DbusmenuMenuitem* root);
+    int GetNumItems();
+    QuicklistMenuItem *GetNthItems(int index);
+    QuicklistMenuItemType GetNthType(int index);
+    int GetItemIndex(QuicklistMenuItem *item);
+    std::list<QuicklistMenuItem::Ptr> GetChildren();
+    void SelectFirstItem();
 
-  // Introspection
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
-  IntrospectableList GetIntrospectableChildren();
+    void TestMenuItems(DbusmenuMenuitem *root);
 
-  void EnableQuicklistForTesting(bool enable_testing);
+    // Introspection
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
+    debug::IntrospectableList GetIntrospectableChildren();
 
-  // Key navigation
-  virtual bool InspectKeyEvent(unsigned int eventType,
-                               unsigned int keysym,
-                               const char* character);
+    void EnableQuicklistForTesting(bool enable_testing);
 
-  //Required for a11y
-  QuicklistMenuItem* GetSelectedMenuItem();
-  sigc::signal<void> selection_change;
+    // Key navigation
+    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character);
 
-protected:
-  void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  void DrawContent(nux::GraphicsEngine& gfxContext, bool forceDraw);
+    // Required for a11y
+    QuicklistMenuItem *GetSelectedMenuItem();
+    sigc::signal<void> selection_change;
 
-private:
-  void RecvCairoTextChanged(QuicklistMenuItem* item);
-  void RecvCairoTextColorChanged(QuicklistMenuItem* item);
-  void RecvItemMouseClick(QuicklistMenuItem* item, int x, int y);
-  void RecvItemMouseRelease(QuicklistMenuItem* item, int x, int y);
-  void RecvItemMouseEnter(QuicklistMenuItem* item);
-  void RecvItemMouseLeave(QuicklistMenuItem* item);
-  void RecvItemMouseDrag(QuicklistMenuItem* item, int x, int y);
+    protected:
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
 
-  void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDownOutsideOfQuicklist(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    private:
+    void RecvCairoTextChanged(QuicklistMenuItem *item);
+    void RecvCairoTextColorChanged(QuicklistMenuItem *item);
+    void RecvItemMouseClick(QuicklistMenuItem *item, int x, int y);
+    void RecvItemMouseRelease(QuicklistMenuItem *item, int x, int y);
+    void RecvItemMouseEnter(QuicklistMenuItem *item);
+    void RecvItemMouseLeave(QuicklistMenuItem *item);
+    void RecvItemMouseDrag(QuicklistMenuItem *item, int x, int y);
 
-  void RecvKeyPressed(unsigned long    eventType  ,   /*event type*/
-                      unsigned long    keysym     ,   /*event keysym*/
-                      unsigned long    state      ,   /*event state*/
-                      const TCHAR*     character  ,   /*character*/
-                      unsigned short   keyCount);
+    void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void RecvMouseDownOutsideOfQuicklist(int x, int y, unsigned long button_flags,
+                                         unsigned long key_flags);
 
-  void RecvStartFocus();
-  void RecvEndFocus();
+    void RecvKeyPressed(unsigned long eventType, /*event type*/
+                        unsigned long keysym,    /*event keysym*/
+                        unsigned long state,     /*event state*/
+                        const TCHAR *character,  /*character*/
+                        unsigned short keyCount);
 
-  void PreLayoutManagement();
+    void RecvStartFocus();
+    void RecvEndFocus();
 
-  long PostLayoutManagement(long layoutResult);
+    void PreLayoutManagement();
 
-  void PositionChildLayout(float offsetX, float offsetY);
+    long PostLayoutManagement(long layoutResult);
 
-  void LayoutWindowElements();
+    void PositionChildLayout(float offsetX, float offsetY);
 
-  void NotifyConfigurationChange(int width, int height);
+    void LayoutWindowElements();
 
-  //! A convenience function to fill in the default quicklist with some random items.
-  void FillInDefaultItems();
+    void NotifyConfigurationChange(int width, int height);
 
-  void CancelItemsPrelightStatus();
+    //! A convenience function to fill in the default quicklist with some random items.
+    void FillInDefaultItems();
 
-  //! Check the mouse up event sent by an item. Detect the item where the mous is and emit the appropriate signal.
-  void CheckAndEmitItemSignal(int x, int y);
+    void CancelItemsPrelightStatus();
 
-  void ActivateItem(QuicklistMenuItem* item);
+    //! Check the mouse up event sent by an item. Detect the item where the mous is and emit the
+    //! appropriate signal.
+    void CheckAndEmitItemSignal(int x, int y);
 
-  void SelectItem(int index);
-  bool IsMenuItemSelectable(int index);
+    void ActivateItem(QuicklistMenuItem *item);
 
-  int CalculateX() const;
-  int CalculateY() const;
+    void SelectItem(int index);
+    bool IsMenuItemSelectable(int index);
 
-  int _anchorX;
-  int _anchorY;
-  std::string _labelText;
-  RawPixel _top_size; // size of the segment from point 13 to 14. See figure in ql_compute_full_mask_path.
-  RawPixel _padding;
+    int CalculateX() const;
+    int CalculateY() const;
 
-  bool _mouse_down;
-  //iIf true, suppress the Quicklist behaviour that is expected in Unity.
-  // Keep the Quicklist on screen for testing and automation.
-  bool _enable_quicklist_for_testing;
-  bool _restore_input_focus;
+    int _anchorX;
+    int _anchorY;
+    std::string _labelText;
+    RawPixel _top_size; // size of the segment from point 13 to 14. See figure in
+                        // ql_compute_full_mask_path.
+    RawPixel _padding;
 
-  nux::HLayout* _hlayout;
-  nux::VLayout* _vlayout;
-  nux::VLayout* _item_layout;
-  nux::SpaceLayout* _left_space;  //!< Space from the left of the widget to the left of the text.
-  nux::SpaceLayout* _right_space; //!< Space from the right of the text to the right of the widget.
-  nux::SpaceLayout* _top_space;  //!< Space from the left of the widget to the left of the text.
-  nux::SpaceLayout* _bottom_space; //!< Space from the right of the text to the right of the widget.
+    bool _mouse_down;
+    // iIf true, suppress the Quicklist behaviour that is expected in Unity.
+    //  Keep the Quicklist on screen for testing and automation.
+    bool _enable_quicklist_for_testing;
+    bool _restore_input_focus;
 
-  bool _cairo_text_has_changed;
-  void UpdateTexture();
-  std::list<QuicklistMenuItem::Ptr> _item_list;
+    nux::HLayout *_hlayout;
+    nux::VLayout *_vlayout;
+    nux::VLayout *_item_layout;
+    nux::SpaceLayout *_left_space; //!< Space from the left of the widget to the left of the text.
+    nux::SpaceLayout
+        *_right_space;            //!< Space from the right of the text to the right of the widget.
+    nux::SpaceLayout *_top_space; //!< Space from the left of the widget to the left of the text.
+    nux::SpaceLayout
+        *_bottom_space; //!< Space from the right of the text to the right of the widget.
 
-  // used by keyboard/a11y-navigation
-  int _current_item_index;
+    bool _cairo_text_has_changed;
+    void UpdateTexture();
+    std::list<QuicklistMenuItem::Ptr> _item_list;
+
+    // used by keyboard/a11y-navigation
+    int _current_item_index;
 };
 
 } // NAMESPACE

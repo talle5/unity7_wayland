@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2012 Canonical Ltd
  *
@@ -21,11 +21,10 @@
 #include "IMTextEntry.h"
 #include "WindowManager.h"
 #include <gtkmm-4.0/gtkmm.h>
-#include <X11/cursorfont.h>
 
 namespace unity
 {
-NUX_IMPLEMENT_OBJECT_TYPE(IMTextEntry);
+
 
 IMTextEntry::IMTextEntry()
   : TextEntry("", NUX_TRACKER_LOCATION)

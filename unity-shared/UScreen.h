@@ -23,7 +23,7 @@
 #include <vector>
 #include <iostream>
 #include <sigc++/sigc++.h>
-#include <NuxCore/Rect.h>
+#include "../NuxCore/Rect.h"
 
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>

@@ -25,10 +25,10 @@
 #include <UnityCore/GLibDBusServer.h>
 #include <UnityCore/GLibSignal.h>
 
-#include <NuxCore/Animation.h>
-#include <NuxCore/Property.h>
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/Nux.h>
+#include "../NuxCore/Animation.h"
+#include "../NuxCore/Property.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+
 
 #include "DashView.h"
 #include "unity-shared/Introspectable.h"
@@ -66,7 +66,7 @@ public:
   bool IsVisible() const;
   bool IsCommandLensOpen() const;
   nux::Geometry GetInputWindowGeometry();
-  nux::ObjectPtr<DashView> const& Dash() const;
+  std::shared_ptr<DashView> const& Dash() const;
 
   int Monitor() const;
 
@@ -100,8 +100,8 @@ private:
 
 private:
   WindowCreator create_window_;
-  nux::ObjectPtr<ResizingBaseWindow> window_;
-  nux::ObjectPtr<DashView> view_;
+  std::shared_ptr<ResizingBaseWindow> window_;
+  std::shared_ptr<DashView> view_;
   int monitor_;
   bool visible_;
 

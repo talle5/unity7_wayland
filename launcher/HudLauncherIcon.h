@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -35,8 +35,8 @@ class HudLauncherIcon : public SingleMonitorLauncherIcon
 public:
   HudLauncherIcon();
 
-  virtual nux::Color BackgroundColor() const;
-  virtual nux::Color GlowColor();
+  virtual nux::RGBA BackgroundColor() const;
+  virtual nux::RGBA GlowColor();
 
   void ActivateLauncherIcon(ActionArg arg);
   void SetHideMode(LauncherHideMode hide_mode);
@@ -49,7 +49,7 @@ private:
   void OnOverlayShown(GVariant *data, bool visible);
   void OnHudIconChanged(GVariant *data);
 
-  nux::Color background_color_;
+  nux::RGBA background_color_;
   LauncherHideMode launcher_hide_mode_;
   UBusManager ubus_manager_;
   gint32 overlay_monitor_;

@@ -26,7 +26,7 @@ namespace unity {
 class ApplicationStarterImp : public ApplicationStarter 
 {
 public:
-  bool Launch(std::string const& application_name, Time timestamp) override;
+  bool Launch(std::string const& application_name, unsigned long timestamp) override;
 };
 
 }

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -30,7 +30,7 @@ namespace unity
 {
 namespace launcher
 {
-NUX_IMPLEMENT_OBJECT_TYPE(SimpleLauncherIcon);
+
 
 SimpleLauncherIcon::SimpleLauncherIcon(IconType type)
   : LauncherIcon(type)
@@ -45,11 +45,11 @@ void SimpleLauncherIcon::ActivateLauncherIcon(ActionArg arg)
   UBusManager::SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
 }
 
-nux::BaseTexture* SimpleLauncherIcon::GetTextureForSize(int size)
+nux::IOpenGLBaseTexture* SimpleLauncherIcon::GetTextureForSize(int size)
 {
   auto it = texture_map_.find(size);
   if (it != texture_map_.end())
-    return it->second.GetPointer();
+    return it->second.get();
 
   BaseTexturePtr texture;
 
@@ -74,7 +74,7 @@ nux::BaseTexture* SimpleLauncherIcon::GetTextureForSize(int size)
     return nullptr;
 
   texture_map_.insert({size, texture});
-  return texture.GetPointer();
+  return texture.get();
 }
 
 bool SimpleLauncherIcon::SetIconName(std::string& target, std::string const& value)

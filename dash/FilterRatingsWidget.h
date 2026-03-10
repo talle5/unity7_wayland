@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,10 +23,10 @@
 #ifndef UNITYSHELL_FILTERRATINGSWIDGET_H
 #define UNITYSHELL_FILTERRATINGSWIDGET_H
 
-#include <Nux/Nux.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+
+#include "../Nux/GridHLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 #include <UnityCore/RatingsFilter.h>
 
 #include "FilterAllButton.h"
@@ -42,7 +42,7 @@ class FilterRatingsButton;
 
 class FilterRatingsWidget : public FilterExpanderLabel
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterRatingsWidget, FilterExpanderLabel);
+  
 public:
   FilterRatingsWidget(NUX_FILE_LINE_PROTO);
 

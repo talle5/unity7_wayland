@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -35,5 +35,5 @@
 #include <dee.h>
 #include <glib.h>
 #include <gio/gio.h>
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 #include <sigc++/sigc++.h>

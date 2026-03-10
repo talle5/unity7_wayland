@@ -28,7 +28,7 @@
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/RadioOptionFilter.h>
 #include <UnityCore/PaymentPreview.h>
@@ -109,7 +109,7 @@ public:
 
 };
 
-NUX_IMPLEMENT_OBJECT_TYPE(DashView);
+
 
 DashView::DashView(Scopes::Ptr const& scopes, ApplicationStarter::Ptr const& application_starter)
   : nux::View(NUX_TRACKER_LOCATION)
@@ -145,7 +145,7 @@ DashView::DashView(Scopes::Ptr const& scopes, ApplicationStarter::Ptr const& app
 
   SetupViews();
   SetupUBusConnections();
-  AddChild(overlay_window_buttons_.GetPointer());
+  AddChild(overlay_window_buttons_.get());
 
   preview_state_machine_.PreviewActivated.connect(sigc::mem_fun(this, &DashView::BuildPreview));
 
@@ -248,7 +248,7 @@ void DashView::BuildPreview(Preview::Ptr model)
     {
       preview_container_ = new previews::PreviewContainer();
       preview_container_->SetRedirectRenderingToTexture(true);
-      AddChild(preview_container_.GetPointer());
+      AddChild(preview_container_.get());
       preview_container_->SetParentObject(this);
     }
     preview_container_->Preview(model, previews::Navigation::NONE); // no swipe left or right
@@ -458,7 +458,7 @@ void DashView::OnPreviewAnimationFinished()
   // preview close finished.
   if (preview_container_)
   {
-    RemoveChild(preview_container_.GetPointer());
+    RemoveChild(preview_container_.get());
     preview_container_->UnParentObject();
     preview_container_.Release(); // free resources
     preview_state_machine_.ClosePreview();
@@ -834,7 +834,7 @@ void DashView::DrawDashSplit(nux::GraphicsEngine& graphics_engine, nux::Geometry
       scope_bar_->GetHeight(),
       content_view_->BackupTexture(),
       texxform,
-      nux::Color((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
+      nux::RGBA((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
     );
 
     split_clip.height = std::min(scope_y, geo_layout.height);
@@ -856,7 +856,7 @@ void DashView::DrawDashSplit(nux::GraphicsEngine& graphics_engine, nux::Geometry
         search_bar_->GetHeight(),
         content_view_->BackupTexture(),
         texxform,
-        nux::Color((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
+        nux::RGBA((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
       );
 
       // Filter Bar
@@ -876,7 +876,7 @@ void DashView::DrawDashSplit(nux::GraphicsEngine& graphics_engine, nux::Geometry
         active_scope_view_->filter_bar()->GetY() + active_scope_view_->filter_bar()->GetHeight(),
         content_view_->BackupTexture(),
         texxform,
-        nux::Color((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
+        nux::RGBA((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
       );
 
       split_clip.width = filter_x;
@@ -898,7 +898,7 @@ void DashView::DrawDashSplit(nux::GraphicsEngine& graphics_engine, nux::Geometry
         search_bar_->GetHeight(),
         content_view_->BackupTexture(),
         texxform,
-        nux::Color((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
+        nux::RGBA((1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_), (1.0-animate_split_value_))
       );
     }
 
@@ -948,7 +948,7 @@ void DashView::DrawPreviewContainer(nux::GraphicsEngine& graphics_engine)
       x3,
       (1.0f-animate_preview_container_value_) * start_y + (animate_preview_container_value_ * final_y3),
 
-      nux::Color(0.0f, 0.0f, 0.0f, 0.10f)
+      nux::RGBA(0.0f, 0.0f, 0.0f, 0.10f)
     );
   }
 
@@ -968,7 +968,7 @@ void DashView::DrawPreviewContainer(nux::GraphicsEngine& graphics_engine)
     (1.0f-animate_preview_container_value_) * start_y + (animate_preview_container_value_ * final_y),
     (1.0f-animate_preview_container_value_) * start_width + (animate_preview_container_value_ * final_width),
     (animate_preview_container_value_ * final_height),
-    nux::Color(0.0f, 0.0f, 0.0f, 0.10f)
+    nux::RGBA(0.0f, 0.0f, 0.0f, 0.10f)
   );
 
   graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
@@ -1041,7 +1041,7 @@ void DashView::DrawPreviewResultTextures(nux::GraphicsEngine& graphics_engine, b
         geo_tex_top.height,
         result_texture->texture,
         texxform,
-        nux::Color(1.0f, 1.0f, 1.0f, 1.0f)
+        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f)
       );
     }
   }
@@ -1082,7 +1082,7 @@ void DashView::DrawPreviewResultTextures(nux::GraphicsEngine& graphics_engine, b
         geo_tex_top.height,
         result_texture->texture,
         texxform,
-        nux::Color(1.0f, 1.0f, 1.0f, 1.0f)
+        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f)
       );
     }
   }
@@ -1109,7 +1109,7 @@ void DashView::DrawPreview(nux::GraphicsEngine& graphics_engine, bool force_draw
       graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
       graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-      nux::ObjectPtr<nux::IOpenGLBaseTexture> preview_texture = preview_container_->BackupTexture();
+      std::shared_ptr<nux::IOpenGLBaseTexture> preview_texture = preview_container_->BackupTexture();
       if (preview_texture)
       {
         nux::TexCoordXForm texxform;
@@ -1127,7 +1127,7 @@ void DashView::DrawPreview(nux::GraphicsEngine& graphics_engine, bool force_draw
           geo_preview.height,
           preview_texture,
           texxform,
-          nux::Color(animate_preview_value_, animate_preview_value_, animate_preview_value_, animate_preview_value_)
+          nux::RGBA(animate_preview_value_, animate_preview_value_, animate_preview_value_, animate_preview_value_)
         );
       }
 
@@ -1292,14 +1292,14 @@ void DashView::OnScopeAdded(Scope::Ptr const& scope, int position)
 
   scope_bar_->AddScope(scope);
 
-  nux::ObjectPtr<ScopeView> view(new ScopeView(scope, search_bar_->show_filters()));
-  AddChild(view.GetPointer());
+  std::shared_ptr<ScopeView> view(new ScopeView(scope, search_bar_->show_filters()));
+  AddChild(view.get());
   view->scale = scale();
   view->neko_mode = neko_mode_;
   view->SetVisible(false);
   view->result_activated.connect(sigc::mem_fun(this, &DashView::OnResultActivated));
 
-  scopes_layout_->AddView(view.GetPointer(), 1);
+  scopes_layout_->AddView(view.get(), 1);
   scope_views_[scope->id] = view;
 
   // set form factor used for the searches
@@ -1343,7 +1343,7 @@ void DashView::OnScopeBarActivated(std::string const& id)
   if (active_scope_view_.IsValid())
     active_scope_view_->SetVisible(false);
 
-  nux::ObjectPtr<ScopeView> view = active_scope_view_ = scope_views_[id];
+  std::shared_ptr<ScopeView> view = active_scope_view_ = scope_views_[id];
 
   view->SetVisible(true);
   view->AboutToShow();
@@ -1685,7 +1685,7 @@ nux::Area* DashView::FindKeyFocusArea(unsigned int key_symbol,
       for (auto category : active_scope_view_->GetOrderedCategoryViews())
       {
         if (category->IsVisible())
-          tabs.push_back(category.GetPointer());
+          tabs.push_back(category.get());
       }
     }
 
@@ -1790,7 +1790,7 @@ nux::Area* DashView::FindKeyFocusArea(unsigned int key_symbol,
   return nullptr;
 }
 
-nux::Area* DashView::FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type)
+nux::Area* DashView::FindAreaUnderMouse(const nux::Point2D<float>& mouse_position, nux::NuxEventType event_type)
 {
   nux::Area* view = nullptr;
 
@@ -1800,8 +1800,8 @@ nux::Area* DashView::FindAreaUnderMouse(const nux::Point& mouse_position, nux::N
   }
   else if (preview_displaying_)
   {
-    nux::Point newpos = mouse_position;
-    view = dynamic_cast<nux::Area*>(preview_container_.GetPointer())->FindAreaUnderMouse(newpos, event_type);
+    nux::Point2D<float> newpos = mouse_position;
+    view = dynamic_cast<nux::Area*>(preview_container_.get())->FindAreaUnderMouse(newpos, event_type);
   }
   else
   {

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012-2013 Canonical Ltd.
  *
@@ -26,11 +26,11 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/StaticCairoText.h"
-#include <NuxCore/Logger.h>
-#include <Nux/VLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/AbstractButton.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/GridHLayout.h"
+#include "../Nux/AbstractButton.h"
 
 #include "ErrorPreview.h"
 #include "PreviewInfoHintWidget.h"
@@ -62,7 +62,7 @@ const RawPixel INTRO_SPACE = 110_em;
 const std::string ErrorPreview::CANCEL_ACTION = "cancel";
 const std::string ErrorPreview::GO_TO_U1_ACTION = "open_u1_link";
 
-NUX_IMPLEMENT_OBJECT_TYPE(ErrorPreview)
+
 
 ErrorPreview::ErrorPreview(dash::Preview::Ptr preview_model)
 : PaymentPreview(preview_model)
@@ -112,7 +112,7 @@ void ErrorPreview::LoadActions()
   // this is not efficient but is the only way we have atm
   for (dash::Preview::ActionPtr action : preview_model_->GetActions())
   {
-    nux::ObjectPtr<ActionButton> button = this->CreateButton(action);
+    std::shared_ptr<ActionButton> button = this->CreateButton(action);
     button->scale = scale();
     button->activate.connect(sigc::mem_fun(this, &ErrorPreview::OnActionActivated));
     buttons_map_.insert(std::make_pair(action->id, button));
@@ -135,14 +135,14 @@ nux::Layout* ErrorPreview::GetTitle()
   title_->SetFont(style.title_font());
   title_->SetMaximumWidth(TITLE_MAX_WIDTH.CP(scale));
   title_->SetTextEllipsize(StaticCairoText::EllipsizeState::NUX_ELLIPSIZE_END);
-  title_data_layout->AddView(title_.GetPointer(), 1);
+  title_data_layout->AddView(title_.get(), 1);
 
   subtitle_ = new StaticCairoText(
           preview_model_->subtitle.Get(), true,
           NUX_TRACKER_LOCATION);
   subtitle_->SetLines(-1);
   subtitle_->SetFont(style.payment_subtitle_font());
-  title_data_layout->AddView(subtitle_.GetPointer(), 1);
+  title_data_layout->AddView(subtitle_.get(), 1);
   title_data_layout->AddSpace(1, 1);
   return title_data_layout;
 }
@@ -160,7 +160,7 @@ nux::Layout* ErrorPreview::GetPrice()
           NUX_TRACKER_LOCATION);
   purchase_prize_->SetLines(-1);
   purchase_prize_->SetFont(style.payment_prize_title_font());
-  prize_data_layout->AddView(purchase_prize_.GetPointer(), 1,
+  prize_data_layout->AddView(purchase_prize_.get(), 1,
           nux::MINOR_POSITION_END);
 
   purchase_hint_ = new StaticCairoText(
@@ -168,7 +168,7 @@ nux::Layout* ErrorPreview::GetPrice()
           true, NUX_TRACKER_LOCATION);
   purchase_hint_->SetLines(-1);
   purchase_hint_->SetFont(style.payment_prize_subtitle_font());
-  prize_data_layout->AddView(purchase_hint_.GetPointer(), 1,
+  prize_data_layout->AddView(purchase_hint_.get(), 1,
           nux::MINOR_POSITION_END);
 
   purchase_type_ = new StaticCairoText(
@@ -176,7 +176,7 @@ nux::Layout* ErrorPreview::GetPrice()
           NUX_TRACKER_LOCATION);
   purchase_type_->SetLines(-1);
   purchase_type_->SetFont(style.payment_prize_subtitle_font());
-  prize_data_layout->AddView(purchase_type_.GetPointer(), 1,
+  prize_data_layout->AddView(purchase_type_.get(), 1,
           nux::MINOR_POSITION_END);
   return prize_data_layout;
 }
@@ -201,10 +201,10 @@ nux::Layout* ErrorPreview::GetBody()
   intro_->SetLineSpacing(LINE_SPACING.CP(scale));
   intro_->SetTextEllipsize(StaticCairoText::EllipsizeState::NUX_ELLIPSIZE_END);
 
-  intro_layout->AddView(intro_.GetPointer());//, 0, nux::MINOR_POSITION_CENTER);
+  intro_layout->AddView(intro_.get());//, 0, nux::MINOR_POSITION_CENTER);
 
   warning_texture_ = new IconTexture(style.GetWarningIcon());
-  icon_layout->AddView(warning_texture_.GetPointer(),
+  icon_layout->AddView(warning_texture_.get(),
     0, nux::MINOR_POSITION_END);
 
   body_layout->AddLayout(icon_layout, 0);
@@ -224,17 +224,17 @@ nux::Layout* ErrorPreview::GetFooter()
   buttons_data_layout->SetSpaceBetweenChildren(style.GetSpaceBetweenActions().CP(scale));
 
   buttons_data_layout->AddSpace(BUTTONS_DATA_SPACE.CP(scale), 1);
-  if(buttons_map_[ErrorPreview::CANCEL_ACTION].GetPointer()){
-    ActionButton* button = (ActionButton*)buttons_map_[ErrorPreview::CANCEL_ACTION].GetPointer();
-    buttons_data_layout->AddView(buttons_map_[ErrorPreview::CANCEL_ACTION].GetPointer(),
+  if(buttons_map_[ErrorPreview::CANCEL_ACTION].get()){
+    ActionButton* button = (ActionButton*)buttons_map_[ErrorPreview::CANCEL_ACTION].get();
+    buttons_data_layout->AddView(buttons_map_[ErrorPreview::CANCEL_ACTION].get(),
            1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 100.0f,
             nux::NUX_LAYOUT_END);
     AddChild(button);
     tab_iterator_->Append(button);
   }
-  if(buttons_map_[ErrorPreview::GO_TO_U1_ACTION].GetPointer()){
-    ActionButton* button = (ActionButton*)buttons_map_[ErrorPreview::GO_TO_U1_ACTION].GetPointer();
-    buttons_data_layout->AddView(buttons_map_[ErrorPreview::GO_TO_U1_ACTION].GetPointer(),
+  if(buttons_map_[ErrorPreview::GO_TO_U1_ACTION].get()){
+    ActionButton* button = (ActionButton*)buttons_map_[ErrorPreview::GO_TO_U1_ACTION].get();
+    buttons_data_layout->AddView(buttons_map_[ErrorPreview::GO_TO_U1_ACTION].get(),
             1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 100.0f,
             nux::NUX_LAYOUT_END);
     AddChild(button);

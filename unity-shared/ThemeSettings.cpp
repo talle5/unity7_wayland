@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2016 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #include "config.h"
 #include "ThemeSettings.h"
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/DesktopUtilities.h>
 #include <UnityCore/ConnectionManager.h>
 #include "FontSettings.h"

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2015 Canonical Ltd
  *
@@ -37,7 +37,7 @@ class Launcher;
 
 class ApplicationLauncherIcon : public virtual WindowedLauncherIcon
 {
-  NUX_DECLARE_OBJECT_TYPE(ApplicationLauncherIcon, WindowedLauncherIcon);
+  
 public:
   ApplicationLauncherIcon(ApplicationPtr const&);
   virtual ~ApplicationLauncherIcon();
@@ -69,12 +69,12 @@ protected:
   bool AllowDetailViewInSwitcher() const override;
   uint64_t SwitcherPriority() override;
   void UpdateIconGeometries(std::vector<nux::Point3> const& centers) override;
-  nux::Color BackgroundColor() const override;
+  nux::RGBA BackgroundColor() const override;
   MenuItemsVector GetMenus() override;
   std::string GetRemoteUri() const override;
 
-  void OpenInstanceLauncherIcon(Time timestamp) override;
-  void OpenInstanceWithUris(std::set<std::string> const& uris, Time timestamp);
+  void OpenInstanceLauncherIcon(unsigned long timestamp) override;
+  void OpenInstanceWithUris(std::set<std::string> const& uris, unsigned long timestamp);
   void Focus(ActionArg arg) override;
 
   void OnAcceptDrop(DndData const&) override;
@@ -100,7 +100,7 @@ protected:
 
   ApplicationPtr app_;
   std::string remote_uri_;
-  Time startup_notification_timestamp_;
+  unsigned long startup_notification_timestamp_;
   std::set<std::string> supported_types_;
   MenuItemsVector menu_items_;
   glib::Object<IndicatorDesktopShortcuts> desktop_shortcuts_;
@@ -108,7 +108,7 @@ protected:
   glib::Object<GFileMonitor> desktop_file_monitor_;
 
   bool use_custom_bg_color_;
-  nux::Color bg_color_;
+  nux::RGBA bg_color_;
 
   connection::Manager signals_conn_;
 };

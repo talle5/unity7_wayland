@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -23,8 +23,8 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 
 namespace unity
 {

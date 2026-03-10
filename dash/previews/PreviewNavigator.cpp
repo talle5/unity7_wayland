@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -22,8 +22,8 @@
 
 
 #include "PreviewNavigator.h"
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 #include <unity-shared/IconTexture.h>
 #include <unity-shared/PreviewStyle.h>
 
@@ -34,7 +34,7 @@ namespace dash
 namespace previews
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(PreviewNavigator);
+
 
 PreviewNavigator::PreviewNavigator(Orientation direction, NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)

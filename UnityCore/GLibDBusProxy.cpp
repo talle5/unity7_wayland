@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2013 Canonical Ltd
  *
@@ -23,7 +23,7 @@
 
 #include <unordered_map>
 #include <memory>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <vector>
 
 #include "GLibWrapper.h"

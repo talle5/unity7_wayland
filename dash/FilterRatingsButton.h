@@ -24,7 +24,7 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/RatingsFilter.h>
 #include "unity-shared/RatingsButton.h"
 
@@ -35,7 +35,7 @@ namespace dash
 
 class FilterRatingsButton : public RatingsButton
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterRatingsButton, RatingsButton);
+  
 public:
   FilterRatingsButton(NUX_FILE_LINE_PROTO);
 

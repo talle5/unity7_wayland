@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -22,16 +22,16 @@
 #define MOCKLAUNCHERICON_H
 
 #include <bitset>
-#include <Nux/Nux.h>
 
-#include <Nux/BaseWindow.h>
-#include <Nux/View.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../Nux/View.h"
 
 #include <gtkmm-4.0/gtkmm.h>
 
 #include <sigc++/sigc++.h>
 
-#include <libdbusmenu-glib/menuitem.h>
+
 #include <UnityCore/GLibWrapper.h>
 #include "unity-shared/ApplicationManager.h"
 #include "unity-shared/TimeUtil.h"
@@ -46,7 +46,7 @@ namespace launcher
 class MockApplicationWindow : public ApplicationWindow
 {
 public:
-  MockApplicationWindow(Window xid) : xid_(xid)
+  MockApplicationWindow(unsigned long xid) : xid_(xid)
   {
     title.SetGetterFunction([this] { return "MockApplicationWindow"; });
     icon.SetGetterFunction([this] { return ""; });
@@ -54,19 +54,19 @@ public:
 
   virtual WindowType type() const { return WindowType::UNKNOWN; }
 
-  virtual Window window_id() const { return xid_; }
+  virtual unsigned long window_id() const { return xid_; }
   virtual int monitor() const { return -1; }
   virtual ApplicationPtr application() const { return ApplicationPtr(); }
   virtual bool Focus() const { return false; }
   virtual void Quit() const {}
 private:
-  Window xid_;
+  unsigned long xid_;
 };
 
 
 class MockLauncherIcon : public AbstractLauncherIcon
 {
-  NUX_DECLARE_OBJECT_TYPE(MockLauncherIcon, AbstractLauncherIcon);
+  
 public:
   MockLauncherIcon(IconType type = IconType::APPLICATION)
     : icon_(0)
@@ -312,14 +312,14 @@ public:
     return type_;
   }
 
-  nux::Color BackgroundColor() const
+  nux::RGBA BackgroundColor() const
   {
-    return nux::Color(0xFFAAAAAA);
+    return nux::RGBA(0xFFAAAAAA);
   }
 
-  nux::Color GlowColor()
+  nux::RGBA GlowColor()
   {
-    return nux::Color(0xFFAAAAAA);
+    return nux::RGBA(0xFFAAAAAA);
   }
 
   std::string RemoteUri() const
@@ -327,7 +327,7 @@ public:
     return remote_uri_;
   }
 
-  nux::BaseTexture* TextureForSize(int size)
+  nux::IOpenGLBaseTexture* TextureForSize(int size)
   {
     if (icon_ && size == icon_->GetHeight())
       return icon_;
@@ -373,14 +373,14 @@ public:
   
   void UnStick() {}
 
-  void PerformScroll(ScrollDirection /*direction*/, Time /*timestamp*/) override {}
+  void PerformScroll(ScrollDirection /*direction*/, unsigned long /*timestamp*/) override {}
 
 private:
-  nux::BaseTexture* TextureFromGtkTheme(const char* icon_name, int size)
+  nux::IOpenGLBaseTexture* TextureFromGtkTheme(const char* icon_name, int size)
   {
     GdkPixbuf* pbuf;
     glib::Object<GtkIconInfo> info;
-    nux::BaseTexture* result = NULL;
+    nux::IOpenGLBaseTexture* result = NULL;
     GError* error = NULL;
     GIcon* icon;
 
@@ -422,7 +422,7 @@ private:
     return result;
   }
 
-  nux::BaseTexture* icon_;
+  nux::IOpenGLBaseTexture* icon_;
   IconType type_;
   int sort_priority_;
   int order_;

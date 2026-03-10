@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -21,10 +21,10 @@
 #ifndef PANEL_INDICATOR_OBJECT_ENTRY_VIEW_H
 #define PANEL_INDICATOR_OBJECT_ENTRY_VIEW_H
 
-#include <Nux/TextureArea.h>
-#include <Nux/View.h>
-#include <NuxGraphics/CairoGraphics.h>
-#include <NuxGraphics/GraphicsEngine.h>
+#include "../Nux/TextureArea.h"
+#include "../Nux/View.h"
+#include "../NuxGraphics/CairoGraphics.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
 #include <UnityCore/IndicatorEntry.h>
 #include <UnityCore/GLibWrapper.h>
@@ -47,7 +47,7 @@ public:
     OTHER
   };
 
-  typedef nux::ObjectPtr<PanelIndicatorEntryView> Ptr;
+  typedef std::shared_ptr<PanelIndicatorEntryView> Ptr;
 
   PanelIndicatorEntryView(indicator::Entry::Ptr const& proxy, int padding = 5,
                           IndicatorEntryType type = INDICATOR);
@@ -116,7 +116,7 @@ private:
   glib::Object<GdkPixbuf> MakePixbuf(int size);
 
   IndicatorEntryType type_;
-  nux::ObjectPtr<nux::BaseTexture> entry_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> entry_texture_;
   nux::Geometry cached_geo_;
   int monitor_;
   double opacity_;

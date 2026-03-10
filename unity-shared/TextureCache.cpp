@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2016 Canonical Ltd
  *
@@ -40,7 +40,7 @@ inline std::size_t Hash(std::string const& id, int width, int height)
   return hash_combine(hash_combine(std::hash<std::string>()(id), width), height);
 }
 
-inline nux::BaseTexture* create_2d_texture(std::string const& name, int w, int h)
+inline nux::IOpenGLBaseTexture* create_2d_texture(std::string const& name, int w, int h)
 {
   int size = std::max(w, h);
   return nux::CreateTexture2DFromFile(name.c_str(), (size <= 0 ? -1 : size), true);
@@ -58,12 +58,12 @@ TextureCache::TextureCache()
   theme::Settings::Get()->theme.changed.connect(sigc::mem_fun(this, &TextureCache::OnThemeChanged));
 }
 
-nux::BaseTexture* TextureCache::LocalLoader(std::string const& name, int w, int h)
+nux::IOpenGLBaseTexture* TextureCache::LocalLoader(std::string const& name, int w, int h)
 {
   return create_2d_texture(PKGDATADIR"/" + name, w, h);
 }
 
-nux::BaseTexture* TextureCache::ThemedLoader(std::string const& name, int w, int h)
+nux::IOpenGLBaseTexture* TextureCache::ThemedLoader(std::string const& name, int w, int h)
 {
   auto& cache = GetDefault();
   cache.themed_files_.push_back(Hash(name, w, h));
@@ -116,7 +116,7 @@ TextureCache::BaseTexturePtr TextureCache::FindTexture(std::string const& textur
     // are destroyed first, then the sigc::trackable disconnects all methods
     // created using mem_fun.
 
-    cache_.insert({key, texture.GetPointer()});
+    cache_.insert({key, texture.get()});
     auto on_destroy = sigc::mem_fun(this, &TextureCache::OnDestroyNotify);
     texture->OnDestroyed.connect(sigc::bind(on_destroy, key));
   }

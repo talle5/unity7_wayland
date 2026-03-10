@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2013 Canonical Ltd
 *
@@ -92,10 +92,10 @@ struct PixmapTexture : SimpleTexture
   PixmapTexture(int width, int height);
   ~PixmapTexture();
 
-  Pixmap pixmap() const { return pixmap_; }
+  unsigned long pixmap() const { return pixmap_; }
 
 private:
-  Pixmap pixmap_;
+  unsigned long pixmap_;
 };
 
 struct CairoContext

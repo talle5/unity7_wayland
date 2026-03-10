@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -22,7 +22,7 @@
  * Only system header files can be listed here.
  */
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/Preview.h>
 #include <UnityCore/Tracks.h>
 #include <UnityCore/Variant.h>

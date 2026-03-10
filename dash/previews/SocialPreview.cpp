@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -25,11 +25,11 @@
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include <UnityCore/SocialPreview.h>
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/Button.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/GridHLayout.h"
+#include "../Nux/Button.h"
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
@@ -55,7 +55,7 @@ namespace
   const RawPixel SOCIAL_INFO_CHILDREN_SPACE = 12_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(SocialPreview);
+
 
 SocialPreview::SocialPreview(dash::Preview::Ptr preview_model)
 : Preview(preview_model)
@@ -137,14 +137,14 @@ void SocialPreview::SetupViews()
   {
     content_ = new SocialPreviewContent(social_preview_model->description, NUX_TRACKER_LOCATION);
     content_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-    social_content_layout_->AddView(content_.GetPointer(), 1);
+    social_content_layout_->AddView(content_.get(), 1);
   }
   else
   {
     image_ = new CoverArt();
-    AddChild(image_.GetPointer());
-    UpdateCoverArtImage(image_.GetPointer());
-    social_content_layout_->AddView(image_.GetPointer(), 1);
+    AddChild(image_.get());
+    UpdateCoverArtImage(image_.get());
+    social_content_layout_->AddView(image_.get(), 1);
   }
 
   /////////////////////
@@ -165,10 +165,10 @@ void SocialPreview::SetupViews()
         icon_layout_ = new nux::VLayout();
         icon_layout_->SetSpaceBetweenChildren(ICON_CHILDREN_SPACE.CP(scale));
         avatar_ = new IconTexture(social_preview_model->avatar() ? g_icon_to_string(social_preview_model->avatar()) : "", MIN(style.GetAvatarAreaWidth().CP(scale), style.GetAvatarAreaHeight().CP(scale)));
-        AddChild(avatar_.GetPointer());
+        AddChild(avatar_.get());
         avatar_->SetMinMaxSize(style.GetAvatarAreaWidth().CP(scale), style.GetAvatarAreaHeight().CP(scale));
         avatar_->mouse_click.connect(on_mouse_down);
-        icon_layout_->AddView(avatar_.GetPointer(), 0);
+        icon_layout_->AddView(avatar_.get(), 0);
 
         /////////////////////
 
@@ -178,21 +178,21 @@ void SocialPreview::SetupViews()
         social_data_layout_->SetSpaceBetweenChildren(style.GetSpaceBetweenTitleAndSubtitle().CP(scale));
 
         title_ = new StaticCairoText(preview_model_->title, true, NUX_TRACKER_LOCATION);
-        AddChild(title_.GetPointer());
+        AddChild(title_.get());
         title_->SetLines(-1);
         title_->SetScale(scale);
         title_->SetFont(style.title_font().c_str());
         title_->mouse_click.connect(on_mouse_down);
 
         subtitle_ = new StaticCairoText(preview_model_->subtitle, true, NUX_TRACKER_LOCATION);
-        AddChild(subtitle_.GetPointer());
+        AddChild(subtitle_.get());
         subtitle_->SetFont(style.content_font().c_str());
         subtitle_->SetLines(-1);
         subtitle_->SetScale(scale);
         subtitle_->mouse_click.connect(on_mouse_down);
 
-        social_data_layout_->AddView(title_.GetPointer(), 0);
-        social_data_layout_->AddView(subtitle_.GetPointer(), 0);
+        social_data_layout_->AddView(title_.get(), 0);
+        social_data_layout_->AddView(subtitle_.get(), 0);
         social_data_layout_->AddSpace(0, 1);
 
         // buffer space
@@ -217,9 +217,9 @@ void SocialPreview::SetupViews()
       if (!preview_model_->GetInfoHints().empty())
       {
         preview_info_hints_ = new PreviewInfoHintWidget(preview_model_, style.GetAvatarAreaWidth());
-        AddChild(preview_info_hints_.GetPointer());
+        AddChild(preview_info_hints_.get());
         preview_info_hints_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-        social_info_layout_->AddView(preview_info_hints_.GetPointer(), 0);
+        social_info_layout_->AddView(preview_info_hints_.get(), 0);
       }
       /////////////////////
       // Comments/Replies
@@ -231,18 +231,18 @@ void SocialPreview::SetupViews()
         tmp_comments_hint += ":";
 
         comments_hint_ = new StaticCairoText(tmp_comments_hint, true, NUX_TRACKER_LOCATION);
-        AddChild(comments_hint_.GetPointer());
+        AddChild(comments_hint_.get());
         comments_hint_->SetLines(-1);
         comments_hint_->SetScale(scale);
         comments_hint_->SetFont(style.info_hint_bold_font().c_str());
         comments_hint_->SetTextAlignment(StaticCairoText::NUX_ALIGN_RIGHT);
         comments_hint_->mouse_click.connect(on_mouse_down);
-        comments_layout_->AddView(comments_hint_.GetPointer(), 0, nux::MINOR_POSITION_START);
+        comments_layout_->AddView(comments_hint_.get(), 0, nux::MINOR_POSITION_START);
 
         comments_ = new SocialPreviewComments(preview_model_, NUX_TRACKER_LOCATION);
-        AddChild(comments_.GetPointer());
+        AddChild(comments_.get());
         comments_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-        comments_layout_->AddView(comments_.GetPointer());
+        comments_layout_->AddView(comments_.get());
         social_info_layout_->AddView(comments_layout_, 0);
       }
 
@@ -255,7 +255,7 @@ void SocialPreview::SetupViews()
 
     full_data_layout_->AddLayout(main_social_info_, 0, nux::MINOR_POSITION_START);
     full_data_layout_->AddView(social_info, 1, nux::MINOR_POSITION_START);
-    //full_data_layout_->AddView(comments_.GetPointer(), 1, nux::MINOR_POSITION_START);
+    //full_data_layout_->AddView(comments_.get(), 1, nux::MINOR_POSITION_START);
 
     full_data_layout_->AddLayout(actions_layout_, 0);
     /////////////////////

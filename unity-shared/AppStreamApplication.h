@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2016 Canonical Ltd
  *
@@ -29,30 +29,30 @@ namespace appstream
 
 class Application : public desktop::Application
 {
-public:
-  Application(std::string const& appstream_id);
+    public:
+    Application(std::string const &appstream_id);
 
-  AppType type() const override;
-  std::string repr() const override;
+    AppType type() const override;
+    std::string repr() const override;
 
-  WindowList const& GetWindows() const override;
-  bool OwnsWindow(Window window_id) const override;
+    WindowList const &GetWindows() const override;
+    bool OwnsWindow(unsigned long window_id) const override;
 
-  std::vector<std::string> GetSupportedMimeTypes() const override;
+    std::vector<std::string> GetSupportedMimeTypes() const override;
 
-  ApplicationWindowPtr GetFocusableWindow() const override;
-  void Focus(bool show_on_visible, int monitor) const override;
-  void Quit() const override;
+    ApplicationWindowPtr GetFocusableWindow() const override;
+    void Focus(bool show_on_visible, int monitor) const override;
+    void Quit() const override;
 
-  bool CreateLocalDesktopFile() const override;
+    bool CreateLocalDesktopFile() const override;
 
-  std::string desktop_id() const override;
+    std::string desktop_id() const override;
 
-private:
-  std::string appstream_id_;
-  std::string title_;
-  glib::Object<_GdkPixbuf> icon_pixbuf_;
-  WindowList window_list_;
+    private:
+    std::string appstream_id_;
+    std::string title_;
+    glib::Object<_GdkPixbuf> icon_pixbuf_;
+    WindowList window_list_;
 };
 
 }

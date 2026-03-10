@@ -22,7 +22,7 @@
 #ifndef UNITYSHELL_FILTERFACTORY_H
 #define UNITYSHELL_FILTERFACTORY_H
 
-#include <Nux/View.h>
+#include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
 namespace unity

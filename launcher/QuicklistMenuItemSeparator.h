@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -41,8 +41,8 @@ protected:
   virtual void UpdateTexture(nux::CairoGraphics&, double width, double height);
 
 private:
-  nux::Color _color;
-  nux::Color _premultiplied_color;
+  nux::RGBA _color;
+  nux::RGBA _premultiplied_color;
 };
 
 }

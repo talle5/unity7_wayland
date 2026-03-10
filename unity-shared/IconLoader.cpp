@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2010, 2011 Canonical Ltd
 *
@@ -27,9 +27,9 @@
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
-#include <NuxGraphics/CairoGraphics.h>
+
+#include "../NuxCore/Logger.h"
+#include "../NuxGraphics/CairoGraphics.h"
 #include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/GLibWrapper.h>

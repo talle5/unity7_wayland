@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -20,26 +20,26 @@
 #ifndef EXPANDERVIEW_H
 #define EXPANDERVIEW_H
 
-#include <Nux/Nux.h>
-
 namespace unity
 {
 
 class ExpanderView : public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(ExpanderView, nux::View);
-public:
-  ExpanderView(NUX_FILE_LINE_PROTO);
 
-  nux::Property<bool> expanded;
-  nux::Property<std::string> label;
-protected:
-  void Draw(nux::GraphicsEngine& graphics_engine, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw);
+    public:
+    ExpanderView(NUX_FILE_LINE_PROTO);
 
-  bool AcceptKeyNavFocus();
+    nux::Property<bool> expanded;
+    nux::Property<std::string> label;
 
-  nux::Area* FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type);
+    protected:
+    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw);
+
+    bool AcceptKeyNavFocus();
+
+    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                  nux::NuxEventType event_type);
 };
 
 }

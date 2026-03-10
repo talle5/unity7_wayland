@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -27,17 +27,17 @@ namespace unity
 
 class XWindowManager : public WindowManager
 {
-public:
-  XWindowManager();
+    public:
+    XWindowManager();
 
-  void StartMove(Window window_id, int x, int y);
-  void UnGrabMousePointer(Time, int button, int x, int y);
+    void StartMove(unsigned long window_id, int x, int y);
+    void UnGrabMousePointer(unsigned long, int button, int x, int y);
 
-  std::string GetWindowName(Window window_id) const;
-  bool IsOnscreenKeyboard(Window window_id) const;
-  std::string GetStringProperty(Window window_id, Atom atom) const;
-  void SetCardinalProperty(Window, Atom, std::vector<long> const&);
-  std::vector<long> GetCardinalProperty(Window, Atom) const;
+    std::string GetWindowName(unsigned long window_id) const;
+    bool IsOnscreenKeyboard(unsigned long window_id) const;
+    std::string GetStringProperty(unsigned long window_id, unsigned long atom) const;
+    void SetCardinalProperty(unsigned long, unsigned long, std::vector<long> const &);
+    std::vector<long> GetCardinalProperty(unsigned long, unsigned long) const;
 };
 
 }

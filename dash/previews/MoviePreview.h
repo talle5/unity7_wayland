@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -37,8 +37,8 @@ class PreviewRatingsWidget;
 class MoviePreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<MoviePreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(MoviePreview, Preview);
+  typedef std::shared_ptr<MoviePreview> Ptr;
+  
 
   MoviePreview(dash::Preview::Ptr preview_model);
   ~MoviePreview();
@@ -59,7 +59,7 @@ protected:
   virtual void UpdateScale(double scale);
 
 protected:
-  nux::ObjectPtr<PreviewRatingsWidget> rating_;
+  std::shared_ptr<PreviewRatingsWidget> rating_;
 
   nux::HLayout* image_data_layout_;
   nux::VLayout* preview_info_layout_;

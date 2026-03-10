@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -31,7 +31,7 @@
 #include "unity-shared/TextureCache.h"
 #include "unity-shared/RawPixel.h"
 #include "unity-shared/UnitySettings.h"
-#include <NuxGraphics/GdkGraphics.h>
+#include "../NuxGraphics/GdkGraphics.h"
 
 
 namespace unity
@@ -52,9 +52,9 @@ void RenderTexture(nux::GraphicsEngine& GfxContext,
                    int y,
                    int width,
                    int height,
-                   nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture,
+                   std::shared_ptr<nux::IOpenGLBaseTexture> const& texture,
                    nux::TexCoordXForm &texxform,
-                   const nux::Color &color,
+                   const nux::RGBA &color,
                    float saturate
 )
 {
@@ -85,7 +85,7 @@ void RenderTexture(nux::GraphicsEngine& GfxContext,
 
 namespace dash
 {
-NUX_IMPLEMENT_OBJECT_TYPE(ResultRendererHorizontalTile);
+
 
 ResultRendererHorizontalTile::ResultRendererHorizontalTile(NUX_FILE_LINE_DECL)
   : ResultRendererTile(NUX_FILE_LINE_PARAM)
@@ -119,7 +119,7 @@ void ResultRendererHorizontalTile::Render(nux::GraphicsEngine& GfxContext,
                                           ResultRendererState state,
                                           nux::Geometry const& geometry,
                                           int x_offset, int y_offset,
-                                          nux::Color const& color,
+                                          nux::RGBA const& color,
                                           float saturate)
 {
   TextureContainer* container = row.renderer<TextureContainer*>();
@@ -226,7 +226,7 @@ void ResultRendererHorizontalTile::Render(nux::GraphicsEngine& GfxContext,
   }
 }
 
-nux::BaseTexture* ResultRendererHorizontalTile::DrawHighlight(std::string const& texid,
+nux::IOpenGLBaseTexture* ResultRendererHorizontalTile::DrawHighlight(std::string const& texid,
                                                               int width, int height)
 {
   nux::CairoGraphics cairo_graphics(CAIRO_FORMAT_ARGB32, width, height);
@@ -255,7 +255,7 @@ nux::BaseTexture* ResultRendererHorizontalTile::DrawHighlight(std::string const&
   return texture_from_cairo_graphics(cairo_graphics);
 }
 
-nux::BaseTexture* ResultRendererHorizontalTile::DrawNormal(std::string const& texid,
+nux::IOpenGLBaseTexture* ResultRendererHorizontalTile::DrawNormal(std::string const& texid,
                                                               int width, int height)
 {
   nux::CairoGraphics cairo_graphics(CAIRO_FORMAT_ARGB32, width, height);

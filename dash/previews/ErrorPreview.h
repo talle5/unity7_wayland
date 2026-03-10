@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012-2013 Canonical Ltd.
  *
@@ -34,8 +34,8 @@
 // ations ids
 #define OPEN_U1_LINK_ACTION "open_u1_link"
 
-#include <Nux/Nux.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/AbstractButton.h"
 #include "ActionButton.h"
 #include "ActionLink.h"
 #include "PaymentPreview.h"
@@ -61,8 +61,8 @@ class PreviewInfoHintWidget;
 class ErrorPreview : public PaymentPreview
 {
 public:
-  typedef nux::ObjectPtr<ErrorPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(ErrorPreview, Preview)
+  typedef std::shared_ptr<ErrorPreview> Ptr;
+  
 
   ErrorPreview(dash::Preview::Ptr preview_model);
   ~ErrorPreview();
@@ -97,23 +97,23 @@ protected:
   virtual void UpdateScale(double scale);
 
   // content elements
-  nux::ObjectPtr<CoverArt> image_;
-  nux::ObjectPtr<StaticCairoText> intro_;
-  nux::ObjectPtr<StaticCairoText> title_;
-  nux::ObjectPtr<StaticCairoText> subtitle_;
-  nux::ObjectPtr<StaticCairoText> purchase_hint_;
-  nux::ObjectPtr<StaticCairoText> purchase_prize_;
-  nux::ObjectPtr<StaticCairoText> purchase_type_;
+  std::shared_ptr<CoverArt> image_;
+  std::shared_ptr<StaticCairoText> intro_;
+  std::shared_ptr<StaticCairoText> title_;
+  std::shared_ptr<StaticCairoText> subtitle_;
+  std::shared_ptr<StaticCairoText> purchase_hint_;
+  std::shared_ptr<StaticCairoText> purchase_prize_;
+  std::shared_ptr<StaticCairoText> purchase_type_;
 
   dash::PaymentPreview* error_preview_model_;
   // do we want to type?
   bool entry_selected_;
 
   // actions
-  std::map<std::string, nux::ObjectPtr<nux::AbstractButton>> buttons_map_;
+  std::map<std::string, std::shared_ptr<nux::AbstractButton>> buttons_map_;
 
   // warning texture
-  nux::ObjectPtr<IconTexture> warning_texture_;
+  std::shared_ptr<IconTexture> warning_texture_;
 
   typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
   LayerPtr details_bg_layer_;

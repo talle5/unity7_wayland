@@ -68,7 +68,7 @@ private:
     auto key_grabber = std::make_shared<MockKeyGrabber>();
     indicators_ = std::make_shared<menu::Manager>(dbus_indicators, key_grabber);
 
-    PanelView* panel = new StandalonePanelView(panel_window.GetPointer(), indicators_);
+    PanelView* panel = new StandalonePanelView(panel_window.get(), indicators_);
 
     nux::HLayout* layout = new nux::HLayout(NUX_TRACKER_LOCATION);
     layout->AddView(panel, 1);
@@ -96,7 +96,7 @@ private:
   std::shared_ptr<nux::WindowThread> wt;
   nux::NuxTimerTickSource tick_source;
   nux::animation::AnimationController animation_controller;
-  nux::ObjectPtr<MockableBaseWindow> panel_window;
+  std::shared_ptr<MockableBaseWindow> panel_window;
   menu::Manager::Ptr indicators_;
 };
 

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *
@@ -20,7 +20,6 @@
 #ifndef __UNITY_INPUT_MONITOR__
 #define __UNITY_INPUT_MONITOR__
 
-#include <X11/Xlib.h>
 #include <sigc++/slot.h>
 #include <memory>
 

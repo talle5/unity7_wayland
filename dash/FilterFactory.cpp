@@ -19,8 +19,8 @@
  *
  */
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
+
+#include "../NuxCore/Logger.h"
 
 #include "FilterBasicButton.h"
 #include "FilterFactory.h"

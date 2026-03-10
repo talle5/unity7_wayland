@@ -19,15 +19,15 @@
 #include "config.h"
 #include <math.h>
 
-#include <Nux/Nux.h>
-#include <Nux/WindowCompositor.h>
-#include <NuxGraphics/NuxGraphics.h>
-#include <NuxGraphics/GpuDevice.h>
-#include <NuxGraphics/GLTextureResourceManager.h>
+
+#include "../Nux/WindowCompositor.h"
+#include "../NuxGraphics/NuxGraphics.h"
+#include "../NuxGraphics/GpuDevice.h"
+#include "../NuxGraphics/GLTextureResourceManager.h"
 
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/ConnectionManager.h>
-#include <NuxGraphics/CairoGraphics.h>
+#include "../NuxGraphics/CairoGraphics.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/TextureCache.h"
@@ -49,13 +49,8 @@ namespace ui
 namespace
 {
 
-#ifdef USE_GLES
-  #define VertexShaderHeader   "#version 100\n"
-  #define FragmentShaderHeader "#version 100\n precision mediump float;\n"
-#else
   #define VertexShaderHeader   "#version 120\n"
   #define FragmentShaderHeader "#version 110\n"
-#endif
 
 /*
   Use this shader to pass vertices in screen coordinates in the C++ code and compute use
@@ -214,11 +209,9 @@ struct IconRenderer::TexturesPool
     return instance;
   }
 
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> offscreen_progress_texture;
-  nux::ObjectPtr<nux::IOpenGLShaderProgram> shader_program_uv_persp_correction;
-#ifndef USE_GLES
-  nux::ObjectPtr<nux::IOpenGLAsmShaderProgram> asm_shader;
-#endif
+  std::shared_ptr<nux::IOpenGLBaseTexture> offscreen_progress_texture;
+  std::shared_ptr<nux::IOpenGLShaderProgram> shader_program_uv_persp_correction;
+  std::shared_ptr<nux::IOpenGLAsmShaderProgram> asm_shader;
 
   int VertexLocation;
   int VPMatrixLocation;
@@ -300,9 +293,9 @@ struct IconRenderer::LocalTextures
     textures_loaded_ = true;
   }
 
-  nux::BaseTexture* RenderLabelTexture(char label, int icon_size, nux::Color const&);
+  nux::IOpenGLBaseTexture* RenderLabelTexture(char label, int icon_size, nux::RGBA const&);
 
-  BaseTexturePtr const& GetLabelTexture(char label, int icon_size, nux::Color const& color)
+  BaseTexturePtr const& GetLabelTexture(char label, int icon_size, nux::RGBA const& color)
   {
     labels_.push_back(TextureCache::GetDefault().FindTexture(std::string(1, label), icon_size, icon_size, [this, &color] (std::string const& label, int size, int) {
       return RenderLabelTexture(label[0], size, color);
@@ -460,9 +453,9 @@ void IconRenderer::PreprocessIcons(std::list<RenderArg>& args, nux::Geometry con
     UpdateIconTransform(launcher_icon, ViewProjectionMatrix, geo, x, y, w, h, z, ui::IconTextureSource::TRANSFORM_HIT_AREA);
 
     float emb_w, emb_h;
-    nux::BaseTexture* emblem = launcher_icon->Emblem();
+    nux::IOpenGLBaseTexture* emblem = launcher_icon->Emblem();
 
-    if (nux::BaseTexture* count_texture = launcher_icon->CountTexture(local::count_scaling(icon_size, pip_style != OUTSIDE_TILE)))
+    if (nux::IOpenGLBaseTexture* count_texture = launcher_icon->CountTexture(local::count_scaling(icon_size, pip_style != OUTSIDE_TILE)))
     {
       emblem = count_texture;
       emb_w = emblem->GetWidth();
@@ -506,10 +499,10 @@ void IconRenderer::UpdateIconTransform(ui::IconTextureSource* icon, nux::Matrix4
 void IconRenderer::UpdateIconSectionTransform(ui::IconTextureSource* icon, nux::Matrix4 const& ViewProjectionMatrix, nux::Geometry const& geo,
                                               float x, float y, float w, float h, float z, float xx, float yy, float ww, float hh, ui::IconTextureSource::TransformIndex index)
 {
-  nux::Vector4 v0(x,     y,     z, 1.0f);
-  nux::Vector4 v1(x,     y + h, z, 1.0f);
-  nux::Vector4 v2(x + w, y + h, z, 1.0f);
-  nux::Vector4 v3(x + w, y,     z, 1.0f);
+  nux::Vec4 v0(x,     y,     z, 1.0f);
+  nux::Vec4 v1(x,     y + h, z, 1.0f);
+  nux::Vec4 v2(x + w, y + h, z, 1.0f);
+  nux::Vec4 v3(x + w, y,     z, 1.0f);
 
   v0 = ViewProjectionMatrix * v0;
   v1 = ViewProjectionMatrix * v1;
@@ -531,7 +524,7 @@ void IconRenderer::UpdateIconSectionTransform(ui::IconTextureSource* icon, nux::
   v3.x =  geo.width  * (v3.x + 1.0f) / 2.0f - geo.width  / 2.0f + xx + ww / 2.0f;
   v3.y = -geo.height * (v3.y - 1.0f) / 2.0f - geo.height / 2.0f + yy + hh / 2.0f;
 
-  std::vector<nux::Vector4>& vectors = icon->GetTransform(index, monitor);
+  std::vector<nux::Vec4>& vectors = icon->GetTransform(index, monitor);
   vectors[0] = v0;
   vectors[1] = v1;
   vectors[2] = v2;
@@ -553,12 +546,12 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
   GfxContext.GetRenderStates().SetPremultipliedBlend(nux::SRC_OVER);
   GfxContext.GetRenderStates().SetColorMask(true, true, true, true);
 
-  nux::Color background_tile_color = arg.icon->BackgroundColor();
-  nux::Color glow_color = arg.icon->GlowColor();
-  nux::Color edge_color = nux::color::White;
-  nux::Color colorify = arg.colorify;
-  nux::Color background_tile_colorify = arg.colorify;
-  nux::Color edge_tile_colorify = nux::color::White;
+  nux::RGBA background_tile_color = arg.icon->BackgroundColor();
+  nux::RGBA glow_color = arg.icon->GlowColor();
+  nux::RGBA edge_color = nux::color::White;
+  nux::RGBA colorify = arg.colorify;
+  nux::RGBA background_tile_colorify = arg.colorify;
+  nux::RGBA edge_tile_colorify = nux::color::White;
   bool colorify_background = arg.colorify_background;
   float backlight_intensity = arg.backlight_intensity;
   float glow_intensity = arg.glow_intensity * glow_multiplier;
@@ -570,7 +563,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
   BaseTexturePtr const& shine = local_textures_->icon_shine;
   BaseTexturePtr const& shadow = local_textures_->icon_shadow;
 
-  nux::Color shortcut_color = arg.colorify;
+  nux::RGBA shortcut_color = arg.colorify;
 
   bool force_filter = icon_size != background->GetWidth();
 
@@ -636,7 +629,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
   // draw shadow
   if (shadow_intensity > 0)
   {
-    nux::Color shadow_color = background_tile_colorify * 0.3f;
+    nux::RGBA shadow_color = background_tile_colorify * 0.3f;
 
     RenderElement(GfxContext,
                   arg,
@@ -764,7 +757,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
                   tile_transform);
   }
 
-  if (nux::BaseTexture* count_texture = arg.icon->CountTexture(local::count_scaling(icon_size, pip_style != OUTSIDE_TILE)))
+  if (nux::IOpenGLBaseTexture* count_texture = arg.icon->CountTexture(local::count_scaling(icon_size, pip_style != OUTSIDE_TILE)))
   {
     RenderElement(GfxContext,
                   arg,
@@ -804,7 +797,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
     RenderElement(GfxContext,
                   arg,
                   label->GetDeviceTexture(),
-                  nux::Color(0xFFFFFFFF),
+                  nux::RGBA(0xFFFFFFFF),
                   nux::color::White,
                   arg.alpha,
                   false,
@@ -812,7 +805,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& 
   }
 }
 
-nux::BaseTexture* IconRenderer::LocalTextures::RenderLabelTexture(char label, int icon_size, nux::Color const& bg_color)
+nux::IOpenGLBaseTexture* IconRenderer::LocalTextures::RenderLabelTexture(char label, int icon_size, nux::RGBA const& bg_color)
 {
   nux::CairoGraphics cg(CAIRO_FORMAT_ARGB32, icon_size, icon_size);
   cairo_t* cr = cg.GetInternalContext();
@@ -861,14 +854,14 @@ nux::BaseTexture* IconRenderer::LocalTextures::RenderLabelTexture(char label, in
 
 void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
                                  RenderArg const& arg,
-                                 nux::ObjectPtr<nux::IOpenGLBaseTexture> const& icon,
-                                 nux::Color const& bkg_color,
-                                 nux::Color const& colorify,
+                                 std::shared_ptr<nux::IOpenGLBaseTexture> const& icon,
+                                 nux::RGBA const& bkg_color,
+                                 nux::RGBA const& colorify,
                                  float alpha,
                                  bool force_filter,
-                                 std::vector<nux::Vector4> const& xform_coords)
+                                 std::vector<nux::Vec4> const& xform_coords)
 {
-  if (icon.IsNull())
+  if (!icon)
     return;
 
   if (std::abs(arg.rotation.x) < 0.01f &&
@@ -883,10 +876,10 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     icon->SetFiltering(GL_LINEAR, GL_LINEAR);
   }
 
-  nux::Vector4 const& v0 = xform_coords[0];
-  nux::Vector4 const& v1 = xform_coords[1];
-  nux::Vector4 const& v2 = xform_coords[2];
-  nux::Vector4 const& v3 = xform_coords[3];
+  nux::Vec4 const& v0 = xform_coords[0];
+  nux::Vec4 const& v1 = xform_coords[1];
+  nux::Vec4 const& v2 = xform_coords[2];
+  nux::Vec4 const& v3 = xform_coords[3];
 
   float s0, t0, s1, t1, s2, t2, s3, t3;
 
@@ -918,13 +911,8 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     // Perspective correct
     v0.x, v0.y, 0.0f, 1.0f,     s0 / v0.w, t0 / v0.w, 0.0f, 1.0f / v0.w,
     v1.x, v1.y, 0.0f, 1.0f,     s1 / v1.w, t1 / v1.w, 0.0f, 1.0f / v1.w,
-#ifdef USE_GLES
-    v3.x, v3.y, 0.0f, 1.0f,     s3 / v3.w, t3 / v3.w, 0.0f, 1.0f / v3.w,
-    v2.x, v2.y, 0.0f, 1.0f,     s2 / v2.w, t2 / v2.w, 0.0f, 1.0f / v2.w,
-#else
     v2.x, v2.y, 0.0f, 1.0f,     s2 / v2.w, t2 / v2.w, 0.0f, 1.0f / v2.w,
     v3.x, v3.y, 0.0f, 1.0f,     s3 / v3.w, t3 / v3.w, 0.0f, 1.0f / v3.w,
-#endif
   };
 
   CHECKGL(glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0));
@@ -951,7 +939,6 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
       textures_->shader_program_uv_persp_correction->SetUniformLocMatrix4fv((GLint)textures_->VPMatrixLocation, 1, false, (GLfloat*) & (stored_projection_matrix_.m));
     }
   }
-#ifndef USE_GLES
   else
   {
     textures_->asm_shader->Begin();
@@ -969,7 +956,6 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     CHECKGL(glMatrixMode(GL_PROJECTION));
     CHECKGL(glLoadMatrixf((float*) GfxContext.GetOpenGLProjectionMatrix().m));
   }
-#endif
 
   CHECKGL(glEnableVertexAttribArrayARB(VertexLocation));
   CHECKGL(glVertexAttribPointerARB((GLuint)VertexLocation, 4, GL_FLOAT, GL_FALSE, 32, VtxBuffer));
@@ -980,7 +966,7 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     CHECKGL(glVertexAttribPointerARB((GLuint)TextureCoord0Location, 4, GL_FLOAT, GL_FALSE, 32, VtxBuffer + 4));
   }
 
-  nux::Color bg_color = bkg_color * alpha;
+  nux::RGBA bg_color = bkg_color * alpha;
 
   if (nux::GetWindowThread()->GetGraphicsEngine().UsingGLSLCodePath())
   {
@@ -989,13 +975,8 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     CHECKGL(glUniform4fARB(DesatFactor, arg.saturation, arg.saturation, arg.saturation, arg.saturation));
 
     nux::GetWindowThread()->GetGraphicsEngine().SetTexture(GL_TEXTURE0, icon);
-#ifdef USE_GLES
-    CHECKGL(glDrawArrays(GL_TRIANGLE_STRIP, 0, 4));
-#else
     CHECKGL(glDrawArrays(GL_QUADS, 0, 4));
-#endif
   }
-#ifndef USE_GLES
   else
   {
     CHECKGL(glProgramLocalParameter4fARB(GL_FRAGMENT_PROGRAM_ARB, 0, bg_color.red, bg_color.green, bg_color.blue, bg_color.alpha));
@@ -1005,7 +986,6 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
     nux::GetWindowThread()->GetGraphicsEngine().SetTexture(GL_TEXTURE0, icon);
     CHECKGL(glDrawArrays(GL_QUADS, 0, 4));
   }
-#endif
 
   if (VertexLocation != -1)
     CHECKGL(glDisableVertexAttribArrayARB(VertexLocation));
@@ -1020,9 +1000,7 @@ void IconRenderer::RenderElement(nux::GraphicsEngine& GfxContext,
   }
   else
   {
-#ifndef USE_GLES
     textures_->asm_shader->End();
-#endif
   }
 }
 
@@ -1066,7 +1044,7 @@ void IconRenderer::RenderIndicators(nux::GraphicsEngine& GfxContext,
       }
     }
     nux::TexCoordXForm texxform;
-    nux::Color color = nux::color::LightGrey;
+    nux::RGBA color = nux::color::LightGrey;
 
     if (arg.keyboard_nav_hl && pip_style == OVER_TILE)
       color = nux::color::Gray;
@@ -1177,7 +1155,7 @@ void IconRenderer::RenderIndicators(nux::GraphicsEngine& GfxContext,
   {
     nux::TexCoordXForm texxform;
 
-    nux::Color color = nux::color::LightGrey * alpha;
+    nux::RGBA color = nux::color::LightGrey * alpha;
     if (left_markers)
     {
       auto const& arrow_rtl = local_textures_->arrow_rtl;
@@ -1204,7 +1182,7 @@ void IconRenderer::RenderIndicators(nux::GraphicsEngine& GfxContext,
 }
 
 void IconRenderer::RenderProgressToTexture(nux::GraphicsEngine& GfxContext,
-                                           nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture,
+                                           std::shared_ptr<nux::IOpenGLBaseTexture> const& texture,
                                            float progress_fill,
                                            float bias)
 {
@@ -1400,7 +1378,6 @@ void IconRenderer::TexturesPool::SetupShaders()
   }
   else
   {
-#ifndef USE_GLES
     asm_shader = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateAsmShaderProgram();
     asm_shader->LoadVertexShader(TCHAR_TO_ANSI(PerspectiveCorrectVtx.c_str()));
 
@@ -1417,7 +1394,6 @@ void IconRenderer::TexturesPool::SetupShaders()
     }
 
     asm_shader->Link();
-#endif
   }
 }
 

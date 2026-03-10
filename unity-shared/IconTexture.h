@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -20,13 +20,13 @@
 #ifndef ICON_TEXTURE_H
 #define ICON_TEXTURE_H
 
-#include <Nux/Nux.h>
+
 // FIXME: Nux/View.h needs Nux.h included first.
-#include <Nux/View.h>
+#include "../Nux/View.h"
 // FIXME: Nux/TextureArea.h needs View included first.
-#include <Nux/TextureArea.h>
-#include <NuxGraphics/CairoGraphics.h>
-#include <NuxGraphics/GraphicsEngine.h>
+#include "../Nux/TextureArea.h"
+#include "../NuxGraphics/CairoGraphics.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include <UnityCore/GLibWrapper.h>
 
 #include "unity-shared/Introspectable.h"
@@ -37,13 +37,13 @@ namespace unity
 class IconTexture : public nux::TextureArea, public unity::debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
   IconTexture(BaseTexturePtr const& texture);
-  IconTexture(nux::BaseTexture* texture);
+  IconTexture(nux::IOpenGLBaseTexture* texture);
 
   IconTexture(BaseTexturePtr const& texture, unsigned width, unsigned height);
-  IconTexture(nux::BaseTexture* texture, unsigned width, unsigned height);
+  IconTexture(nux::IOpenGLBaseTexture* texture, unsigned width, unsigned height);
 
   IconTexture(std::string const& icon_name, unsigned int size, bool defer_icon_loading = false);
   virtual ~IconTexture();
@@ -60,7 +60,7 @@ public:
   void SetOpacity(float opacity);
 
   void SetTexture(BaseTexturePtr const& texture);
-  void SetTexture(nux::BaseTexture* texture);
+  void SetTexture(nux::IOpenGLBaseTexture* texture);
 
   void SetAcceptKeyNavFocus(bool accept);
 
@@ -89,7 +89,7 @@ protected:
   void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
 
 private:
-  nux::BaseTexture* CreateTextureCallback(std::string const& texid, int width, int height);
+  nux::IOpenGLBaseTexture* CreateTextureCallback(std::string const& texid, int width, int height);
   void Refresh(glib::Object<GdkPixbuf> const& pixbuf);
   void IconLoaded(std::string const& icon_name, int max_width, int max_height, glib::Object<GdkPixbuf> const& pixbuf);
 

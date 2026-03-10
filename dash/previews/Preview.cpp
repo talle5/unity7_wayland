@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -24,9 +24,9 @@
 #include "TabIterator.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/CoverArt.h"
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 #include <UnityCore/PaymentPreview.h>
 #include "ActionButton.h"
 
@@ -97,7 +97,7 @@ previews::Preview::Ptr Preview::PreviewForModel(dash::Preview::Ptr model)
   return Preview::Ptr(new GenericPreview(model));
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(Preview);
+
 
 Preview::Preview(dash::Preview::Ptr preview_model)
   : View(NUX_TRACKER_LOCATION)

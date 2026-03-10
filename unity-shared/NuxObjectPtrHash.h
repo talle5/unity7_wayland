@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -24,11 +24,11 @@
 namespace std
 {
 // Template specialization, needed for unordered_{map,set}
-template<typename T> struct hash<nux::ObjectPtr<T>>
+template<typename T> struct hash<std::shared_ptr<T>>
 {
-  std::size_t operator()(nux::ObjectPtr<T> const& o) const
+  std::size_t operator()(std::shared_ptr<T> const& o) const
   {
-    return std::hash<T*>()(o.GetPointer());
+    return std::hash<T*>()(o.get());
   }
 };
 }

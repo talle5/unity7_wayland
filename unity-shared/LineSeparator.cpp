@@ -23,7 +23,7 @@ namespace unity
 {
 
 
-HSeparator::HSeparator(nux::Color const& color, float alpha0, float alpha1, int border, NUX_FILE_LINE_DECL)
+HSeparator::HSeparator(nux::RGBA const& color, float alpha0, float alpha1, int border, NUX_FILE_LINE_DECL)
   : nux::View(NUX_FILE_LINE_PARAM)
   , color_(color)
   , alpha0_(alpha0)
@@ -49,22 +49,22 @@ void HSeparator::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
   if (base.GetWidth() - 2 * border_size_ > 0)
   {
-    nux::Color color0 = color_ * alpha0_;
-    nux::Color color1 = color_ * alpha1_;
+    nux::RGBA color0 = color_ * alpha0_;
+    nux::RGBA color1 = color_ * alpha1_;
     nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + border_size_, y0, color0, color1);
     nux::GetPainter().Draw2DLine(GfxContext, base.x + border_size_, y0, base.x + base.GetWidth() - border_size_, y0, color1, color1);
     nux::GetPainter().Draw2DLine(GfxContext, base.x + base.GetWidth() - border_size_, y0, base.x + base.GetWidth(), y0, color1, color0);
   }
   else
   {
-    nux::Color color1 = color_ *  alpha1_;
+    nux::RGBA color1 = color_ *  alpha1_;
     nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + base.GetWidth(), y0, color1, color1);
   }
 
   GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
 }
 
-void HSeparator::SetColor(nux::Color const &color)
+void HSeparator::SetColor(nux::RGBA const &color)
 {
   color_ = color;
 }

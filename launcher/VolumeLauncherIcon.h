@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -35,7 +35,7 @@ namespace launcher
 class VolumeLauncherIcon : public StorageLauncherIcon
 {
 public:
-  typedef nux::ObjectPtr<VolumeLauncherIcon> Ptr;
+  typedef std::shared_ptr<VolumeLauncherIcon> Ptr;
 
   VolumeLauncherIcon(Volume::Ptr const&, DevicesSettings::Ptr const&,
                      DeviceNotificationDisplay::Ptr const&, FileManager::Ptr const&);
@@ -58,7 +58,7 @@ protected:
   void OnAcceptDrop(DndData const&);
   nux::DndAction OnQueryAcceptDrop(DndData const&);
   WindowList GetStorageWindows() const override;
-  void OpenInstanceLauncherIcon(Time timestamp) override;
+  void OpenInstanceLauncherIcon(unsigned long timestamp) override;
 
   // Introspection
   virtual std::string GetName() const;

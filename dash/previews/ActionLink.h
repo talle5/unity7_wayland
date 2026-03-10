@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,9 +23,9 @@
 #ifndef ACTIONLINK_H
 #define ACTIONLINK_H
 
-#include <Nux/Nux.h>
-#include <Nux/CairoWrapper.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/CairoWrapper.h"
+#include "../Nux/AbstractButton.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
 
@@ -58,7 +58,7 @@ public:
   std::string GetExtraText() const;
 
 protected:
-  nux::ObjectPtr<StaticCairoText> static_text_;
+  std::shared_ptr<StaticCairoText> static_text_;
 
   int GetLinkAlpha(nux::ButtonVisualState state, bool keyboardFocus);
 

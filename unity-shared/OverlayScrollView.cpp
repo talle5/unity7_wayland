@@ -1,5 +1,5 @@
 
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *

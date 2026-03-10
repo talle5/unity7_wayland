@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #include "config.h"
 
 #include "PreviewStyle.h"
-#include <NuxCore/Logger.h>
-#include <Nux/PaintLayer.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/PaintLayer.h"
 
 #include "unity-shared/ThemeSettings.h"
 
@@ -42,7 +42,7 @@ Style* style_instance = nullptr;
 const RawPixel preview_width = 770_em;
 const RawPixel preview_height = 380_em;
 
-typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
 template <int default_size = -1>
 class LazyLoadTexture
@@ -52,12 +52,12 @@ public:
     : texture_name_(texture_name)
   {}
 
-  nux::BaseTexture* texture()
+  nux::IOpenGLBaseTexture* texture()
   {
     if (texture_)
-      return texture_.GetPointer();
+      return texture_.get();
 
-    return LoadTexture().GetPointer();
+    return LoadTexture().get();
   }
 
 private:
@@ -138,7 +138,7 @@ nux::AbstractPaintLayer* Style::GetBackgroundLayer() const
   rop.Blend = true;
   rop.SrcBlend = GL_ONE;
   rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-  return new nux::ColorLayer(nux::Color(0.0f, 0.0f, 0.0f, 0.1f), true, rop);
+  return new nux::ColorLayer(nux::RGBA(0.0f, 0.0f, 0.0f, 0.1f), true, rop);
 }
 
 RawPixel Style::GetNavigatorWidth() const
@@ -326,9 +326,9 @@ std::string Style::payment_text_input_font() const
   return "Ubuntu 14";
 }
 
-nux::Color Style::payment_error_color() const
+nux::RGBA Style::payment_error_color() const
 {
-  return nux::Color(255, 0, 0);
+  return nux::RGBA(255, 0, 0);
 }
 
 RawPixel Style::GetPaymentIconAreaWidth() const
@@ -460,32 +460,32 @@ bool Style::GetShadowBackgroundEnabled() const
   return false;
 }
 
-nux::BaseTexture* Style::GetNavLeftIcon()
+nux::IOpenGLBaseTexture* Style::GetNavLeftIcon()
 {
   return pimpl->preview_nav_left_texture_.texture();
 }
 
-nux::BaseTexture* Style::GetNavRightIcon()
+nux::IOpenGLBaseTexture* Style::GetNavRightIcon()
 {
   return pimpl->preview_nav_right_texture_.texture();
 }
 
-nux::BaseTexture* Style::GetPlayIcon()
+nux::IOpenGLBaseTexture* Style::GetPlayIcon()
 {
   return pimpl->preview_play_texture_.texture();
 }
 
-nux::BaseTexture* Style::GetPauseIcon()
+nux::IOpenGLBaseTexture* Style::GetPauseIcon()
 {
   return pimpl->preview_pause_texture_.texture();
 }
 
-nux::BaseTexture* Style::GetLockIcon()
+nux::IOpenGLBaseTexture* Style::GetLockIcon()
 {
   return pimpl->lock_icon_.texture();
 }
 
-nux::BaseTexture* Style::GetWarningIcon()
+nux::IOpenGLBaseTexture* Style::GetWarningIcon()
 {
   return pimpl->warning_icon_texture_.texture();
 }

@@ -19,9 +19,9 @@
  *
  */
 
-#include <Nux/Nux.h>
-#include <Nux/VLayout.h>
-#include <NuxCore/Logger.h>
+
+#include "../Nux/VLayout.h"
+#include "../NuxCore/Logger.h"
 
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
@@ -41,7 +41,7 @@ namespace
 
 DECLARE_LOGGER(logger, "unity.dash.filterbar");
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterBar);
+
 
 FilterBar::FilterBar(NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)

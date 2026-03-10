@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -33,9 +33,9 @@ class Launcher;
 
 class SoftwareCenterLauncherIcon : public ApplicationLauncherIcon
 {
-  NUX_DECLARE_OBJECT_TYPE(SoftwareCenterLauncherIcon, ApplicationLauncherIcon);
+  
 public:
-  typedef nux::ObjectPtr<SoftwareCenterLauncherIcon> Ptr;
+  typedef std::shared_ptr<SoftwareCenterLauncherIcon> Ptr;
 
   SoftwareCenterLauncherIcon(ApplicationPtr const& app,
                              std::string const& aptdaemon_trans_id);

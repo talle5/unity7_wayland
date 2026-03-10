@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -22,64 +22,73 @@
 
 #include <memory>
 #include <sigc++/sigc++.h>
-#include <Nux/Nux.h>
 
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/WindowManager.h"
 
-namespace unity {
-namespace ui {
+namespace unity
+{
+namespace ui
+{
 
 class LayoutWindow : public debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<LayoutWindow> Ptr;
-  typedef std::vector<LayoutWindow::Ptr> Vector;
+    public:
+    typedef std::shared_ptr<LayoutWindow> Ptr;
+    typedef std::vector<LayoutWindow::Ptr> Vector;
 
-  LayoutWindow(Window xid);
+    LayoutWindow(unsigned long xid);
 
-  void ComputeDecorationHeight();
+    void ComputeDecorationHeight();
 
-  Window xid;
+    unsigned long xid;
 
-  nux::Geometry geo;
-  nux::Geometry result;
-  unsigned decoration_height;
+    nux::Geometry geo;
+    nux::Geometry result;
+    unsigned decoration_height;
 
-  bool selected;
-  float aspect_ratio;
-  float scale;
-  float alpha;
+    bool selected;
+    float aspect_ratio;
+    float scale;
+    float alpha;
 
-protected:
-  // Introspectable methods
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    // Introspectable methods
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 };
 
 class LayoutSystem
 {
-public:
-  nux::Property<int> spacing;
-  nux::Property<int> max_row_height;
+    public:
+    nux::Property<int> spacing;
+    nux::Property<int> max_row_height;
 
-  LayoutSystem();
+    LayoutSystem();
 
-  void LayoutWindows(LayoutWindow::Vector const& windows, nux::Geometry const& max_bounds, nux::Geometry& final_bounds);
-  void LayoutWindowsNearest(LayoutWindow::Vector& windows, nux::Geometry const& max_bounds, nux::Geometry& final_bounds);
-  std::vector<int> GetRowSizes(LayoutWindow::Vector const& windows, nux::Geometry const& max_bounds) const;
+    void LayoutWindows(LayoutWindow::Vector const &windows, nux::Geometry const &max_bounds,
+                       nux::Geometry &final_bounds);
+    void LayoutWindowsNearest(LayoutWindow::Vector &windows, nux::Geometry const &max_bounds,
+                              nux::Geometry &final_bounds);
+    std::vector<int> GetRowSizes(LayoutWindow::Vector const &windows,
+                                 nux::Geometry const &max_bounds) const;
 
-protected:
-  void LayoutGridWindows(LayoutWindow::Vector const& windows, std::vector<LayoutWindow::Vector> const& rows, nux::Geometry const& max_bounds, nux::Geometry& final_bounds);
+    protected:
+    void LayoutGridWindows(LayoutWindow::Vector const &windows,
+                           std::vector<LayoutWindow::Vector> const &rows,
+                           nux::Geometry const &max_bounds, nux::Geometry &final_bounds);
 
-  nux::Geometry LayoutRow(LayoutWindow::Vector const& row, nux::Geometry const& row_bounds);
-  nux::Geometry CompressAndPadRow(LayoutWindow::Vector const& windows, nux::Geometry const& max_bounds);
+    nux::Geometry LayoutRow(LayoutWindow::Vector const &row, nux::Geometry const &row_bounds);
+    nux::Geometry CompressAndPadRow(LayoutWindow::Vector const &windows,
+                                    nux::Geometry const &max_bounds);
 
-  nux::Size GridSizeForWindows(LayoutWindow::Vector const& windows, nux::Geometry const& max_bounds) const;
+    nux::Size GridSizeForWindows(LayoutWindow::Vector const &windows,
+                                 nux::Geometry const &max_bounds) const;
 
-  std::vector<LayoutWindow::Vector> GetRows(LayoutWindow::Vector const& windows, nux::Geometry const& max_bounds) const;
+    std::vector<LayoutWindow::Vector> GetRows(LayoutWindow::Vector const &windows,
+                                              nux::Geometry const &max_bounds) const;
 
-  nux::Geometry ScaleBoxIntoBox(nux::Geometry const& bounds, nux::Geometry const& box);
+    nux::Geometry ScaleBoxIntoBox(nux::Geometry const &bounds, nux::Geometry const &box);
 };
 
 }

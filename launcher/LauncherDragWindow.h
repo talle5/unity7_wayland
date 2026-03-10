@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -22,9 +22,9 @@
 
 #include <functional>
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <NuxGraphics/GraphicsEngine.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include <UnityCore/GLibSource.h>
 
 #include "LauncherIcon.h"
@@ -36,10 +36,10 @@ namespace launcher
 
 class LauncherDragWindow : public nux::BaseWindow
 {
-  NUX_DECLARE_OBJECT_TYPE(LauncherDragWindow, nux::BaseWindow);
+  
 public:
-  typedef nux::ObjectPtr<LauncherDragWindow> Ptr;
-  typedef std::function<void(nux::GraphicsEngine&, nux::ObjectPtr<nux::IOpenGLBaseTexture> const&)> DeferredIconRenderer;
+  typedef std::shared_ptr<LauncherDragWindow> Ptr;
+  typedef std::function<void(nux::GraphicsEngine&, std::shared_ptr<nux::IOpenGLBaseTexture> const&)> DeferredIconRenderer;
 
   LauncherDragWindow(unsigned size, DeferredIconRenderer const&);
   virtual ~LauncherDragWindow();
@@ -70,7 +70,7 @@ private:
 
   float animation_speed_;
   bool cancelled_;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture_;
   nux::Point2 animation_target_;
   glib::Source::UniquePtr animation_timer_;
 };

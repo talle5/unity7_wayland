@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -26,7 +26,7 @@
 
 #include <boost/algorithm/string.hpp>
 
-#include <NuxCore/Color.h>
+#include "../NuxCore/Color.h"
 
 #include <json-glib/json-glib.h>
 
@@ -61,11 +61,11 @@ public:
   void ReadColor(std::string const& node_name,
                  std::string const& member_name,
                  std::string const& opacity_name,
-                 nux::Color& color) const;
+                 nux::RGBA& color) const;
   void ReadColors(std::string const& node_name,
                   std::string const& member_name,
                   std::string const& opacity_name,
-                  std::vector<nux::Color>& colors) const;
+                  std::vector<nux::RGBA>& colors) const;
 
   template <typename T>
   void ReadMappedString(std::string const& node_name,

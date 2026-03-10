@@ -19,8 +19,8 @@
 #include <glib/gstdio.h>
 #include "ScopeBar.h"
 #include "config.h"
-#include <Nux/HLayout.h>
-#include <Nux/LayeredLayout.h>
+#include "../Nux/HLayout.h"
+#include "../Nux/LayeredLayout.h"
 
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/StaticCairoText.h"
@@ -41,7 +41,7 @@ RawPixel const TRIANGLE_SIZE   =  5_em;
 
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ScopeBar);
+
 
 ScopeBar::ScopeBar()
   : nux::View(NUX_TRACKER_LOCATION)
@@ -58,7 +58,7 @@ void ScopeBar::SetupBackground()
   rop.Blend = true;
   rop.SrcBlend = GL_ONE;
   rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-  bg_layer_.reset(new nux::ColorLayer(nux::Color(0.0f, 0.0f, 0.0f, 0.2f), true, rop));
+  bg_layer_.reset(new nux::ColorLayer(nux::RGBA(0.0f, 0.0f, 0.0f, 0.2f), true, rop));
 }
 
 void ScopeBar::UpdateScale(double scale)

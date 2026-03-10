@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012-2013 Canonical Ltd
  *
@@ -19,7 +19,7 @@
  *              Brandon Schaefer <brandon.schaefer@canonical.com>
  */
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 #include "UnityWindowStyle.h"
 
@@ -83,7 +83,7 @@ void UnityWindowStyle::LoadAllTextureInScale(double scale)
   window_textures[unsigned(WindowTextureType::CLOSE_ICON_PRESSED)]     = LoadTexture(DIALOG_PRESS, scale);
 }
 
-nux::BaseTexture* UnityWindowStyle::LoadTexture(std::string const& texture_name, double scale) const
+nux::IOpenGLBaseTexture* UnityWindowStyle::LoadTexture(std::string const& texture_name, double scale) const
 {
   auto const& texture_path = theme::Settings::Get()->ThemedFilePath(texture_name, {PKGDATADIR});
   RawPixel max_size = GetDefaultMaxTextureSize(texture_path);

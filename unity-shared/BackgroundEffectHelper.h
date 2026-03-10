@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -22,8 +22,8 @@
 
 #include "config.h"
 
-#include <Nux/Nux.h>
-#include <NuxGraphics/GLThread.h>
+
+#include "../NuxGraphics/GLThread.h"
 #include <UnityCore/ConnectionManager.h>
 
 namespace unity
@@ -46,10 +46,10 @@ public:
   nux::Property<nux::View*> owner;
   nux::Property<bool> enabled;
 
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> GetBlurRegion(bool force_update = false);
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> GetRegion(bool force_update = false);
+  std::shared_ptr<nux::IOpenGLBaseTexture> GetBlurRegion(bool force_update = false);
+  std::shared_ptr<nux::IOpenGLBaseTexture> GetRegion(bool force_update = false);
   // We could add more functions here to get different types of effects based on the background texture
-  // nux::ObjectPtr<nux::IOpenGLBaseTexture> GetPixelatedRegion(nux::Rect rect, int pixel_size, bool update);
+  // std::shared_ptr<nux::IOpenGLBaseTexture> GetPixelatedRegion(nux::Rect rect, int pixel_size, bool update);
 
   typedef std::function<nux::Geometry()> GeometryGetterFunc;
   void SetGeometryGetter(GeometryGetterFunc const&);
@@ -81,10 +81,10 @@ private:
   void SetupOwner(nux::View*);
   bool UpdateOwnerGeometry();
 
-  nux::ObjectPtr<nux::BaseTexture> noise_texture_;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> blur_texture_;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> resize_tmp_;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> noisy_tmp_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> noise_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> blur_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> resize_tmp_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> noisy_tmp_;
   nux::FxStructure blur_fx_struct_;
   nux::FxStructure noise_fx_struct_;
   nux::Geometry blur_geometry_;

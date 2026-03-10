@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef _UNITY_SCROLL_VIEW_H_
 #define _UNITY_SCROLL_VIEW_H_
 
-#include <Nux/Nux.h>
+
 #include "PlacesOverlayVScrollBar.h"
 
 namespace unity

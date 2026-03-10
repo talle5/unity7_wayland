@@ -20,7 +20,7 @@
  */
 
 #include <pthread.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include "UnityCore/GLibSource.h"
 #include "UnityCore/DesktopUtilities.h"
 #include "ThumbnailGenerator.h"

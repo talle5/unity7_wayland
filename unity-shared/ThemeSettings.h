@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2016 Canonical Ltd
  *
@@ -21,7 +21,7 @@
 #define UNITY_THEME_SETTINGS
 
 #include <memory>
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 
 struct _GtkIconTheme;
 

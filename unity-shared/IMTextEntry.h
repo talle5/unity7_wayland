@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2012 Canonical Ltd
  *
@@ -21,15 +21,15 @@
 #ifndef IM_TEXT_ENTRY_H
 #define IM_TEXT_ENTRY_H
 
-#include <Nux/Nux.h>
-#include <Nux/TextEntry.h>
+
+#include "../Nux/TextEntry.h"
 
 namespace unity
 {
 
 class IMTextEntry : public nux::TextEntry
 {
-  NUX_DECLARE_OBJECT_TYPE(IMTextEntry, nux::TextEntry);
+  
 public:
   IMTextEntry();
 

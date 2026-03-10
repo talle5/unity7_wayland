@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef TRACKS_H
 #define TRACKS_H
 
-#include <Nux/Nux.h>
-#include <Nux/ScrollView.h>
+
+#include "../Nux/ScrollView.h"
 #include <UnityCore/Tracks.h>
 #include <UnityCore/ConnectionManager.h>
 #include "unity-shared/OverlayScrollView.h"
@@ -48,8 +48,8 @@ namespace previews
 class Tracks : public debug::Introspectable, public dash::ScrollView
 {
 public:
-  typedef nux::ObjectPtr<Tracks> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(Tracks, nux::View);
+  typedef std::shared_ptr<Tracks> Ptr;
+  
 
   Tracks(dash::Tracks::Ptr tracks, NUX_FILE_LINE_PROTO);
 

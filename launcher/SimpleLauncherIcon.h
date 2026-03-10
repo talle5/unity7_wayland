@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -31,7 +31,7 @@ class Launcher;
 
 class SimpleLauncherIcon : public LauncherIcon
 {
-  NUX_DECLARE_OBJECT_TYPE(SimpleLauncherIcon, LauncherIcon);
+  
 public:
   SimpleLauncherIcon(IconType type);
 
@@ -43,7 +43,7 @@ protected:
   std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
-  nux::BaseTexture* GetTextureForSize(int size) override;
+  nux::IOpenGLBaseTexture* GetTextureForSize(int size) override;
   virtual void ActivateLauncherIcon(ActionArg arg);
 
 private:

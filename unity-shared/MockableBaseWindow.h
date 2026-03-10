@@ -19,8 +19,7 @@
 #ifndef MOCKABLE_BASEWINDOW_H
 #define MOCKABLE_BASEWINDOW_H
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
+#include "../Nux/BaseWindow.h"
 
 namespace unity
 {
@@ -30,38 +29,38 @@ namespace unity
  */
 class MockableBaseWindow : public nux::BaseWindow
 {
-public:
-  typedef nux::ObjectPtr<MockableBaseWindow> Ptr;
+    public:
+    typedef std::shared_ptr<MockableBaseWindow> Ptr;
 
-  MockableBaseWindow(char const* window_name = "", NUX_FILE_LINE_PROTO)
-    : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION)
-    , struts_enabled_(false)
-  {}
+    MockableBaseWindow(char const *window_name = "", NUX_FILE_LINE_PROTO)
+        : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION), struts_enabled_(false)
+    {
+    }
 
-  /**
-   * Sets the window opacity.
-   * @param[in] opacity Window opacity (alpha) value on [0, 1).
-   *
-   * This function override is provided so the window can be mocked during
-   * testing.
-   */
-  virtual void SetOpacity(float opacity) { BaseWindow::SetOpacity(opacity); }
+    /**
+     * Sets the window opacity.
+     * @param[in] opacity unsigned long opacity (alpha) value on [0, 1).
+     *
+     * This function override is provided so the window can be mocked during
+     * testing.
+     */
+    virtual void SetOpacity(float opacity) { BaseWindow::SetOpacity(opacity); }
 
-  virtual void InputWindowEnableStruts(bool enable)
-  {
-    struts_enabled_ = enable;
-    BaseWindow::InputWindowEnableStruts(enable);
-  }
+    virtual void InputWindowEnableStruts(bool enable)
+    {
+        struts_enabled_ = enable;
+        BaseWindow::InputWindowEnableStruts(enable);
+    }
 
-  virtual bool InputWindowStrutsEnabled()
-  {
-    if (!InputWindowEnabled())
-      return struts_enabled_;
+    virtual bool InputWindowStrutsEnabled()
+    {
+        if (!InputWindowEnabled())
+            return struts_enabled_;
 
-    return BaseWindow::InputWindowStrutsEnabled();
-  }
+        return BaseWindow::InputWindowStrutsEnabled();
+    }
 
-  bool struts_enabled_;
+    bool struts_enabled_;
 };
 
 }

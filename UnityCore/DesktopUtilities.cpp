@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2012 Canonical Ltd
 *
@@ -23,7 +23,7 @@
 
 #include <glib.h>
 #include <gio/gdesktopappinfo.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 #include "DesktopUtilities.h"
 #include "GLibWrapper.h"

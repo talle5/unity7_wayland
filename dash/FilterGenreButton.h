@@ -22,8 +22,8 @@
 #ifndef UNITYSHELL_FILTERGENREBUTTON_H
 #define UNITYSHELL_FILTERGENREBUTTON_H
 
-#include <Nux/Nux.h>
-#include <Nux/ToggleButton.h>
+
+#include "../Nux/ToggleButton.h"
 #include <UnityCore/Filter.h>
 
 #include "FilterBasicButton.h"
@@ -35,7 +35,7 @@ namespace dash
 
 class FilterGenreButton : public FilterBasicButton
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterGenreButton, FilterBasicButton);
+  
 public:
   FilterGenreButton(std::string const& label, NUX_FILE_LINE_PROTO);
   FilterGenreButton(NUX_FILE_LINE_PROTO);

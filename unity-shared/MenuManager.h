@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2014 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef __UNITY_INDICATOR_MANAGER__
 #define __UNITY_INDICATOR_MANAGER__
 
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 #include <UnityCore/Indicators.h>
 #include <UnityCore/AppmenuIndicator.h>
 #include "KeyGrabber.h"

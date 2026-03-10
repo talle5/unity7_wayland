@@ -20,58 +20,58 @@
 #ifndef PANEL_TRAY_H
 #define PANEL_TRAY_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <gtkmm-4.0/gtkmm.h>
+#include "../Nux/View.h"
 #include <gdk/gdkx.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/Introspectable.h"
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
+#include <UnityCore/GLibWrapper.h>
 
-#include <unity-misc/na-tray.h>
 #include <unity-misc/na-tray-child.h>
 #include <unity-misc/na-tray-manager.h>
+#include <unity-misc/na-tray.h>
 
 namespace unity
 {
 
 class PanelTray : public nux::View, public unity::debug::Introspectable
 {
-public:
-  PanelTray(int monitor);
-  ~PanelTray();
+    public:
+    PanelTray(int monitor);
+    ~PanelTray();
 
-  void Sync();
-  Window xid();
+    void Sync();
+    unsigned long xid();
 
-  static bool FilterTray(std::string const& title, std::string const& res_name, std::string const& res_class);
+    static bool FilterTray(std::string const &title, std::string const &res_name,
+                           std::string const &res_class);
 
-protected:
-  void Draw(nux::GraphicsEngine& gfx_content, bool force_draw);
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    void Draw(nux::GraphicsEngine &gfx_content, bool force_draw);
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  bool IdleSync();
-  static gboolean FilterTrayCallback(NaTray* tray, NaTrayChild* child, PanelTray* self);
-  void OnTrayIconRemoved(NaTrayManager* manager, NaTrayChild* child);
-  gboolean OnTrayDraw(GtkWidget* widget, cairo_t* cr);
+    private:
+    bool IdleSync();
+    static gboolean FilterTrayCallback(NaTray *tray, NaTrayChild *child, PanelTray *self);
+    void OnTrayIconRemoved(NaTrayManager *manager, NaTrayChild *child);
+    gboolean OnTrayDraw(GtkWidget *widget, cairo_t *cr);
 
-  int WidthOfTray();
+    int WidthOfTray();
 
-  glib::Object<GtkWidget> window_;
-  glib::Object<NaTray> tray_;
+    glib::Object<GtkWidget> window_;
+    glib::Object<NaTray> tray_;
 
-  glib::Signal<void, GSettings*, gchar*> whitelist_changed_;
-  glib::Signal<gboolean, GtkWidget*, cairo_t*> draw_signal_;
-  glib::Signal<void, NaTrayManager*, NaTrayChild*> icon_removed_signal_;
-  glib::Source::UniquePtr sync_idle_;
-  std::list<NaTrayChild*> children_;
-  nux::Geometry last_geo_;
+    glib::Signal<void, GSettings *, gchar *> whitelist_changed_;
+    glib::Signal<gboolean, GtkWidget *, cairo_t *> draw_signal_;
+    glib::Signal<void, NaTrayManager *, NaTrayChild *> icon_removed_signal_;
+    glib::Source::UniquePtr sync_idle_;
+    std::list<NaTrayChild *> children_;
+    nux::Geometry last_geo_;
 
-  int monitor_;
+    int monitor_;
 };
 
 }

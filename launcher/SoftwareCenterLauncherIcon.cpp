@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -23,7 +23,7 @@
 
 #include <functional>
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <glib.h>
 #include <glib/gi18n-lib.h>
 #include "SoftwareCenterLauncherIcon.h"
@@ -42,7 +42,7 @@ namespace
 const int INSTALL_TIP_DURATION = 1500;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(SoftwareCenterLauncherIcon);
+
 SoftwareCenterLauncherIcon::SoftwareCenterLauncherIcon(ApplicationPtr const& app,
                                                        std::string const& aptdaemon_trans_id)
   : WindowedLauncherIcon(IconType::APPLICATION)

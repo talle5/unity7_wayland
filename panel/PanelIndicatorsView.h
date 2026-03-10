@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -21,8 +21,8 @@
 #ifndef PANEL_INDICATORS_VIEW_H
 #define PANEL_INDICATORS_VIEW_H
 
-#include <Nux/View.h>
-#include <Nux/Layout.h>
+#include "../Nux/View.h"
+#include "../Nux/Layout.h"
 
 #include <UnityCore/Indicators.h>
 
@@ -36,7 +36,7 @@ namespace panel
 
 class PanelIndicatorsView : public nux::View, public unity::debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(PanelIndicatorsView, nux::View);
+  
 public:
   PanelIndicatorsView();
 

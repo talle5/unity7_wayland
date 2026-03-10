@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2013-2015 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 
 #include "GnomeKeyGrabberImpl.h"
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 namespace unity
 {

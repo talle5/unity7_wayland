@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -23,9 +23,9 @@
 #include <gtkmm-4.0/gtkmm.h>
 #include <pango/pangocairo.h>
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
-#include <NuxGraphics/GLThread.h>
+
+#include "../NuxCore/Logger.h"
+#include "../NuxGraphics/GLThread.h"
 #include <UnityCore/GLibWrapper.h>
 
 #include "IconLoader.h"
@@ -56,7 +56,7 @@ IconTexture::IconTexture(BaseTexturePtr const& texture, unsigned width, unsigned
   SetMinMaxSize(width, height);
 }
 
-IconTexture::IconTexture(nux::BaseTexture* texture, unsigned width, unsigned height)
+IconTexture::IconTexture(nux::IOpenGLBaseTexture* texture, unsigned width, unsigned height)
   : IconTexture(BaseTexturePtr(texture), width, height)
 {}
 
@@ -64,7 +64,7 @@ IconTexture::IconTexture(BaseTexturePtr const& texture)
   : IconTexture(texture, texture ? texture->GetWidth() : 0, texture ? texture->GetHeight() : 0)
 {}
 
-IconTexture::IconTexture(nux::BaseTexture* texture)
+IconTexture::IconTexture(nux::IOpenGLBaseTexture* texture)
   : IconTexture(BaseTexturePtr(texture))
 {}
 
@@ -156,7 +156,7 @@ void IconTexture::LoadIcon()
   }
 }
 
-nux::BaseTexture* IconTexture::CreateTextureCallback(std::string const& texid, int width, int height)
+nux::IOpenGLBaseTexture* IconTexture::CreateTextureCallback(std::string const& texid, int width, int height)
 {
   return nux::CreateTexture2DFromPixbuf(_pixbuf_cached, true);
 }
@@ -221,7 +221,7 @@ void IconTexture::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
 
   if (_texture_cached)
   {
-    nux::Color col(1.0f * _opacity, 1.0f * _opacity, 1.0f * _opacity, _opacity);
+    nux::RGBA col(1.0f * _opacity, 1.0f * _opacity, 1.0f * _opacity, _opacity);
     nux::TexCoordXForm texxform;
 
     if (_draw_mode == DrawMode::STRETCH_WITH_ASPECT)
@@ -248,7 +248,7 @@ void IconTexture::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                           geo.y + (float(geo.GetHeight() - imageDest.GetHeight()) / 2),
                           imageDest.width,
                           imageDest.height,
-                          _texture_cached.GetPointer()->GetDeviceTexture(),
+                          _texture_cached.get()->GetDeviceTexture(),
                           texxform,
                           col);
     }
@@ -306,7 +306,7 @@ void IconTexture::SetTexture(BaseTexturePtr const& texture)
   texture_updated.emit(_texture_cached);
 }
 
-void IconTexture::SetTexture(nux::BaseTexture* texture)
+void IconTexture::SetTexture(nux::IOpenGLBaseTexture* texture)
 {
   SetTexture(BaseTexturePtr(texture));
 }

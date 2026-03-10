@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2013 Canonical Ltd.
  *
@@ -23,23 +23,23 @@
 #ifndef UNITY_GDK_TEXTURE_H
 #define UNITY_GDK_TEXTURE_H
 
-#include <Nux/Nux.h>
-#include <NuxGraphics/GdkGraphics.h>
-#include <NuxGraphics/NuxGraphics.h>
-#include <NuxGraphics/GLTextureResourceManager.h>
+
+#include "../NuxGraphics/GdkGraphics.h"
+#include "../NuxGraphics/NuxGraphics.h"
+#include "../NuxGraphics/GLTextureResourceManager.h"
 
 namespace unity
 {
 
-typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
 // Create a texture from the GdkGraphics object.
 //
 // Returns a new BaseTexture that has a ref count of 1.
-inline nux::BaseTexture* texture_from_gdk_graphics(nux::GdkGraphics const& cg)
+inline nux::IOpenGLBaseTexture* texture_from_gdk_graphics(nux::GdkGraphics const& cg)
 {
   nux::NBitmapData* bitmap = cg.GetBitmap();
-  nux::BaseTexture* tex = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
+  nux::IOpenGLBaseTexture* tex = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
   tex->Update(bitmap);
   delete bitmap;
   return tex;

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2013 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef UNITY_ANIMATION_UTILS
 #define UNITY_ANIMATION_UTILS
 
-#include <NuxCore/Animation.h>
+#include "../NuxCore/Animation.h"
 
 namespace na = nux::animation;
 
@@ -68,8 +68,8 @@ inline VALUE FinishValueForDirection(Direction dir)
   return StartValueForDirection<VALUE>(dir == Direction::FORWARD ? Direction::BACKWARD : Direction::FORWARD);
 }
 
-template <class VALUE_TYPE>
-void Start(na::AnimateValue<VALUE_TYPE>& animation, VALUE_TYPE start, VALUE_TYPE finish);
+template <class T>
+void Start(na::AnimateValue<T>& animation, T start, T finish);
 
 template <typename VALUE>
 inline void Start(na::AnimateValue<VALUE>& animation, Direction dir)
@@ -77,8 +77,8 @@ inline void Start(na::AnimateValue<VALUE>& animation, Direction dir)
   Start<VALUE>(animation, StartValueForDirection<VALUE>(dir), FinishValueForDirection<VALUE>(dir));
 }
 
-template <class VALUE_TYPE>
-void StartOrReverse(na::AnimateValue<VALUE_TYPE>& animation, VALUE_TYPE start, VALUE_TYPE finish);
+template <class T>
+void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish);
 
 template <typename VALUE>
 inline void StartOrReverse(na::AnimateValue<VALUE>& animation, Direction dir)

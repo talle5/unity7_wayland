@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -35,7 +35,7 @@ const char* QuicklistMenuItem::MAXIMUM_LABEL_WIDTH_PROPERTY = "unity-max-label-w
 const char* QuicklistMenuItem::OVERLAY_MENU_ITEM_PROPERTY = "unity-overlay-item";
 const char* QuicklistMenuItem::QUIT_ACTION_PROPERTY = "unity-quit-action";
 
-NUX_IMPLEMENT_OBJECT_TYPE(QuicklistMenuItem);
+
 
 QuicklistMenuItem::QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_DECL)
   : nux::View(NUX_FILE_LINE_PARAM)
@@ -261,7 +261,7 @@ void QuicklistMenuItem::Draw(nux::GraphicsEngine& gfxContext, bool forceDraw)
   gfxContext.GetRenderStates().SetBlend(true);
   gfxContext.GetRenderStates().SetPremultipliedBlend(nux::SRC_OVER);
 
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> texture;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture;
   unsigned int texture_idx = GetActive() ? 1 : 0;
   bool enabled = GetEnabled();
 
@@ -274,7 +274,7 @@ void QuicklistMenuItem::Draw(nux::GraphicsEngine& gfxContext, bool forceDraw)
     texture = _prelightTexture[texture_idx]->GetDeviceTexture();
   }
 
-  nux::Color const& color = enabled ? nux::color::White : nux::color::White * 0.35;
+  nux::RGBA const& color = enabled ? nux::color::White : nux::color::White * 0.35;
 
   gfxContext.QRP_1Tex(base.x, base.y, base.width, base.height, texture, texxform, color);
   gfxContext.GetRenderStates().SetBlend(false);
@@ -286,7 +286,7 @@ nux::Size const& QuicklistMenuItem::GetTextExtents() const
   return _text_extents;
 }
 
-void QuicklistMenuItem::DrawText(nux::CairoGraphics& cairo, double width, double height, nux::Color const& color)
+void QuicklistMenuItem::DrawText(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color)
 {
   if (_text.empty())
     return;
@@ -337,7 +337,7 @@ void QuicklistMenuItem::DrawText(nux::CairoGraphics& cairo, double width, double
   pango_cairo_show_layout(cr, layout);
 }
 
-void QuicklistMenuItem::DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::Color const& color)
+void QuicklistMenuItem::DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color)
 {
   cairo_t* cr = cairo.GetInternalContext();
 

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2010-2012 Canonical Ltd
 *
@@ -18,10 +18,10 @@
 *              Marco Trevisan <marco.trevisan@canonical.com>
 */
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <NuxGraphics/GraphicsEngine.h>
-#include <Nux/TextureArea.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Nux/TextureArea.h"
 
 #include "LauncherDragWindow.h"
 #include "unity-shared/WindowManager.h"
@@ -39,7 +39,7 @@ namespace
   const int ANIMATION_THRESHOLD = 5;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(LauncherDragWindow);
+
 
 LauncherDragWindow::LauncherDragWindow(unsigned size, DeferredIconRenderer const& renderer_func)
   : nux::BaseWindow("")

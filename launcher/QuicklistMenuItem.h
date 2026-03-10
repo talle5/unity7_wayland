@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -22,10 +22,10 @@
 #ifndef QUICKLISTMENUITEM_H
 #define QUICKLISTMENUITEM_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <NuxGraphics/CairoGraphics.h>
-#include <libdbusmenu-glib/menuitem.h>
+
+#include "../Nux/View.h"
+#include "../NuxGraphics/CairoGraphics.h"
+
 #include <UnityCore/GLibWrapper.h>
 
 #include <pango/pango.h>
@@ -47,9 +47,9 @@ enum class QuicklistMenuItemType
 
 class QuicklistMenuItem : public nux::View, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(QuicklistMenuItem, nux::View);
+  
 public:
-  typedef nux::ObjectPtr<QuicklistMenuItem> Ptr;
+  typedef std::shared_ptr<QuicklistMenuItem> Ptr;
 
   QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_PROTO);
   virtual ~QuicklistMenuItem();
@@ -125,14 +125,14 @@ protected:
 
   virtual void UpdateTexture(nux::CairoGraphics&, double width, double height) = 0;
   void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  void DrawText(nux::CairoGraphics& cairo, double width, double height, nux::Color const& color);
-  void DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::Color const& color);
+  void DrawText(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color);
+  void DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color);
 
-  nux::ObjectPtr<nux::BaseTexture> _normalTexture[2];
-  nux::ObjectPtr<nux::BaseTexture> _prelightTexture[2];
+  std::shared_ptr<nux::IOpenGLBaseTexture> _normalTexture[2];
+  std::shared_ptr<nux::IOpenGLBaseTexture> _prelightTexture[2];
   QuicklistMenuItemType _item_type;
   glib::Object<DbusmenuMenuitem> _menu_item;
-  mutable Time _activate_timestamp;
+  mutable unsigned long _activate_timestamp;
   bool _prelight;
   int _pre_layout_width;
   int _pre_layout_height;

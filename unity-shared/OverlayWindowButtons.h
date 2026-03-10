@@ -20,8 +20,8 @@
 #ifndef OVERLAY_WINDOW_BUTTONS
 #define OVERLAY_WINDOW_BUTTONS
 
-#include "Nux/Nux.h"
 #include "Nux/BaseWindow.h"
+#include "Nux/Nux.h"
 
 #include "WindowButtons.h"
 
@@ -30,28 +30,28 @@ namespace unity
 
 class OverlayWindowButtons : public nux::BaseWindow, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(OverlayWindowButtons, nux::BaseWindow);
-public:
-  OverlayWindowButtons();
 
-  void Show();
-  void Hide();
+    public:
+    OverlayWindowButtons();
 
-  nux::Area* FindAreaUnderMouse(nux::Point const& mouse_position,
-                                nux::NuxEventType event_type);
+    void Show();
+    void Hide();
 
-  bool IsVisibleOnMonitor(int monitor) const;
+    nux::Area *FindAreaUnderMouse(nux::Point2D<float> const &mouse_position,
+                                  nux::NuxEventType event_type);
 
-protected:
-  void Draw(nux::GraphicsEngine& gfx_context, bool force_draw);
+    bool IsVisibleOnMonitor(int monitor) const;
 
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
 
-private:
-  void UpdateGeometry();
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  nux::ObjectPtr<WindowButtons> window_buttons_;
+    private:
+    void UpdateGeometry();
+
+    std::shared_ptr<WindowButtons> window_buttons_;
 };
 
 } // namespace unity

@@ -34,7 +34,7 @@ const RawPixel MIN_BUTTON_WIDTH  = 48_em;
 const int FONT_SIZE_PX = 15; // 15px == 11pt
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterBasicButton);
+
 
 FilterBasicButton::FilterBasicButton(nux::TextureArea* image, NUX_FILE_LINE_DECL)
   : FilterBasicButton(std::string(), image, NUX_FILE_LINE_PARAM)
@@ -149,7 +149,7 @@ void FilterBasicButton::Draw(nux::GraphicsEngine& graphics_engine, bool force_dr
   graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
   graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::Color col = nux::color::Black;
+  nux::RGBA col = nux::color::Black;
   col.alpha = 0;
   graphics_engine.QRP_Color(geo.x,
                        geo.y,
@@ -157,7 +157,7 @@ void FilterBasicButton::Draw(nux::GraphicsEngine& graphics_engine, bool force_dr
                        geo.height,
                        col);
 
-  nux::BaseTexture* texture = normal_->GetTexture();
+  nux::IOpenGLBaseTexture* texture = normal_->GetTexture();
   if (Active())
     texture = active_->GetTexture();
   else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
@@ -171,7 +171,7 @@ void FilterBasicButton::Draw(nux::GraphicsEngine& graphics_engine, bool force_dr
                       geo.height,
                       texture->GetDeviceTexture(),
                       texxform,
-                      nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                      nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
   if (HasKeyboardFocus())
   {
@@ -181,7 +181,7 @@ void FilterBasicButton::Draw(nux::GraphicsEngine& graphics_engine, bool force_dr
                         geo.height,
                         focus_->GetTexture()->GetDeviceTexture(),
                         texxform,
-                        nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
   }
 
   graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);

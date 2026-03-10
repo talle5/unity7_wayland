@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -41,7 +41,7 @@ const RawPixel CHILDREN_SPACE = 12_em;
 const RawPixel CHILDREN_SPACE_SMALLER = 10_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterGenre);
+
 
 FilterGenre::FilterGenre(int columns, NUX_FILE_LINE_DECL)
 : FilterExpanderLabel(_("Categories"), NUX_FILE_LINE_PARAM)

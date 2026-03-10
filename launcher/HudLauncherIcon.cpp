@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -19,7 +19,7 @@
 
 #include "HudLauncherIcon.h"
 #include "UnityCore/GLibWrapper.h"
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
@@ -123,12 +123,12 @@ void HudLauncherIcon::OnOverlayShown(GVariant* data, bool visible)
   }
 }
 
-nux::Color HudLauncherIcon::BackgroundColor() const
+nux::RGBA HudLauncherIcon::BackgroundColor() const
 {
   return background_color_;
 }
 
-nux::Color HudLauncherIcon::GlowColor()
+nux::RGBA HudLauncherIcon::GlowColor()
 {
   return background_color_;
 }

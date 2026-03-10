@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -38,8 +38,8 @@ class Tracks;
 class MusicPreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<MusicPreview> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(MusicPreview, Preview);
+  typedef std::shared_ptr<MusicPreview> Ptr;
+  
 
   MusicPreview(dash::Preview::Ptr preview_model);
   ~MusicPreview();
@@ -61,9 +61,9 @@ protected:
   bool HasUbuntuOneCredentials();
 
 protected:
-  nux::ObjectPtr<Tracks> tracks_;
-  nux::ObjectPtr<StaticCairoText> warning_msg_;
-  nux::ObjectPtr<IconTexture> warning_texture_;
+  std::shared_ptr<Tracks> tracks_;
+  std::shared_ptr<StaticCairoText> warning_msg_;
+  std::shared_ptr<IconTexture> warning_texture_;
   std::string no_credentials_message_;
 
   nux::Layout* actions_layout_;

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,9 +23,9 @@
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
 #include <UnityCore/SocialPreview.h>
-#include <Nux/Layout.h>
-#include <Nux/VLayout.h>
-#include <Nux/HLayout.h>
+#include "../Nux/Layout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/HLayout.h"
 
 #include "SocialPreviewComments.h"
 
@@ -42,7 +42,7 @@ const RawPixel LAYOUT_SPACING = 12_em;
 const RawPixel CHILDREN_SPACE = 6_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(SocialPreviewComments);
+
 
 SocialPreviewComments::SocialPreviewComments(dash::Preview::Ptr preview_model, NUX_FILE_LINE_DECL)
 : View(NUX_FILE_LINE_PARAM)
@@ -139,7 +139,7 @@ void SocialPreviewComments::SetupViews()
       comment_name->SetScale(scale);
       comment_name->SetTextAlignment(StaticCairoText::NUX_ALIGN_LEFT);
       comment_name->mouse_click.connect(on_mouse_down);
-      name_layout->AddView(comment_name.GetPointer(), 0, nux::MINOR_POSITION_START);
+      name_layout->AddView(comment_name.get(), 0, nux::MINOR_POSITION_START);
     }
 
     StaticCairoTextPtr comment_time;
@@ -151,7 +151,7 @@ void SocialPreviewComments::SetupViews()
       comment_time->SetScale(scale);
       comment_time->SetTextAlignment(StaticCairoText::NUX_ALIGN_RIGHT);
       comment_time->mouse_click.connect(on_mouse_down);
-      name_layout->AddView(comment_time.GetPointer(), 0, nux::MINOR_POSITION_START);
+      name_layout->AddView(comment_time.get(), 0, nux::MINOR_POSITION_START);
     }
 
     nux::HLayout* comment_layout = new nux::HLayout();
@@ -164,7 +164,7 @@ void SocialPreviewComments::SetupViews()
     comment_value->SetScale(scale);
     comment_value->SetTextAlignment(StaticCairoText::NUX_ALIGN_LEFT);
     comment_value->mouse_click.connect(on_mouse_down);
-    comment_layout->AddView(comment_value.GetPointer(), 1, nux::MINOR_POSITION_START);
+    comment_layout->AddView(comment_value.get(), 1, nux::MINOR_POSITION_START);
 
     Comment comment_views(comment_name, comment_value);
     comments_.push_back(comment_views);

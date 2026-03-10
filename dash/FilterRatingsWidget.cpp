@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -20,7 +20,7 @@
  *
  */
 
-#include <Nux/Nux.h>
+
 #include <glib.h>
 #include "config.h"
 #include <glib/gi18n-lib.h>
@@ -42,7 +42,7 @@ namespace
 const RawPixel STAR_SIZE = 28_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterRatingsWidget);
+
 
 FilterRatingsWidget::FilterRatingsWidget(NUX_FILE_LINE_DECL)
 : FilterExpanderLabel(_("Rating"), NUX_FILE_LINE_PARAM)

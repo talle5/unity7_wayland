@@ -24,10 +24,10 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
-#include <Nux/CairoWrapper.h>
-#include <Nux/ToggleButton.h>
-#include <Nux/View.h>
+
+#include "../Nux/CairoWrapper.h"
+#include "../Nux/ToggleButton.h"
+#include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
 namespace unity
@@ -52,7 +52,7 @@ enum class MultiRangeArrow : unsigned int
 
 class FilterMultiRangeButton : public nux::ToggleButton
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterMultiRangeButton, nux::ToggleButton);
+  
 public:
   FilterMultiRangeButton(NUX_FILE_LINE_PROTO);
 

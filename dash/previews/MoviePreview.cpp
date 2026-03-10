@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -24,11 +24,11 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
 #include <UnityCore/MoviePreview.h>
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/AbstractButton.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/GridHLayout.h"
+#include "../Nux/AbstractButton.h"
 
 #include "MoviePreview.h"
 #include "PreviewInfoHintWidget.h"
@@ -49,7 +49,7 @@ namespace
 
 DECLARE_LOGGER(logger, "unity.dash.preview.movie");
 
-NUX_IMPLEMENT_OBJECT_TYPE(MoviePreview);
+
 
 MoviePreview::MoviePreview(dash::Preview::Ptr preview_model)
 : Preview(preview_model)
@@ -128,8 +128,8 @@ void MoviePreview::SetupViews()
   /////////////////////
   // Image
   image_ = new CoverArt();
-  AddChild(image_.GetPointer());
-  UpdateCoverArtImage(image_.GetPointer());
+  AddChild(image_.get());
+  UpdateCoverArtImage(image_.get());
   /////////////////////
 
     /////////////////////
@@ -145,28 +145,28 @@ void MoviePreview::SetupViews()
       app_data_layout->SetSpaceBetweenChildren(style.GetSpaceBetweenTitleAndSubtitle());
 
       title_ = new StaticCairoText(preview_model_->title, true, NUX_TRACKER_LOCATION);
-      AddChild(title_.GetPointer());
+      AddChild(title_.get());
       title_->SetLines(-1);
       title_->SetScale(scale);
       title_->SetFont(style.title_font().c_str());
       title_->mouse_click.connect(on_mouse_down);
-      app_data_layout->AddView(title_.GetPointer(), 1);
+      app_data_layout->AddView(title_.get(), 1);
 
       if (!preview_model_->subtitle.Get().empty())
       {
         subtitle_ = new StaticCairoText(preview_model_->subtitle, true, NUX_TRACKER_LOCATION);
-        AddChild(subtitle_.GetPointer());
+        AddChild(subtitle_.get());
         subtitle_->SetLines(-1);
         subtitle_->SetScale(scale);
         subtitle_->SetFont(style.subtitle_size_font().c_str());
         subtitle_->mouse_click.connect(on_mouse_down);
-        app_data_layout->AddView(subtitle_.GetPointer(), 1);
+        app_data_layout->AddView(subtitle_.get(), 1);
       }
       /////////////////////
       
       if (movie_preview_model->rating >= 0) {
         rating_ = new PreviewRatingsWidget();
-        AddChild(rating_.GetPointer());
+        AddChild(rating_.get());
         rating_->SetMaximumHeight(style.GetRatingWidgetHeight().CP(scale));
         rating_->SetMinimumHeight(style.GetRatingWidgetHeight().CP(scale));
         rating_->SetRating(movie_preview_model->rating);
@@ -190,22 +190,22 @@ void MoviePreview::SetupViews()
       {
         preview_info_hints_ = new PreviewInfoHintWidget(preview_model_, style.GetInfoHintIconSizeWidth());
         preview_info_hints_->scale = scale();
-        AddChild(preview_info_hints_.GetPointer());
+        AddChild(preview_info_hints_.get());
         preview_info_hints_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-        preview_info_layout_->AddView(preview_info_hints_.GetPointer(), 0);
+        preview_info_layout_->AddView(preview_info_hints_.get(), 0);
       }
 
       if (!preview_model_->description.Get().empty())
       {
         description_ = new StaticCairoText(preview_model_->description, false, NUX_TRACKER_LOCATION); // not escaped!
-        AddChild(description_.GetPointer());
+        AddChild(description_.get());
         description_->SetFont(style.description_font().c_str());
         description_->SetScale(scale);
         description_->SetTextAlignment(StaticCairoText::NUX_ALIGN_TOP);
         description_->SetLines(-style.GetDescriptionLineCount());
         description_->SetLineSpacing(style.GetDescriptionLineSpacing());
         description_->mouse_click.connect(on_mouse_down);
-        preview_info_layout_->AddView(description_.GetPointer());
+        preview_info_layout_->AddView(description_.get());
       }
       /////////////////////
 
@@ -218,12 +218,12 @@ void MoviePreview::SetupViews()
 
     full_data_layout_->AddLayout(app_data_layout, 0);
     if (rating_ != NULL)
-      full_data_layout_->AddView(rating_.GetPointer(), 0);
+      full_data_layout_->AddView(rating_.get(), 0);
     full_data_layout_->AddView(preview_info, 1);
     full_data_layout_->AddView(actions_layout_, 0);
     /////////////////////
   
-  image_data_layout_->AddView(image_.GetPointer(), 0);
+  image_data_layout_->AddView(image_.get(), 0);
   image_data_layout_->AddLayout(full_data_layout_, 1);
 
   mouse_click.connect(on_mouse_down);

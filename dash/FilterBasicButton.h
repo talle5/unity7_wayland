@@ -22,9 +22,9 @@
 #ifndef UNITYSHELL_FILTERBASICBUTTON_H
 #define UNITYSHELL_FILTERBASICBUTTON_H
 
-#include <Nux/Nux.h>
-#include <Nux/CairoWrapper.h>
-#include <Nux/ToggleButton.h>
+
+#include "../Nux/CairoWrapper.h"
+#include "../Nux/ToggleButton.h"
 
 namespace unity
 {
@@ -33,7 +33,7 @@ namespace dash
 
 class FilterBasicButton : public nux::ToggleButton
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterBasicButton, nux::ToggleButton);
+  
 public:
   FilterBasicButton(nux::TextureArea* image, NUX_FILE_LINE_PROTO);
   FilterBasicButton(std::string const& label, NUX_FILE_LINE_PROTO);

@@ -1,0 +1,11 @@
+# ninja log v7
+354	9833	1773106846435382993	CMakeFiles/nux_wayland.dir/main.cpp.o	246e72c3544a29f4
+399	10004	1773106846480846688	CMakeFiles/nux_wayland.dir/Nux/BaseWindow.cpp.o	409b96bcf6ae653
+399	9911	1773106846479382996	CMakeFiles/nux_wayland.dir/Nux/Area.cpp.o	85a034113328df5
+13353	19567	1773103912265186010	CMakeFiles/nux_wayland.dir/Nux/Layout.cpp.o	4164bc34b2d7b919
+13350	19925	1773103912262186010	CMakeFiles/nux_wayland.dir/Nux/View.cpp.o	fedd69970956d059
+19567	22820	1773103918479186428	CMakeFiles/nux_wayland.dir/Nux/PaintLayer.cpp.o	dfd37348e7fd2272
+13347	19902	1773103912259186010	CMakeFiles/nux_wayland.dir/Nux/InputArea.cpp.o	a9d2830ee204ebf9
+14693	19328	1773102014728058621	nux_wayland	2e6b27e69f20ca9
+939	11367	1773104695838238615	CMakeFiles/nux_wayland.dir/launcher/Launcher.cpp.o	bcc267afaee77531
+872	8534	1773107363155417682	CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o	35bff30c8f8b4e25

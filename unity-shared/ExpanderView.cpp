@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -19,41 +19,34 @@
 
 #include "ExpanderView.h"
 
-#include <Nux/Layout.h>
+#include "../Nux/Layout.h"
 
 namespace unity
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(ExpanderView);
-
-ExpanderView::ExpanderView(NUX_FILE_LINE_DECL)
-  : nux::View(NUX_FILE_LINE_PARAM)
+ExpanderView::ExpanderView(NUX_FILE_LINE_DECL) : nux::View(NUX_FILE_LINE_PARAM)
 {
-  SetAcceptKeyNavFocusOnMouseDown(false);
-  SetAcceptKeyNavFocusOnMouseEnter(true);
+    SetAcceptKeyNavFocusOnMouseDown(false);
+    SetAcceptKeyNavFocusOnMouseEnter(true);
 }
 
-void ExpanderView::Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
+void ExpanderView::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) {}
+
+void ExpanderView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
 {
+    if (GetLayout())
+        GetLayout()->ProcessDraw(graphics_engine, force_draw);
 }
 
-void ExpanderView::DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw)
-{
-  if (GetLayout())
-    GetLayout()->ProcessDraw(graphics_engine, force_draw);
-}
+bool ExpanderView::AcceptKeyNavFocus() { return true; }
 
-bool ExpanderView::AcceptKeyNavFocus()
+nux::Area *ExpanderView::FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                            nux::NuxEventType event_type)
 {
-  return true;
-}
+    if (TestMousePointerInclusionFilterMouseWheel(mouse_position, event_type))
+        return this;
 
-nux::Area* ExpanderView::FindAreaUnderMouse(const nux::Point& mouse_position, nux::NuxEventType event_type)
-{
-  if (TestMousePointerInclusionFilterMouseWheel(mouse_position, event_type))
-    return this;
-
-  return nullptr;
+    return nullptr;
 }
 
 } // namespace unity

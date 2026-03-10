@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef UNITY_MISC_UTILS_H
 #define UNITY_MISC_UTILS_H
 
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 
 namespace unity
 {

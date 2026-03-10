@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,10 +23,10 @@
 #ifndef UNITYSHELL_FILTERGENREWIDGET_H
 #define UNITYSHELL_FILTERGENREWIDGET_H
 
-#include <Nux/Nux.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+
+#include "../Nux/GridHLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 
 #include <UnityCore/CheckOptionFilter.h>
 
@@ -43,7 +43,7 @@ class FilterGenreButton;
 
 class FilterGenre : public FilterExpanderLabel
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterGenre, FilterExpanderLabel);
+  
 public:
   FilterGenre(int columns, NUX_FILE_LINE_PROTO);
 

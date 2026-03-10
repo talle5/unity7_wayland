@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -24,8 +24,8 @@
 #include <pango/pango.h>
 #include <string>
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 
 #include "unity-shared/Introspectable.h"
 
@@ -79,7 +79,7 @@ public:
   // public API
   void SetText(std::string const& text, bool escape_text = false);
   void SetTextAlpha(unsigned int alpha);
-  void SetTextColor(nux::Color const& textColor);
+  void SetTextColor(nux::RGBA const& textColor);
   void SetTextEllipsize(EllipsizeState state);
   void SetTextAlignment(AlignState state);
   void SetTextVerticalAlignment(AlignState state);
@@ -94,7 +94,7 @@ public:
   void SetLineSpacing(float line_spacing);
 
   std::string GetText() const;
-  nux::Color GetTextColor() const;
+  nux::RGBA GetTextColor() const;
 
   int GetLineCount() const;
   int GetBaseline() const;

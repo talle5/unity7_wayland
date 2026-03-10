@@ -23,14 +23,11 @@
 #ifndef LAUNCHER_CONTROLLER_PRIVATE_H
 #define LAUNCHER_CONTROLLER_PRIVATE_H
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/GLibDBusServer.h>
 
 #include "AbstractLauncherIcon.h"
 #include "DeviceLauncherSection.h"
-#ifdef USE_X11
-#include "EdgeBarrierController.h"
-#endif
 #include "LauncherController.h"
 #include "Launcher.h"
 #include "LauncherEntryRemote.h"
@@ -60,7 +57,7 @@ public:
   void SaveIconsOrder();
   void SortAndUpdate();
 
-  nux::ObjectPtr<Launcher> CurrentLauncher();
+  std::shared_ptr<Launcher> CurrentLauncher();
 
   template<typename IconType>
   int GetLastIconPriority(std::string const& favorite_uri = "", bool sticky = false);
@@ -120,8 +117,8 @@ public:
 
   Controller* parent_;
   LauncherModel::Ptr model_;
-  nux::ObjectPtr<Launcher> launcher_;
-  nux::ObjectPtr<Launcher> keyboard_launcher_;
+  std::shared_ptr<Launcher> launcher_;
+  std::shared_ptr<Launcher> keyboard_launcher_;
   XdndManager::Ptr xdnd_manager_;
   DeviceLauncherSection::Ptr device_section_;
   LauncherEntryRemoteModel remote_model_;
@@ -130,9 +127,6 @@ public:
   AbstractLauncherIcon::Ptr expo_icon_;
   AbstractLauncherIcon::Ptr desktop_icon_;
 
-#ifdef USE_X11
-  ui::EdgeBarrierController::Ptr edge_barriers_;
-#endif
 
   LauncherList launchers;
 

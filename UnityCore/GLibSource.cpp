@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2012 Canonical Ltd
 *
@@ -18,6 +18,7 @@
 */
 
 #include "GLibSource.h"
+#include <cstdint>
 
 namespace unity
 {

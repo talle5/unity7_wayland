@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -24,7 +24,7 @@
 #include "ResultView.h"
 
 #include <boost/algorithm/string.hpp>
-#include <Nux/Layout.h>
+#include "../Nux/Layout.h"
 
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/GraphicsUtils.h"
@@ -40,7 +40,7 @@ namespace
   double const DEFAULT_SCALE = 1.0;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ResultView);
+
 
 ResultView::ResultView(NUX_FILE_LINE_DECL)
   : View(NUX_FILE_LINE_PARAM)

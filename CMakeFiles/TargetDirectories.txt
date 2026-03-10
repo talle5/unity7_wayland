@@ -1,0 +1,10 @@
+/home/talles/Documentos/code/c++/nux/CMakeFiles/nux-core.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/nux-graphics.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/nux.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/nux-wayland.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/edit_cache.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/rebuild_cache.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/list_install_components.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/install.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/install/local.dir
+/home/talles/Documentos/code/c++/nux/CMakeFiles/install/strip.dir

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -21,11 +21,10 @@
 #define _PANEL_CONTROLLER_H_
 
 #include <memory>
-#include <Nux/Nux.h>
 
 #include "launcher/EdgeBarrierController.h"
-#include "unity-shared/MenuManager.h"
 #include "unity-shared/Introspectable.h"
+#include "unity-shared/MenuManager.h"
 
 namespace unity
 {
@@ -35,32 +34,32 @@ class PanelView;
 
 class Controller : public sigc::trackable, public unity::debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<Controller> Ptr;
-  typedef std::vector<nux::ObjectPtr<PanelView>> PanelVector;
+    public:
+    typedef std::shared_ptr<Controller> Ptr;
+    typedef std::vector<std::shared_ptr<PanelView> > PanelVector;
 
-  Controller(menu::Manager::Ptr const&, ui::EdgeBarrierController::Ptr const&);
-  ~Controller();
+    Controller(menu::Manager::Ptr const &, ui::EdgeBarrierController::Ptr const &);
+    ~Controller();
 
-  std::vector<Window> const& GetTrayXids() const;
-  PanelVector& panels() const;
-  std::vector<nux::Geometry> const& GetGeometries() const;
+    std::vector<unsigned long> const &GetTrayXids() const;
+    PanelVector &panels() const;
+    std::vector<nux::Geometry> const &GetGeometries() const;
 
-  // NOTE: nux::Property maybe?
-  void SetOpacity(float opacity);
-  void SetOpacityMaximizedToggle(bool enabled);
+    // NOTE: nux::Property maybe?
+    void SetOpacity(float opacity);
+    void SetOpacityMaximizedToggle(bool enabled);
 
-  float opacity() const;
+    float opacity() const;
 
-  bool IsMouseInsideIndicator(nux::Point const& mouse_position) const;
+    bool IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const;
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

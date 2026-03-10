@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2015 Canonical Ltd
  *
@@ -22,11 +22,8 @@
 #include <string.h>
 #include <cmath>
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
-#include <X11/keysym.h>
-#include <X11/XKBlib.h>
-#include <X11/extensions/XKBgeom.h>
 
 #include "KeyboardUtil.h"
 #include "XKeyboardUtil.h"

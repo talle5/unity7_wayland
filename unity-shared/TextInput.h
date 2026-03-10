@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef TEXTINPUT_H
 #define TEXTINPUT_H
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
 
@@ -45,10 +45,10 @@ class SearchBarSpinner;
 
 class TextInput : public unity::debug::Introspectable, public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(TextInput, nux::View);
+  
 
 public:
-  typedef nux::ObjectPtr<TextInput> Ptr;
+  typedef std::shared_ptr<TextInput> Ptr;
   TextInput(NUX_FILE_LINE_PROTO);
 
   void SetSpinnerVisible(bool visible);
@@ -60,14 +60,14 @@ public:
 
   nux::Property<std::string> activator_icon;
   nux::Property<RawPixel> activator_icon_size;
-  nux::Property<nux::Color> background_color;
-  nux::Property<nux::Color> border_color;
+  nux::Property<nux::RGBA> background_color;
+  nux::Property<nux::RGBA> border_color;
   nux::Property<int> border_radius;
   nux::RWProperty<std::string> input_string;
   nux::Property<std::string> input_hint;
   nux::Property<std::string> hint_font_name;
   nux::Property<int> hint_font_size;
-  nux::Property<nux::Color> hint_color;
+  nux::Property<nux::RGBA> hint_color;
   nux::ROProperty<bool> im_active;
   nux::ROProperty<bool> im_preedit;
   nux::Property<bool> show_activator;
@@ -93,8 +93,8 @@ private:
   void CheckLocks();
   void OnLockStateChanged(bool);
 
-  nux::ObjectPtr<nux::BaseTexture> LoadActivatorIcon(std::string const& icon_file, int icon_size);
-  nux::ObjectPtr<nux::BaseTexture> LoadWarningIcon(int icon_size);
+  std::shared_ptr<nux::IOpenGLBaseTexture> LoadActivatorIcon(std::string const& icon_file, int icon_size);
+  std::shared_ptr<nux::IOpenGLBaseTexture> LoadWarningIcon(int icon_size);
   void LoadWarningTooltip();
 
   void PaintWarningTooltip(nux::GraphicsEngine& graphics_engine);
@@ -129,7 +129,7 @@ private:
 
   IconTexture* warning_;
   IconTexture* activator_;
-  nux::ObjectPtr<nux::BaseTexture> warning_tooltip_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> warning_tooltip_;
 
   glib::Source::UniquePtr tooltip_timeout_;
   glib::SignalManager sig_manager_;

@@ -20,7 +20,7 @@
 
 #include "BGHash.h"
 #include <gdk/gdkx.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 
@@ -46,7 +46,7 @@ BGHash::BGHash()
   }, *this));
 }
 
-void BGHash::OverrideColor(nux::Color const& color)
+void BGHash::OverrideColor(nux::RGBA const& color)
 {
   override_color_ = color;
   TransitionToNewColor(override_color_, nux::animation::Animation::State::Running);
@@ -63,7 +63,7 @@ void BGHash::UpdateColor(const unsigned short *color, na::Animation::State anima
   if (!color)
     return;
 
-  nux::Color new_color;
+  nux::RGBA new_color;
   const double MAX_USHORT = std::numeric_limits<unsigned short>::max ();
   new_color.red = color[0] / MAX_USHORT;
   new_color.green = color[1] / MAX_USHORT;
@@ -91,30 +91,30 @@ void BGHash::TransitionToNewColor(nux::color::Color const& new_color, na::Animat
   }
 }
 
-void BGHash::OnTransitionUpdated(nux::Color const& new_color)
+void BGHash::OnTransitionUpdated(nux::RGBA const& new_color)
 {
   WindowManager::Default().average_color = new_color;
 }
 
-nux::Color BGHash::MatchColor(nux::Color const& base_color) const
+nux::RGBA BGHash::MatchColor(nux::RGBA const& base_color) const
 {
-  nux::Color chosen_color;
+  nux::RGBA chosen_color;
   nux::color::HueSaturationValue base_hsv(base_color);
 
   if (base_hsv.saturation < 0.08)
   {
     // grayscale image
     LOG_DEBUG (logger) << "got a grayscale image";
-    chosen_color = nux::Color (46 , 52 , 54 );
+    chosen_color = nux::RGBA (46 , 52 , 54 );
     chosen_color.alpha = 0.72f;
   }
   else
   {
-    std::vector<nux::Color> colors = {
-      nux::Color(0x540e44), nux::Color(0x6e0b2a), nux::Color(0x841617),
-      nux::Color(0x84371b), nux::Color(0x864d20), nux::Color(0x857f31),
-      nux::Color(0x1d6331), nux::Color(0x11582e), nux::Color(0x0e5955),
-      nux::Color(0x192b59), nux::Color(0x1b134c), nux::Color(0x2c0d46),
+    std::vector<nux::RGBA> colors = {
+      nux::RGBA(0x540e44), nux::RGBA(0x6e0b2a), nux::RGBA(0x841617),
+      nux::RGBA(0x84371b), nux::RGBA(0x864d20), nux::RGBA(0x857f31),
+      nux::RGBA(0x1d6331), nux::RGBA(0x11582e), nux::RGBA(0x0e5955),
+      nux::RGBA(0x192b59), nux::RGBA(0x1b134c), nux::RGBA(0x2c0d46),
     };
 
     float closest_diff = 200.0f;
@@ -137,7 +137,7 @@ nux::Color BGHash::MatchColor(nux::Color const& base_color) const
     hsv_color.saturation *= (2.0f - hsv_color.saturation);
     hsv_color.value = std::min({base_hsv.value, hsv_color.value, 0.26f});
 
-    chosen_color = nux::Color(nux::color::RedGreenBlue(hsv_color));
+    chosen_color = nux::RGBA(nux::color::RedGreenBlue(hsv_color));
     chosen_color.alpha = 0.72f;
   }
 
@@ -148,7 +148,7 @@ nux::Color BGHash::MatchColor(nux::Color const& base_color) const
   return chosen_color;
 }
 
-nux::Color BGHash::CurrentColor() const
+nux::RGBA BGHash::CurrentColor() const
 {
   return WindowManager::Default().average_color();
 }

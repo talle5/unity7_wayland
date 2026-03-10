@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012-2015 Canonical Ltd
  *
@@ -18,7 +18,7 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <Nux/Nux.h>
+
 
 #include "AnimationUtils.h"
 #include "DashStyle.h"

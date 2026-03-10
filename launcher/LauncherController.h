@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -22,8 +22,8 @@
 #define LAUNCHERCONTROLLER_H
 
 #include <memory>
-#include <vector>
 #include <sigc++/sigc++.h>
+#include <vector>
 
 #include "EdgeBarrierController.h"
 #include "LauncherOptions.h"
@@ -42,56 +42,59 @@ class TestLauncherController;
 
 class Controller : public unity::debug::Introspectable, public sigc::trackable
 {
-public:
-  typedef std::shared_ptr<Controller> Ptr;
-  typedef std::vector<nux::ObjectPtr<Launcher> > LauncherList;
+    public:
+    typedef std::shared_ptr<Controller> Ptr;
+    typedef std::vector<std::shared_ptr<Launcher> > LauncherList;
 
-  nux::Property<Options::Ptr> options;
-  nux::Property<bool> multiple_launchers;
+    nux::Property<Options::Ptr> options;
+    nux::Property<bool> multiple_launchers;
 
-  Controller(XdndManager::Ptr const& xdnd_manager, ui::EdgeBarrierController::Ptr const& edge_barriers);
-  ~Controller();
+    Controller(XdndManager::Ptr const &xdnd_manager,
+               ui::EdgeBarrierController::Ptr const &edge_barriers);
+    ~Controller();
 
-  Launcher& launcher() const;
-  LauncherList& launchers() const;
-  Window LauncherWindowId(int launcher) const;
-  Window KeyNavLauncherInputWindowId() const;
+    Launcher &launcher() const;
+    LauncherList &launchers() const;
+    unsigned long LauncherWindowId(int launcher) const;
+    unsigned long KeyNavLauncherInputWindowId() const;
 
-  void UpdateNumWorkspaces(int workspaces);
-  std::vector<char> GetAllShortcuts() const;
-  std::vector<AbstractLauncherIcon::Ptr> GetAltTabIcons(bool current, bool show_deskop_disabled) const;
+    void UpdateNumWorkspaces(int workspaces);
+    std::vector<char> GetAllShortcuts() const;
+    std::vector<AbstractLauncherIcon::Ptr> GetAltTabIcons(bool current,
+                                                          bool show_deskop_disabled) const;
 
-  void PushToFront();
+    void PushToFront();
 
-  bool AboutToShowDash(int was_tap, int when) const;
+    bool AboutToShowDash(int was_tap, int when) const;
 
-  void HandleLauncherKeyPress(int when);
-  void HandleLauncherKeyRelease(bool was_tap, int when);
-  bool HandleLauncherKeyEvent(unsigned long key_state, unsigned int key_sym, Time timestamp);
+    void HandleLauncherKeyPress(int when);
+    void HandleLauncherKeyRelease(bool was_tap, int when);
+    bool HandleLauncherKeyEvent(unsigned long key_state, unsigned int key_sym,
+                                unsigned long timestamp);
 
-  void KeyNavActivate();
-  void KeyNavGrab();
-  void KeyNavTerminate(bool activate = true);
-  void KeyNavNext();
-  void KeyNavPrevious();
-  bool KeyNavIsActive() const;
+    void KeyNavActivate();
+    void KeyNavGrab();
+    void KeyNavTerminate(bool activate = true);
+    void KeyNavNext();
+    void KeyNavPrevious();
+    bool KeyNavIsActive() const;
 
-  bool IsOverlayOpen() const;
+    bool IsOverlayOpen() const;
 
-  void ClearTooltips();
+    void ClearTooltips();
 
-  sigc::signal<void, AbstractLauncherIcon::Ptr const&> icon_added;
-  sigc::signal<void, AbstractLauncherIcon::Ptr const&> icon_removed;
+    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_added;
+    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_removed;
 
-protected:
-  // Introspectable methods
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    // Introspectable methods
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  friend class TestLauncherController;
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    private:
+    friend class TestLauncherController;
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

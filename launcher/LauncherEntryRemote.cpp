@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011-2012 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 
 #include "LauncherEntryRemote.h"
 #include <UnityCore/Variant.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 namespace unity
 {

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -34,7 +34,7 @@ namespace dash
 {
   struct TextureContainer
   {
-    typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+    typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
     BaseTexturePtr text;
     BaseTexturePtr icon;
     BaseTexturePtr prelight;
@@ -57,7 +57,7 @@ namespace dash
 class ResultRendererTile : public ResultRenderer
 {
 public:
-  NUX_DECLARE_OBJECT_TYPE(ResultRendererTile, ResultRenderer);
+  
 
   ResultRendererTile(NUX_FILE_LINE_PROTO, bool neko_mode = false);
   virtual ~ResultRendererTile() {}
@@ -67,7 +67,7 @@ public:
                       ResultRendererState state,
                       nux::Geometry const& geometry,
                       int x_offset, int y_offset,
-                      nux::Color const& color,
+                      nux::RGBA const& color,
                       float saturate);
 
   virtual void Preload(Result const& row);
@@ -81,17 +81,17 @@ public:
 protected:
   virtual void LoadText(Result const& row);
   void LoadIcon(Result const& row);
-  nux::ObjectPtr<nux::BaseTexture> prelight_cache_;
-  nux::ObjectPtr<nux::BaseTexture> normal_cache_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> prelight_cache_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> normal_cache_;
 private:
   //icon loading callbacks
   void IconLoaded(std::string const& texid, int max_width, int max_height,
                   glib::Object<GdkPixbuf> const& pixbuf,
                   std::string const& icon_name, Result const& row);
-  nux::BaseTexture* CreateTextureCallback(std::string const& texid,
+  nux::IOpenGLBaseTexture* CreateTextureCallback(std::string const& texid,
                                           int width, int height,
                                           glib::Object<GdkPixbuf> const& pixbuf);
-  nux::BaseTexture* DrawHighlight(std::string const& texid,
+  nux::IOpenGLBaseTexture* DrawHighlight(std::string const& texid,
                                   int width, int height);
 
   void UpdateWidthHeight();

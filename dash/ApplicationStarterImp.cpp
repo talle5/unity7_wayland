@@ -21,14 +21,14 @@
 #include <gdk/gdk.h>
 #include <gio/gdesktopappinfo.h>
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/GLibWrapper.h>
 
 namespace unity {
 
 DECLARE_LOGGER(logger, "unity.applicationstarterimp");
 
-bool ApplicationStarterImp::Launch(std::string const& application_name, Time timestamp)
+bool ApplicationStarterImp::Launch(std::string const& application_name, unsigned long timestamp)
 {
   std::string id = application_name;
 

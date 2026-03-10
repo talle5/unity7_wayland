@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef QUICKLISTMANAGER_H
 #define QUICKLISTMANAGER_H
 
-#include <NuxCore/ObjectPtr.h>
+#include "../NuxCore/ObjectPtr.h"
 #include <sigc++/sigc++.h>
 
 namespace nux { class BaseWindow; }
@@ -37,25 +37,25 @@ public:
 
   ~QuicklistManager();
 
-  nux::ObjectPtr<QuicklistView> Current();
+  std::shared_ptr<QuicklistView> Current();
 
-  bool RegisterQuicklist(nux::ObjectPtr<QuicklistView> const&);
-  void ShowQuicklist(nux::ObjectPtr<QuicklistView> const&, int x, int y, bool restore_input_focus = false, bool hide_existing_if_open = true);
-  void HideQuicklist(nux::ObjectPtr<QuicklistView> const&);
-  void MoveQuicklist(nux::ObjectPtr<QuicklistView> const&, int x, int y);
+  bool RegisterQuicklist(std::shared_ptr<QuicklistView> const&);
+  void ShowQuicklist(std::shared_ptr<QuicklistView> const&, int x, int y, bool restore_input_focus = false, bool hide_existing_if_open = true);
+  void HideQuicklist(std::shared_ptr<QuicklistView> const&);
+  void MoveQuicklist(std::shared_ptr<QuicklistView> const&, int x, int y);
 
   void RecvShowQuicklist(nux::BaseWindow* window);
   void RecvHideQuicklist(nux::BaseWindow* window);
 
-  sigc::signal<void, nux::ObjectPtr<QuicklistView> const&> quicklist_opened;
-  sigc::signal<void, nux::ObjectPtr<QuicklistView> const&> quicklist_closed;
+  sigc::signal<void, std::shared_ptr<QuicklistView> const&> quicklist_opened;
+  sigc::signal<void, std::shared_ptr<QuicklistView> const&> quicklist_closed;
 
 private:
   QuicklistManager();
   static QuicklistManager* _default;
 
   std::list<nux::ObjectWeakPtr<QuicklistView>> _quicklist_list;
-  nux::ObjectPtr<QuicklistView> _current_quicklist;
+  std::shared_ptr<QuicklistView> _current_quicklist;
 
 };
 

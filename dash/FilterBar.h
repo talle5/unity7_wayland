@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,7 +23,7 @@
 #ifndef UNITYSHELL_FILTERBAR_H
 #define UNITYSHELL_FILTERBAR_H
 
-#include <Nux/View.h>
+#include "../Nux/View.h"
 
 #include <UnityCore/Filters.h>
 
@@ -39,7 +39,7 @@ class FilterExpanderLabel;
 
 class FilterBar : public nux::View, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(FilterBar, nux::View);
+  
 public:
   FilterBar(NUX_FILE_LINE_PROTO);
 

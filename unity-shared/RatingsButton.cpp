@@ -21,8 +21,8 @@
 
 #include <math.h>
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
+
+#include "../NuxCore/Logger.h"
 
 #include "RatingsButton.h"
 #include "DashStyle.h"
@@ -115,7 +115,7 @@ void RatingsButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
   GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
   GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::Color col = nux::color::Black;
+  nux::RGBA col = nux::color::Black;
   col.alpha = 0;
   GfxContext.QRP_Color(geo.x,
                        geo.y,
@@ -152,7 +152,7 @@ void RatingsButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                         geo_star.height,
                         texture->GetDeviceTexture(),
                         texxform,
-                        nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
     if (focused_star_ == index)
     {
@@ -162,7 +162,7 @@ void RatingsButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                           geo_star.height,
                           style.GetStarHighlightIcon()->GetDeviceTexture(),
                           texxform,
-                          nux::Color(1.0f, 1.0f, 1.0f, 0.5f));
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f));
     }
 
     geo_star.x += geo_star.width + star_gap_.CP(scale);

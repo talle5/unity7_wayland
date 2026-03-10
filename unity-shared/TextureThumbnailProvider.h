@@ -22,7 +22,7 @@
 #ifndef UNITYSHARED_TEXTURETHUMBNAILPROVIDER_H
 #define UNITYSHARED_TEXTURETHUMBNAILPROVIDER_H
 
-#include <Nux/Nux.h>
+
 
 namespace unity
 {

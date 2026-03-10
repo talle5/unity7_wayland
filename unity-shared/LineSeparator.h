@@ -20,8 +20,8 @@
 #ifndef UNITYSHELL_HSEPARATOR_H
 #define UNITYSHELL_HSEPARATOR_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 
 namespace unity
 {
@@ -30,9 +30,9 @@ class HSeparator: public nux::View
 {
 public:
   HSeparator(NUX_FILE_LINE_PROTO);
-  HSeparator(nux::Color const& color, float alpha0, float alpha1, int border, NUX_FILE_LINE_PROTO);
+  HSeparator(nux::RGBA const& color, float alpha0, float alpha1, int border, NUX_FILE_LINE_PROTO);
 
-  void SetColor(nux::Color const& color);
+  void SetColor(nux::RGBA const& color);
   void SetAlpha(float alpha0, float alpha1);
   void SetBorderSize(int border);
 
@@ -41,7 +41,7 @@ protected:
   void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
   void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override {};
 
-  nux::Color color_;
+  nux::RGBA color_;
   float alpha0_;
   float alpha1_;
   int border_size_;

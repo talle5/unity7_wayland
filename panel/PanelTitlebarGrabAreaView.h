@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -23,7 +23,7 @@
 #ifndef PANEL_TITLEBAR_GRAB_AREA_H
 #define PANEL_TITLEBAR_GRAB_AREA_H_H
 
-#include <Nux/View.h>
+#include "../Nux/View.h"
 #include <UnityCore/GLibSource.h>
 
 #include "unity-shared/Introspectable.h"
@@ -33,37 +33,37 @@ namespace unity
 
 class PanelTitlebarGrabArea : public nux::InputArea, public unity::debug::Introspectable
 {
-  /* This acts a bit like a decorator, it can be clicked or grabbed (such that
-   * we can pull the window down) */
+    /* This acts a bit like a decorator, it can be clicked or grabbed (such that
+     * we can pull the window down) */
 
-public:
-  PanelTitlebarGrabArea();
+    public:
+    PanelTitlebarGrabArea();
 
-  void SetGrabbed(bool enabled);
-  bool IsGrabbed();
+    void SetGrabbed(bool enabled);
+    bool IsGrabbed();
 
-  sigc::signal<void, int, int> clicked;
-  sigc::signal<void, int, int> middle_clicked;
-  sigc::signal<void, int, int> double_clicked;
-  sigc::signal<void, int, int> right_clicked;
-  sigc::signal<void, int, int> grab_started;
-  sigc::signal<void, int, int> grab_move;
-  sigc::signal<void, int, int> grab_end;
+    sigc::signal<void, int, int> clicked;
+    sigc::signal<void, int, int> middle_clicked;
+    sigc::signal<void, int, int> double_clicked;
+    sigc::signal<void, int, int> right_clicked;
+    sigc::signal<void, int, int> grab_started;
+    sigc::signal<void, int, int> grab_move;
+    sigc::signal<void, int, int> grab_end;
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long);
-  void OnMouseUp(int x, int y, unsigned long button_flags, unsigned long);
-  void OnGrabMove(int x, int y, int, int, unsigned long button_flags, unsigned long);
+    private:
+    void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long);
+    void OnMouseUp(int x, int y, unsigned long button_flags, unsigned long);
+    void OnGrabMove(int x, int y, int, int, unsigned long button_flags, unsigned long);
 
-  Cursor grab_cursor_;
-  bool grab_started_;
-  nux::Point mouse_down_point_;
-  unsigned int mouse_down_button_;
-  glib::Source::UniquePtr mouse_down_timer_;
+    unsigned long grab_cursor_;
+    bool grab_started_;
+    nux::Point2D<float> mouse_down_point_;
+    unsigned int mouse_down_button_;
+    glib::Source::UniquePtr mouse_down_timer_;
 };
 
 } // NAMESPACE

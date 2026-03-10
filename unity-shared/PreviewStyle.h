@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef PREVIEWSTYLE_H
 #define PREVIEWSTYLE_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 
 #include <string>
 #include <memory>
@@ -123,7 +123,7 @@ public:
   // Music Preview
   std::string track_font() const;
   std::string u1_warning_font() const;
-  nux::BaseTexture* GetWarningIcon();
+  nux::IOpenGLBaseTexture* GetWarningIcon();
 
   RawPixel GetTrackHeight() const;
   ////////////////////////////////
@@ -146,11 +146,11 @@ public:
 
   ////////////////////////////////
 
-  nux::BaseTexture* GetNavLeftIcon();
-  nux::BaseTexture* GetNavRightIcon();
-  nux::BaseTexture* GetPlayIcon();
-  nux::BaseTexture* GetPauseIcon();
-  nux::BaseTexture* GetLockIcon();
+  nux::IOpenGLBaseTexture* GetNavLeftIcon();
+  nux::IOpenGLBaseTexture* GetNavRightIcon();
+  nux::IOpenGLBaseTexture* GetPlayIcon();
+  nux::IOpenGLBaseTexture* GetPauseIcon();
+  nux::IOpenGLBaseTexture* GetLockIcon();
 
   ////////////////////////////////
   // Payment Preview
@@ -163,7 +163,7 @@ public:
   std::string payment_form_data_font() const;
   std::string payment_form_actions_font() const;
   std::string payment_text_input_font() const;
-  nux::Color payment_error_color() const;
+  nux::RGBA payment_error_color() const;
 
 
   RawPixel GetPaymentIconAreaWidth() const;

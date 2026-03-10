@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2015 Canonical Ltd
  *
@@ -20,8 +20,8 @@
 
 #include "config.h"
 
-#include <Nux/Nux.h>
-#include <NuxCore/Logger.h>
+
+#include "../NuxCore/Logger.h"
 
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/DesktopUtilities.h>
@@ -54,7 +54,7 @@ enum MenuItemType
 };
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(ApplicationLauncherIcon);
+
 
 ApplicationLauncherIcon::ApplicationLauncherIcon(ApplicationPtr const& app)
   : WindowedLauncherIcon(IconType::APPLICATION)
@@ -341,7 +341,7 @@ std::string ApplicationLauncherIcon::DesktopFile() const
   return app_->desktop_file();
 }
 
-void ApplicationLauncherIcon::OpenInstanceWithUris(std::set<std::string> const& uris, Time timestamp)
+void ApplicationLauncherIcon::OpenInstanceWithUris(std::set<std::string> const& uris, unsigned long timestamp)
 {
   glib::Error error;
   glib::Object<GDesktopAppInfo> desktopInfo(g_desktop_app_info_new_from_filename(DesktopFile().c_str()));
@@ -390,7 +390,7 @@ void ApplicationLauncherIcon::OpenInstanceWithUris(std::set<std::string> const& 
   FullyAnimateQuirk(Quirk::STARTING);
 }
 
-void ApplicationLauncherIcon::OpenInstanceLauncherIcon(Time timestamp)
+void ApplicationLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 {
   std::set<std::string> empty;
   OpenInstanceWithUris(empty, timestamp);
@@ -473,14 +473,14 @@ void ApplicationLauncherIcon::UpdateDesktopQuickList()
 void ApplicationLauncherIcon::UpdateBackgroundColor()
 {
   bool last_use_custom_bg_color = use_custom_bg_color_;
-  nux::Color last_bg_color(bg_color_);
+  nux::RGBA last_bg_color(bg_color_);
 
   std::string const& color = DesktopUtilities::GetBackgroundColor(DesktopFile());
 
   use_custom_bg_color_ = !color.empty();
 
   if (use_custom_bg_color_)
-    bg_color_ = nux::Color(color);
+    bg_color_ = nux::RGBA(color);
 
   if (last_use_custom_bg_color != use_custom_bg_color_ ||
       last_bg_color != bg_color_)
@@ -788,11 +788,7 @@ bool ApplicationLauncherIcon::OnShouldHighlightOnDrag(DndData const& dnd_data)
 
 nux::DndAction ApplicationLauncherIcon::OnQueryAcceptDrop(DndData const& dnd_data)
 {
-#ifdef USE_X11
-  return dnd_data.Uris().empty() ? nux::DNDACTION_NONE : nux::DNDACTION_COPY;
-#else
   return nux::DNDACTION_NONE;
-#endif
 }
 
 void ApplicationLauncherIcon::OnAcceptDrop(DndData const& dnd_data)
@@ -815,7 +811,7 @@ uint64_t ApplicationLauncherIcon::SwitcherPriority()
   return WindowedLauncherIcon::SwitcherPriority();
 }
 
-nux::Color ApplicationLauncherIcon::BackgroundColor() const
+nux::RGBA ApplicationLauncherIcon::BackgroundColor() const
 {
   if (use_custom_bg_color_)
     return bg_color_;

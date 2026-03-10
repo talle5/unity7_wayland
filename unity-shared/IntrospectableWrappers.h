@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -21,7 +21,7 @@
 #define _INTROSPECTABLE_WRAPPERS_H
 
 #include <UnityCore/Result.h>
-#include <Nux/Nux.h>
+
 
 #include "Introspectable.h"
 

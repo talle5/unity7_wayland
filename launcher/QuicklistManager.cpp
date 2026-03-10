@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -17,9 +17,9 @@
  * Authored by: Jamal Fanaian <j@jamalfanaian.com>
  */
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <Nux/WindowCompositor.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../Nux/WindowCompositor.h"
 
 #include "QuicklistView.h"
 #include "QuicklistManager.h"
@@ -52,12 +52,12 @@ QuicklistManager::~QuicklistManager()
 {
 }
 
-nux::ObjectPtr<QuicklistView> QuicklistManager::Current()
+std::shared_ptr<QuicklistView> QuicklistManager::Current()
 {
   return _current_quicklist;
 }
 
-bool QuicklistManager::RegisterQuicklist(nux::ObjectPtr<QuicklistView> const& quicklist)
+bool QuicklistManager::RegisterQuicklist(std::shared_ptr<QuicklistView> const& quicklist)
 {
   if (std::find(_quicklist_list.begin(), _quicklist_list.end(), quicklist) != _quicklist_list.end())
   {
@@ -74,7 +74,7 @@ bool QuicklistManager::RegisterQuicklist(nux::ObjectPtr<QuicklistView> const& qu
   return true;
 }
 
-void QuicklistManager::ShowQuicklist(nux::ObjectPtr<QuicklistView> const& quicklist,
+void QuicklistManager::ShowQuicklist(std::shared_ptr<QuicklistView> const& quicklist,
                                      int tip_x, int tip_y, 
                                      bool restore_input_focus, bool hide_existing_if_open)
 {
@@ -87,15 +87,15 @@ void QuicklistManager::ShowQuicklist(nux::ObjectPtr<QuicklistView> const& quickl
   }
 
   quicklist->ShowQuicklistWithTipAt(tip_x, tip_y, restore_input_focus);
-  nux::GetWindowCompositor().SetKeyFocusArea(quicklist.GetPointer());
+  nux::GetWindowCompositor().SetKeyFocusArea(quicklist.get());
 }
 
-void QuicklistManager::MoveQuicklist(nux::ObjectPtr<QuicklistView> const& quicklist, int x, int y)
+void QuicklistManager::MoveQuicklist(std::shared_ptr<QuicklistView> const& quicklist, int x, int y)
 {
   quicklist->SetQuicklistPosition(x, y);
 }
 
-void QuicklistManager::HideQuicklist(nux::ObjectPtr<QuicklistView> const& quicklist)
+void QuicklistManager::HideQuicklist(std::shared_ptr<QuicklistView> const& quicklist)
 {
   quicklist->Hide();
 }
@@ -106,7 +106,7 @@ void QuicklistManager::RecvShowQuicklist(nux::BaseWindow* window)
 
   _current_quicklist = quicklist;
 
-  quicklist_opened.emit(nux::ObjectPtr<QuicklistView>(quicklist));
+  quicklist_opened.emit(std::shared_ptr<QuicklistView>(quicklist));
 }
 
 void QuicklistManager::RecvHideQuicklist(nux::BaseWindow* window)
@@ -118,7 +118,7 @@ void QuicklistManager::RecvHideQuicklist(nux::BaseWindow* window)
     _current_quicklist = 0;
   }
 
-  quicklist_closed.emit(nux::ObjectPtr<QuicklistView>(quicklist));
+  quicklist_closed.emit(std::shared_ptr<QuicklistView>(quicklist));
 }
 
 } // NAMESPACE

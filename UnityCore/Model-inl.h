@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef UNITY_MODEL_INL_H
 #define UNITY_MODEL_INL_H
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 namespace unity
 {

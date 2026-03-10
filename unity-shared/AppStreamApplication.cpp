@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2016 Canonical Ltd
  *
@@ -28,77 +28,54 @@ namespace unity
 namespace appstream
 {
 
-Application::Application(std::string const& appstream_id)
-  : appstream_id_(appstream_id)
+Application::Application(std::string const &appstream_id) : appstream_id_(appstream_id)
 {
-  desktop_file.SetGetterFunction([this](){ return appstream_id_; });
-  title.SetGetterFunction([this](){ return title_; });
-  icon_pixbuf.SetGetterFunction([this](){ return icon_pixbuf_; });
+    desktop_file.SetGetterFunction([this]() { return appstream_id_; });
+    title.SetGetterFunction([this]() { return title_; });
+    icon_pixbuf.SetGetterFunction([this]() { return icon_pixbuf_; });
 
-  glib::Object<AsStore> as_store(as_store_new());
-  g_return_if_fail(as_store);
+    glib::Object<AsStore> as_store(as_store_new());
+    g_return_if_fail(as_store);
 
-  as_store_load(as_store, AS_STORE_LOAD_FLAG_APP_INFO_SYSTEM, nullptr, nullptr);
+    as_store_load(as_store, AS_STORE_LOAD_FLAG_APP_INFO_SYSTEM, nullptr, nullptr);
 
-  AsApp *as_app = as_store_get_app_by_id(as_store, appstream_id_.c_str());
-  g_return_if_fail(as_app);
+    AsApp *as_app = as_store_get_app_by_id(as_store, appstream_id_.c_str());
+    g_return_if_fail(as_app);
 
-  title_ = glib::gchar_to_string(as_app_get_name(as_app, nullptr));
+    title_ = glib::gchar_to_string(as_app_get_name(as_app, nullptr));
 
-  AsIcon *as_icon = as_app_get_icon_default(as_app);
-  g_return_if_fail(as_icon);
+    AsIcon *as_icon = as_app_get_icon_default(as_app);
+    g_return_if_fail(as_icon);
 
-  as_icon_load(as_icon, AS_ICON_LOAD_FLAG_SEARCH_SIZE, nullptr);
-  icon_pixbuf_ = glib::Object<GdkPixbuf>(as_icon_get_pixbuf(as_icon), glib::AddRef());
+    as_icon_load(as_icon, AS_ICON_LOAD_FLAG_SEARCH_SIZE, nullptr);
+    icon_pixbuf_ = glib::Object<GdkPixbuf>(as_icon_get_pixbuf(as_icon), glib::AddRef());
 }
 
-AppType Application::type() const
-{
-  return AppType::NORMAL;
-}
+AppType Application::type() const { return AppType::NORMAL; }
 
 std::string Application::repr() const
 {
-  std::ostringstream sout;
-  sout << "<AppStream::Application " << appstream_id_ << " >";
-  return sout.str();
+    std::ostringstream sout;
+    sout << "<AppStream::Application " << appstream_id_ << " >";
+    return sout.str();
 }
 
-WindowList const& Application::GetWindows() const
-{
-  return window_list_;
-}
+WindowList const &Application::GetWindows() const { return window_list_; }
 
-bool Application::OwnsWindow(Window window_id) const
-{
-  return false;
-}
+bool Application::OwnsWindow(unsigned long window_id) const { return false; }
 
 std::vector<std::string> Application::GetSupportedMimeTypes() const
-{
-  return std::vector<std::string>();
-}
+{ return std::vector<std::string>(); }
 
-ApplicationWindowPtr Application::GetFocusableWindow() const
-{
-  return nullptr;
-}
+ApplicationWindowPtr Application::GetFocusableWindow() const { return nullptr; }
 
-void Application::Focus(bool show_on_visible, int monitor) const
-{}
+void Application::Focus(bool show_on_visible, int monitor) const {}
 
-void Application::Quit() const
-{}
+void Application::Quit() const {}
 
-bool Application::CreateLocalDesktopFile() const
-{
-  return false;
-}
+bool Application::CreateLocalDesktopFile() const { return false; }
 
-std::string Application::desktop_id() const
-{
-  return "";
-}
+std::string Application::desktop_id() const { return ""; }
 
 }
 }

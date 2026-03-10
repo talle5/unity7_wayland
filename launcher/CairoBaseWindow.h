@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -20,16 +20,16 @@
 #ifndef CAIRO_BASEWINDOW_H
 #define CAIRO_BASEWINDOW_H
 
-#include <Nux/Nux.h>
-#include <Nux/BaseWindow.h>
-#include <NuxCore/Animation.h>
+
+#include "../Nux/BaseWindow.h"
+#include "../NuxCore/Animation.h"
 #include "unity-shared/EMConverter.h"
 
 namespace unity
 {
 class CairoBaseWindow : public nux::BaseWindow
 {
-  NUX_DECLARE_OBJECT_TYPE(CairoBaseWindow, nux::BaseWindow);
+  
 public:
   CairoBaseWindow(int monitor = 0);
 
@@ -45,15 +45,15 @@ public:
 protected:
   void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
 
-  nux::ObjectPtr<nux::BaseTexture> texture_bg_;
-  nux::ObjectPtr<nux::BaseTexture> texture_mask_;
-  nux::ObjectPtr<nux::BaseTexture> texture_outline_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture_bg_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture_mask_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> texture_outline_;
   EMConverter::Ptr cv_;
 
 private:
   bool use_blurred_background_;
   bool compute_blur_bkg_;
-  nux::ObjectPtr<nux::IOpenGLBaseTexture> bg_blur_texture_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
   nux::animation::AnimateValue<double> fade_animator_;
 };
 }

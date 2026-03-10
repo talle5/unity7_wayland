@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -25,11 +25,11 @@
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include <UnityCore/ApplicationPreview.h>
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/GridHLayout.h>
-#include <Nux/Button.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/GridHLayout.h"
+#include "../Nux/Button.h"
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
@@ -57,7 +57,7 @@ namespace
 
 DECLARE_LOGGER(logger, "unity.dash.preview.application");
 
-NUX_IMPLEMENT_OBJECT_TYPE(ApplicationPreview);
+
 
 ApplicationPreview::ApplicationPreview(dash::Preview::Ptr preview_model)
 : Preview(preview_model)
@@ -135,8 +135,8 @@ void ApplicationPreview::SetupViews()
   // Image
   image_ = new CoverArt();
   image_->scale = scale();
-  AddChild(image_.GetPointer());
-  UpdateCoverArtImage(image_.GetPointer());
+  AddChild(image_.get());
+  UpdateCoverArtImage(image_.get());
   /////////////////////
 
     /////////////////////
@@ -155,23 +155,23 @@ void ApplicationPreview::SetupViews()
         icon_layout_ = new nux::VLayout();
         icon_layout_->SetSpaceBetweenChildren(ICON_SPACE_CHILDREN.CP(scale));
         app_icon_ = new IconTexture(app_preview_model->app_icon.Get().RawPtr() ? g_icon_to_string(app_preview_model->app_icon.Get().RawPtr()) : "", ICON_SIZE.CP(scale));
-        AddChild(app_icon_.GetPointer());
+        AddChild(app_icon_.get());
         app_icon_->SetMinimumSize(style.GetAppIconAreaWidth().CP(scale), style.GetAppIconAreaWidth().CP(scale));
         app_icon_->SetMaximumSize(style.GetAppIconAreaWidth().CP(scale), style.GetAppIconAreaWidth().CP(scale));
         app_icon_->mouse_click.connect(on_mouse_down);
-        icon_layout_->AddView(app_icon_.GetPointer(), 0);
+        icon_layout_->AddView(app_icon_.get(), 0);
 
         if (app_preview_model->rating >= 0)
         {
           app_rating_ = new PreviewRatingsWidget();
-          AddChild(app_rating_.GetPointer());
+          AddChild(app_rating_.get());
           app_rating_->scale = scale();
           app_rating_->SetMaximumHeight(style.GetRatingWidgetHeight().CP(scale));
           app_rating_->SetMinimumHeight(style.GetRatingWidgetHeight().CP(scale));
           app_rating_->SetRating(app_preview_model->rating);
           app_rating_->SetReviews(app_preview_model->num_ratings);
           app_rating_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-          icon_layout_->AddView(app_rating_.GetPointer(), 0);
+          icon_layout_->AddView(app_rating_.get(), 0);
         }
 
         /////////////////////
@@ -186,22 +186,22 @@ void ApplicationPreview::SetupViews()
         title_subtitle_layout_->SetSpaceBetweenChildren(style.GetSpaceBetweenTitleAndSubtitle().CP(scale));
 
         title_ = new StaticCairoText(preview_model_->title, true, NUX_TRACKER_LOCATION);
-        AddChild(title_.GetPointer());
+        AddChild(title_.get());
         title_->SetLines(-1);
         title_->SetScale(scale);
         title_->SetFont(style.title_font().c_str());
         title_->mouse_click.connect(on_mouse_down);
-        title_subtitle_layout_->AddView(title_.GetPointer(), 1);
+        title_subtitle_layout_->AddView(title_.get(), 1);
 
         if (!preview_model_->subtitle.Get().empty())
         {
           subtitle_ = new StaticCairoText(preview_model_->subtitle, true, NUX_TRACKER_LOCATION);
-          AddChild(subtitle_.GetPointer());
+          AddChild(subtitle_.get());
           subtitle_->SetFont(style.subtitle_size_font().c_str());
           subtitle_->SetLines(-1);
           subtitle_->SetScale(scale);
           subtitle_->mouse_click.connect(on_mouse_down);
-          title_subtitle_layout_->AddView(subtitle_.GetPointer(), 1);
+          title_subtitle_layout_->AddView(subtitle_.get(), 1);
         }
 
         app_updated_copywrite_layout_ = new nux::VLayout();
@@ -210,12 +210,12 @@ void ApplicationPreview::SetupViews()
         if (!app_preview_model->license.Get().empty())
         {
           license_ = new StaticCairoText(app_preview_model->license, true, NUX_TRACKER_LOCATION);
-          AddChild(license_.GetPointer());
+          AddChild(license_.get());
           license_->SetFont(style.app_license_font().c_str());
           license_->SetLines(-1);
           license_->SetScale(scale);
           license_->mouse_click.connect(on_mouse_down);
-          app_updated_copywrite_layout_->AddView(license_.GetPointer(), 1);
+          app_updated_copywrite_layout_->AddView(license_.get(), 1);
         }
 
         if (!app_preview_model->last_update.Get().empty())
@@ -224,22 +224,22 @@ void ApplicationPreview::SetupViews()
           last_update << _("Last Updated") << " " << app_preview_model->last_update.Get();
 
           last_update_ = new StaticCairoText(last_update.str(), true, NUX_TRACKER_LOCATION);
-          AddChild(last_update_.GetPointer());
+          AddChild(last_update_.get());
           last_update_->SetFont(style.app_last_update_font().c_str());
           last_update_->SetScale(scale);
           last_update_->mouse_click.connect(on_mouse_down);
-          app_updated_copywrite_layout_->AddView(last_update_.GetPointer(), 1);
+          app_updated_copywrite_layout_->AddView(last_update_.get(), 1);
         }
 
         if (!app_preview_model->copyright.Get().empty())
         {
           copywrite_ = new StaticCairoText(app_preview_model->copyright, true, NUX_TRACKER_LOCATION);
-          AddChild(copywrite_.GetPointer());
+          AddChild(copywrite_.get());
           copywrite_->SetFont(style.app_copywrite_font().c_str());
           copywrite_->SetLines(-1);
           copywrite_->SetScale(scale);
           copywrite_->mouse_click.connect(on_mouse_down);
-          app_updated_copywrite_layout_->AddView(copywrite_.GetPointer(), 1);
+          app_updated_copywrite_layout_->AddView(copywrite_.get(), 1);
         }
 
         app_data_layout_->AddLayout(title_subtitle_layout_);
@@ -267,21 +267,21 @@ void ApplicationPreview::SetupViews()
       if (!preview_model_->description.Get().empty())
       {
         description_ = new StaticCairoText(preview_model_->description, false, NUX_TRACKER_LOCATION); // not escaped!
-        AddChild(description_.GetPointer());
+        AddChild(description_.get());
         description_->SetFont(style.description_font().c_str());
         description_->SetTextAlignment(StaticCairoText::NUX_ALIGN_TOP);
         description_->SetLines(-style.GetDescriptionLineCount());
         description_->SetLineSpacing(style.GetDescriptionLineSpacing());
         description_->mouse_click.connect(on_mouse_down);
-        app_info_layout_->AddView(description_.GetPointer());
+        app_info_layout_->AddView(description_.get());
       }
 
       if (!preview_model_->GetInfoHints().empty())
       {
         preview_info_hints_ = new PreviewInfoHintWidget(preview_model_, style.GetInfoHintIconSizeWidth().CP(scale));
-        AddChild(preview_info_hints_.GetPointer());
+        AddChild(preview_info_hints_.get());
         preview_info_hints_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-        app_info_layout_->AddView(preview_info_hints_.GetPointer());
+        app_info_layout_->AddView(preview_info_hints_.get());
       }
       /////////////////////
 
@@ -297,7 +297,7 @@ void ApplicationPreview::SetupViews()
     full_data_layout_->AddLayout(actions_layout_, 0);
     /////////////////////
 
-  image_data_layout_->AddView(image_.GetPointer(), 0);
+  image_data_layout_->AddView(image_.get(), 0);
   image_data_layout_->AddLayout(full_data_layout_, 1);
 
   mouse_click.connect(on_mouse_down);

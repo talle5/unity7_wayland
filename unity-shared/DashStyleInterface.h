@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -39,11 +39,11 @@ public:
 
   virtual nux::AbstractPaintLayer* FocusOverlay(int width, int height) = 0;
 
-  virtual nux::ObjectPtr<nux::BaseTexture> const& GetCategoryBackground() const = 0;
-  virtual nux::ObjectPtr<nux::BaseTexture> const& GetCategoryBackgroundNoFilters() const = 0;
+  virtual std::shared_ptr<nux::IOpenGLBaseTexture> const& GetCategoryBackground() const = 0;
+  virtual std::shared_ptr<nux::IOpenGLBaseTexture> const& GetCategoryBackgroundNoFilters() const = 0;
 
-  virtual nux::ObjectPtr<nux::BaseTexture> const& GetGroupUnexpandIcon() const = 0;
-  virtual nux::ObjectPtr<nux::BaseTexture> const& GetGroupExpandIcon() const = 0;
+  virtual std::shared_ptr<nux::IOpenGLBaseTexture> const& GetGroupUnexpandIcon() const = 0;
+  virtual std::shared_ptr<nux::IOpenGLBaseTexture> const& GetGroupExpandIcon() const = 0;
 
   virtual RawPixel GetCategoryIconSize() const = 0;
   virtual RawPixel GetCategoryHeaderLeftPadding() const = 0;

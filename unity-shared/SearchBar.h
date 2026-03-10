@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2014 Canonical Ltd
  *
@@ -20,8 +20,8 @@
 #ifndef SEARCH_BAR_H
 #define SEARCH_BAR_H
 
-#include <Nux/TextEntry.h>
-#include <NuxCore/Property.h>
+#include "../Nux/TextEntry.h"
+#include "../NuxCore/Property.h"
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
 
@@ -46,9 +46,9 @@ class StaticCairoText;
 
 class SearchBar : public unity::debug::Introspectable, public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(SearchBar, nux::View);
+  
 public:
-  typedef nux::ObjectPtr<SearchBar> Ptr;
+  typedef std::shared_ptr<SearchBar> Ptr;
   SearchBar(NUX_FILE_LINE_PROTO);
   SearchBar(bool show_filter_hint, NUX_FILE_LINE_PROTO);
 

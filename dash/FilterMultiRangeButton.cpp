@@ -20,8 +20,8 @@
  */
 #include "config.h"
 
-#include <Nux/Nux.h>
-#include <Nux/Layout.h>
+
+#include "../Nux/Layout.h"
 
 #include "unity-shared/DashStyle.h"
 #include "FilterMultiRangeButton.h"
@@ -36,7 +36,7 @@ namespace
 const int FONT_SIZE_PX = 10;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterMultiRangeButton);
+
 
 FilterMultiRangeButton::FilterMultiRangeButton(NUX_FILE_LINE_DECL)
   : nux::ToggleButton(NUX_FILE_LINE_PARAM)
@@ -225,7 +225,7 @@ void FilterMultiRangeButton::Draw(nux::GraphicsEngine& GfxContext, bool force_dr
   GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
   GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::Color col = nux::color::Black;
+  nux::RGBA col = nux::color::Black;
   col.alpha = 0;
   GfxContext.QRP_Color(geo.x,
                        geo.y,
@@ -233,7 +233,7 @@ void FilterMultiRangeButton::Draw(nux::GraphicsEngine& GfxContext, bool force_dr
                        geo.height,
                        col);
 
-  nux::BaseTexture* texture = normal_[MapKey(has_arrow_, side_)]->GetTexture();
+  nux::IOpenGLBaseTexture* texture = normal_[MapKey(has_arrow_, side_)]->GetTexture();
   if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
   {
     texture = prelight_[MapKey(has_arrow_, side_)]->GetTexture();
@@ -261,7 +261,7 @@ void FilterMultiRangeButton::Draw(nux::GraphicsEngine& GfxContext, bool force_dr
                       geo.height,
                       texture->GetDeviceTexture(),
                       texxform,
-                      nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                      nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
   GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
 }
 

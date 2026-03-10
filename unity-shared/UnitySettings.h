@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2010, 2011, 2012 Canonical Ltd
 *
@@ -22,7 +22,7 @@
 #define UNITYSHELL_SETTINGS_H
 
 #include <memory>
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 #include "EMConverter.h"
 
 namespace unity

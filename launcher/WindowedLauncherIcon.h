@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -31,68 +31,67 @@ namespace launcher
 
 class WindowedLauncherIcon : public SimpleLauncherIcon
 {
-  NUX_DECLARE_OBJECT_TYPE(WindowedLauncherIcon, SimpleLauncherIcon);
-public:
-  WindowedLauncherIcon(AbstractLauncherIcon::IconType);
 
-  WindowList Windows() override;
-  WindowList WindowsOnViewport() override;
-  WindowList WindowsForMonitor(int monitor) override;
+    public:
+    WindowedLauncherIcon(AbstractLauncherIcon::IconType);
 
-  virtual bool IsActive() const;
-  virtual bool IsStarting() const;
-  virtual bool IsRunning() const;
-  virtual bool IsUrgent() const;
-  virtual bool IsUserVisible() const;
+    WindowList Windows() override;
+    WindowList WindowsOnViewport() override;
+    WindowList WindowsForMonitor(int monitor) override;
 
-  virtual void Quit() const;
+    virtual bool IsActive() const;
+    virtual bool IsStarting() const;
+    virtual bool IsRunning() const;
+    virtual bool IsUrgent() const;
+    virtual bool IsUserVisible() const;
 
-protected:
-  virtual WindowList GetManagedWindows() const = 0;
-  void EnsureWindowState();
-  void EnsureWindowsLocation();
+    virtual void Quit() const;
 
-  virtual void UpdateIconGeometries(std::vector<nux::Point3> const& centers);
+    protected:
+    virtual WindowList GetManagedWindows() const = 0;
+    void EnsureWindowState();
+    void EnsureWindowsLocation();
 
-  std::string GetName() const override;
-  void AddProperties(debug::IntrospectionData&) override;
+    virtual void UpdateIconGeometries(std::vector<nux::Point3> const &centers);
 
-  bool HandlesSpread() override;
-  bool ShowInSwitcher(bool current) override;
-  bool AllowDetailViewInSwitcher() const override;
-  uint64_t SwitcherPriority() override;
-  void AboutToRemove() override;
+    std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
-  void ActivateLauncherIcon(ActionArg arg) override;
-  void PerformScroll(ScrollDirection direction, Time timestamp) override;
-  virtual void Focus(ActionArg arg);
-  virtual bool Spread(bool current_desktop, int state, bool force);
+    bool HandlesSpread() override;
+    bool ShowInSwitcher(bool current) override;
+    bool AllowDetailViewInSwitcher() const override;
+    uint64_t SwitcherPriority() override;
+    void AboutToRemove() override;
 
-  typedef unsigned long int WindowFilterMask;
-  enum WindowFilter
-  {
-    MAPPED = (1 << 0),
-    USER_VISIBLE = (1 << 1),
-    ON_CURRENT_DESKTOP = (1 << 2),
-    ON_ALL_MONITORS = (1 << 3),
-  };
+    void ActivateLauncherIcon(ActionArg arg) override;
+    void PerformScroll(ScrollDirection direction, unsigned long timestamp) override;
+    virtual void Focus(ActionArg arg);
+    virtual bool Spread(bool current_desktop, int state, bool force);
 
-  WindowList GetWindows(WindowFilterMask filter = 0, int monitor = -1);
-  WindowList GetWindowsOnCurrentDesktopInStackingOrder();
+    typedef unsigned long int WindowFilterMask;
+    enum WindowFilter {
+        MAPPED             = (1 << 0),
+        USER_VISIBLE       = (1 << 1),
+        ON_CURRENT_DESKTOP = (1 << 2),
+        ON_ALL_MONITORS    = (1 << 3),
+    };
 
-  MenuItemsVector GetWindowsMenuItems();
+    WindowList GetWindows(WindowFilterMask filter = 0, int monitor = -1);
+    WindowList GetWindowsOnCurrentDesktopInStackingOrder();
 
-private:
-  void OnCenterStabilized(std::vector<nux::Point3> const& centers) override;
-  void OnWindowMinimized(Window);
-  void OnDndEnter();
-  void OnDndLeave();
+    MenuItemsVector GetWindowsMenuItems();
 
-  Time last_scroll_timestamp_;
-  unsigned int progressive_scroll_;
+    private:
+    void OnCenterStabilized(std::vector<nux::Point3> const &centers) override;
+    void OnWindowMinimized(unsigned long);
+    void OnDndEnter();
+    void OnDndLeave();
 
-protected:
-  glib::SignalManager glib_signals_;
+    unsigned long last_scroll_timestamp_;
+    unsigned int progressive_scroll_;
+
+    protected:
+    glib::SignalManager glib_signals_;
 };
 
 } // namespace launcher

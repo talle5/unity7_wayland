@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2015 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #include "FileManagerLauncherIcon.h"
 
 #include <boost/algorithm/string.hpp>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/DesktopUtilities.h>
 
 #include "unity-shared/GnomeFileManager.h"

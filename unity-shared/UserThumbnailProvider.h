@@ -22,7 +22,7 @@
 #ifndef UNITYSHARED_USERTHUMBNAILPROVIDER_H
 #define UNITYSHARED_USERTHUMBNAILPROVIDER_H
 
-#include <Nux/Nux.h>
+
 
 namespace unity
 {

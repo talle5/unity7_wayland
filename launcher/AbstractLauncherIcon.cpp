@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -26,6 +26,6 @@ namespace launcher {
   nux::Property<bool> AbstractLauncherIcon::minimize_window_on_click(false);
 
   // needed for ungodly stupid reasons
-  NUX_IMPLEMENT_OBJECT_TYPE(AbstractLauncherIcon);
+  
 }
 }

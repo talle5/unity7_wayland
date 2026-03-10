@@ -32,7 +32,7 @@ namespace unity
 namespace dash
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(FilterRatingsButton);
+
 
 FilterRatingsButton::FilterRatingsButton(NUX_FILE_LINE_DECL)
   : RatingsButton(STAR_SIZE, STAR_GAP, NUX_FILE_LINE_PARAM)

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /* Compiz unity plugin
  * unity.cpp
  *
@@ -18,22 +18,19 @@
  * licence you want, just take note that some compiz code is GPL and you will
  * not be able to re-use it if you want to use a different licence.
  */
-#include <iostream>
-#include <algorithm>
 #include "DeltaRestrainment-Inl.h"
+#include <algorithm>
+#include <iostream>
 
-void
-unity::util::restrainDelta(int                 &dx,
-			   int                 &dy,
-			   nux::Geometry const &rect,
-			   nux::Point    const &currentPoint)
+void unity::util::restrainDelta(int &dx, int &dy, nux::Geometry const &rect,
+                                nux::Point2D<float> const &currentPoint)
 {
-  int restrain_x = std::min(0, (rect.x + rect.width) - (currentPoint.x + dx));
-  int restrain_y = std::min(0, (rect.y + rect.height) - (currentPoint.y + dy));
+    int restrain_x = std::min(0, (rect.x + rect.width) - (currentPoint.x + dx));
+    int restrain_y = std::min(0, (rect.y + rect.height) - (currentPoint.y + dy));
 
-  restrain_x += rect.x - std::min(rect.x, currentPoint.x + dx);
-  restrain_y += rect.y - std::min(rect.y, currentPoint.y + dy);
+    restrain_x += rect.x - std::min(rect.x, currentPoint.x + dx);
+    restrain_y += rect.y - std::min(rect.y, currentPoint.y + dy);
 
-  dx += restrain_x;
-  dy += restrain_y;
+    dx += restrain_x;
+    dy += restrain_y;
 }

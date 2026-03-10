@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -26,8 +26,8 @@
 
 #include "PreviewInfoHintWidget.h"
 #include "unity-shared/IntrospectableWrappers.h"
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
 #include <unity-shared/StaticCairoText.h>
 #include <unity-shared/IconTexture.h>
 #include <unity-shared/PreviewStyle.h>
@@ -44,7 +44,7 @@ const RawPixel LAYOUT_SPACING = 12_em;
 const RawPixel HINTS_SPACING = 6_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(PreviewInfoHintWidget);
+
 
 PreviewInfoHintWidget::PreviewInfoHintWidget(dash::Preview::Ptr preview_model, int icon_size)
 : View(NUX_TRACKER_LOCATION)

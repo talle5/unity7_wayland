@@ -1,0 +1,127 @@
+
+
+#include "ColorPrivate.h"
+#include <cstdlib>
+
+#define NUX_RGBA_GET_ALPHA(rgba) ((rgba) >> 24)
+#define NUX_RGBA_GET_RED(rgba) (((rgba) >> 16) & 0xff)
+#define NUX_RGBA_GET_GREEN(rgba) (((rgba) >> 8) & 0xff)
+#define NUX_RGBA_GET_BLUE(rgba) ((rgba) & 0xff)
+
+namespace nux {
+namespace color {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+RGBA RandomColor() { return RGBA(RandomColorINT()); }
+
+unsigned int RandomColorINT() {
+
+
+
+
+  return (0xff << 24) | ((std::rand() & 0xff) << 16) |
+         ((std::rand() & 0xff) << 8) | (std::rand() & 0xff);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+}

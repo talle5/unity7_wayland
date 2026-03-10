@@ -25,9 +25,9 @@
 #include "Nux/WindowThread.h"
 #include "NuxGraphics/GraphicsEngine.h"
 #include "Nux/NuxTimerTickSource.h"
-#include <NuxCore/AnimationController.h>
-#include <Nux/Layout.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/AnimationController.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Logger.h"
 #include <UnityCore/Variant.h>
 #include <UnityCore/Preview.h>
 #include <unity-protocol.h>
@@ -67,7 +67,7 @@ public:
     rop.Blend = true;
     rop.SrcBlend = GL_ONE;
     rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-    bg_layer_.reset(new nux::ColorLayer(nux::Color(81, 26, 48), true, rop));
+    bg_layer_.reset(new nux::ColorLayer(nux::RGBA(81, 26, 48), true, rop));
 
     nux::Layout* layout = new nux::VLayout();
     layout->SetPadding(10);
@@ -155,7 +155,7 @@ void TestRunner::Init ()
   container_->DisableNavButton(previews::Navigation::BOTH);
   container_->scale = scale;
 
-  DummyView* dummyView = new DummyView(container_.GetPointer());
+  DummyView* dummyView = new DummyView(container_.get());
   layout_ = new nux::VLayout(NUX_TRACKER_LOCATION);
   layout_->AddView(dummyView, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
   nux::GetWindowThread()->SetLayout (layout_);

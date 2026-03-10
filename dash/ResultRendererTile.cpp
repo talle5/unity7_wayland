@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -24,9 +24,9 @@
 
 #include <pango/pangocairo.h>
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <UnityCore/GLibWrapper.h>
-#include <NuxGraphics/GdkGraphics.h>
+#include "../NuxGraphics/GdkGraphics.h"
 
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DashStyle.h"
@@ -54,9 +54,9 @@ void RenderTexture(nux::GraphicsEngine& GfxContext,
                    int y,
                    int width,
                    int height,
-                   nux::ObjectPtr<nux::IOpenGLBaseTexture> const& texture,
+                   std::shared_ptr<nux::IOpenGLBaseTexture> const& texture,
                    nux::TexCoordXForm &texxform,
-                   const nux::Color &color,
+                   const nux::RGBA &color,
                    float saturate
 )
 {
@@ -88,7 +88,7 @@ void RenderTexture(nux::GraphicsEngine& GfxContext,
 namespace dash
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(ResultRendererTile);
+
 
 ResultRendererTile::ResultRendererTile(NUX_FILE_LINE_DECL, bool neko_mode)
   : ResultRenderer(NUX_FILE_LINE_PARAM)
@@ -113,7 +113,7 @@ void ResultRendererTile::Render(nux::GraphicsEngine& GfxContext,
                                 ResultRendererState state,
                                 nux::Geometry const& geometry,
                                 int x_offset, int y_offset,
-                                nux::Color const& color,
+                                nux::RGBA const& color,
                                 float saturate)
 {
   TextureContainer* container = row.renderer<TextureContainer*>();
@@ -185,7 +185,7 @@ void ResultRendererTile::Render(nux::GraphicsEngine& GfxContext,
   }
 }
 
-nux::BaseTexture* ResultRendererTile::DrawHighlight(std::string const& texid, int width, int height)
+nux::IOpenGLBaseTexture* ResultRendererTile::DrawHighlight(std::string const& texid, int width, int height)
 {
   nux::CairoGraphics cairo_graphics(CAIRO_FORMAT_ARGB32, width, height);
   cairo_surface_set_device_scale(cairo_graphics.GetSurface(), scale(), scale());
@@ -316,7 +316,7 @@ void ResultRendererTile::LoadIcon(Result const& row)
   }
 }
 
-nux::BaseTexture* ResultRendererTile::CreateTextureCallback(std::string const& texid,
+nux::IOpenGLBaseTexture* ResultRendererTile::CreateTextureCallback(std::string const& texid,
                                                             int width,
                                                             int height,
                                                             glib::Object<GdkPixbuf> const& pixbuf)

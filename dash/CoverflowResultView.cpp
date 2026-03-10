@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012 Canonical Ltd
  *
@@ -24,12 +24,12 @@
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/GraphicsUtils.h"
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <Nux/Coverflow.h>
-#include <Nux/CoverflowModel.h>
-#include <Nux/CoverflowItem.h>
-#include <Nux/HLayout.h>
+
+#include "../Nux/View.h"
+#include "../Nux/Coverflow.h"
+#include "../Nux/CoverflowModel.h"
+#include "../Nux/CoverflowItem.h"
+#include "../Nux/HLayout.h"
 
 
 namespace unity
@@ -37,7 +37,7 @@ namespace unity
 namespace dash
 {
 
-NUX_IMPLEMENT_OBJECT_TYPE(CoverflowResultView);
+
 
 class CoverflowResultItem : public nux::CoverflowItem
 {
@@ -45,7 +45,7 @@ public:
   CoverflowResultItem(Result& result, CoverflowResultView *parent, nux::CoverflowModel::Ptr model);
   virtual ~CoverflowResultItem();
 
-  nux::ObjectPtr<nux::BaseTexture> GetTexture() const;
+  std::shared_ptr<nux::IOpenGLBaseTexture> GetTexture() const;
   virtual void Activate(int button);
 
   int Index();
@@ -87,7 +87,7 @@ CoverflowResultItem::CoverflowResultItem(Result& result, CoverflowResultView *pa
   icon_texture_->SinkReference();
   icon_texture_->LoadIcon();
 
-  icon_texture_->texture_updated.connect([this] (nux::ObjectPtr<nux::BaseTexture> const&)
+  icon_texture_->texture_updated.connect([this] (std::shared_ptr<nux::IOpenGLBaseTexture> const&)
   {
     if (parent_)
       parent_->NeedRedraw();
@@ -109,14 +109,14 @@ int CoverflowResultItem::Index()
   int i = 0;
   for (auto item : model_->Items())
   {
-    if (this == item.GetPointer())
+    if (this == item.get())
       return i;
     i++;
   }
   return -1;
 }
 
-nux::ObjectPtr<nux::BaseTexture> CoverflowResultItem::GetTexture() const
+std::shared_ptr<nux::IOpenGLBaseTexture> CoverflowResultItem::GetTexture() const
 {
   return icon_texture_->texture();
 }
@@ -229,7 +229,7 @@ void CoverflowResultView::RemoveResult(Result& result)
   // Ineffecient, API needs to be improved in Coverflow?
   for (nux::CoverflowItem::Ptr item : pimpl->coverflow_->model()->Items())
   {
-    CoverflowResultItem *result_item = static_cast<CoverflowResultItem*>(item.GetPointer());
+    CoverflowResultItem *result_item = static_cast<CoverflowResultItem*>(item.get());
 
     if (result_item->result_.uri == result.uri) // maybe?
     {

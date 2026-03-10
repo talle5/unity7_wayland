@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2012-2013 Canonical Ltd
  *
@@ -23,7 +23,7 @@
 #define UNITYWINDOWSTYLE_H
 
 #include <sigc++/sigc++.h>
-#include <Nux/Nux.h>
+
 
 #include "RawPixel.h"
 
@@ -47,7 +47,7 @@ class UnityWindowStyle
 {
 public:
   typedef std::shared_ptr<UnityWindowStyle> Ptr;
-  typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
   static UnityWindowStyle::Ptr const& Get();
 
@@ -61,7 +61,7 @@ private:
 
   void ReloadIcons();
   void LoadAllTextureInScale(double scale);
-  nux::BaseTexture* LoadTexture(std::string const& texture_name, double scale) const;
+  nux::IOpenGLBaseTexture* LoadTexture(std::string const& texture_name, double scale) const;
   RawPixel GetDefaultMaxTextureSize(std::string const& texture_path) const;
 
   void OnMonitorChanged(int primary, std::vector<nux::Geometry> const& monitors);

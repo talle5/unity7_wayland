@@ -25,7 +25,7 @@
 
 #include <UnityCore/Preview.h>
 #include <UnityCore/Results.h>
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 
 namespace unity
 {

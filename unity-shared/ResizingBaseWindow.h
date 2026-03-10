@@ -38,7 +38,7 @@ public:
    * displayed window geometry in some way.
    */
   typedef std::function<nux::Geometry (nux::Geometry const&)> GeometryAdjuster;
-  typedef nux::ObjectPtr<ResizingBaseWindow> Ptr;
+  typedef std::shared_ptr<ResizingBaseWindow> Ptr;
 
 public:
   /**

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010-2013 Canonical Ltd
  *
@@ -23,8 +23,8 @@
 #include <iostream>
 #include <sstream>
 #include <boost/algorithm/string.hpp>
-#include <NuxCore/Logger.h>
-#include <NuxCore/LoggingWriter.h>
+#include "../NuxCore/Logger.h"
+#include "../NuxCore/LoggingWriter.h"
 #include <UnityCore/GLibDBusServer.h>
 #include <UnityCore/Variant.h>
 #include <xpathselect/xpathselect.h>

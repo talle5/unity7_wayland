@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -17,7 +17,7 @@
  * Authored by: Jay Taoko <jay.taoko@canonical.com>
  */
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include "BackgroundEffectHelper.h"
 
 #include "TextureCache.h"
@@ -156,7 +156,7 @@ void BackgroundEffectHelper::UpdateBlurGeometries()
      * monitor geometry, but that is done at paint time */
     auto const& blur_geo = bg_effect_helper->requested_blur_geometry_;
 
-    if (!blur_geo.IsNull())
+    if (!!blur_geo)
       blur_geometries_.push_back(blur_geo.GetExpand(radius, radius));
   }
 }
@@ -239,7 +239,7 @@ void BackgroundEffectHelper::DirtyCache()
   blur_region_needs_update_.emit(requested_blur_geometry_.GetExpand(radius, radius));
 }
 
-nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bool force_update)
+std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bool force_update)
 {
   bool should_update = force_update || cache_dirty;
 
@@ -261,9 +261,9 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
   blur_geometry_ = nux::Geometry(0, 0, monitor_width, monitor_height).Intersect(temp);
 
   nux::GpuDevice* gpu_device = nux::GetGraphicsDisplay()->GetGpuDevice();
-  if (blur_geometry_.IsNull() || blur_type == BLUR_NONE || !gpu_device->backup_texture0_.IsValid())
+  if (!blur_geometry_ || blur_type == BLUR_NONE || !gpu_device->backup_texture0_.IsValid())
   {
-    return nux::ObjectPtr<nux::IOpenGLBaseTexture>();
+    return std::shared_ptr<nux::IOpenGLBaseTexture>();
   }
 
   const int radius = GetBlurRadius();
@@ -285,7 +285,7 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
   int dbottom   = (larger_blur_geometry.y + larger_blur_geometry.height) - (blur_geometry_.y + blur_geometry_.height);
 
   // save the current fbo
-  nux::ObjectPtr<nux::IOpenGLFrameBufferObject> current_fbo = gpu_device->GetCurrentFrameBufferObject();
+  std::shared_ptr<nux::IOpenGLFrameBufferObject> current_fbo = gpu_device->GetCurrentFrameBufferObject();
   gpu_device->DeactivateFrameBuffer();
 
   // Set a viewport to the requested size
@@ -312,8 +312,8 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
     float noise_factor = 1.1f;
     float gaussian_sigma = GetBlurSigma();
 
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
-    nux::ObjectPtr<nux::CachedBaseTexture> noise_device_texture = graphics_engine->CacheResource(noise_texture_.GetPointer());
+    std::shared_ptr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
+    std::shared_ptr<nux::CachedBaseTexture> noise_device_texture = graphics_engine->CacheResource(noise_texture_.get());
 
     unsigned int buffer_width = larger_blur_geometry.width;
     unsigned int buffer_height = larger_blur_geometry.height;
@@ -335,7 +335,7 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
     noise_fx_struct_.src_texture = blur_fx_struct_.dst_texture;
 
     // Add Noise
-    nux::Color noise_color(noise_factor * 1.0f/buffer_width,
+    nux::RGBA noise_color(noise_factor * 1.0f/buffer_width,
                            noise_factor * 1.0f/buffer_height,
                            1.0f, 1.0f);
 
@@ -356,8 +356,8 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
     float gaussian_sigma = sigma_low;
     int blur_passes = 1;
 
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
-    nux::ObjectPtr<nux::CachedBaseTexture> noise_device_texture = graphics_engine->CacheResource(noise_texture_.GetPointer());
+    std::shared_ptr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
+    std::shared_ptr<nux::CachedBaseTexture> noise_device_texture = graphics_engine->CacheResource(noise_texture_.get());
 
     unsigned int offset = 0;
     int quad_width = larger_blur_geometry.width;
@@ -383,19 +383,19 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
     noise_texxform.SetFilter(nux::TEXFILTER_NEAREST, nux::TEXFILTER_NEAREST);
 
     // Copy source texture
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> texture_copy;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_copy;
     graphics_engine->QRP_GetCopyTexture(buffer_width, buffer_height,
                                         texture_copy, device_texture,
                                         texxform__bg, nux::color::White);
 
     // Down size
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> resized_texture;
+    std::shared_ptr<nux::IOpenGLBaseTexture> resized_texture;
     graphics_engine->QRP_GetCopyTexture(down_size_width, down_size_height,
                                         resized_texture, texture_copy,
                                         texxform, nux::color::White);
 
     // Blur at a lower resolution (less pixels to process)
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> low_res_blur;
+    std::shared_ptr<nux::IOpenGLBaseTexture> low_res_blur;
     low_res_blur = graphics_engine->QRP_GetBlurTexture(x, y, down_size_width, down_size_height,
                                                        resized_texture, texxform,
                                                        nux::color::White,
@@ -434,7 +434,7 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(bo
   return blur_texture_;
 }
 
-nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetRegion(bool force_update)
+std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetRegion(bool force_update)
 {
   bool should_update = force_update || cache_dirty;
 
@@ -458,13 +458,13 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetRegion(bool f
 
   nux::GpuDevice* gpu_device = nux::GetGraphicsDisplay()->GetGpuDevice();
 
-  if (blur_geometry_.IsNull() || !gpu_device->backup_texture0_.IsValid())
+  if (!blur_geometry_ || !gpu_device->backup_texture0_.IsValid())
   {
-    return nux::ObjectPtr<nux::IOpenGLBaseTexture>();
+    return std::shared_ptr<nux::IOpenGLBaseTexture>();
   }
 
   // save the current fbo
-  nux::ObjectPtr<nux::IOpenGLFrameBufferObject> current_fbo = gpu_device->GetCurrentFrameBufferObject();
+  std::shared_ptr<nux::IOpenGLFrameBufferObject> current_fbo = gpu_device->GetCurrentFrameBufferObject();
   gpu_device->DeactivateFrameBuffer();
 
   // Set a viewport to the requested size
@@ -483,7 +483,7 @@ nux::ObjectPtr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetRegion(bool f
   texxform__bg.voffset = ((float) blur_geometry_.y) / monitor_height;
 
   {
-    nux::ObjectPtr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> device_texture = gpu_device->backup_texture0_;
 
     unsigned int offset = 0;
     int quad_width = blur_geometry_.width;

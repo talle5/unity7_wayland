@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -20,7 +20,7 @@
 #ifndef UNITY_DECAYMULATOR_H
 #define UNITY_DECAYMULATOR_H
 
-#include <NuxCore/Property.h>
+#include "../NuxCore/Property.h"
 #include <UnityCore/GLibSource.h>
 
 namespace unity

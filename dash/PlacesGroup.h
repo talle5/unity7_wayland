@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -20,11 +20,11 @@
 #ifndef UNITYSHELL_PLACES_GROUP_H
 #define UNITYSHELL_PLACES_GROUP_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <Nux/VLayout.h>
-#include <Nux/HLayout.h>
-#include <Nux/TextureArea.h>
+
+#include "../Nux/View.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/TextureArea.h"
 
 #include <sigc++/sigc++.h>
 
@@ -53,9 +53,9 @@ class HSeparator;
 
 class PlacesGroup : public nux::View, public debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE(PlacesGroup, nux::View);
+  
 public:
-  typedef nux::ObjectPtr<PlacesGroup> Ptr;
+  typedef std::shared_ptr<PlacesGroup> Ptr;
 
   PlacesGroup(dash::StyleInterface& style);
 

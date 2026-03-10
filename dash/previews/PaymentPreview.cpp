@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012-2013 Canonical Ltd.
  *
@@ -22,8 +22,8 @@
  */
 #include "PaymentPreview.h"
 
-#include <Nux/VLayout.h>
-#include <NuxCore/Logger.h>
+#include "../Nux/VLayout.h"
+#include "../NuxCore/Logger.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
@@ -55,7 +55,7 @@ const RawPixel LINK_MAX_HEIGHT = 34_em;
 
 class OverlaySpinner : public unity::debug::Introspectable, public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(OverlaySpinner, nux::View);
+  
 public:
   OverlaySpinner();
 
@@ -75,7 +75,7 @@ protected:
 private:
   bool OnFrameTimeout();
 
-  nux::ObjectPtr<nux::BaseTexture> spin_;
+  std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
   glib::Source::UniquePtr frame_timeout_;
 
@@ -83,7 +83,7 @@ private:
   float rotation_;
 };
 
-NUX_IMPLEMENT_OBJECT_TYPE(OverlaySpinner);
+
 
 OverlaySpinner::OverlaySpinner()
   : nux::View(NUX_TRACKER_LOCATION)
@@ -227,21 +227,21 @@ nux::Layout* PaymentPreview::GetHeader()
 
   image_ = new CoverArt();
   image_->SetMinMaxSize(IMAGE_MIN_MAX_SIZE.CP(scale), IMAGE_MIN_MAX_SIZE.CP(scale));
-  AddChild(image_.GetPointer());
-  UpdateCoverArtImage(image_.GetPointer());
+  AddChild(image_.get());
+  UpdateCoverArtImage(image_.get());
 
-  header_data_layout->AddView(image_.GetPointer(), 0);
+  header_data_layout->AddView(image_.get(), 0);
   header_data_layout->AddLayout(GetTitle(), 0);
   header_data_layout->AddSpace(HEADER_SPACE.CP(scale), 1);
   header_data_layout->AddLayout(GetPrice(), 0);
   return header_data_layout;
 }
 
-nux::ObjectPtr<ActionLink> PaymentPreview::CreateLink(dash::Preview::ActionPtr action)
+std::shared_ptr<ActionLink> PaymentPreview::CreateLink(dash::Preview::ActionPtr action)
 {
   previews::Style& style = dash::previews::Style::Instance();
 
-  nux::ObjectPtr<ActionLink> link;
+  std::shared_ptr<ActionLink> link;
   link = new ActionLink(action->id,
          action->display_name, NUX_TRACKER_LOCATION);
   link->font_hint.Set(style.payment_form_labels_font().c_str());
@@ -251,11 +251,11 @@ nux::ObjectPtr<ActionLink> PaymentPreview::CreateLink(dash::Preview::ActionPtr a
 }
 
 
-nux::ObjectPtr<ActionButton> PaymentPreview::CreateButton(dash::Preview::ActionPtr action)
+std::shared_ptr<ActionButton> PaymentPreview::CreateButton(dash::Preview::ActionPtr action)
 {
   previews::Style& style = dash::previews::Style::Instance();
 
-  nux::ObjectPtr<ActionButton> button;
+  std::shared_ptr<ActionButton> button;
   button = new ActionButton(action->id,
            action->display_name, action->icon_hint,
            NUX_TRACKER_LOCATION);
@@ -354,15 +354,15 @@ void PaymentPreview::SetupViews()
 
   header_layout_ = GetHeader();
 
-  content_data_layout_->AddLayout(header_layout_.GetPointer(), 1);
+  content_data_layout_->AddLayout(header_layout_.get(), 1);
 
   body_layout_ = GetBody();
-  content_data_layout_->AddLayout(body_layout_.GetPointer(), 1);
+  content_data_layout_->AddLayout(body_layout_.get(), 1);
 
   footer_layout_ = GetFooter();
-  content_data_layout_->AddLayout(footer_layout_.GetPointer(), 1);
+  content_data_layout_->AddLayout(footer_layout_.get(), 1);
 
-  full_data_layout_->AddLayout(content_data_layout_.GetPointer());
+  full_data_layout_->AddLayout(content_data_layout_.get());
 
   // layout to draw an overlay
   overlay_layout_ = new nux::VLayout();
@@ -377,10 +377,10 @@ void PaymentPreview::SetupViews()
   overlay_layout_->AddSpace(OVERLAY_LAYOUT_SPACE.CP(scale), 1);
   scale.changed.connect([this, spinner_] (double scale) { spinner_->scale = scale; });
 
-  full_data_layout_->AddLayout(overlay_layout_.GetPointer());
+  full_data_layout_->AddLayout(overlay_layout_.get());
 
   UpdateScale(scale);
-  SetLayout(full_data_layout_.GetPointer());
+  SetLayout(full_data_layout_.get());
 }
 
 void PaymentPreview::UpdateScale(double scale)

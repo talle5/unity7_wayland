@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010, 2011 Canonical Ltd
  *
@@ -24,7 +24,7 @@
 #include <string>
 #include <unordered_map>
 
-#include <Nux/Nux.h>
+
 #include <sigc++/trackable.h>
 
 /* A simple texture cache system, you ask the cache for a texture by id if the
@@ -38,16 +38,16 @@ namespace unity
 class TextureCache : public sigc::trackable
 {
 public:
-  typedef nux::ObjectPtr<nux::BaseTexture> BaseTexturePtr;
+  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
 
   ~TextureCache() = default;
 
   // id, width, height -> texture
-  typedef std::function<nux::BaseTexture*(std::string const&, int, int)> CreateTextureCallback;
+  typedef std::function<nux::IOpenGLBaseTexture*(std::string const&, int, int)> CreateTextureCallback;
 
   static TextureCache& GetDefault();
-  static nux::BaseTexture* LocalLoader(std::string const&, int, int);
-  static nux::BaseTexture* ThemedLoader(std::string const&, int, int);
+  static nux::IOpenGLBaseTexture* LocalLoader(std::string const&, int, int);
+  static nux::IOpenGLBaseTexture* ThemedLoader(std::string const&, int, int);
 
   BaseTexturePtr FindTexture(std::string const& texture_id, int width = 0, int height = 0, CreateTextureCallback callback = ThemedLoader);
   void Invalidate(std::string const& texture_id, int width = 0, int height = 0);
@@ -63,7 +63,7 @@ private:
   void OnDestroyNotify(nux::Trackable* Object, std::size_t key);
   void OnThemeChanged(std::string const&);
 
-  std::unordered_map<std::size_t, nux::BaseTexture*> cache_;
+  std::unordered_map<std::size_t, nux::IOpenGLBaseTexture*> cache_;
   std::vector<std::size_t> themed_files_;
 };
 

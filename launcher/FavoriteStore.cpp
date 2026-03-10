@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
 * Copyright (C) 2010-2012 Canonical Ltd
 *
@@ -18,7 +18,7 @@
 *              Marco Trevisan <marco.trevisan@canonical.com>
 */
 
-#include <NuxCore/Logger.h>
+#include "../NuxCore/Logger.h"
 #include <glib.h>
 
 #include "FavoriteStore.h"

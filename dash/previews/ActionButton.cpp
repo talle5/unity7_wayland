@@ -21,7 +21,7 @@
 
 #include "unity-shared/DashStyle.h"
 #include "ActionButton.h"
-#include <Nux/HLayout.h>
+#include "../Nux/HLayout.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UnitySettings.h"
@@ -124,7 +124,7 @@ void ActionButton::BuildLayout(std::string const& label, std::string const& icon
     if (!icon_hint_.empty())
     {
       image_ = new IconTexture(icon_hint, icon_size.CP(scale));
-      image_->texture_updated.connect([this](nux::ObjectPtr<nux::BaseTexture> const&)
+      image_->texture_updated.connect([this](std::shared_ptr<nux::IOpenGLBaseTexture> const&)
       {
         BuildLayout(label_, icon_hint_, extra_hint_);
       });
@@ -178,11 +178,11 @@ void ActionButton::BuildLayout(std::string const& label, std::string const& icon
   layout->SetPadding(2, 0, 2, 0);
   layout->AddSpace(0,1);
   if (image_)
-    layout->AddView(image_.GetPointer(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
+    layout->AddView(image_.get(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
   if (static_text_)
-    layout->AddView(static_text_.GetPointer(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
+    layout->AddView(static_text_.get(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
   if (extra_text_)
-    layout->AddView(extra_text_.GetPointer(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
+    layout->AddView(extra_text_.get(), 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
   layout->AddSpace(0,1);
   SetLayout(layout);
 
@@ -236,7 +236,7 @@ void ActionButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
   GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
   GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  nux::Color col = nux::color::Black;
+  nux::RGBA col = nux::color::Black;
   col.alpha = 0;
   GfxContext.QRP_Color(geo.x,
                        geo.y,
@@ -244,7 +244,7 @@ void ActionButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                        geo.height,
                        col);
 
-  nux::BaseTexture* texture = cr_normal_->GetTexture();
+  nux::IOpenGLBaseTexture* texture = cr_normal_->GetTexture();
   if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
     texture = cr_prelight_->GetTexture();
   else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRESSED)
@@ -256,7 +256,7 @@ void ActionButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                       geo.height,
                       texture->GetDeviceTexture(),
                       texxform,
-                      nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                      nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
   if (HasKeyboardFocus())
   {
@@ -266,7 +266,7 @@ void ActionButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
                         geo.height,
                         cr_focus_->GetTexture()->GetDeviceTexture(),
                         texxform,
-                        nux::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
   }
 
   GfxContext.GetRenderStates().SetBlend(alpha, src, dest);

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2011 Canonical Ltd.
  *
@@ -24,10 +24,10 @@
 #ifndef SOCIAL_PREVIEW_CONTENT_H
 #define SOCIAL_PREVIEW_CONTENT_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <Nux/CairoWrapper.h>
-#include <NuxCore/ObjectPtr.h>
+
+#include "../Nux/View.h"
+#include "../Nux/CairoWrapper.h"
+#include "../NuxCore/ObjectPtr.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/Introspectable.h"
 #include "PreviewContainer.h"
@@ -42,8 +42,8 @@ namespace previews
 class SocialPreviewContent : public nux::View, public unity::debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<SocialPreviewContent> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(SocialPreviewContent, nux::View);
+  typedef std::shared_ptr<SocialPreviewContent> Ptr;
+  
 
   SocialPreviewContent(std::string const& text, NUX_FILE_LINE_PROTO);
 
@@ -79,7 +79,7 @@ protected:
 private:
   void UpdateScale(double scale);
 
-  nux::ObjectPtr<StaticCairoText> text_;
+  std::shared_ptr<StaticCairoText> text_;
 
   typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
   NuxCairoPtr cr_bubble_;

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef PREVIEWNAVIGATOR_H
 #define PREVIEWNAVIGATOR_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/Introspectable.h"
 
@@ -41,9 +41,9 @@ namespace previews
 class PreviewNavigator :  public debug::Introspectable,
                           public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(PreviewNavigator, nux::View);
+  
 public:
-  typedef nux::ObjectPtr<PreviewNavigator> Ptr;
+  typedef std::shared_ptr<PreviewNavigator> Ptr;
   PreviewNavigator(Orientation direction, NUX_FILE_LINE_PROTO);
 
   void SetEnabled(bool enabled);

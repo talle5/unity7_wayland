@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef PREVIEWINFOHINTWIDGET_H
 #define PREVIEWINFOHINTWIDGET_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include <UnityCore/Preview.h>
 #include "unity-shared/Introspectable.h"
 #include "PreviewContainer.h"
@@ -44,8 +44,8 @@ namespace previews
 class PreviewInfoHintWidget : public nux::View, public debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<PreviewInfoHintWidget> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(PreviewInfoHintWidget, nux::View);
+  typedef std::shared_ptr<PreviewInfoHintWidget> Ptr;
+  
 
   PreviewInfoHintWidget(dash::Preview::Ptr preview_model, int icon_size);
 

@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -25,7 +25,7 @@
 #include <vector>
 #include <sigc++/sigc++.h>
 
-#include <Nux/Nux.h>
+
 #include <UnityCore/GLibSource.h>
 
 namespace unity
@@ -89,7 +89,7 @@ public:
   nux::Property<AutoHideAnimation> auto_hide_animation;
   nux::Property<BacklightMode> backlight_mode;
   nux::Property<RevealTrigger> reveal_trigger;
-  nux::Property<nux::Color> background_color;
+  nux::Property<nux::RGBA> background_color;
   nux::Property<float> background_alpha;
   nux::Property<int> icon_size;
   nux::Property<int> tile_size;

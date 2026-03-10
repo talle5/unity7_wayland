@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,8 +23,8 @@
 #ifndef UNITYSHELL_PREVIEWRATINGSWIDGET_H
 #define UNITYSHELL_PREVIEWRATINGSWIDGET_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
+
+#include "../Nux/View.h"
 #include "PreviewContainer.h"
 
 namespace nux
@@ -42,7 +42,7 @@ namespace previews
 
 class PreviewRatingsWidget : public debug::Introspectable, public nux::View
 {
-  NUX_DECLARE_OBJECT_TYPE(PreviewRatingsWidget, nux::View);
+  
 public:
   PreviewRatingsWidget(NUX_FILE_LINE_PROTO);
 

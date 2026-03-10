@@ -29,10 +29,6 @@ ResizingBaseWindow::ResizingBaseWindow(char const* window_name,
 
 void ResizingBaseWindow::UpdateInputWindowGeometry()
 {
-#ifdef USE_X11
-  if (m_input_window && m_input_window_enabled)
-    m_input_window->SetGeometry(input_adjustment_(GetGeometry()));
-#endif
 }
 
 

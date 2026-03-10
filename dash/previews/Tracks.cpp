@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -21,8 +21,8 @@
  */
 
 #include "Tracks.h"
-#include <NuxCore/Logger.h>
-#include <Nux/VLayout.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/VLayout.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include <UnityCore/Track.h>
@@ -40,7 +40,7 @@ DECLARE_LOGGER(logger, "unity.dash.preview.music.tracks");
 const RawPixel CHILDREN_SPACE = 1_em;
 }
 
-NUX_IMPLEMENT_OBJECT_TYPE(Tracks);
+
 
 Tracks::Tracks(dash::Tracks::Ptr tracks, NUX_FILE_LINE_DECL)
   : ScrollView(NUX_FILE_LINE_PARAM)
@@ -104,13 +104,13 @@ void Tracks::OnTrackAdded(dash::Track const& track_row)
   previews::Style& style = dash::previews::Style::Instance();
 
   previews::Track::Ptr track_view(new previews::Track(NUX_TRACKER_LOCATION));
-  AddChild(track_view.GetPointer());
+  AddChild(track_view.get());
 
   track_view->Update(track_row);
   track_view->SetMinimumHeight(style.GetTrackHeight().CP(scale));
   track_view->SetMaximumHeight(style.GetTrackHeight().CP(scale));
   track_view->scale = scale();
-  layout_->AddView(track_view.GetPointer(), 0);
+  layout_->AddView(track_view.get(), 0);
 
   m_tracks[track_uri] = track_view;
   ComputeContentSize();
@@ -124,8 +124,8 @@ void Tracks::OnTrackRemoved(dash::Track const& track_row)
   if (pos == m_tracks.end())
     return;
 
-  RemoveChild(pos->second.GetPointer());
-  layout_->RemoveChildObject(pos->second.GetPointer());
+  RemoveChild(pos->second.get());
+  layout_->RemoveChildObject(pos->second.get());
   ComputeContentSize();
 }
 

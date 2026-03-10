@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012-2013 Canonical Ltd.
  *
@@ -24,10 +24,10 @@
 #ifndef PAYMENT_PREVIEW_H
 #define PAYMENT_PREVIEW_H
 
-#include <Nux/Nux.h>
-#include <Nux/HLayout.h>
-#include <Nux/LayeredLayout.h>
-#include <Nux/AbstractButton.h>
+
+#include "../Nux/HLayout.h"
+#include "../Nux/LayeredLayout.h"
+#include "../Nux/AbstractButton.h"
 #include <UnityCore/PaymentPreview.h>
 #include "ActionButton.h"
 #include "ActionLink.h"
@@ -54,7 +54,7 @@ class PreviewInfoHintWidget;
 class PaymentPreview : public Preview
 {
 public:
-  typedef nux::ObjectPtr<PaymentPreview> Ptr;
+  typedef std::shared_ptr<PaymentPreview> Ptr;
 
   PaymentPreview(dash::Preview::Ptr preview_model);
 
@@ -63,10 +63,10 @@ public:
   void AddProperties(debug::IntrospectionData&);
 
   // Create and connect an action link to OnActionLinkActivated
-  nux::ObjectPtr<ActionLink> CreateLink(dash::Preview::ActionPtr action);
+  std::shared_ptr<ActionLink> CreateLink(dash::Preview::ActionPtr action);
 
   // Create and connect an action button OnActioButtonActivated
-  nux::ObjectPtr<ActionButton> CreateButton(dash::Preview::ActionPtr action);
+  std::shared_ptr<ActionButton> CreateButton(dash::Preview::ActionPtr action);
 
   void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
   void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
@@ -109,17 +109,17 @@ protected:
   virtual void UpdateScale(double scale) override;
   virtual void SetupBackground();
 
-  nux::ObjectPtr<nux::LayeredLayout> full_data_layout_;
-  nux::ObjectPtr<nux::VLayout> content_data_layout_;
-  nux::ObjectPtr<nux::VLayout> overlay_layout_;
-  nux::ObjectPtr<nux::Layout> header_layout_;
-  nux::ObjectPtr<nux::Layout> body_layout_;
-  nux::ObjectPtr<nux::Layout> footer_layout_;
+  std::shared_ptr<nux::LayeredLayout> full_data_layout_;
+  std::shared_ptr<nux::VLayout> content_data_layout_;
+  std::shared_ptr<nux::VLayout> overlay_layout_;
+  std::shared_ptr<nux::Layout> header_layout_;
+  std::shared_ptr<nux::Layout> body_layout_;
+  std::shared_ptr<nux::Layout> footer_layout_;
 
   StaticCairoText* calculating_;
 
   // content elements
-  nux::ObjectPtr<CoverArt> image_;
+  std::shared_ptr<CoverArt> image_;
 
   // do we want to type?
   bool entry_selected_;

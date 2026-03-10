@@ -19,7 +19,7 @@
  *
  */
 
-#include <Nux/Nux.h>
+
 #include "UnityCore/GLibWrapper.h"
 #include "UserThumbnailProvider.h"
 #include "ThumbnailGenerator.h"

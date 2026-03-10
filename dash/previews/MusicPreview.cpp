@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -25,10 +25,10 @@
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include <UnityCore/MusicPreview.h>
-#include <NuxCore/Logger.h>
-#include <Nux/HLayout.h>
-#include <Nux/VLayout.h>
-#include <Nux/AbstractButton.h>
+#include "../NuxCore/Logger.h"
+#include "../Nux/HLayout.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/AbstractButton.h"
 
 #include "MusicPreview.h"
 #include "ActionButton.h"
@@ -53,7 +53,7 @@ namespace
 
 DECLARE_LOGGER(logger, "unity.dash.preview.music");
 
-NUX_IMPLEMENT_OBJECT_TYPE(MusicPreview);
+
 
 MusicPreview::MusicPreview(dash::Preview::Ptr preview_model)
 : Preview(preview_model)
@@ -150,8 +150,8 @@ void MusicPreview::SetupViews()
   // Image
   image_ = new CoverArt();
   image_->scale = scale();
-  AddChild(image_.GetPointer());
-  UpdateCoverArtImage(image_.GetPointer());
+  AddChild(image_.get());
+  UpdateCoverArtImage(image_.get());
   /////////////////////
 
     /////////////////////
@@ -166,22 +166,22 @@ void MusicPreview::SetupViews()
       album_data_layout_->SetSpaceBetweenChildren(style.GetSpaceBetweenTitleAndSubtitle().CP(scale));
 
       title_ = new StaticCairoText(preview_model_->title, true, NUX_TRACKER_LOCATION);
-      AddChild(title_.GetPointer());
+      AddChild(title_.get());
       title_->SetFont(style.title_font().c_str());
       title_->SetLines(-1);
       title_->SetScale(scale);
       title_->mouse_click.connect(on_mouse_down);
-      album_data_layout_->AddView(title_.GetPointer(), 1);
+      album_data_layout_->AddView(title_.get(), 1);
 
       if (!preview_model_->subtitle.Get().empty())
       {
         subtitle_ = new StaticCairoText(preview_model_->subtitle, true, NUX_TRACKER_LOCATION);
-        AddChild(subtitle_.GetPointer());
+        AddChild(subtitle_.get());
         subtitle_->SetFont(style.subtitle_size_font().c_str());
         subtitle_->SetLines(-1);
         subtitle_->SetScale(scale);
         subtitle_->mouse_click.connect(on_mouse_down);
-        album_data_layout_->AddView(subtitle_.GetPointer(), 1);
+        album_data_layout_->AddView(subtitle_.get(), 1);
       }
 
       /////////////////////
@@ -193,7 +193,7 @@ void MusicPreview::SetupViews()
       {
         tracks_ = new previews::Tracks(tracks_model, NUX_TRACKER_LOCATION);
         tracks_->scale = scale();
-        AddChild(tracks_.GetPointer());
+        AddChild(tracks_.get());
         tracks_->mouse_click.connect(on_mouse_down);
       }
       /////////////////////
@@ -215,9 +215,9 @@ void MusicPreview::SetupViews()
           hints_layout->AddSpace(0, 1);
           preview_info_hints_ = new PreviewInfoHintWidget(preview_model_, style.GetInfoHintIconSizeWidth().CP(scale));
           preview_info_hints_->scale = scale();
-          AddChild(preview_info_hints_.GetPointer());
+          AddChild(preview_info_hints_.get());
           preview_info_hints_->request_close().connect([this]() { preview_container_->request_close.emit(); });
-          hints_layout->AddView(preview_info_hints_.GetPointer(), 0);
+          hints_layout->AddView(preview_info_hints_.get(), 0);
 
           // If there are actions, we use a vertical layout
           action_buttons_.clear();
@@ -242,21 +242,21 @@ void MusicPreview::SetupViews()
         icon_layout_->SetLeftAndRightPadding(ICON_LEFT_RIGHT_PADDING.CP(scale));
 
         warning_texture_ = new IconTexture(style.GetWarningIcon());
-        icon_layout_->AddView(warning_texture_.GetPointer(), 0, nux::MINOR_POSITION_START,
+        icon_layout_->AddView(warning_texture_.get(), 0, nux::MINOR_POSITION_START,
           nux::MINOR_SIZE_FULL, 100.0f, nux::NUX_LAYOUT_BEGIN);
         actions_layout->AddLayout(icon_layout_, 0, nux::MINOR_POSITION_CENTER);
 
         warning_msg_ = new StaticCairoText(
                      no_credentials_message_, true,
                      NUX_TRACKER_LOCATION);
-        AddChild(warning_msg_.GetPointer());
+        AddChild(warning_msg_.get());
         warning_msg_->SetFont(style.u1_warning_font().c_str());
         warning_msg_->SetLines(-2);
         warning_msg_->SetScale(scale);
         warning_msg_->SetMinimumHeight(WARNING_MIN_HEIGHT.CP(scale));
         warning_msg_->SetMaximumWidth(WARNING_MAX_WIDTH.CP(scale));
 
-        actions_layout->AddView(warning_msg_.GetPointer(), 0, nux::MINOR_POSITION_CENTER);
+        actions_layout->AddView(warning_msg_.get(), 0, nux::MINOR_POSITION_CENTER);
 
       }
 
@@ -268,12 +268,12 @@ void MusicPreview::SetupViews()
     full_data_layout_->AddLayout(album_data_layout_, 0);
     if (tracks_)
     {
-      full_data_layout_->AddView(tracks_.GetPointer(), 1);
+      full_data_layout_->AddView(tracks_.get(), 1);
     }
     full_data_layout_->AddLayout(hint_actions_layout, 0);
     /////////////////////
 
-  image_data_layout_->AddView(image_.GetPointer(), 0);
+  image_data_layout_->AddView(image_.get(), 0);
   image_data_layout_->AddLayout(full_data_layout_, 1);
 
   mouse_click.connect(on_mouse_down);

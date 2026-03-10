@@ -1,4 +1,4 @@
-// -*- Mode: C++; indent-tabs-mode: nil; tab-width: 2 -*-
+
 /*
  * Copyright 2012 Canonical Ltd.
  *
@@ -23,10 +23,10 @@
 #ifndef PREVIEWCONTAINER_H
 #define PREVIEWCONTAINER_H
 
-#include <Nux/Nux.h>
-#include <Nux/View.h>
-#include <Nux/VLayout.h>
-#include <NuxCore/Animation.h>
+
+#include "../Nux/View.h"
+#include "../Nux/VLayout.h"
+#include "../NuxCore/Animation.h"
 #include <UnityCore/Preview.h>
 #include "Preview.h"
 #include "unity-shared/Introspectable.h"
@@ -54,8 +54,8 @@ enum class Navigation : unsigned int
 class PreviewContainer : public nux::View, public debug::Introspectable
 {
 public:
-  typedef nux::ObjectPtr<PreviewContainer> Ptr;
-  NUX_DECLARE_OBJECT_TYPE(PreviewContainer, nux::View);
+  typedef std::shared_ptr<PreviewContainer> Ptr;
+  
 
   PreviewContainer(NUX_FILE_LINE_PROTO);
 

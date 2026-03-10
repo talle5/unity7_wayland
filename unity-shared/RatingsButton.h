@@ -24,8 +24,8 @@
 
 #include <memory>
 
-#include <Nux/Nux.h>
-#include <Nux/ToggleButton.h>
+
+#include "../Nux/ToggleButton.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/RawPixel.h"
 
