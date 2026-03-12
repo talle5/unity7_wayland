@@ -21,7 +21,7 @@
 
 #include <gio/gio.h>
 #include <glib.h>
-#include "../NuxCore/Logger.h"
+
 #include "GLibWrapper.h"
 #include "GLibDBusProxy.h"
 
@@ -57,7 +57,7 @@ public:
       parent_->connected = true;
     });
 
-    proxy_.Connect("UpdatedQuery", sigc::mem_fun(this, &HudImpl::UpdateQueryCallback));
+    proxy_.Connect("UpdatedQuery", [this](auto const([this](auto const&... args) { HudImpl::UpdateQueryCallback(args...); })... args) { HudImpl::UpdateQueryCallback(args...); });
   }
 
   void QueryCallback(GVariant* data);

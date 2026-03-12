@@ -102,16 +102,16 @@ class EditTextBox : public View
 
     void SetValidator(const Validator *validator);
 
-    sigc::signal<void, EditTextBox *, unsigned int>
+    sigc::signal<void(EditTextBox *(unsigned int))>
         sigCharacter;
-    sigc::signal<void, EditTextBox *> sigEditChange;
+    sigc::signal<void(EditTextBox *)> sigEditChange;
 
-    sigc::signal<void, EditTextBox *, const std::string &> sigValidateKeyboardEntry;
-    sigc::signal<void, EditTextBox *> sigValidateEntry;
-    sigc::signal<void, EditTextBox *> sigSetText;
-    sigc::signal<void, EditTextBox *> sigEscapeKeyboardFocus;
-    sigc::signal<void, EditTextBox *> sigStartKeyboardFocus;
-    sigc::signal<void, EditTextBox *> sigEndKeyboardFocus;
+    sigc::signal<void(EditTextBox *(const std::string &))> sigValidateKeyboardEntry;
+    sigc::signal<void(EditTextBox *)> sigValidateEntry;
+    sigc::signal<void(EditTextBox *)> sigSetText;
+    sigc::signal<void(EditTextBox *)> sigEscapeKeyboardFocus;
+    sigc::signal<void(EditTextBox *)> sigStartKeyboardFocus;
+    sigc::signal<void(EditTextBox *)> sigEndKeyboardFocus;
 
     bool IsTextSelected() {
         return m_KeyboardHandler.IsTextSelected(); }

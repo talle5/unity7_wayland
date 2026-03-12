@@ -41,8 +41,8 @@ public:
   nux::ROProperty<CheckOptions> options;
   nux::ROProperty<bool> show_all_button;
 
-  sigc::signal<void, FilterOption::Ptr> option_added;
-  sigc::signal<void, FilterOption::Ptr> option_removed;
+  sigc::signal<void(FilterOption::Ptr)> option_added;
+  sigc::signal<void(FilterOption::Ptr)> option_removed;
 
 protected:
   void Update(Filter::Hints& hints);

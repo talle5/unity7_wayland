@@ -10,7 +10,7 @@
 #include "StaticText.h"
 #include "View.h"
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <glib.h>
 
@@ -190,12 +190,12 @@ MenuPage::MenuPage(const char *title) : View()
 
 
 
-    mouse_move.connect(sigc::mem_fun(this, &MenuPage::EmitMouseMove));
-    mouse_drag.connect(sigc::mem_fun(this, &MenuPage::EmitMouseDrag));
-    mouse_down.connect(sigc::mem_fun(this, &MenuPage::EmitMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &MenuPage::EmitMouseUp));
-    mouse_leave.connect(sigc::mem_fun(this, &MenuPage::RecvMouseLeave));
-    mouse_down_outside_pointer_grab_area.connect(sigc::mem_fun(this, &MenuPage::Terminate));
+    mouse_move.connect([this](auto const([this](auto const&... args) { MenuPage::EmitMouseMove(args...); })... args) { MenuPage::EmitMouseMove(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { MenuPage::EmitMouseDrag(args...); })... args) { MenuPage::EmitMouseDrag(args...); });
+    mouse_down.connect([this](auto const([this](auto const&... args) { MenuPage::EmitMouseDown(args...); })... args) { MenuPage::EmitMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { MenuPage::EmitMouseUp(args...); })... args) { MenuPage::EmitMouseUp(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { MenuPage::RecvMouseLeave(args...); })... args) { MenuPage::RecvMouseLeave(args...); });
+    mouse_down_outside_pointer_grab_area.connect([this](auto const([this](auto const&... args) { MenuPage::Terminate(args...); })... args) { MenuPage::Terminate(args...); });
 
 
     SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));

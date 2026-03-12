@@ -25,7 +25,7 @@
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include <UnityCore/MusicPreview.h>
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/AbstractButton.h"

@@ -19,7 +19,7 @@
 
 #include "HudLauncherIcon.h"
 #include "UnityCore/GLibWrapper.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
@@ -50,12 +50,12 @@ HudLauncherIcon::HudLauncherIcon()
   background_color_ = nux::color::White;
 
   ubus_manager_.RegisterInterest(UBUS_HUD_ICON_CHANGED,
-                                 sigc::mem_fun(this, &HudLauncherIcon::OnHudIconChanged));
+                                 [this](auto const([this](auto const&... args) { HudLauncherIcon::OnHudIconChanged(args...); })... args) { HudLauncherIcon::OnHudIconChanged(args...); });
   ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN,
-                                 sigc::bind(sigc::mem_fun(this, &HudLauncherIcon::OnOverlayShown),
+                                 sigc::bind([this](auto const([this](auto const&... args) { HudLauncherIcon::OnOverlayShown(args...); })... args) { HudLauncherIcon::OnOverlayShown(args...); },
                                             true));
   ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN,
-                                 sigc::bind(sigc::mem_fun(this, &HudLauncherIcon::OnOverlayShown),
+                                 sigc::bind([this](auto const([this](auto const&... args) { HudLauncherIcon::OnOverlayShown(args...); })... args) { HudLauncherIcon::OnOverlayShown(args...); },
                                             false));
 
   mouse_enter.connect([this](int m) { ubus_manager_.SendMessage(UBUS_DASH_ABOUT_TO_SHOW); });

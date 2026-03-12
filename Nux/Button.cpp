@@ -14,7 +14,7 @@
 #include "View.h"
 #include "WidgetMetrics.h"
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <string>
 #include <epoxy/gl_generated.h>
 

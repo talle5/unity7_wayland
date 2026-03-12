@@ -54,11 +54,11 @@ UnityWindowView::UnityWindowView(NUX_FILE_LINE_DECL)
     });
 
     theme::Settings::Get()->theme.changed.connect(
-        sigc::mem_fun(this, &UnityWindowView::OnThemeChanged));
-    Settings::Instance().dpi_changed.connect(sigc::mem_fun(this, &UnityWindowView::OnDPIChanged));
-    monitor.changed.connect(sigc::hide(sigc::mem_fun(this, &UnityWindowView::OnDPIChanged)));
-    closable.changed.connect(sigc::mem_fun(this, &UnityWindowView::OnClosableChanged));
-    background_color.changed.connect(sigc::hide(sigc::mem_fun(this, &View::QueueDraw)));
+        [this](auto const([this](auto const&... args) { UnityWindowView::OnThemeChanged(args...); })... args) { UnityWindowView::OnThemeChanged(args...); });
+    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { UnityWindowView::OnDPIChanged(args...); })... args) { UnityWindowView::OnDPIChanged(args...); });
+    monitor.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { UnityWindowView::OnDPIChanged(args...); })... args) { UnityWindowView::OnDPIChanged(args...); }));
+    closable.changed.connect([this](auto const([this](auto const&... args) { UnityWindowView::OnClosableChanged(args...); })... args) { UnityWindowView::OnClosableChanged(args...); });
+    background_color.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { View::QueueDraw(args...); })... args) { View::QueueDraw(args...); }));
 }
 
 UnityWindowView::~UnityWindowView()
@@ -179,7 +179,7 @@ void UnityWindowView::OnClosableChanged(bool closable)
     });
 
     close_button_->texture_updated.connect(
-        sigc::hide(sigc::mem_fun(this, &UnityWindowView::QueueDraw)));
+        sigc::hide([this](auto const([this](auto const&... args) { UnityWindowView::QueueDraw(args...); })... args) { UnityWindowView::QueueDraw(args...); }));
 }
 
 bool UnityWindowView::SetLayout(nux::Layout *layout)

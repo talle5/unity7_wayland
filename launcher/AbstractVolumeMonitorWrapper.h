@@ -49,8 +49,8 @@ public:
   virtual VolumeList GetVolumes() = 0;
 
   // Signals
-  sigc::signal<void, glib::Object<GVolume> const&> volume_added;
-  sigc::signal<void, glib::Object<GVolume> const&> volume_removed;
+  sigc::signal<void(glib::Object<GVolume)> const&> volume_added;
+  sigc::signal<void(glib::Object<GVolume)> const&> volume_removed;
 };
 
 }

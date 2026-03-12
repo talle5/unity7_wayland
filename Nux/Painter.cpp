@@ -36,7 +36,7 @@
 #include "Theme.h"
 #include "Utils.h"
 #include "WidgetMetrics.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <memory>
 #include <string>
 

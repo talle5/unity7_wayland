@@ -32,7 +32,7 @@ namespace unity
 
 typedef std::function<void(glib::Variant const&)> UBusCallback;
 
-class UBusServer : public boost::noncopyable
+class UBusServer
 {
 public:
   UBusServer();

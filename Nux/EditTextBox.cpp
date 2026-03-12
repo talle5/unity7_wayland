@@ -32,15 +32,15 @@ EditTextBox::EditTextBox(const char *Caption) : View()
     SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
     SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
-    mouse_down.connect(sigc::mem_fun(this, &EditTextBox::RecvMouseDown));
-    mouse_drag.connect(sigc::mem_fun(this, &EditTextBox::RecvMouseDrag));
-    mouse_up.connect(sigc::mem_fun(this, &EditTextBox::RecvMouseUp));
-    mouse_double_click.connect(sigc::mem_fun(this, &EditTextBox::RecvMouseDoubleClick));
+    mouse_down.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvMouseDown(args...); })... args) { EditTextBox::RecvMouseDown(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvMouseDrag(args...); })... args) { EditTextBox::RecvMouseDrag(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvMouseUp(args...); })... args) { EditTextBox::RecvMouseUp(args...); });
+    mouse_double_click.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvMouseDoubleClick(args...); })... args) { EditTextBox::RecvMouseDoubleClick(args...); });
 
-    key_down.connect(sigc::mem_fun(this, &EditTextBox::RecvKeyEvent));
+    key_down.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvKeyEvent(args...); })... args) { EditTextBox::RecvKeyEvent(args...); });
 
-    begin_key_focus.connect(sigc::mem_fun(this, &EditTextBox::RecvStartKeyFocus));
-    end_key_focus.connect(sigc::mem_fun(this, &EditTextBox::RecvEndKeyFocus));
+    begin_key_focus.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvStartKeyFocus(args...); })... args) { EditTextBox::RecvStartKeyFocus(args...); });
+    end_key_focus.connect([this](auto const([this](auto const&... args) { EditTextBox::RecvEndKeyFocus(args...); })... args) { EditTextBox::RecvEndKeyFocus(args...); });
 
     SetText(Caption);
     SetTextColor(color::White);
@@ -55,10 +55,10 @@ EditTextBox::EditTextBox(const char *Caption) : View()
 
     m_BlinkTimerFunctor = new TimerFunctor();
     m_BlinkTimerFunctor->tick.connect(
-        sigc::mem_fun(this, &EditTextBox::BlinkCursorTimerInterrupt));
+        [this](auto const([this](auto const&... args) { EditTextBox::BlinkCursorTimerInterrupt(args...); })... args) { EditTextBox::BlinkCursorTimerInterrupt(args...); });
 
     m_ScrollTimerFunctor = new TimerFunctor();
-    m_ScrollTimerFunctor->tick.connect(sigc::mem_fun(this, &EditTextBox::ScrollTimerInterrupt));
+    m_ScrollTimerFunctor->tick.connect([this](auto const([this](auto const&... args) { EditTextBox::ScrollTimerInterrupt(args...); })... args) { EditTextBox::ScrollTimerInterrupt(args...); });
 
     SetAcceptKeyboardEvent(true);
     EnableDoubleClick(true);

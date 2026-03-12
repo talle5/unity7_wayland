@@ -18,7 +18,7 @@
 */
 
 #include <unordered_map>
-#include "../NuxCore/Logger.h"
+
 
 #include "GLibDBusServer.h"
 #include "Variant.h"

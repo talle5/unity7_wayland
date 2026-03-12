@@ -19,7 +19,7 @@
  */
 
 #include "Variant.h"
-#include "../NuxCore/Logger.h"
+
 #include "GLibWrapper.h"
 
 namespace unity

@@ -10,9 +10,9 @@ MouseAreaCtrl::MouseAreaCtrl()) : View() {
   m_Area = new BasicView();
 
 
-  m_Area->mouse_down.connect(sigc::mem_fun(this, &MouseAreaCtrl::MouseDown));
-  m_Area->mouse_up.connect(sigc::mem_fun(this, &MouseAreaCtrl::MouseUp));
-  m_Area->mouse_drag.connect(sigc::mem_fun(this, &MouseAreaCtrl::MouseDrag));
+  m_Area->mouse_down.connect([this](auto const([this](auto const&... args) { MouseAreaCtrl::MouseDown(args...); })... args) { MouseAreaCtrl::MouseDown(args...); });
+  m_Area->mouse_up.connect([this](auto const([this](auto const&... args) { MouseAreaCtrl::MouseUp(args...); })... args) { MouseAreaCtrl::MouseUp(args...); });
+  m_Area->mouse_drag.connect([this](auto const([this](auto const&... args) { MouseAreaCtrl::MouseDrag(args...); })... args) { MouseAreaCtrl::MouseDrag(args...); });
 
 
   m_Area->SetMinimumSize(100, 100);

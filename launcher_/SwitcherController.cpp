@@ -203,7 +203,7 @@ Controller::Impl::Impl(Controller *obj, unsigned int load_timeout,
       fade_animator_(Settings::Instance().low_gfx() ? 0 : FADE_DURATION)
 {
     WindowManager::Default().average_color.changed.connect(
-        sigc::mem_fun(this, &Impl::OnBackgroundUpdate));
+        [this](auto const([this](auto const&... args) { Impl::OnBackgroundUpdate(args...); })... args) { Impl::OnBackgroundUpdate(args...); });
 
     if (create_window_ == nullptr)
         create_window_ = []() {
@@ -258,7 +258,7 @@ void Controller::Impl::Show(ShowMode show_mode, SortMode sort_mode,
     model_ = std::make_shared<SwitcherModel>(results, (sort_mode == SortMode::FOCUS_ORDER));
     model_->only_apps_on_viewport = (show_mode == ShowMode::CURRENT_VIEWPORT);
     model_->selection_changed.connect(
-        sigc::mem_fun(this, &Controller::Impl::OnModelSelectionChanged));
+        [this](auto const([this](auto const&... args) { Controller::Impl::OnModelSelectionChanged(args...); })... args) { Controller::Impl::OnModelSelectionChanged(args...); });
     model_->detail_selection.changed.connect([this](bool) { sources_.Remove(DETAIL_TIMEOUT); });
     model_->updated.connect([this] {
         if (!model_->Size())
@@ -306,7 +306,7 @@ void Controller::Impl::Show(ShowMode show_mode, SortMode sort_mode,
 void Controller::Impl::ResetDetailTimer(int timeout_length)
 {
     if (obj_->detail_on_timeout) {
-        auto cb_func = sigc::mem_fun(this, &Controller::Impl::OnDetailTimer);
+        auto cb_func = [this](auto const([this](auto const&... args) { Controller::Impl::OnDetailTimer(args...); })... args) { Controller::Impl::OnDetailTimer(args...); };
         sources_.AddTimeout(timeout_length, cb_func, DETAIL_TIMEOUT);
     }
 }
@@ -392,18 +392,18 @@ void Controller::Impl::ConstructView()
     view_->SetModel(model_);
     view_->background_color = WindowManager::Default().average_color();
     view_->monitor          = obj_->monitor_;
-    view_->hide_request.connect(sigc::mem_fun(this, &Controller::Impl::Hide));
+    view_->hide_request.connect([this](auto const([this](auto const&... args) { Controller::Impl::Hide(args...); })... args) { Controller::Impl::Hide(args...); });
 
     view_->switcher_mouse_move.connect([this](int icon_index) {
         if (icon_index >= 0)
             ResetDetailTimer(obj_->detail_timeout_length);
     });
 
-    view_->switcher_next.connect(sigc::mem_fun(this, &Impl::Next));
-    view_->switcher_prev.connect(sigc::mem_fun(this, &Impl::Prev));
-    view_->switcher_start_detail.connect(sigc::mem_fun(this, &Impl::StartDetailMode));
-    view_->switcher_stop_detail.connect(sigc::mem_fun(this, &Impl::StopDetailMode));
-    view_->switcher_close_current.connect(sigc::mem_fun(this, &Impl::CloseSelection));
+    view_->switcher_next.connect([this](auto const([this](auto const&... args) { Impl::Next(args...); })... args) { Impl::Next(args...); });
+    view_->switcher_prev.connect([this](auto const([this](auto const&... args) { Impl::Prev(args...); })... args) { Impl::Prev(args...); });
+    view_->switcher_start_detail.connect([this](auto const([this](auto const&... args) { Impl::StartDetailMode(args...); })... args) { Impl::StartDetailMode(args...); });
+    view_->switcher_stop_detail.connect([this](auto const([this](auto const&... args) { Impl::StopDetailMode(args...); })... args) { Impl::StopDetailMode(args...); });
+    view_->switcher_close_current.connect([this](auto const([this](auto const&... args) { Impl::CloseSelection(args...); })... args) { Impl::CloseSelection(args...); });
     obj_->AddChild(view_.get());
 
     ConstructWindow();

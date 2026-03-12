@@ -34,7 +34,7 @@ namespace unity
 namespace glib
 {
 
-class SignalBase : boost::noncopyable
+class SignalBase
 {
 public:
   typedef std::shared_ptr<SignalBase> Ptr;
@@ -86,7 +86,7 @@ private:
   SignalCallback callback_;
 };
 
-class SignalManager : boost::noncopyable
+class SignalManager
 {
 public:
   SignalManager();

@@ -57,7 +57,7 @@ public:
 
   void PreLayoutManagement();
 
-  sigc::signal<void> request_close() const { return preview_container_.request_close; }
+  sigc::signal<void()> request_close() const { return preview_container_.request_close; }
 
 protected:
   virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);

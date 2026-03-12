@@ -71,10 +71,10 @@ public:
   bool RegisterTracker(std::string const& menubar, PositionTracker const&);
   bool UnregisterTracker(std::string const& menubar, PositionTracker const& = PositionTracker());
 
-  sigc::signal<void> appmenu_added;
-  sigc::signal<void> appmenu_removed;
+  sigc::signal<void()> appmenu_added;
+  sigc::signal<void()> appmenu_removed;
   sigc::signal<bool>::accumulated<any_true> open_first;
-  sigc::signal<bool, std::string const&>::accumulated<any_true> key_activate_entry;
+  sigc::signal<bool(std::string const&)>::accumulated<any_true> key_activate_entry;
 
 private:
   Manager(Manager const&) = delete;

@@ -31,9 +31,9 @@
 #include <pango/pango.h>
 
 #include "../NuxCore/Color.h"
-#include "../NuxCore/Logger.h"
+
 #include "../NuxGraphics/ImageSurface.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 #include "../Nux/PaintLayer.h"
 #include <UnityCore/GLibWrapper.h>
 
@@ -263,15 +263,15 @@ Style::Impl::Impl(Style* owner)
   , star_selected_texture_("star_selected")
   , star_highlight_texture_("star_highlight")
 {
-  auto refresh_cb = sigc::hide(sigc::mem_fun(this, &Impl::Refresh));
+  auto refresh_cb = sigc::hide([this](auto const([this](auto const&... args) { Impl::Refresh(args...); })... args) { Impl::Refresh(args...); });
 
   auto theme_settings = theme::Settings::Get();
   theme_settings->font.changed.connect(refresh_cb);
-  theme_settings->theme.changed.connect(sigc::hide(sigc::mem_fun(this, &Impl::LoadStyleFile)));
+  theme_settings->theme.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { Impl::LoadStyleFile(args...); })... args) { Impl::LoadStyleFile(args...); }));
 
   auto& settings = Settings::Instance();
   settings.font_scaling.changed.connect(refresh_cb);
-  settings.form_factor.changed.connect(sigc::mem_fun(this, &Impl::UpdateFormFactor));
+  settings.form_factor.changed.connect([this](auto const([this](auto const&... args) { Impl::UpdateFormFactor(args...); })... args) { Impl::UpdateFormFactor(args...); });
 
   TextureCache::GetDefault().themed_invalidated.connect(sigc::mem_fun(&owner_->textures_changed, &decltype(owner_->textures_changed)::emit));
 
@@ -2528,7 +2528,7 @@ LazyLoadTexture::LazyLoadTexture(std::string const& filename, int size)
   : filename_(filename)
   , size_(size)
 {
-  TextureCache::GetDefault().themed_invalidated.connect(sigc::mem_fun(this, &LazyLoadTexture::UnloadTexture));
+  TextureCache::GetDefault().themed_invalidated.connect([this](auto const([this](auto const&... args) { LazyLoadTexture::UnloadTexture(args...); })... args) { LazyLoadTexture::UnloadTexture(args...); });
 }
 
 BaseTexturePtr const& LazyLoadTexture::texture()

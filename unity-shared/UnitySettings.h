@@ -76,8 +76,8 @@ public:
   nux::Property<bool> gestures_dash_tap;
   nux::Property<bool> gestures_windows_drag_pinch;
 
-  sigc::signal<void> dpi_changed;
-  sigc::signal<void> gestures_changed;
+  sigc::signal<void()> dpi_changed;
+  sigc::signal<void()> gestures_changed;
 
 private:
   class Impl;

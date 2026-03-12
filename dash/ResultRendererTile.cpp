@@ -24,7 +24,7 @@
 
 #include <pango/pangocairo.h>
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibWrapper.h>
 #include "../NuxGraphics/GdkGraphics.h"
 
@@ -296,11 +296,11 @@ void ResultRendererTile::LoadIcon(Result const& row)
     BaseTexturePtr texture_prelight(cache.FindTexture("resultview_prelight",
                                                       style.GetTileIconHightlightWidth().CP(scale),
                                                       style.GetTileIconHightlightHeight().CP(scale),
-                                                      sigc::mem_fun(this, &ResultRendererTile::DrawHighlight)));
+                                                      [this](auto const([this](auto const&... args) { ResultRendererTile::DrawHighlight(args...); })... args) { ResultRendererTile::DrawHighlight(args...); }));
     container->prelight = texture_prelight;
   }
 
-  IconLoader::IconLoaderCallback slot = sigc::bind(sigc::mem_fun(this, &ResultRendererTile::IconLoaded), icon_hint, row);
+  IconLoader::IconLoaderCallback slot = sigc::bind([this](auto const([this](auto const&... args) { ResultRendererTile::IconLoaded(args...); })... args) { ResultRendererTile::IconLoaded(args...); }, icon_hint, row);
 
   if (icon.IsType(G_TYPE_ICON))
   {
@@ -397,7 +397,7 @@ void ResultRendererTile::IconLoaded(std::string const& texid,
   {
     TextureCache& cache = TextureCache::GetDefault();
     BaseTexturePtr texture(cache.FindTexture(icon_name, max_width, max_height,
-                           sigc::bind(sigc::mem_fun(this, &ResultRendererTile::CreateTextureCallback), pixbuf)));
+                           sigc::bind([this](auto const([this](auto const&... args) { ResultRendererTile::CreateTextureCallback(args...); })... args) { ResultRendererTile::CreateTextureCallback(args...); }, pixbuf)));
 
     container->icon = texture;
     container->drag_icon = pixbuf;
@@ -410,7 +410,7 @@ void ResultRendererTile::IconLoaded(std::string const& texid,
   else if (container)
   {
     // we need to load a missing icon
-    IconLoader::IconLoaderCallback slot = sigc::bind(sigc::mem_fun(this, &ResultRendererTile::IconLoaded), icon_name, row);
+    IconLoader::IconLoaderCallback slot = sigc::bind([this](auto const([this](auto const&... args) { ResultRendererTile::IconLoaded(args...); })... args) { ResultRendererTile::IconLoaded(args...); }, icon_name, row);
     container->slot_handle = IconLoader::GetDefault().LoadFromGIconString(". GThemedIcon text-x-preview", max_width, max_height, slot);
   }
 }

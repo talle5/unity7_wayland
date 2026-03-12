@@ -84,7 +84,7 @@ public:
   nux::Property<double> scale;
   nux::RWProperty<ActivateType> default_click_activation;
 
-  sigc::signal<void, LocalResult const&, ActivateType, GVariant*> ResultActivated;
+  sigc::signal<void(LocalResult const&(ActivateType(GVariant*)))> ResultActivated;
 
   std::string GetName() const;
   ResultIterator GetIteratorAtRow(unsigned row);

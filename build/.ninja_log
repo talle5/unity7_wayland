@@ -1,17 +1,5 @@
 # ninja log v7
-14	9769	1773162003838374176	CMakeFiles/nux_wayland.dir/Nux/View.cpp.o	d164116db18f94b6
-12	15056	1773162003836125515	CMakeFiles/nux_wayland.dir/Nux/BaseWindow.cpp.o	68ed005558e518a2
-11	11392	1773162003833905813	CMakeFiles/nux_wayland.dir/main.cpp.o	ff5dd71e36dea5aa
-11	13754	1773162003835808503	CMakeFiles/nux_wayland.dir/Nux/Area.cpp.o	ca7eb2dd546fe645
-14	12325	1773162003838769814	CMakeFiles/nux_wayland.dir/Nux/Layout.cpp.o	1cf1506ae8a6d1
-14	12259	1773162003836905813	CMakeFiles/nux_wayland.dir/Nux/InputArea.cpp.o	51574fe208d8f13a
-9897	15977	1773162013719906519	CMakeFiles/nux_wayland.dir/Nux/PaintLayer.cpp.o	87d057a6ba2ed26c
-11392	19871	1773162015214906626	CMakeFiles/nux_wayland.dir/launcher/Launcher.cpp.o	e0bc1da7e9f3be3b
-11	5176	1773163142145449886	CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o	16d8ec5d295d2824
-11	5721	1773163142143987068	CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o	86f4c1b959e021ff
-9	1622	1773159278100803345	CMakeFiles/nux_wayland.dir/UnityCore/GLibWrapper.cpp.o	9fdc7e94bec8f423
-11	1362	1773160357762788313	CMakeFiles/nux_wayland.dir/unity-shared/Introspectable.cpp.o	7d35e199a81f8c8
-11	2186	1773163389025004691	CMakeFiles/nux_wayland.dir/UnityCore/GLibSource.cpp.o	1e6861d1adc2c166
-2186	2561	1773163391200004846	nux_wayland	da8659b2f162520b
-10	4777	1773164899409112506	CMakeFiles/nux_wayland.dir/main.cpp.o	ff5dd71e36dea5aa
-4777	5137	1773164904176112846	nux_wayland	da8659b2f162520b
+6	2351	1773319364558529634	CMakeFiles/unity_shell.dir/nux_client.cpp.o	23288478fc9b199c
+2352	2477	1773319366905529792	unity_shell	62e9ff940fadc7b6
+2	2709	1773320569625610535	CMakeFiles/unity_shell.dir/nux_client.cpp.o	23288478fc9b199c
+2709	2876	1773320572332610717	unity_shell	62e9ff940fadc7b6

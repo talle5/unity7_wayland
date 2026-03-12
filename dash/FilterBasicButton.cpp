@@ -70,19 +70,19 @@ FilterBasicButton::FilterBasicButton(std::string const& label, nux::TextureArea*
       Active() ? Deactivate() : Activate();
   });
 
-  scale.changed.connect(sigc::mem_fun(this, &FilterBasicButton::UpdateScale));
-  Settings::Instance().font_scaling.changed.connect(sigc::hide(sigc::mem_fun(this, &FilterBasicButton::InitTheme)));
-  Style::Instance().changed.connect(sigc::mem_fun(this, &FilterBasicButton::InitTheme));
+  scale.changed.connect([this](auto const([this](auto const&... args) { FilterBasicButton::UpdateScale(args...); })... args) { FilterBasicButton::UpdateScale(args...); });
+  Settings::Instance().font_scaling.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { FilterBasicButton::InitTheme(args...); })... args) { FilterBasicButton::InitTheme(args...); }));
+  Style::Instance().changed.connect([this](auto const([this](auto const&... args) { FilterBasicButton::InitTheme(args...); })... args) { FilterBasicButton::InitTheme(args...); });
 }
 
 void FilterBasicButton::InitTheme()
 {
   nux::Geometry const& geo = GetGeometry();
 
-  prelight_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterBasicButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
-  active_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterBasicButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRESSED)));
-  normal_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterBasicButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_NORMAL)));
-  focus_.reset(new nux::CairoWrapper(geo, sigc::mem_fun(this, &FilterBasicButton::RedrawFocusOverlay)));
+  prelight_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterBasicButton::RedrawTheme(args...); })... args) { FilterBasicButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
+  active_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterBasicButton::RedrawTheme(args...); })... args) { FilterBasicButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRESSED)));
+  normal_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterBasicButton::RedrawTheme(args...); })... args) { FilterBasicButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_NORMAL)));
+  focus_.reset(new nux::CairoWrapper(geo, [this](auto const([this](auto const&... args) { FilterBasicButton::RedrawFocusOverlay(args...); })... args) { FilterBasicButton::RedrawFocusOverlay(args...); }));
 
   double font_scaling = Settings::Instance().font_scaling() * scale;
   SetMinimumWidth(MIN_BUTTON_WIDTH.CP(font_scaling));

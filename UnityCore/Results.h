@@ -44,9 +44,9 @@ public:
   ResultIterator begin();
   ResultIterator end();
 
-  sigc::signal<void, Result const&> result_added;
-  sigc::signal<void, Result const&> result_changed;
-  sigc::signal<void, Result const&> result_removed;
+  sigc::signal<void(Result const&)> result_added;
+  sigc::signal<void(Result const&)> result_changed;
+  sigc::signal<void(Result const&)> result_removed;
 };
 
 }

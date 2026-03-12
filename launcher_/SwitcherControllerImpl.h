@@ -80,7 +80,7 @@ struct Controller::Impl : public sigc::trackable
   int StartIndex() const;
   Selection GetCurrentSelection() const;
 
-  sigc::signal<void> view_built;
+  sigc::signal<void()> view_built;
 
   void ConstructWindow();
   void ConstructView();

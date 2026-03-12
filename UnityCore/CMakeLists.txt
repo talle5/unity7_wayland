@@ -32,8 +32,7 @@ set (CORE_HEADERS
      GLibSignal-inl.h
      GLibSource.h
      GLibWrapper.h
-     GLibWrapper-inl.h
-     GnomeSessionManager.h
+        GnomeSessionManager.h
      GSettingsScopes.h
      Hud.h
      IndicatorEntry.h

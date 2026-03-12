@@ -47,7 +47,7 @@ ScopeBar::ScopeBar()
   : nux::View(NUX_TRACKER_LOCATION)
   , scale(1.0)
 {
-  scale.changed.connect(sigc::mem_fun(this, &ScopeBar::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { ScopeBar::UpdateScale(args...); })... args) { ScopeBar::UpdateScale(args...); });
   SetupBackground();
   SetupLayout();
 }

@@ -58,16 +58,16 @@ namespace nux
         _resize_handle->SetGeometry(Geometry(0, 0, _resize_handle_width, _resize_handle_height));
 
         _title_bar->mouse_down.connect(
-            sigc::mem_fun(this, &FloatingWindow::RecvTitleBarMouseDown));
+            [this](auto const([this](auto const&... args) { FloatingWindow::RecvTitleBarMouseDown(args...); })... args) { FloatingWindow::RecvTitleBarMouseDown(args...); });
         _title_bar->mouse_drag.connect(
-            sigc::mem_fun(this, &FloatingWindow::RecvTitleBarMouseDrag));
+            [this](auto const([this](auto const&... args) { FloatingWindow::RecvTitleBarMouseDrag(args...); })... args) { FloatingWindow::RecvTitleBarMouseDrag(args...); });
         _close_button->mouse_click.connect(
-            sigc::mem_fun(this, &FloatingWindow::RecvCloseButtonClick));
+            [this](auto const([this](auto const&... args) { FloatingWindow::RecvCloseButtonClick(args...); })... args) { FloatingWindow::RecvCloseButtonClick(args...); });
 
         _resize_handle->mouse_drag.connect(
-            sigc::mem_fun(this, &FloatingWindow::OnSizeGrigMouseDrag));
+            [this](auto const([this](auto const&... args) { FloatingWindow::OnSizeGrigMouseDrag(args...); })... args) { FloatingWindow::OnSizeGrigMouseDrag(args...); });
         _resize_handle->mouse_down.connect(
-            sigc::mem_fun(this, &FloatingWindow::OnSizeGrigMouseDown));
+            [this](auto const([this](auto const&... args) { FloatingWindow::OnSizeGrigMouseDown(args...); })... args) { FloatingWindow::OnSizeGrigMouseDown(args...); });
 
         _title_bar_layout->AddView((_window_title_bar), 1, eCenter, eFix);
         _title_bar_layout->AddView((_close_button), 0, eCenter, eFix);

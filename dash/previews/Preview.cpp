@@ -24,7 +24,7 @@
 #include "TabIterator.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/CoverArt.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include <UnityCore/PaymentPreview.h>
@@ -110,7 +110,7 @@ Preview::Preview(dash::Preview::Ptr preview_model)
   , subtitle_(nullptr)
   , preview_container_(new PreviewContainer)
 {
-  scale.changed.connect(sigc::mem_fun(this, &Preview::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { Preview::UpdateScale(args...); })... args) { Preview::UpdateScale(args...); });
 }
 
 Preview::~Preview()
@@ -158,7 +158,7 @@ nux::Layout* Preview::BuildGridActionsLayout(dash::Preview::ActionPtrList action
         AddChild(button);
         button->SetFont(style.action_font());
         button->SetExtraHint(action->extra_text, style.action_extra_font());
-        button->activate.connect(sigc::mem_fun(this, &Preview::OnActionActivated));
+        button->activate.connect([this](auto const([this](auto const&... args) { Preview::OnActionActivated(args...); })... args) { Preview::OnActionActivated(args...); });
         buttons.push_back(button);
 
         actions_layout_h->AddView(button, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 100.0f, nux::NUX_LAYOUT_BEGIN);
@@ -187,7 +187,7 @@ nux::Layout* Preview::BuildVerticalActionsLayout(dash::Preview::ActionPtrList ac
       AddChild(button);
       button->SetFont(style.action_font());
       button->SetExtraHint(action->extra_text, style.action_extra_font());
-      button->activate.connect(sigc::mem_fun(this, &Preview::OnActionActivated));
+      button->activate.connect([this](auto const([this](auto const&... args) { Preview::OnActionActivated(args...); })... args) { Preview::OnActionActivated(args...); });
       buttons.push_back(button);
 
       actions_layout_v->AddView(button, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 100.0f, nux::NUX_LAYOUT_BEGIN);
@@ -277,7 +277,7 @@ void Preview::OnNavigateIn()
     nux::GetWindowCompositor().SetKeyFocusArea(default_focus);
 }
 
-sigc::signal<void> Preview::request_close() const
+sigc::signal<void()> Preview::request_close() const
 {
   return preview_container_->request_close;
 }

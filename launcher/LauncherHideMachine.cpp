@@ -36,7 +36,7 @@ LauncherHideMachine::LauncherHideMachine()
   , _latest_emit_should_hide(false)
 {
   decaymulator_.value.changed.connect([this](int value) { reveal_progress = value / static_cast<float>(reveal_pressure); });
-  edge_decay_rate.changed.connect(sigc::mem_fun (this, &LauncherHideMachine::OnDecayRateChanged));
+  edge_decay_rate.changed.connect(([this](auto const&... args) { LauncherHideMachine::OnDecayRateChanged(args...); }));
 }
 
 void LauncherHideMachine::OnDecayRateChanged(int value)
@@ -74,7 +74,7 @@ void LauncherHideMachine::SetShouldHide(bool value, bool skip_delay)
     _should_hide = value;
 
     _hide_changed_emit_idle.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
-    _hide_changed_emit_idle->Run(sigc::mem_fun(this, &LauncherHideMachine::EmitShouldHideChanged));
+    _hide_changed_emit_idle->Run([this](auto const([this](auto const&... args) { LauncherHideMachine::EmitShouldHideChanged(args...); })... args) { LauncherHideMachine::EmitShouldHideChanged(args...); });
   }
 }
 

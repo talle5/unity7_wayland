@@ -24,7 +24,7 @@
 #include <list>
 #include <string>
 
-#include <boost/utility.hpp>
+
 #include <sigc++/signal.h>
 
 
@@ -61,10 +61,10 @@ public:
   // These only emit if something has changed the GSettings object externally
 
   //icon_uri, position, before/after
-  sigc::signal<void, std::string const&, std::string const&, bool> favorite_added;
+  sigc::signal<void(std::string const&(std::string const&(bool)))> favorite_added;
   //icon_uri
-  sigc::signal<void, std::string const&> favorite_removed;
-  sigc::signal<void> reordered;
+  sigc::signal<void(std::string const&)> favorite_removed;
+  sigc::signal<void()> reordered;
 
   static const std::string URI_PREFIX_APP;
   static const std::string URI_PREFIX_FILE;

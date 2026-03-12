@@ -45,11 +45,11 @@ QuicklistMenuItem::QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<Db
   , _prelight(false)
   , _scale(1.0f)
 {
-  mouse_up.connect(sigc::mem_fun(this, &QuicklistMenuItem::RecvMouseUp));
-  mouse_click.connect(sigc::mem_fun(this, &QuicklistMenuItem::RecvMouseClick));
-  mouse_drag.connect(sigc::mem_fun(this, &QuicklistMenuItem::RecvMouseDrag));
-  mouse_enter.connect(sigc::mem_fun(this, &QuicklistMenuItem::RecvMouseEnter));
-  mouse_leave.connect(sigc::mem_fun(this, &QuicklistMenuItem::RecvMouseLeave));
+  mouse_up.connect([this](auto const([this](auto const&... args) { QuicklistMenuItem::RecvMouseUp(args...); })... args) { QuicklistMenuItem::RecvMouseUp(args...); });
+  mouse_click.connect([this](auto const([this](auto const&... args) { QuicklistMenuItem::RecvMouseClick(args...); })... args) { QuicklistMenuItem::RecvMouseClick(args...); });
+  mouse_drag.connect([this](auto const([this](auto const&... args) { QuicklistMenuItem::RecvMouseDrag(args...); })... args) { QuicklistMenuItem::RecvMouseDrag(args...); });
+  mouse_enter.connect([this](auto const([this](auto const&... args) { QuicklistMenuItem::RecvMouseEnter(args...); })... args) { QuicklistMenuItem::RecvMouseEnter(args...); });
+  mouse_leave.connect([this](auto const([this](auto const&... args) { QuicklistMenuItem::RecvMouseLeave(args...); })... args) { QuicklistMenuItem::RecvMouseLeave(args...); });
 }
 
 QuicklistMenuItem::~QuicklistMenuItem()

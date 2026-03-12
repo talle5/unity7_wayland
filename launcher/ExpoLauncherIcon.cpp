@@ -39,7 +39,7 @@ ExpoLauncherIcon::ExpoLauncherIcon()
   auto& wm = WindowManager::Default();
   OnViewportLayoutChanged(wm.GetViewportHSize(), wm.GetViewportVSize());
 
-  wm.viewport_layout_changed.connect(sigc::mem_fun(this, &ExpoLauncherIcon::OnViewportLayoutChanged));
+  wm.viewport_layout_changed.connect([this](auto const([this](auto const&... args) { ExpoLauncherIcon::OnViewportLayoutChanged(args...); })... args) { ExpoLauncherIcon::OnViewportLayoutChanged(args...); });
 }
 
 void ExpoLauncherIcon::OnViewportLayoutChanged(int hsize, int vsize)
@@ -56,7 +56,7 @@ void ExpoLauncherIcon::OnViewportLayoutChanged(int hsize, int vsize)
     if (viewport_changes_connections_.Empty())
     {
       auto& wm = WindowManager::Default();
-      auto cb = sigc::mem_fun(this, &ExpoLauncherIcon::UpdateIcon);
+      auto cb = [this](auto const([this](auto const&... args) { ExpoLauncherIcon::UpdateIcon(args...); })... args) { ExpoLauncherIcon::UpdateIcon(args...); };
       viewport_changes_connections_.Add(wm.screen_viewport_switch_ended.connect(cb));
       viewport_changes_connections_.Add(wm.terminate_expo.connect(cb));
     }

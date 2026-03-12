@@ -104,14 +104,14 @@ public:
   void Scroll(int delta);
 
   // Signals
-  sigc::signal<void> updated;
-  sigc::signal<void, bool> active_changed;
-  sigc::signal<void, nux::Rect const&> geometry_changed;
-  sigc::signal<void, bool> show_now_changed;
+  sigc::signal<void()> updated;
+  sigc::signal<void(bool)> active_changed;
+  sigc::signal<void(nux::Rect const&)> geometry_changed;
+  sigc::signal<void(bool)> show_now_changed;
 
-  sigc::signal<void, std::string const&, unsigned, int, int, unsigned> on_show_menu;
-  sigc::signal<void, std::string const&> on_secondary_activate;
-  sigc::signal<void, std::string const&, int> on_scroll;
+  sigc::signal<void(std::string const&(unsigned(int(int(unsigned)))))> on_show_menu;
+  sigc::signal<void(std::string const&)> on_secondary_activate;
+  sigc::signal<void(std::string const&(int))> on_scroll;
 
 private:
   std::string id_;

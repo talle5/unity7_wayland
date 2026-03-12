@@ -73,8 +73,8 @@ Tooltip::Tooltip(int monitor)
     _tooltip_text->SetTextVerticalAlignment(StaticCairoText::AlignState::NUX_ALIGN_CENTRE);
     _tooltip_text->SetMinimumWidth(MINIMUM_TEXT_WIDTH.CP(cv_));
 
-    _tooltip_text->sigTextChanged.connect(sigc::mem_fun(this, &Tooltip::RecvCairoTextChanged));
-    _tooltip_text->sigFontChanged.connect(sigc::mem_fun(this, &Tooltip::RecvCairoTextChanged));
+    _tooltip_text->sigTextChanged.connect([this](auto const([this](auto const&... args) { Tooltip::RecvCairoTextChanged(args...); })... args) { Tooltip::RecvCairoTextChanged(args...); });
+    _tooltip_text->sigFontChanged.connect([this](auto const([this](auto const&... args) { Tooltip::RecvCairoTextChanged(args...); })... args) { Tooltip::RecvCairoTextChanged(args...); });
 
     // getter and setter for the property
     text.SetSetterFunction([this](std::string const &newText) {

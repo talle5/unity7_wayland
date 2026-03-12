@@ -37,8 +37,8 @@ DeviceLauncherSection::DeviceLauncherSection(AbstractVolumeMonitorWrapper::Ptr c
   , file_manager_(GnomeFileManager::Get())
   , device_notification_display_(notify ? notify : std::make_shared<DeviceNotificationDisplayImp>())
 {
-  monitor_->volume_added.connect(sigc::mem_fun(this, &DeviceLauncherSection::OnVolumeAdded));
-  monitor_->volume_removed.connect(sigc::mem_fun(this, &DeviceLauncherSection::OnVolumeRemoved));
+  monitor_->volume_added.connect([this](auto const([this](auto const&... args) { DeviceLauncherSection::OnVolumeAdded(args...); })... args) { DeviceLauncherSection::OnVolumeAdded(args...); });
+  monitor_->volume_removed.connect([this](auto const([this](auto const&... args) { DeviceLauncherSection::OnVolumeRemoved(args...); })... args) { DeviceLauncherSection::OnVolumeRemoved(args...); });
 
   PopulateEntries();
 }

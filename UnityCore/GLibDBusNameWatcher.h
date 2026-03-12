@@ -37,8 +37,8 @@ public:
   DBusNameWatcher(std::string const& name, GBusType bus_type = G_BUS_TYPE_SESSION, GBusNameWatcherFlags flags = G_BUS_NAME_WATCHER_FLAGS_NONE);
   virtual ~DBusNameWatcher();
 
-  sigc::signal<void, std::string const& /* name*/, std::string const& /* name owner*/> appeared;
-  sigc::signal<void, std::string const& /* name */> vanished;
+  sigc::signal<void(std::string const& /* name*/(std::string const& /* name owner*/))> appeared;
+  sigc::signal<void(std::string const& /* name */)> vanished;
 
 private:
   // not copyable class

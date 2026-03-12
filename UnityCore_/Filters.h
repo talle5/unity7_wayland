@@ -67,9 +67,9 @@ public:
 
   Filter::Ptr FilterAtIndex(std::size_t index);
 
-  sigc::signal<void, Filter::Ptr> filter_added;
-  sigc::signal<void, Filter::Ptr> filter_changed;
-  sigc::signal<void, Filter::Ptr> filter_removed;
+  sigc::signal<void(Filter::Ptr)> filter_added;
+  sigc::signal<void(Filter::Ptr)> filter_changed;
+  sigc::signal<void(Filter::Ptr)> filter_removed;
 
   bool ApplyStateChanges(glib::Variant const& filter_rows);
 

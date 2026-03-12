@@ -20,7 +20,7 @@
 #include <sys/time.h>
 
 #include "../NuxCore/Color.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "LauncherIcon.h"
 #include "unity-shared/AnimationUtils.h"
@@ -74,20 +74,20 @@ LauncherIcon::LauncherIcon(IconType type)
       _last_stable(monitors::MAX), _saved_center(monitors::MAX)
 {
     tooltip_enabled = true;
-    tooltip_enabled.changed.connect(sigc::mem_fun(this, &LauncherIcon::OnTooltipEnabledChanged));
+    tooltip_enabled.changed.connect([this](auto const([this](auto const&... args) { LauncherIcon::OnTooltipEnabledChanged(args...); })... args) { LauncherIcon::OnTooltipEnabledChanged(args...); });
 
     position = Position::FLOATING;
     removed  = false;
 
     // FIXME: the abstraction is already broken, should be fixed for O
     // right now, hooking the dynamic quicklist the less ugly possible way
-    mouse_enter.connect(sigc::mem_fun(this, &LauncherIcon::RecvMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &LauncherIcon::RecvMouseLeave));
-    mouse_down.connect(sigc::mem_fun(this, &LauncherIcon::RecvMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &LauncherIcon::RecvMouseUp));
-    mouse_click.connect(sigc::mem_fun(this, &LauncherIcon::RecvMouseClick));
+    mouse_enter.connect([this](auto const([this](auto const&... args) { LauncherIcon::RecvMouseEnter(args...); })... args) { LauncherIcon::RecvMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { LauncherIcon::RecvMouseLeave(args...); })... args) { LauncherIcon::RecvMouseLeave(args...); });
+    mouse_down.connect([this](auto const([this](auto const&... args) { LauncherIcon::RecvMouseDown(args...); })... args) { LauncherIcon::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { LauncherIcon::RecvMouseUp(args...); })... args) { LauncherIcon::RecvMouseUp(args...); });
+    mouse_click.connect([this](auto const([this](auto const&... args) { LauncherIcon::RecvMouseClick(args...); })... args) { LauncherIcon::RecvMouseClick(args...); });
 
-    auto const &count_rebuild_cb = sigc::mem_fun(this, &LauncherIcon::CleanCountTextures);
+    auto const &count_rebuild_cb = [this](auto const([this](auto const&... args) { LauncherIcon::CleanCountTextures(args...); })... args) { LauncherIcon::CleanCountTextures(args...); };
     Settings::Instance().dpi_changed.connect(count_rebuild_cb);
     Settings::Instance().font_scaling.changed.connect(sigc::hide(count_rebuild_cb));
     icon_size.changed.connect(sigc::hide(count_rebuild_cb));
@@ -981,23 +981,23 @@ void LauncherIcon::SelectEntryRemote(LauncherEntryRemote::Ptr const &remote)
     cm.Clear();
 
     cm.Add(
-        remote->emblem_changed.connect(sigc::mem_fun(this, &LauncherIcon::OnRemoteEmblemChanged)));
+        remote->emblem_changed.connect([this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteEmblemChanged(args...); })... args) { LauncherIcon::OnRemoteEmblemChanged(args...); }));
     cm.Add(
-        remote->count_changed.connect(sigc::mem_fun(this, &LauncherIcon::OnRemoteCountChanged)));
+        remote->count_changed.connect([this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteCountChanged(args...); })... args) { LauncherIcon::OnRemoteCountChanged(args...); }));
     cm.Add(remote->progress_changed.connect(
-        sigc::mem_fun(this, &LauncherIcon::OnRemoteProgressChanged)));
+        [this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteProgressChanged(args...); })... args) { LauncherIcon::OnRemoteProgressChanged(args...); }));
     cm.Add(remote->quicklist_changed.connect(
-        sigc::mem_fun(this, &LauncherIcon::OnRemoteQuicklistChanged)));
+        [this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteQuicklistChanged(args...); })... args) { LauncherIcon::OnRemoteQuicklistChanged(args...); }));
 
     cm.Add(remote->emblem_visible_changed.connect(
-        sigc::mem_fun(this, &LauncherIcon::OnRemoteEmblemVisibleChanged)));
+        [this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteEmblemVisibleChanged(args...); })... args) { LauncherIcon::OnRemoteEmblemVisibleChanged(args...); }));
     cm.Add(remote->count_visible_changed.connect(
-        sigc::mem_fun(this, &LauncherIcon::OnRemoteCountVisibleChanged)));
+        [this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteCountVisibleChanged(args...); })... args) { LauncherIcon::OnRemoteCountVisibleChanged(args...); }));
     cm.Add(remote->progress_visible_changed.connect(
-        sigc::mem_fun(this, &LauncherIcon::OnRemoteProgressVisibleChanged)));
+        [this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteProgressVisibleChanged(args...); })... args) { LauncherIcon::OnRemoteProgressVisibleChanged(args...); }));
 
     cm.Add(
-        remote->urgent_changed.connect(sigc::mem_fun(this, &LauncherIcon::OnRemoteUrgentChanged)));
+        remote->urgent_changed.connect([this](auto const([this](auto const&... args) { LauncherIcon::OnRemoteUrgentChanged(args...); })... args) { LauncherIcon::OnRemoteUrgentChanged(args...); }));
 
     if (remote->EmblemVisible())
         OnRemoteEmblemVisibleChanged(remote.get());

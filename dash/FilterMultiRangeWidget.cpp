@@ -55,11 +55,11 @@ FilterMultiRangeWidget::FilterMultiRangeWidget(NUX_FILE_LINE_DECL)
     SetContents(layout_);
     OnActiveChanged(false);
 
-    mouse_move.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::RecvMouseMove));
-    mouse_down.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::RecvMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::RecvMouseUp));
+    mouse_move.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::RecvMouseMove(args...); })... args) { FilterMultiRangeWidget::RecvMouseMove(args...); });
+    mouse_down.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::RecvMouseDown(args...); })... args) { FilterMultiRangeWidget::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::RecvMouseUp(args...); })... args) { FilterMultiRangeWidget::RecvMouseUp(args...); });
 
-    mouse_drag.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::RecvMouseDrag));
+    mouse_drag.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::RecvMouseDrag(args...); })... args) { FilterMultiRangeWidget::RecvMouseDrag(args...); });
 
     scale.changed.connect([this](double scale) {
         if (all_button_)
@@ -95,8 +95,8 @@ void FilterMultiRangeWidget::SetFilter(Filter::Ptr const &filter)
 
     expanded = !filter_->collapsed();
 
-    filter_->option_added.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::OnOptionAdded));
-    filter_->option_removed.connect(sigc::mem_fun(this, &FilterMultiRangeWidget::OnOptionRemoved));
+    filter_->option_added.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::OnOptionAdded(args...); })... args) { FilterMultiRangeWidget::OnOptionAdded(args...); });
+    filter_->option_removed.connect([this](auto const([this](auto const&... args) { FilterMultiRangeWidget::OnOptionRemoved(args...); })... args) { FilterMultiRangeWidget::OnOptionRemoved(args...); });
 
     // finally - make sure we are up-todate with our filter list
     for (auto it : filter_->options())
@@ -157,7 +157,7 @@ void FilterMultiRangeWidget::OnOptionAdded(FilterOption::Ptr const &new_filter)
     layout_->AddView(button.get());
     buttons_.push_back(button);
     new_filter->active.changed.connect(
-        sigc::mem_fun(this, &FilterMultiRangeWidget::OnActiveChanged));
+        [this](auto const([this](auto const&... args) { FilterMultiRangeWidget::OnActiveChanged(args...); })... args) { FilterMultiRangeWidget::OnActiveChanged(args...); });
     OnActiveChanged(false);
 
     QueueRelayout();

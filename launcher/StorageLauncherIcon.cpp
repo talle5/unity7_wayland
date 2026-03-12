@@ -28,7 +28,7 @@ StorageLauncherIcon::StorageLauncherIcon(AbstractLauncherIcon::IconType icon_typ
   : WindowedLauncherIcon(icon_type)
   , file_manager_(fm)
 {
-  file_manager_->locations_changed.connect(sigc::mem_fun(this, &StorageLauncherIcon::UpdateStorageWindows));
+  file_manager_->locations_changed.connect([this](auto const([this](auto const&... args) { StorageLauncherIcon::UpdateStorageWindows(args...); })... args) { StorageLauncherIcon::UpdateStorageWindows(args...); });
 }
 
 void StorageLauncherIcon::UpdateStorageWindows()

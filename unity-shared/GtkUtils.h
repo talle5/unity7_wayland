@@ -60,7 +60,7 @@ public:
   TYPE Value() const { return GetSettingValue<TYPE>(name_); }
   TYPE operator()() const { return Value(); }
 
-  sigc::signal<void, TYPE const&> changed;
+  sigc::signal<void(TYPE const&)> changed;
 
 private:
   std::string name_;

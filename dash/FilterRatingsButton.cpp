@@ -41,7 +41,7 @@ FilterRatingsButton::FilterRatingsButton(NUX_FILE_LINE_DECL)
 void FilterRatingsButton::SetFilter(Filter::Ptr const& filter)
 {
   filter_ = std::static_pointer_cast<RatingsFilter>(filter);
-  filter_->rating.changed.connect(sigc::mem_fun(this, &FilterRatingsButton::SetRating));
+  filter_->rating.changed.connect([this](auto const([this](auto const&... args) { FilterRatingsButton::SetRating(args...); })... args) { FilterRatingsButton::SetRating(args...); });
   QueueDraw();
 }
 

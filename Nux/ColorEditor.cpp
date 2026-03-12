@@ -169,13 +169,13 @@ ColorEditor::ColorEditor())
     selected_color_area_ = new BasicView();
     m_hlayout            = new HLayout();
 
-    channel_area_->mouse_down.connect(sigc::mem_fun(this, &ColorEditor::RecvMouseDown));
-    channel_area_->mouse_up.connect(sigc::mem_fun(this, &ColorEditor::RecvMouseUp));
-    channel_area_->mouse_drag.connect(sigc::mem_fun(this, &ColorEditor::RecvMouseDrag));
+    channel_area_->mouse_down.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseDown(args...); })... args) { ColorEditor::RecvMouseDown(args...); });
+    channel_area_->mouse_up.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseUp(args...); })... args) { ColorEditor::RecvMouseUp(args...); });
+    channel_area_->mouse_drag.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseDrag(args...); })... args) { ColorEditor::RecvMouseDrag(args...); });
 
-    picker_area_->mouse_down.connect(sigc::mem_fun(this, &ColorEditor::RecvPickerMouseDown));
-    picker_area_->mouse_up.connect(sigc::mem_fun(this, &ColorEditor::RecvPickerMouseUp));
-    picker_area_->mouse_drag.connect(sigc::mem_fun(this, &ColorEditor::RecvPickerMouseDrag));
+    picker_area_->mouse_down.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseDown(args...); })... args) { ColorEditor::RecvPickerMouseDown(args...); });
+    picker_area_->mouse_up.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseUp(args...); })... args) { ColorEditor::RecvPickerMouseUp(args...); });
+    picker_area_->mouse_drag.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseDrag(args...); })... args) { ColorEditor::RecvPickerMouseDrag(args...); });
 
     selected_color_area_->SetMinMaxSize(62, 32);
     picker_area_->SetMinMaxSize(picker_area_size.width, picker_area_size.height);
@@ -200,7 +200,7 @@ ColorEditor::ColorEditor())
             redlayout->AddView(redcheck, 0);
             redlayout->AddView(redtext, 0);
             redcheck->click.connect(sigc::bind(
-                sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0), color::RED),
+                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::RED),
                 color::RGB));
         }
         greenlayout = new HLayout();
@@ -213,7 +213,7 @@ ColorEditor::ColorEditor())
             greenlayout->AddView(greencheck, 0);
             greenlayout->AddView(greentext, 0);
             greencheck->click.connect(sigc::bind(
-                sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0), color::GREEN),
+                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::GREEN),
                 color::RGB));
         }
         bluelayout = new HLayout();
@@ -226,7 +226,7 @@ ColorEditor::ColorEditor())
             bluelayout->AddView(bluecheck, 0);
             bluelayout->AddView(bluetext, 0);
             bluecheck->click.connect(sigc::bind(
-                sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0), color::BLUE),
+                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::BLUE),
                 color::RGB));
         }
     }
@@ -242,7 +242,7 @@ ColorEditor::ColorEditor())
             huelayout->AddView(huecheck, 0);
             huelayout->AddView(hue_text_entry_, 0);
             huecheck->click.connect(sigc::bind(
-                sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0), color::HUE),
+                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::HUE),
                 color::HSV));
         }
         saturationlayout = new HLayout();
@@ -254,7 +254,7 @@ ColorEditor::ColorEditor())
             saturationlayout->AddView(saturationcheck, 0);
             saturationlayout->AddView(saturation_text_entry_, 0);
             saturationcheck->click.connect(
-                sigc::bind(sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0),
+                sigc::bind(sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); },
                                       color::SATURATION),
                            color::HSV));
         }
@@ -267,7 +267,7 @@ ColorEditor::ColorEditor())
             valuelayout->AddView(valuecheck, 0);
             valuelayout->AddView(value_text_entry_, 0);
             valuecheck->click.connect(sigc::bind(
-                sigc::bind(sigc::mem_fun(this, &ColorEditor::RecvCheckColorModel0), color::VALUE),
+                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::VALUE),
                 color::HSV));
         }
     }

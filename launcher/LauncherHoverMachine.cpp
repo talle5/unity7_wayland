@@ -65,7 +65,7 @@ LauncherHoverMachine::SetShouldHover(bool value)
   _should_hover = value;
 
   _hover_changed_emit_idle.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
-  _hover_changed_emit_idle->Run(sigc::mem_fun(this, &LauncherHoverMachine::EmitShouldHoverChanged));
+  _hover_changed_emit_idle->Run([this](auto const([this](auto const&... args) { LauncherHoverMachine::EmitShouldHoverChanged(args...); })... args) { LauncherHoverMachine::EmitShouldHoverChanged(args...); });
 }
 
 bool

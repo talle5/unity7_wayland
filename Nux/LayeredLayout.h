@@ -23,7 +23,7 @@ public:
     int m_y;
     int m_width;
     int m_height;
-    sigc::signal<void, Area *, bool>::iterator m_vis_it;
+    sigc::signal<void(Area *(bool))>::iterator m_vis_it;
   };
 
   using InputMode = enum {

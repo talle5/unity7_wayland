@@ -26,7 +26,7 @@
 
 namespace unity {
 
-class ApplicationStarter : boost::noncopyable
+class ApplicationStarter
 {
 public:
   typedef std::shared_ptr<ApplicationStarter> Ptr;

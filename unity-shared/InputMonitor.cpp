@@ -20,7 +20,7 @@
 #include "InputMonitor.h"
 #include "SigcSlotHash.h"
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibSource.h>
 #include <gdk/gdkx.h>
 #include <glib.h>

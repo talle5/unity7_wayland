@@ -19,7 +19,7 @@
  */
 
 
-#include "../NuxCore/Logger.h"
+
 
 #include "config.h"
 #include "PanelStyle.h"
@@ -89,10 +89,10 @@ Style::Style()
   gtk_style_context_add_class(style_context_, "gnome-panel-menu-bar");
   gtk_style_context_add_class(style_context_, "unity-panel");
 
-  Settings::Instance().dpi_changed.connect(sigc::mem_fun(this, &Style::DPIChanged));
+  Settings::Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { Style::DPIChanged(args...); })... args) { Style::DPIChanged(args...); });
   auto const& deco_style = decoration::Style::Get();
-  auto refresh_cb = sigc::hide(sigc::mem_fun(this, &Style::RefreshContext));
-  deco_style->theme.changed.connect(sigc::mem_fun(this, &Style::OnThemeChanged));
+  auto refresh_cb = sigc::hide([this](auto const([this](auto const&... args) { Style::RefreshContext(args...); })... args) { Style::RefreshContext(args...); });
+  deco_style->theme.changed.connect([this](auto const([this](auto const&... args) { Style::OnThemeChanged(args...); })... args) { Style::OnThemeChanged(args...); });
   deco_style->font.changed.connect(refresh_cb);
   deco_style->title_font.changed.connect(refresh_cb);
 }

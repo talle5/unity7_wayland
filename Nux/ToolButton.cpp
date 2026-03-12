@@ -24,12 +24,12 @@ ToolButton::ToolButton(const char *BitmapFilename) : View()
     SetBaseString("ToolButton");
 
 
-    mouse_click.connect(sigc::mem_fun(this, &ToolButton::EmitClick));
-    mouse_double_click.connect(sigc::mem_fun(this, &ToolButton::RecvMouseDoubleClick));
-    mouse_down.connect(sigc::mem_fun(this, &ToolButton::RecvMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &ToolButton::RecvMouseUp));
-    mouse_enter.connect(sigc::mem_fun(this, &ToolButton::RecvMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &ToolButton::RecvMouseLeave));
+    mouse_click.connect([this](auto const([this](auto const&... args) { ToolButton::EmitClick(args...); })... args) { ToolButton::EmitClick(args...); });
+    mouse_double_click.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseDoubleClick(args...); })... args) { ToolButton::RecvMouseDoubleClick(args...); });
+    mouse_down.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseDown(args...); })... args) { ToolButton::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseUp(args...); })... args) { ToolButton::RecvMouseUp(args...); });
+    mouse_enter.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseEnter(args...); })... args) { ToolButton::RecvMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseLeave(args...); })... args) { ToolButton::RecvMouseLeave(args...); });
 
     SetMinimumSize(28, 28);
     SetGeometry(Geometry(0, 0, 24, 24));

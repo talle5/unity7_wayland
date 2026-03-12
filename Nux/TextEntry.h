@@ -93,9 +93,9 @@ class TextEntry : public View
 
 
 
-    sigc::signal<void, TextEntry *> text_changed;
-    sigc::signal<void> activated;
-    sigc::signal<void, int> cursor_moved;
+    sigc::signal<void(TextEntry *)> text_changed;
+    sigc::signal<void()> activated;
+    sigc::signal<void(int)> cursor_moved;
 
     void SetText(const char *text);
     [[nodiscard]] std::string const &GetText() const;

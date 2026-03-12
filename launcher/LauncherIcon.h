@@ -151,8 +151,6 @@ class LauncherIcon : public AbstractLauncherIcon
     void SelectEntryRemote(LauncherEntryRemote::Ptr const &);
     void RemoveEntryRemote(LauncherEntryRemote::Ptr const &);
 
-    nux::DndAction QueryAcceptDrop(DndData const &dnd_data) { return OnQueryAcceptDrop(dnd_data); }
-
     bool ShouldHighlightOnDrag(DndData const &dnd_data)
     { return OnShouldHighlightOnDrag(dnd_data); }
 
@@ -191,7 +189,7 @@ class LauncherIcon : public AbstractLauncherIcon
 
     void AddProperties(debug::IntrospectionData &);
 
-    void FullyAnimateQuirkDelayed(guint ms, Quirk quirk, int monitor = -1);
+    void FullyAnimateQuirkDelayed(uint ms, Quirk quirk, int monitor = -1);
 
     void FullyAnimateQuirk(Quirk quirk, int monitor = -1);
 
@@ -215,8 +213,6 @@ class LauncherIcon : public AbstractLauncherIcon
 
     virtual std::string GetRemoteUri() const { return ""; }
 
-    virtual nux::DndAction OnQueryAcceptDrop(DndData const &dnd_data)
-    { return nux::DNDACTION_NONE; }
 
     virtual bool OnShouldHighlightOnDrag(DndData const &dnd_data) { return false; }
 

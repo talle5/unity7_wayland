@@ -55,7 +55,7 @@ TextureCache& TextureCache::GetDefault()
 
 TextureCache::TextureCache()
 {
-  theme::Settings::Get()->theme.changed.connect(sigc::mem_fun(this, &TextureCache::OnThemeChanged));
+  theme::Settings::Get()->theme.changed.connect([this](auto const([this](auto const&... args) { TextureCache::OnThemeChanged(args...); })... args) { TextureCache::OnThemeChanged(args...); });
 }
 
 nux::IOpenGLBaseTexture* TextureCache::LocalLoader(std::string const& name, int w, int h)
@@ -117,7 +117,7 @@ TextureCache::BaseTexturePtr TextureCache::FindTexture(std::string const& textur
     // created using mem_fun.
 
     cache_.insert({key, texture.get()});
-    auto on_destroy = sigc::mem_fun(this, &TextureCache::OnDestroyNotify);
+    auto on_destroy = [this](auto const([this](auto const&... args) { TextureCache::OnDestroyNotify(args...); })... args) { TextureCache::OnDestroyNotify(args...); };
     texture->OnDestroyed.connect(sigc::bind(on_destroy, key));
   }
 

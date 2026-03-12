@@ -20,7 +20,7 @@
 #include "config.h"
 #include "ThemeSettings.h"
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 #include <UnityCore/ConnectionManager.h>
 #include "FontSettings.h"

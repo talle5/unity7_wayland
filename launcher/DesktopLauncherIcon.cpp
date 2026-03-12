@@ -33,7 +33,7 @@ DesktopLauncherIcon::DesktopLauncherIcon()
   : SimpleLauncherIcon(IconType::DESKTOP)
   , show_in_switcher_(true)
 {
-  WindowManager::Default().show_desktop_changed.connect(sigc::mem_fun(this, &DesktopLauncherIcon::UpdateTooltipText));
+  WindowManager::Default().show_desktop_changed.connect([this](auto const([this](auto const&... args) { DesktopLauncherIcon::UpdateTooltipText(args...); })... args) { DesktopLauncherIcon::UpdateTooltipText(args...); });
 
   UpdateTooltipText();
   icon_name = "desktop";

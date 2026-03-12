@@ -23,7 +23,7 @@
 #include "PaymentPreview.h"
 
 #include "../Nux/VLayout.h"
-#include "../NuxCore/Logger.h"
+
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
@@ -157,7 +157,7 @@ void OverlaySpinner::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
 
   if (!frame_timeout_)
   {
-    frame_timeout_.reset(new glib::Timeout(22, sigc::mem_fun(this, &OverlaySpinner::OnFrameTimeout)));
+    frame_timeout_.reset(new glib::Timeout(22, [this](auto const([this](auto const&... args) { OverlaySpinner::OnFrameTimeout(args...); })... args) { OverlaySpinner::OnFrameTimeout(args...); }));
   }
 }
 

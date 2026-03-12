@@ -3,7 +3,7 @@
 #ifndef NUX_CORE_ANIMATION_H
 #define NUX_CORE_ANIMATION_H
 
-#include <boost/utility.hpp>
+
 #include <sigc++/signal.h>
 
 #include "EasingCurve.h"
@@ -12,7 +12,7 @@
 namespace nux::animation
 {
 
-class Animation : boost::noncopyable
+class Animation
 {
 public:
   enum State
@@ -79,7 +79,7 @@ void Stop()
 {
   return state_;
 }
-  sigc::signal<void> finished;
+  sigc::signal<void()> finished;
 
 
   virtual void Advance(int msec) = 0;
@@ -112,7 +112,7 @@ public:
   [[nodiscard]] virtual int Duration() const;
   [[nodiscard]] virtual int CurrentTimePosition() const;
 
-  sigc::signal<void, T const&> updated;
+  sigc::signal<void(T const&)> updated;
 
   T const& GetStartValue() const;
   T const& GetFinishValue() const;

@@ -22,7 +22,7 @@
 #include <math.h>
 
 
-#include "../NuxCore/Logger.h"
+
 
 #include "RatingsButton.h"
 #include "DashStyle.h"
@@ -46,9 +46,9 @@ RatingsButton::RatingsButton(int star_size, int star_gap, NUX_FILE_LINE_DECL)
   SetAcceptKeyNavFocusOnMouseDown(false);
   SetAcceptKeyNavFocusOnMouseEnter(true);
 
-  mouse_up.connect(sigc::mem_fun(this, &RatingsButton::RecvMouseUp));
-  mouse_move.connect(sigc::mem_fun(this, &RatingsButton::RecvMouseMove));
-  mouse_drag.connect(sigc::mem_fun(this, &RatingsButton::RecvMouseDrag));
+  mouse_up.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseUp(args...); })... args) { RatingsButton::RecvMouseUp(args...); });
+  mouse_move.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseMove(args...); })... args) { RatingsButton::RecvMouseMove(args...); });
+  mouse_drag.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseDrag(args...); })... args) { RatingsButton::RecvMouseDrag(args...); });
 
   key_nav_focus_change.connect([this](nux::Area* area, bool has_focus, nux::KeyNavDirection direction)
   {
@@ -61,9 +61,9 @@ RatingsButton::RatingsButton(int star_size, int star_gap, NUX_FILE_LINE_DECL)
   });
 
   key_nav_focus_activate.connect([this](nux::Area*) { SetRating(static_cast<float>(focused_star_+1)/NUM_STARS); });
-  key_down.connect(sigc::mem_fun(this, &RatingsButton::OnKeyDown));
+  key_down.connect([this](auto const([this](auto const&... args) { RatingsButton::OnKeyDown(args...); })... args) { RatingsButton::OnKeyDown(args...); });
 
-  scale.changed.connect(sigc::hide(sigc::mem_fun(this, &RatingsButton::QueueDraw)));
+  scale.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { RatingsButton::QueueDraw(args...); })... args) { RatingsButton::QueueDraw(args...); }));
 }
 
 void RatingsButton::SetEditable(bool editable)

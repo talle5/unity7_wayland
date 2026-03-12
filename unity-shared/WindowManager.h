@@ -27,6 +27,7 @@
 #include "../Nux/Utils.h"
 #include "../NuxCore/Property.h"
 #include "../NuxCore/Rect.h"
+#include "NuxCore/Size.h"
 #include "unity-shared/Introspectable.h"
 
 namespace unity
@@ -166,35 +167,35 @@ class WindowManager : public debug::Introspectable
     nux::Property<nux::RGBA> average_color;
 
     // Signals
-    sigc::signal<void, unsigned long> window_mapped;
-    sigc::signal<void, unsigned long> window_unmapped;
-    sigc::signal<void, unsigned long> window_maximized;
-    sigc::signal<void, unsigned long> window_restored;
-    sigc::signal<void, unsigned long> window_minimized;
-    sigc::signal<void, unsigned long> window_unminimized;
-    sigc::signal<void, unsigned long> window_fullscreen;
-    sigc::signal<void, unsigned long> window_unfullscreen;
-    sigc::signal<void, unsigned long> window_shaded;
-    sigc::signal<void, unsigned long> window_unshaded;
-    sigc::signal<void, unsigned long> window_shown;
-    sigc::signal<void, unsigned long> window_hidden;
-    sigc::signal<void, unsigned long> window_resized;
-    sigc::signal<void, unsigned long> window_moved;
-    sigc::signal<void, unsigned long> window_focus_changed;
+    sigc::signal<void(unsigned long)> window_mapped;
+    sigc::signal<void(unsigned long)> window_unmapped;
+    sigc::signal<void(unsigned long)> window_maximized;
+    sigc::signal<void(unsigned long)> window_restored;
+    sigc::signal<void(unsigned long)> window_minimized;
+    sigc::signal<void(unsigned long)> window_unminimized;
+    sigc::signal<void(unsigned long)> window_fullscreen;
+    sigc::signal<void(unsigned long)> window_unfullscreen;
+    sigc::signal<void(unsigned long)> window_shaded;
+    sigc::signal<void(unsigned long)> window_unshaded;
+    sigc::signal<void(unsigned long)> window_shown;
+    sigc::signal<void(unsigned long)> window_hidden;
+    sigc::signal<void(unsigned long)> window_resized;
+    sigc::signal<void(unsigned long)> window_moved;
+    sigc::signal<void(unsigned long)> window_focus_changed;
 
-    sigc::signal<void> show_desktop_changed;
+    sigc::signal<void()> show_desktop_changed;
 
-    sigc::signal<void> initiate_spread;
-    sigc::signal<void> terminate_spread;
+    sigc::signal<void()> initiate_spread;
+    sigc::signal<void()> terminate_spread;
 
-    sigc::signal<void> initiate_expo;
-    sigc::signal<void> terminate_expo;
+    sigc::signal<void()> initiate_expo;
+    sigc::signal<void()> terminate_expo;
 
-    sigc::signal<void> screen_grabbed;
-    sigc::signal<void> screen_ungrabbed;
-    sigc::signal<void> screen_viewport_switch_started;
-    sigc::signal<void> screen_viewport_switch_ended;
-    sigc::signal<void, int, int> viewport_layout_changed;
+    sigc::signal<void()> screen_grabbed;
+    sigc::signal<void()> screen_ungrabbed;
+    sigc::signal<void()> screen_viewport_switch_started;
+    sigc::signal<void()> screen_viewport_switch_ended;
+    sigc::signal<void(int(int))> viewport_layout_changed;
 
     protected:
     std::string GetName() const;

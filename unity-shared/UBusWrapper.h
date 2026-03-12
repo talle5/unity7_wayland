@@ -32,7 +32,7 @@
 namespace unity
 {
 
-class UBusManager : public boost::noncopyable
+class UBusManager
 {
 public:
   UBusManager();

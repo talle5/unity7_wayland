@@ -74,17 +74,17 @@ public:
   int DetailIconIdexAt(int x, int y) const;
 
   /* void; int icon_index */
-  sigc::signal<void, int> switcher_mouse_move;
+  sigc::signal<void(int)> switcher_mouse_move;
 
   /* void; */
-  sigc::signal<void> switcher_next;
-  sigc::signal<void> switcher_prev;
-  sigc::signal<void> switcher_start_detail;
-  sigc::signal<void> switcher_stop_detail;
-  sigc::signal<void> switcher_close_current;
+  sigc::signal<void()> switcher_next;
+  sigc::signal<void()> switcher_prev;
+  sigc::signal<void()> switcher_start_detail;
+  sigc::signal<void()> switcher_stop_detail;
+  sigc::signal<void()> switcher_close_current;
 
   /* void; bool visible */
-  sigc::signal<void, bool> hide_request;
+  sigc::signal<void(bool)> hide_request;
 
 protected:
   // Introspectable methods

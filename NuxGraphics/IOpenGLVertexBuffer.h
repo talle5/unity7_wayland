@@ -3,8 +3,8 @@
 #ifndef IOPENGLVERTEXBUFFER_H
 #define IOPENGLVERTEXBUFFER_H
 
-#include <epoxy/gl.h>
-#include <epoxy/gl.h>
+#include <GL/gl.h>
+#include <GL/gl.h>
 namespace nux
 {
 

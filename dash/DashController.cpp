@@ -19,7 +19,7 @@
 
 #include "DashController.h"
 
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HLayout.h"
 #include <UnityCore/GLibWrapper.h>
 #include "UnityCore/GSettingsScopes.h"
@@ -74,7 +74,7 @@ Controller::Controller(Controller::WindowCreator const& create_window)
   RegisterUBusInterests();
 
   ensure_timeout_.Run([this]() { EnsureDash(); return false; });
-  timeline_animator_.updated.connect(sigc::mem_fun(this, &Controller::OnViewShowHideFrame));
+  timeline_animator_.updated.connect([this](auto const([this](auto const&... args) { Controller::OnViewShowHideFrame(args...); })... args) { Controller::OnViewShowHideFrame(args...); });
 
   // As a default. the create_window_ function should just create a base window.
   if (create_window_ == nullptr)
@@ -90,8 +90,8 @@ Controller::Controller(Controller::WindowCreator const& create_window)
   }
 
   SetupWindow();
-  UScreen::GetDefault()->changed.connect(sigc::mem_fun(this, &Controller::OnMonitorChanged));
-  Settings::Instance().launcher_position.changed.connect(sigc::hide(sigc::mem_fun(this, &Controller::Relayout)));
+  UScreen::GetDefault()->changed.connect([this](auto const([this](auto const&... args) { Controller::OnMonitorChanged(args...); })... args) { Controller::OnMonitorChanged(args...); });
+  Settings::Instance().launcher_position.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { Controller::Relayout(args...); })... args) { Controller::Relayout(args...); }));
   Settings::Instance().low_gfx.changed.connect(sigc::track_obj([this] (bool low_gfx) {
     timeline_animator_.SetDuration(low_gfx ? 0 : FADE_DURATION);
   }, *this));
@@ -110,8 +110,8 @@ Controller::Controller(Controller::WindowCreator const& create_window)
   });
 
   auto& wm = WindowManager::Default();
-  wm.initiate_spread.connect(sigc::mem_fun(this, &Controller::HideDash));
-  wm.screen_viewport_switch_started.connect(sigc::mem_fun(this, &Controller::HideDash));
+  wm.initiate_spread.connect([this](auto const([this](auto const&... args) { Controller::HideDash(args...); })... args) { Controller::HideDash(args...); });
+  wm.screen_viewport_switch_started.connect([this](auto const([this](auto const&... args) { Controller::HideDash(args...); })... args) { Controller::HideDash(args...); });
 
   dbus_server_.AddObjects(dbus::INTROSPECTION, dbus::PATH);
   dbus_server_.GetObjects().front()->SetMethodsCallsHandler([this] (std::string const& method, GVariant*) {
@@ -129,7 +129,7 @@ void Controller::SetupWindow()
   window_->SetConfigureNotifyCallback(&Controller::OnWindowConfigure, this);
   window_->ShowWindow(false);
   window_->SetOpacity(0.0f);
-  window_->mouse_down_outside_pointer_grab_area.connect(sigc::mem_fun(this, &Controller::OnMouseDownOutsideWindow));
+  window_->mouse_down_outside_pointer_grab_area.connect([this](auto const([this](auto const&... args) { Controller::OnMouseDownOutsideWindow(args...); })... args) { Controller::OnMouseDownOutsideWindow(args...); });
 
   if (nux::GetWindowThread()->IsEmbeddedWindow())
   {
@@ -162,9 +162,9 @@ void Controller::SetupDashView()
 void Controller::RegisterUBusInterests()
 {
   ubus_manager_.RegisterInterest(UBUS_DASH_EXTERNAL_ACTIVATION,
-                                 sigc::mem_fun(this, &Controller::OnExternalShowDash));
+                                 [this](auto const([this](auto const&... args) { Controller::OnExternalShowDash(args...); })... args) { Controller::OnExternalShowDash(args...); });
   ubus_manager_.RegisterInterest(UBUS_OVERLAY_CLOSE_REQUEST,
-                                 sigc::mem_fun(this, &Controller::OnExternalHideDash));
+                                 [this](auto const([this](auto const&... args) { Controller::OnExternalHideDash(args...); })... args) { Controller::OnExternalHideDash(args...); });
   ubus_manager_.RegisterInterest(UBUS_DASH_ABOUT_TO_SHOW,
                                  [this] (GVariant*) { EnsureDash(); });
   ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN, [this] (GVariant *data)

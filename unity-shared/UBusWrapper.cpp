@@ -16,7 +16,7 @@
  * Authored by: Michal Hruby <michal.hruby@canonical.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 
 #include "UBusWrapper.h"
 

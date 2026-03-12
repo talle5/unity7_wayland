@@ -18,7 +18,7 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 
 #include "config.h"
 
@@ -97,13 +97,13 @@ DBusIndicators::Impl::Impl(std::string const& dbus_name, DBusIndicators* owner)
   , gproxy_(dbus_name, UPS_PATH, UPS_IFACE, G_BUS_TYPE_SESSION,
             G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES)
 {
-  gproxy_.Connect("ReSync", sigc::mem_fun(this, &DBusIndicators::Impl::OnReSync));
-  gproxy_.Connect("IconPathsChanged", sigc::mem_fun(this, &DBusIndicators::Impl::OnIconsPathChanged));
-  gproxy_.Connect("EntryActivated", sigc::mem_fun(this, &DBusIndicators::Impl::OnEntryActivated));
-  gproxy_.Connect("EntryActivateRequest", sigc::mem_fun(this, &DBusIndicators::Impl::OnEntryActivatedRequest));
+  gproxy_.Connect("ReSync", [this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnReSync(args...); })... args) { DBusIndicators::Impl::OnReSync(args...); });
+  gproxy_.Connect("IconPathsChanged", [this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnIconsPathChanged(args...); })... args) { DBusIndicators::Impl::OnIconsPathChanged(args...); });
+  gproxy_.Connect("EntryActivated", [this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnEntryActivated(args...); })... args) { DBusIndicators::Impl::OnEntryActivated(args...); });
+  gproxy_.Connect("EntryActivateRequest", [this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnEntryActivatedRequest(args...); })... args) { DBusIndicators::Impl::OnEntryActivatedRequest(args...); });
 
-  gproxy_.connected.connect(sigc::mem_fun(this, &DBusIndicators::Impl::OnConnected));
-  gproxy_.disconnected.connect(sigc::mem_fun(this, &DBusIndicators::Impl::OnDisconnected));
+  gproxy_.connected.connect([this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnConnected(args...); })... args) { DBusIndicators::Impl::OnConnected(args...); });
+  gproxy_.disconnected.connect([this](auto const([this](auto const&... args) { DBusIndicators::Impl::OnDisconnected(args...); })... args) { DBusIndicators::Impl::OnDisconnected(args...); });
 
   CheckLocalService();
 
@@ -242,14 +242,14 @@ void DBusIndicators::Impl::OnEntryActivatedRequest(GVariant* parameters)
 
 void DBusIndicators::Impl::RequestSyncAll()
 {
-  gproxy_.CallBegin("Sync", nullptr, sigc::mem_fun(this, &DBusIndicators::Impl::Sync));
+  gproxy_.CallBegin("Sync", nullptr, [this](auto const([this](auto const&... args) { DBusIndicators::Impl::Sync(args...); })... args) { DBusIndicators::Impl::Sync(args...); });
 }
 
 void DBusIndicators::Impl::RequestSyncIndicator(std::string const& name)
 {
   GVariant* parameter = g_variant_new("(s)", name.c_str());
 
-  gproxy_.CallBegin("SyncOne", parameter, sigc::mem_fun(this, &DBusIndicators::Impl::Sync));
+  gproxy_.CallBegin("SyncOne", parameter, [this](auto const([this](auto const&... args) { DBusIndicators::Impl::Sync(args...); })... args) { DBusIndicators::Impl::Sync(args...); });
 }
 
 

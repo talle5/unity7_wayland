@@ -84,8 +84,8 @@ public:
   void ConnectProperty(std::string const& property_name, ReplyCallback const& callback);
   void DisconnectProperty(std::string const& property_name = "");
 
-  sigc::signal<void> connected;
-  sigc::signal<void> disconnected;
+  sigc::signal<void()> connected;
+  sigc::signal<void()> disconnected;
 
   // Public due to use in some callbacks
 private:

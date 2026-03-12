@@ -50,11 +50,11 @@ FilterMultiRangeButton::FilterMultiRangeButton(NUX_FILE_LINE_DECL)
   SetAcceptKeyNavFocusOnMouseDown(false);
   SetAcceptKeyNavFocusOnMouseEnter(false);
 
-  state_change.connect(sigc::mem_fun(this, &FilterMultiRangeButton::OnActivated));
+  state_change.connect([this](auto const([this](auto const&... args) { FilterMultiRangeButton::OnActivated(args...); })... args) { FilterMultiRangeButton::OnActivated(args...); });
   key_nav_focus_change.connect([this](nux::Area*, bool, nux::KeyNavDirection) { QueueDraw(); });
   key_nav_focus_activate.connect([this](nux::Area* area) { Active() ? Deactivate() : Activate(); });
 
-  scale.changed.connect(sigc::hide(sigc::mem_fun(this, &FilterMultiRangeButton::InitTheme)));
+  scale.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { FilterMultiRangeButton::InitTheme(args...); })... args) { FilterMultiRangeButton::InitTheme(args...); }));
 }
 
 void FilterMultiRangeButton::OnActivated(nux::Area* area)
@@ -133,10 +133,10 @@ void FilterMultiRangeButton::InitTheme()
   {
     for (auto side : sides)
     {
-      active_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterMultiRangeButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRESSED, arrow, side)));
-      normal_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterMultiRangeButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_NORMAL, arrow, side)));
-      prelight_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterMultiRangeButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRELIGHT, arrow, side)));
-      focus_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &FilterMultiRangeButton::RedrawFocusOverlay), arrow, side)));
+      active_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterMultiRangeButton::RedrawTheme(args...); })... args) { FilterMultiRangeButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRESSED, arrow, side)));
+      normal_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterMultiRangeButton::RedrawTheme(args...); })... args) { FilterMultiRangeButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_NORMAL, arrow, side)));
+      prelight_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterMultiRangeButton::RedrawTheme(args...); })... args) { FilterMultiRangeButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRELIGHT, arrow, side)));
+      focus_[MapKey(arrow, side)].reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { FilterMultiRangeButton::RedrawFocusOverlay(args...); })... args) { FilterMultiRangeButton::RedrawFocusOverlay(args...); }, arrow, side)));
     }
   }
 

@@ -105,12 +105,12 @@ void ResultRendererHorizontalTile::ReloadTextures()
   prelight_cache_ = cache.FindTexture("ResultRendererHorizontalTile.PreLightTexture",
                                       width,
                                       height,
-                                      sigc::mem_fun(this, &ResultRendererHorizontalTile::DrawHighlight));
+                                      [this](auto const([this](auto const&... args) { ResultRendererHorizontalTile::DrawHighlight(args...); })... args) { ResultRendererHorizontalTile::DrawHighlight(args...); });
 
   normal_cache_ = cache.FindTexture("ResultRendererHorizontalTile.NormalTexture",
                                       width,
                                       height, 
-                                      sigc::mem_fun(this, &ResultRendererHorizontalTile::DrawNormal));
+                                      [this](auto const([this](auto const&... args) { ResultRendererHorizontalTile::DrawNormal(args...); })... args) { ResultRendererHorizontalTile::DrawNormal(args...); });
 
 }
 

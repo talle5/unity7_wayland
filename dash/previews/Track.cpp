@@ -126,7 +126,7 @@ Track::Track(NUX_FILE_LINE_DECL)
 {
     SetupBackground();
     SetupViews();
-    scale.changed.connect(sigc::mem_fun(this, &Track::UpdateScale));
+    scale.changed.connect([this](auto const([this](auto const&... args) { Track::UpdateScale(args...); })... args) { Track::UpdateScale(args...); });
 }
 
 std::string Track::GetName() const { return "Track"; }
@@ -269,8 +269,8 @@ void Track::SetupViews()
     layout->AddLayout(duration_layout_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
     SetLayout(layout);
 
-    mouse_enter.connect(sigc::mem_fun(this, &Track::OnTrackControlMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &Track::OnTrackControlMouseLeave));
+    mouse_enter.connect([this](auto const([this](auto const&... args) { Track::OnTrackControlMouseEnter(args...); })... args) { Track::OnTrackControlMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { Track::OnTrackControlMouseLeave(args...); })... args) { Track::OnTrackControlMouseLeave(args...); });
     mouse_click.connect([this](int, int, unsigned long, unsigned long) {
         switch (play_state_) {
         case PlayerState::PLAYING:

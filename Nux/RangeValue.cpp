@@ -30,12 +30,12 @@ void RangeValue::InitializeWidgets()
 
 
 
-    m_Percentage->mouse_down.connect(sigc::mem_fun(this, &RangeValue::OnReceiveMouseDown));
-    m_Percentage->mouse_up.connect(sigc::mem_fun(this, &RangeValue::OnReceiveMouseUp));
-    m_Percentage->mouse_drag.connect(sigc::mem_fun(this, &RangeValue::OnReceiveMouseDrag));
+    m_Percentage->mouse_down.connect([this](auto const([this](auto const&... args) { RangeValue::OnReceiveMouseDown(args...); })... args) { RangeValue::OnReceiveMouseDown(args...); });
+    m_Percentage->mouse_up.connect([this](auto const([this](auto const&... args) { RangeValue::OnReceiveMouseUp(args...); })... args) { RangeValue::OnReceiveMouseUp(args...); });
+    m_Percentage->mouse_drag.connect([this](auto const([this](auto const&... args) { RangeValue::OnReceiveMouseDrag(args...); })... args) { RangeValue::OnReceiveMouseDrag(args...); });
 
     m_ValueString->sigValidateKeyboardEntry.connect(
-        sigc::mem_fun(this, &RangeValue::OnValidateKeyboardEntry));
+        [this](auto const([this](auto const&... args) { RangeValue::OnValidateKeyboardEntry(args...); })... args) { RangeValue::OnValidateKeyboardEntry(args...); });
 
 
 

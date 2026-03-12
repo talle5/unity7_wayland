@@ -49,8 +49,8 @@ ActionButton::ActionButton(std::string const& action_hint, std::string const& la
   SetAcceptKeyNavFocusOnMouseEnter(true);
   Init();
   BuildLayout(label, icon_hint, "");
-  scale.changed.connect(sigc::mem_fun(this, &ActionButton::UpdateScale));
-  Settings::Instance().font_scaling.changed.connect(sigc::hide(sigc::mem_fun(this, &ActionButton::InitTheme)));
+  scale.changed.connect([this](auto const([this](auto const&... args) { ActionButton::UpdateScale(args...); })... args) { ActionButton::UpdateScale(args...); });
+  Settings::Instance().font_scaling.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { ActionButton::InitTheme(args...); })... args) { ActionButton::InitTheme(args...); }));
 }
 
 ActionButton::~ActionButton()
@@ -88,10 +88,10 @@ void ActionButton::InitTheme()
 {
   nux::Geometry const& geo = GetGeometry();
 
-  cr_prelight_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &ActionButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
-  cr_active_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &ActionButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_PRESSED)));
-  cr_normal_.reset(new nux::CairoWrapper(geo, sigc::bind(sigc::mem_fun(this, &ActionButton::RedrawTheme), nux::ButtonVisualState::VISUAL_STATE_NORMAL)));
-  cr_focus_.reset(new nux::CairoWrapper(geo, sigc::mem_fun(this, &ActionButton::RedrawFocusOverlay)));
+  cr_prelight_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { ActionButton::RedrawTheme(args...); })... args) { ActionButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
+  cr_active_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { ActionButton::RedrawTheme(args...); })... args) { ActionButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRESSED)));
+  cr_normal_.reset(new nux::CairoWrapper(geo, sigc::bind([this](auto const([this](auto const&... args) { ActionButton::RedrawTheme(args...); })... args) { ActionButton::RedrawTheme(args...); }, nux::ButtonVisualState::VISUAL_STATE_NORMAL)));
+  cr_focus_.reset(new nux::CairoWrapper(geo, [this](auto const([this](auto const&... args) { ActionButton::RedrawFocusOverlay(args...); })... args) { ActionButton::RedrawFocusOverlay(args...); }));
 
   double font_scaling = Settings::Instance().font_scaling() * scale;
   SetMinimumHeight(MIN_BUTTON_HEIGHT.CP(font_scaling));

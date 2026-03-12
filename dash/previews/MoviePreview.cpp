@@ -24,7 +24,7 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
 #include <UnityCore/MoviePreview.h>
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/GridHLayout.h"

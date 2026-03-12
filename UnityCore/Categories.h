@@ -38,9 +38,9 @@ public:
   Categories();
   Categories(ModelType model_type);
 
-  sigc::signal<void, Category const&> category_added;
-  sigc::signal<void, Category const&> category_changed;
-  sigc::signal<void, Category const&> category_removed;
+  sigc::signal<void(Category const&)> category_added;
+  sigc::signal<void(Category const&)> category_changed;
+  sigc::signal<void(Category const&)> category_removed;
 };
 
 }

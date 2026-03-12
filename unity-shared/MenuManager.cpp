@@ -18,7 +18,7 @@
  *              William Hua <william.hua@canonical.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DBusIndicators.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
@@ -64,15 +64,15 @@ struct Manager::Impl : sigc::trackable {
 
         GrabMnemonicsForActiveWindow();
 
-        parent_->show_menus.changed.connect(sigc::mem_fun(this, &Impl::ShowMenus));
-        indicators_->on_object_added.connect(sigc::mem_fun(this, &Impl::AddIndicator));
-        indicators_->on_object_removed.connect(sigc::mem_fun(this, &Impl::RemoveIndicator));
+        parent_->show_menus.changed.connect([this](auto const([this](auto const&... args) { Impl::ShowMenus(args...); })... args) { Impl::ShowMenus(args...); });
+        indicators_->on_object_added.connect([this](auto const([this](auto const&... args) { Impl::AddIndicator(args...); })... args) { Impl::AddIndicator(args...); });
+        indicators_->on_object_removed.connect([this](auto const([this](auto const&... args) { Impl::RemoveIndicator(args...); })... args) { Impl::RemoveIndicator(args...); });
         indicators_->on_entry_activate_request.connect(
-            sigc::mem_fun(this, &Impl::ActivateRequest));
-        indicators_->on_entry_activated.connect(sigc::mem_fun(this, &Impl::EntryActivated));
-        indicators_->icon_paths_changed.connect(sigc::mem_fun(this, &Impl::IconPathsChanged));
+            [this](auto const([this](auto const&... args) { Impl::ActivateRequest(args...); })... args) { Impl::ActivateRequest(args...); });
+        indicators_->on_entry_activated.connect([this](auto const([this](auto const&... args) { Impl::EntryActivated(args...); })... args) { Impl::EntryActivated(args...); });
+        indicators_->icon_paths_changed.connect([this](auto const([this](auto const&... args) { Impl::IconPathsChanged(args...); })... args) { Impl::IconPathsChanged(args...); });
         WindowManager::Default().window_focus_changed.connect(
-            sigc::hide(sigc::mem_fun(this, &Impl::GrabMnemonicsForActiveWindow)));
+            sigc::hide([this](auto const([this](auto const&... args) { Impl::GrabMnemonicsForActiveWindow(args...); })... args) { Impl::GrabMnemonicsForActiveWindow(args...); }));
 
         signals_.Add<void, GSettings *, const gchar *>(
             settings_, "changed::" + LIM_KEY, [this](GSettings *, const gchar *) {
@@ -114,9 +114,9 @@ struct Manager::Impl : sigc::trackable {
             GrabEntryMnemonics(entry);
 
         appmenu_connections_.Add(
-            appmenu_->on_entry_added.connect(sigc::mem_fun(this, &Impl::GrabEntryMnemonics)));
+            appmenu_->on_entry_added.connect([this](auto const([this](auto const&... args) { Impl::GrabEntryMnemonics(args...); })... args) { Impl::GrabEntryMnemonics(args...); }));
         appmenu_connections_.Add(
-            appmenu_->on_entry_removed.connect(sigc::mem_fun(this, &Impl::UngrabEntryMnemonics)));
+            appmenu_->on_entry_removed.connect([this](auto const([this](auto const&... args) { Impl::UngrabEntryMnemonics(args...); })... args) { Impl::UngrabEntryMnemonics(args...); }));
 
         parent_->appmenu_added();
     }
@@ -359,10 +359,10 @@ struct Manager::Impl : sigc::trackable {
 
         if (active_tracker_) {
             if (input::Monitor::Get().RegisterClient(
-                    input::Events::POINTER, sigc::mem_fun(this, &Impl::OnActiveEntryEvent)))
+                    input::Events::POINTER, [this](auto const([this](auto const&... args) { Impl::OnActiveEntryEvent(args...); })... args) { Impl::OnActiveEntryEvent(args...); }))
                 last_pointer_time_ = 0;
         } else {
-            input::Monitor::Get().UnregisterClient(sigc::mem_fun(this, &Impl::OnActiveEntryEvent));
+            input::Monitor::Get().UnregisterClient([this](auto const([this](auto const&... args) { Impl::OnActiveEntryEvent(args...); })... args) { Impl::OnActiveEntryEvent(args...); });
 
             if (it != end(position_trackers_))
                 position_trackers_.erase(it);

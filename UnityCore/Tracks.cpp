@@ -27,17 +27,17 @@ namespace dash
 Tracks::Tracks()
 : Model<Track>::Model(ModelType::REMOTE)
 {
-  row_added.connect(sigc::mem_fun(this, &Tracks::OnRowAdded));
-  row_changed.connect(sigc::mem_fun(this, &Tracks::OnRowChanged));
-  row_removed.connect(sigc::mem_fun(this, &Tracks::OnRowRemoved));
+  row_added.connect([this](auto const([this](auto const&... args) { Tracks::OnRowAdded(args...); })... args) { Tracks::OnRowAdded(args...); });
+  row_changed.connect([this](auto const([this](auto const&... args) { Tracks::OnRowChanged(args...); })... args) { Tracks::OnRowChanged(args...); });
+  row_removed.connect([this](auto const([this](auto const&... args) { Tracks::OnRowRemoved(args...); })... args) { Tracks::OnRowRemoved(args...); });
 }
 
 Tracks::Tracks(ModelType model_type)
 : Model<Track>::Model(model_type)
 {
-  row_added.connect(sigc::mem_fun(this, &Tracks::OnRowAdded));
-  row_changed.connect(sigc::mem_fun(this, &Tracks::OnRowChanged));
-  row_removed.connect(sigc::mem_fun(this, &Tracks::OnRowRemoved));
+  row_added.connect([this](auto const([this](auto const&... args) { Tracks::OnRowAdded(args...); })... args) { Tracks::OnRowAdded(args...); });
+  row_changed.connect([this](auto const([this](auto const&... args) { Tracks::OnRowChanged(args...); })... args) { Tracks::OnRowChanged(args...); });
+  row_removed.connect([this](auto const([this](auto const&... args) { Tracks::OnRowRemoved(args...); })... args) { Tracks::OnRowRemoved(args...); });
 }
 
 void Tracks::OnRowAdded(Track& result)

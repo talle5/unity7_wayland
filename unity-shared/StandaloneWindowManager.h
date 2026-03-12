@@ -60,8 +60,8 @@ struct StandaloneWindow : sigc::trackable {
     nux::Property<bool> minimizable;
     nux::Property<bool> maximizable;
 
-    sigc::signal<void> resized;
-    sigc::signal<void> moved;
+    sigc::signal<void()> resized;
+    sigc::signal<void()> moved;
 };
 
 class StandaloneWindowManager : public WindowManager

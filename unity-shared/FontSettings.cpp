@@ -27,7 +27,7 @@ FontSettings::FontSettings()
   , rgba_("gtk-xft-rgba")
   , antialias_("gtk-xft-antialias")
 {
-  auto refresh_cb = sigc::hide(sigc::mem_fun(this, &FontSettings::Refresh));
+  auto refresh_cb = sigc::hide([this](auto const([this](auto const&... args) { FontSettings::Refresh(args...); })... args) { FontSettings::Refresh(args...); });
   hintstyle_.changed.connect(refresh_cb);
   rgba_.changed.connect(refresh_cb);
   antialias_.changed.connect(refresh_cb);

@@ -42,7 +42,7 @@ class ActionLink : public nux::AbstractButton, public debug::Introspectable
 public:
   ActionLink(std::string const& action_hint, std::string const& label, NUX_FILE_LINE_PROTO);
 
-  sigc::signal<void, ActionLink*, std::string const&> activate;
+  sigc::signal<void(ActionLink*(std::string const&))> activate;
 
   nux::RWProperty<StaticCairoText::AlignState> text_aligment;
   nux::RWProperty<StaticCairoText::UnderlineState> underline_state;

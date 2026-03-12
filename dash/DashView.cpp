@@ -28,7 +28,7 @@
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/RadioOptionFilter.h>
 #include <UnityCore/PaymentPreview.h>
@@ -147,11 +147,11 @@ DashView::DashView(Scopes::Ptr const& scopes, ApplicationStarter::Ptr const& app
   SetupUBusConnections();
   AddChild(overlay_window_buttons_.get());
 
-  preview_state_machine_.PreviewActivated.connect(sigc::mem_fun(this, &DashView::BuildPreview));
+  preview_state_machine_.PreviewActivated.connect([this](auto const([this](auto const&... args) { DashView::BuildPreview(args...); })... args) { DashView::BuildPreview(args...); });
 
   if (scopes_)
   {
-    scopes_->scope_added.connect(sigc::mem_fun(this, &DashView::OnScopeAdded));
+    scopes_->scope_added.connect([this](auto const([this](auto const&... args) { DashView::OnScopeAdded(args...); })... args) { DashView::OnScopeAdded(args...); });
     scopes_->LoadScopes();
   }
 
@@ -161,8 +161,8 @@ DashView::DashView(Scopes::Ptr const& scopes, ApplicationStarter::Ptr const& app
       nux::GetWindowCompositor().SetKeyFocusArea(default_focus());
   });
 
-  unity::Settings::Instance().dpi_changed.connect(sigc::mem_fun(this, &DashView::OnDPIChanged));
-  scale.changed.connect(sigc::mem_fun(this, &DashView::UpdateScale));
+  unity::Settings::Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { DashView::OnDPIChanged(args...); })... args) { DashView::OnDPIChanged(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { DashView::UpdateScale(args...); })... args) { DashView::UpdateScale(args...); });
   UpdateScale(scale());
 }
 
@@ -364,12 +364,12 @@ void DashView::StartPreviewAnimation()
             QueueDraw();
           });
 
-          preview_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+          preview_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
           preview_animation_->Start();
         }
       });
 
-      preview_container_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+      preview_container_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
       preview_container_animation_->Start();
     }
 
@@ -377,7 +377,7 @@ void DashView::StartPreviewAnimation()
       preview_scope_view_->SetResultsPreviewAnimationValue(animate_split_value_);
   });
 
-  split_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+  split_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
   split_animation_->Start();
 }
 
@@ -433,7 +433,7 @@ void DashView::EndPreviewAnimation()
             animate_split_value_ = 1.0f - split_animation_curve.ValueForProgress(linear_split_animate_value);
             QueueDraw();
           });
-          split_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+          split_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
           split_animation_->Start();
 
           // if (preview_scope_view_)
@@ -441,12 +441,12 @@ void DashView::EndPreviewAnimation()
         }
       });
 
-      preview_container_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+      preview_container_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
       preview_container_animation_->Start();
     }
   });
 
-  preview_animation_->finished.connect(sigc::mem_fun(this, &DashView::OnPreviewAnimationFinished));
+  preview_animation_->finished.connect([this](auto const([this](auto const&... args) { DashView::OnPreviewAnimationFinished(args...); })... args) { DashView::OnPreviewAnimationFinished(args...); });
   preview_animation_->Start();
 }
 
@@ -561,9 +561,9 @@ void DashView::SetupViews()
   search_bar_ = new SearchBar(true);
   search_bar_->scale = scale();
   AddChild(search_bar_);
-  search_bar_->activated.connect(sigc::mem_fun(this, &DashView::OnEntryActivated));
-  search_bar_->search_changed.connect(sigc::mem_fun(this, &DashView::OnSearchChanged));
-  search_bar_->live_search_reached.connect(sigc::mem_fun(this, &DashView::OnLiveSearchReached));
+  search_bar_->activated.connect([this](auto const([this](auto const&... args) { DashView::OnEntryActivated(args...); })... args) { DashView::OnEntryActivated(args...); });
+  search_bar_->search_changed.connect([this](auto const([this](auto const&... args) { DashView::OnSearchChanged(args...); })... args) { DashView::OnSearchChanged(args...); });
+  search_bar_->live_search_reached.connect([this](auto const([this](auto const&... args) { DashView::OnLiveSearchReached(args...); })... args) { DashView::OnLiveSearchReached(args...); });
   search_bar_->showing_filters.changed.connect([this] (bool showing)
   {
     if (active_scope_view_)
@@ -580,7 +580,7 @@ void DashView::SetupViews()
 
   scope_bar_ = new ScopeBar();
   AddChild(scope_bar_);
-  scope_bar_->scope_activated.connect(sigc::mem_fun(this, &DashView::OnScopeBarActivated));
+  scope_bar_->scope_activated.connect([this](auto const([this](auto const&... args) { DashView::OnScopeBarActivated(args...); })... args) { DashView::OnScopeBarActivated(args...); });
   content_layout_->AddView(scope_bar_, 0, nux::MINOR_POSITION_CENTER);
 
   OnDPIChanged();
@@ -622,7 +622,7 @@ void DashView::UpdateDashViewSize()
 void DashView::SetupUBusConnections()
 {
   ubus_manager_.RegisterInterest(UBUS_PLACE_ENTRY_ACTIVATE_REQUEST,
-      sigc::mem_fun(this, &DashView::OnActivateRequest));
+      [this](auto const([this](auto const&... args) { DashView::OnActivateRequest(args...); })... args) { DashView::OnActivateRequest(args...); });
 }
 
 long DashView::PostLayoutManagement(long LayoutResult)
@@ -1244,7 +1244,7 @@ void DashView::OnLiveSearchReached(std::string const& search_string)
   if (!active_scope_view_.IsValid())
     return;
 
-  if (active_scope_view_->PerformSearch(search_string, sigc::mem_fun(this, &DashView::OnScopeSearchFinished)))
+  if (active_scope_view_->PerformSearch(search_string, [this](auto const([this](auto const&... args) { DashView::OnScopeSearchFinished(args...); })... args) { DashView::OnScopeSearchFinished(args...); }))
   {
     activate_delay_.reset(new glib::Timeout(MAX_ENTRY_ACTIVATE_WAIT_TIMEOUT, [this] {
       if (activate_on_finish_)
@@ -1297,14 +1297,14 @@ void DashView::OnScopeAdded(Scope::Ptr const& scope, int position)
   view->scale = scale();
   view->neko_mode = neko_mode_;
   view->SetVisible(false);
-  view->result_activated.connect(sigc::mem_fun(this, &DashView::OnResultActivated));
+  view->result_activated.connect([this](auto const([this](auto const&... args) { DashView::OnResultActivated(args...); })... args) { DashView::OnResultActivated(args...); });
 
   scopes_layout_->AddView(view.get(), 1);
   scope_views_[scope->id] = view;
 
   // set form factor used for the searches
   scope->form_factor = "desktop";
-  scope->activated.connect(sigc::mem_fun(this, &DashView::OnResultActivatedReply));
+  scope->activated.connect([this](auto const([this](auto const&... args) { DashView::OnResultActivatedReply(args...); })... args) { DashView::OnResultActivatedReply(args...); });
   scope->connected.changed.connect([this] (bool value) { });
 
   // Hook up to the new preview infrastructure

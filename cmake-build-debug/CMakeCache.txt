@@ -56,6 +56,29 @@ CMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
 //No help, variable specified on the command line.
 CMAKE_C_COMPILER:UNINITIALIZED=/usr/bin/gcc
 
+//A wrapper around 'ar' adding the appropriate '--plugin' option
+// for the GCC compiler
+CMAKE_C_COMPILER_AR:FILEPATH=/usr/bin/gcc-ar
+
+//A wrapper around 'ranlib' adding the appropriate '--plugin' option
+// for the GCC compiler
+CMAKE_C_COMPILER_RANLIB:FILEPATH=/usr/bin/gcc-ranlib
+
+//Flags used by the C compiler during all build types.
+CMAKE_C_FLAGS:STRING=
+
+//Flags used by the C compiler during DEBUG builds.
+CMAKE_C_FLAGS_DEBUG:STRING=-g
+
+//Flags used by the C compiler during MINSIZEREL builds.
+CMAKE_C_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG
+
+//Flags used by the C compiler during RELEASE builds.
+CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+
+//Flags used by the C compiler during RELWITHDEBINFO builds.
+CMAKE_C_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
+
 //Path to a program.
 CMAKE_DLLTOOL:FILEPATH=CMAKE_DLLTOOL-NOTFOUND
 
@@ -131,10 +154,10 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=unity-mutter-wayland
+CMAKE_PROJECT_NAME:STATIC=unity
 
 //Value Computed by CMake
-CMAKE_PROJECT_VERSION:STATIC=0.1.0
+CMAKE_PROJECT_VERSION:STATIC=0.1
 
 //Value Computed by CMake
 CMAKE_PROJECT_VERSION_MAJOR:STATIC=0
@@ -143,7 +166,7 @@ CMAKE_PROJECT_VERSION_MAJOR:STATIC=0
 CMAKE_PROJECT_VERSION_MINOR:STATIC=1
 
 //Value Computed by CMake
-CMAKE_PROJECT_VERSION_PATCH:STATIC=0
+CMAKE_PROJECT_VERSION_PATCH:STATIC=
 
 //Value Computed by CMake
 CMAKE_PROJECT_VERSION_TWEAK:STATIC=
@@ -219,140 +242,38 @@ PKG_CONFIG_ARGN:STRING=
 //pkg-config executable
 PKG_CONFIG_EXECUTABLE:FILEPATH=/usr/bin/pkg-config
 
-//Value Computed by CMake
-Unity7-Wayland_BINARY_DIR:STATIC=/home/talles/Documentos/code/c++/unity/cmake-build-debug
-
-//Value Computed by CMake
-Unity7-Wayland_IS_TOP_LEVEL:STATIC=ON
-
-//Value Computed by CMake
-Unity7-Wayland_SOURCE_DIR:STATIC=/home/talles/Documentos/code/c++/unity
+//Path to a program.
+WAYLAND_SCANNER:FILEPATH=/usr/bin/wayland-scanner
 
 //Path to a library.
-pkgcfg_lib_GDK_PIXBUF_gdk_pixbuf-2.0:FILEPATH=/usr/lib64/libgdk_pixbuf-2.0.so
+pkgcfg_lib_WAYLAND_CLIENT_EGL:FILEPATH=/usr/lib64/libEGL.so
 
 //Path to a library.
-pkgcfg_lib_GDK_PIXBUF_glib-2.0:FILEPATH=/usr/lib64/libglib-2.0.so
+pkgcfg_lib_WAYLAND_CLIENT_GLESv2:FILEPATH=/usr/lib64/libGLESv2.so
 
 //Path to a library.
-pkgcfg_lib_GDK_PIXBUF_gobject-2.0:FILEPATH=/usr/lib64/libgobject-2.0.so
+pkgcfg_lib_WAYLAND_CLIENT_m:FILEPATH=/usr/lib64/libm.so
 
 //Path to a library.
-pkgcfg_lib_GLIB_glib-2.0:FILEPATH=/usr/lib64/libglib-2.0.so
+pkgcfg_lib_WAYLAND_CLIENT_wayland-client:FILEPATH=/usr/lib64/libwayland-client.so
 
 //Path to a library.
-pkgcfg_lib_GLIB_gobject-2.0:FILEPATH=/usr/lib64/libgobject-2.0.so
+pkgcfg_lib_WAYLAND_CLIENT_wayland-egl:FILEPATH=/usr/lib64/libwayland-egl.so
 
 //Path to a library.
-pkgcfg_lib_GTK4_cairo:FILEPATH=/usr/lib64/libcairo.so
+pkgcfg_lib_WAYLAND_m:FILEPATH=/usr/lib64/libm.so
 
 //Path to a library.
-pkgcfg_lib_GTK4_cairo-gobject:FILEPATH=/usr/lib64/libcairo-gobject.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_gdk_pixbuf-2.0:FILEPATH=/usr/lib64/libgdk_pixbuf-2.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_gio-2.0:FILEPATH=/usr/lib64/libgio-2.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_glib-2.0:FILEPATH=/usr/lib64/libglib-2.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_gobject-2.0:FILEPATH=/usr/lib64/libgobject-2.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_graphene-1.0:FILEPATH=/usr/lib64/libgraphene-1.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_gtk-4:FILEPATH=/usr/lib64/libgtk-4.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_harfbuzz:FILEPATH=/usr/lib64/libharfbuzz.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_pango-1.0:FILEPATH=/usr/lib64/libpango-1.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_pangocairo-1.0:FILEPATH=/usr/lib64/libpangocairo-1.0.so
-
-//Path to a library.
-pkgcfg_lib_GTK4_vulkan:FILEPATH=/usr/lib64/libvulkan.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_EGL:FILEPATH=/usr/lib64/libEGL.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_GL:FILEPATH=/usr/lib64/libGL.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_GLESv2:FILEPATH=/usr/lib64/libGLESv2.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_X11:FILEPATH=/usr/lib64/libX11.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_Xfixes:FILEPATH=/usr/lib64/libXfixes.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_Xi:FILEPATH=/usr/lib64/libXi.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_atk-1.0:FILEPATH=/usr/lib64/libatk-1.0.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_cairo:FILEPATH=/usr/lib64/libcairo.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_gio-2.0:FILEPATH=/usr/lib64/libgio-2.0.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_glib-2.0:FILEPATH=/usr/lib64/libglib-2.0.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_gobject-2.0:FILEPATH=/usr/lib64/libgobject-2.0.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_graphene-1.0:FILEPATH=/usr/lib64/libgraphene-1.0.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_lcms2:FILEPATH=/usr/lib64/liblcms2.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_m:FILEPATH=/usr/lib64/libm.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_mutter-18:FILEPATH=/usr/lib64/libmutter-18.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_mutter-clutter-18:FILEPATH=/usr/lib64/mutter-18/libmutter-clutter-18.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_mutter-cogl-18:FILEPATH=/usr/lib64/mutter-18/libmutter-cogl-18.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_mutter-mtk-18:FILEPATH=/usr/lib64/mutter-18/libmutter-mtk-18.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_pixman-1:FILEPATH=/usr/lib64/libpixman-1.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_wayland-server:FILEPATH=/usr/lib64/libwayland-server.so
-
-//Path to a library.
-pkgcfg_lib_MUTTER_xkbcommon:FILEPATH=/usr/lib64/libxkbcommon.so
-
-//Path to a library.
-pkgcfg_lib_SIGCPP_sigc-2.0:FILEPATH=/usr/lib64/libsigc-2.0.so
+pkgcfg_lib_WAYLAND_wayland-client:FILEPATH=/usr/lib64/libwayland-client.so
 
 //Value Computed by CMake
-unity-mutter-wayland_BINARY_DIR:STATIC=/home/talles/Documentos/code/c++/unity/cmake-build-debug
+unity_BINARY_DIR:STATIC=/home/talles/Documentos/code/c++/unity/cmake-build-debug
 
 //Value Computed by CMake
-unity-mutter-wayland_IS_TOP_LEVEL:STATIC=ON
+unity_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-unity-mutter-wayland_SOURCE_DIR:STATIC=/home/talles/Documentos/code/c++/unity
+unity_SOURCE_DIR:STATIC=/home/talles/Documentos/code/c++/unity
 
 
 ########################
@@ -393,6 +314,22 @@ CMAKE_CXX_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
 CMAKE_CXX_FLAGS_RELEASE-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_CXX_FLAGS_RELWITHDEBINFO
 CMAKE_CXX_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_COMPILER
+CMAKE_C_COMPILER-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_COMPILER_AR
+CMAKE_C_COMPILER_AR-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_COMPILER_RANLIB
+CMAKE_C_COMPILER_RANLIB-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_FLAGS
+CMAKE_C_FLAGS-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_FLAGS_DEBUG
+CMAKE_C_FLAGS_DEBUG-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_FLAGS_MINSIZEREL
+CMAKE_C_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_FLAGS_RELEASE
+CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_C_FLAGS_RELWITHDEBINFO
+CMAKE_C_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_DLLTOOL
 CMAKE_DLLTOOL-ADVANCED:INTERNAL=1
 //Executable file format
@@ -490,282 +427,113 @@ CMAKE_UNAME:INTERNAL=/usr/bin/uname
 CMAKE_VERBOSE_MAKEFILE-ADVANCED:INTERNAL=1
 //Details about finding PkgConfig
 FIND_PACKAGE_MESSAGE_DETAILS_PkgConfig:INTERNAL=[/usr/bin/pkg-config][v2.5.1()]
-GDK_PIXBUF_CFLAGS:INTERNAL=-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/harfbuzz;-I/usr/include/libxml2;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-DWITH_GZFILEOP;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/sysprof-6;-pthread
-GDK_PIXBUF_CFLAGS_I:INTERNAL=
-GDK_PIXBUF_CFLAGS_OTHER:INTERNAL=-DWITH_GZFILEOP;-pthread
-GDK_PIXBUF_FOUND:INTERNAL=1
-GDK_PIXBUF_INCLUDEDIR:INTERNAL=/usr/include
-GDK_PIXBUF_INCLUDE_DIRS:INTERNAL=/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include;/usr/include/freetype2;/usr/include/libpng16;/usr/include/harfbuzz;/usr/include/libxml2;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/libmount;/usr/include/blkid;/usr/include/sysprof-6
-GDK_PIXBUF_LDFLAGS:INTERNAL=-L/usr/lib64;-lgdk_pixbuf-2.0;-lgobject-2.0;-lglib-2.0
-GDK_PIXBUF_LDFLAGS_OTHER:INTERNAL=
-GDK_PIXBUF_LIBDIR:INTERNAL=/usr/lib64
-GDK_PIXBUF_LIBRARIES:INTERNAL=gdk_pixbuf-2.0;gobject-2.0;glib-2.0
-GDK_PIXBUF_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GDK_PIXBUF_LIBS:INTERNAL=
-GDK_PIXBUF_LIBS_L:INTERNAL=
-GDK_PIXBUF_LIBS_OTHER:INTERNAL=
-GDK_PIXBUF_LIBS_PATHS:INTERNAL=
-GDK_PIXBUF_MODULE_NAME:INTERNAL=gdk-pixbuf-2.0
-GDK_PIXBUF_PREFIX:INTERNAL=/usr
-GDK_PIXBUF_STATIC_CFLAGS:INTERNAL=-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/harfbuzz;-I/usr/include/libxml2;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-DWITH_GZFILEOP;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/sysprof-6;-pthread;-DLZMA_API_STATIC
-GDK_PIXBUF_STATIC_CFLAGS_I:INTERNAL=
-GDK_PIXBUF_STATIC_CFLAGS_OTHER:INTERNAL=-DWITH_GZFILEOP;-pthread;-DLZMA_API_STATIC
-GDK_PIXBUF_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include;/usr/include/freetype2;/usr/include/libpng16;/usr/include/harfbuzz;/usr/include/libxml2;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/libmount;/usr/include/blkid;/usr/include/sysprof-6
-GDK_PIXBUF_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lgdk_pixbuf-2.0;-lm;-lglycin-2;-lfontconfig;-pthread;-lm;-lfreetype;-lbz2;-lpng16;-lm;-lharfbuzz;-pthread;-lm;-lgraphite2;-lbrotlidec;-lbrotlicommon;-lxml2;-lm;-llzma;-pthread;-lpthread;-lseccomp;-llcms2;-lm;-lgio-2.0;-lgobject-2.0;-lffi;-lgmodule-2.0;-pthread;-lglib-2.0;-latomic;-lm;-pthread;-lz;-lmount;-lblkid;-lselinux;-lsepol;-lpcre2-8;-lpthread;-lsysprof-capture-4;-Wl,-z,nodelete;-pthread
-GDK_PIXBUF_STATIC_LDFLAGS_OTHER:INTERNAL=-pthread;-pthread;-pthread;-pthread;-pthread;-Wl,-z,nodelete;-pthread
-GDK_PIXBUF_STATIC_LIBDIR:INTERNAL=
-GDK_PIXBUF_STATIC_LIBRARIES:INTERNAL=gdk_pixbuf-2.0;m;glycin-2;fontconfig;m;freetype;bz2;png16;m;harfbuzz;m;graphite2;brotlidec;brotlicommon;xml2;m;lzma;pthread;seccomp;lcms2;m;gio-2.0;gobject-2.0;ffi;gmodule-2.0;glib-2.0;atomic;m;z;mount;blkid;selinux;sepol;pcre2-8;pthread;sysprof-capture-4
-GDK_PIXBUF_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GDK_PIXBUF_STATIC_LIBS:INTERNAL=
-GDK_PIXBUF_STATIC_LIBS_L:INTERNAL=
-GDK_PIXBUF_STATIC_LIBS_OTHER:INTERNAL=
-GDK_PIXBUF_STATIC_LIBS_PATHS:INTERNAL=
-GDK_PIXBUF_VERSION:INTERNAL=2.44.5
-GDK_PIXBUF_gdk-pixbuf-2.0_INCLUDEDIR:INTERNAL=
-GDK_PIXBUF_gdk-pixbuf-2.0_LIBDIR:INTERNAL=
-GDK_PIXBUF_gdk-pixbuf-2.0_PREFIX:INTERNAL=
-GDK_PIXBUF_gdk-pixbuf-2.0_VERSION:INTERNAL=
-GLIB_CFLAGS:INTERNAL=-I/usr/include;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-I/usr/include/sysprof-6;-pthread
-GLIB_CFLAGS_I:INTERNAL=
-GLIB_CFLAGS_OTHER:INTERNAL=-pthread
-GLIB_FOUND:INTERNAL=1
-GLIB_INCLUDEDIR:INTERNAL=
-GLIB_INCLUDE_DIRS:INTERNAL=/usr/include;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/sysprof-6
-GLIB_LDFLAGS:INTERNAL=-L/usr/lib64;-lgobject-2.0;-lglib-2.0
-GLIB_LDFLAGS_OTHER:INTERNAL=
-GLIB_LIBDIR:INTERNAL=
-GLIB_LIBRARIES:INTERNAL=gobject-2.0;glib-2.0
-GLIB_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GLIB_LIBS:INTERNAL=
-GLIB_LIBS_L:INTERNAL=
-GLIB_LIBS_OTHER:INTERNAL=
-GLIB_LIBS_PATHS:INTERNAL=
-GLIB_MODULE_NAME:INTERNAL=
-GLIB_PREFIX:INTERNAL=
-GLIB_STATIC_CFLAGS:INTERNAL=-I/usr/include;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-I/usr/include/sysprof-6;-pthread
-GLIB_STATIC_CFLAGS_I:INTERNAL=
-GLIB_STATIC_CFLAGS_OTHER:INTERNAL=-pthread
-GLIB_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/sysprof-6
-GLIB_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lgobject-2.0;-lglib-2.0;-latomic;-lm;-lsysprof-capture-4;-Wl,-z,nodelete;-pthread;-lpcre2-8;-pthread;-lpthread;-lffi
-GLIB_STATIC_LDFLAGS_OTHER:INTERNAL=-Wl,-z,nodelete;-pthread;-pthread
-GLIB_STATIC_LIBDIR:INTERNAL=
-GLIB_STATIC_LIBRARIES:INTERNAL=gobject-2.0;glib-2.0;atomic;m;sysprof-capture-4;pcre2-8;pthread;ffi
-GLIB_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GLIB_STATIC_LIBS:INTERNAL=
-GLIB_STATIC_LIBS_L:INTERNAL=
-GLIB_STATIC_LIBS_OTHER:INTERNAL=
-GLIB_STATIC_LIBS_PATHS:INTERNAL=
-GLIB_VERSION:INTERNAL=
-GLIB_glib-2.0_INCLUDEDIR:INTERNAL=/usr/include
-GLIB_glib-2.0_LIBDIR:INTERNAL=/usr/lib64
-GLIB_glib-2.0_MODULE_NAME:INTERNAL=glib-2.0
-GLIB_glib-2.0_PREFIX:INTERNAL=/usr
-GLIB_glib-2.0_VERSION:INTERNAL=2.87.3
-GLIB_gobject-2.0_INCLUDEDIR:INTERNAL=/usr/include
-GLIB_gobject-2.0_LIBDIR:INTERNAL=/usr/lib64
-GLIB_gobject-2.0_MODULE_NAME:INTERNAL=gobject-2.0
-GLIB_gobject-2.0_PREFIX:INTERNAL=/usr
-GLIB_gobject-2.0_VERSION:INTERNAL=2.87.3
-GTK4_CFLAGS:INTERNAL=-I/usr/include/gtk-4.0;-I/usr/include/pango-1.0;-I/usr/include/fribidi;-I/usr/include;-I/usr/include/harfbuzz;-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include/cairo;-I/usr/include/libxml2;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/pixman-1;-I/usr/include/graphene-1.0;-I/usr/lib64/graphene-1.0/include;-mfpmath=sse;-msse;-msse2;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-DWITH_GZFILEOP;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/sysprof-6;-pthread
-GTK4_CFLAGS_I:INTERNAL=
-GTK4_CFLAGS_OTHER:INTERNAL=-mfpmath=sse;-msse;-msse2;-DWITH_GZFILEOP;-pthread
-GTK4_FOUND:INTERNAL=1
-GTK4_INCLUDEDIR:INTERNAL=/usr/include
-GTK4_INCLUDE_DIRS:INTERNAL=/usr/include/gtk-4.0;/usr/include/pango-1.0;/usr/include/fribidi;/usr/include;/usr/include/harfbuzz;/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include/cairo;/usr/include/libxml2;/usr/include/freetype2;/usr/include/libpng16;/usr/include/pixman-1;/usr/include/graphene-1.0;/usr/lib64/graphene-1.0/include;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/libmount;/usr/include/blkid;/usr/include/sysprof-6
-GTK4_LDFLAGS:INTERNAL=-L/usr/lib64;-lgtk-4;-lpangocairo-1.0;-lpango-1.0;-lgdk_pixbuf-2.0;-lcairo-gobject;-lcairo;-lharfbuzz;-lvulkan;-lgraphene-1.0;-lgio-2.0;-lgobject-2.0;-lglib-2.0
-GTK4_LDFLAGS_OTHER:INTERNAL=
-GTK4_LIBDIR:INTERNAL=/usr/lib64
-GTK4_LIBRARIES:INTERNAL=gtk-4;pangocairo-1.0;pango-1.0;gdk_pixbuf-2.0;cairo-gobject;cairo;harfbuzz;vulkan;graphene-1.0;gio-2.0;gobject-2.0;glib-2.0
-GTK4_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GTK4_LIBS:INTERNAL=
-GTK4_LIBS_L:INTERNAL=
-GTK4_LIBS_OTHER:INTERNAL=
-GTK4_LIBS_PATHS:INTERNAL=
-GTK4_MODULE_NAME:INTERNAL=gtk4
-GTK4_PREFIX:INTERNAL=/usr
-GTK4_STATIC_CFLAGS:INTERNAL=-I/usr/include/gtk-4.0;-I/usr/include/pango-1.0;-I/usr/include/fribidi;-I/usr/include;-I/usr/include/harfbuzz;-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include/cairo;-I/usr/include/libxml2;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/pixman-1;-I/usr/include/graphene-1.0;-I/usr/lib64/graphene-1.0/include;-mfpmath=sse;-msse;-msse2;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-DWITH_GZFILEOP;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/sysprof-6;-pthread;-DLZMA_API_STATIC
-GTK4_STATIC_CFLAGS_I:INTERNAL=
-GTK4_STATIC_CFLAGS_OTHER:INTERNAL=-mfpmath=sse;-msse;-msse2;-DWITH_GZFILEOP;-pthread;-DLZMA_API_STATIC
-GTK4_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include/gtk-4.0;/usr/include/pango-1.0;/usr/include/fribidi;/usr/include;/usr/include/harfbuzz;/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include/cairo;/usr/include/libxml2;/usr/include/freetype2;/usr/include/libpng16;/usr/include/pixman-1;/usr/include/graphene-1.0;/usr/lib64/graphene-1.0/include;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/libmount;/usr/include/blkid;/usr/include/sysprof-6
-GTK4_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lgtk-4;-lpangocairo-1.0;-lm;-lpangoft2-1.0;-lm;-lpango-1.0;-lm;-lfribidi;-lthai;-ldatrie;-lXft;-lharfbuzz-gobject;-lgdk_pixbuf-2.0;-lm;-lglycin-2;-lseccomp;-llcms2;-lm;-pthread;-lcairo-gobject;-lm;-ldl;-lcairo;-lm;-ldl;-lfontconfig;-pthread;-lm;-lxml2;-lm;-llzma;-pthread;-lpthread;-lfreetype;-lbz2;-lpng16;-lm;-lharfbuzz;-pthread;-lm;-lgraphite2;-lbrotlidec;-lbrotlicommon;-lXext;-lXrender;-lX11;-lpthread;-lxcb-render;-lxcb-shm;-lxcb;-lXau;-lpixman-1;-lm;-pthread;-lvulkan;-lgraphene-1.0;-lm;-lgio-2.0;-lgobject-2.0;-lffi;-lgmodule-2.0;-pthread;-lglib-2.0;-latomic;-lm;-pthread;-lz;-lmount;-lblkid;-lselinux;-lsepol;-lpcre2-8;-lpthread;-lsysprof-capture-4;-Wl,-z,nodelete;-pthread
-GTK4_STATIC_LDFLAGS_OTHER:INTERNAL=-pthread;-pthread;-pthread;-pthread;-pthread;-pthread;-pthread;-Wl,-z,nodelete;-pthread
-GTK4_STATIC_LIBDIR:INTERNAL=
-GTK4_STATIC_LIBRARIES:INTERNAL=gtk-4;pangocairo-1.0;m;pangoft2-1.0;m;pango-1.0;m;fribidi;thai;datrie;Xft;harfbuzz-gobject;gdk_pixbuf-2.0;m;glycin-2;seccomp;lcms2;m;cairo-gobject;m;dl;cairo;m;dl;fontconfig;m;xml2;m;lzma;pthread;freetype;bz2;png16;m;harfbuzz;m;graphite2;brotlidec;brotlicommon;Xext;Xrender;X11;pthread;xcb-render;xcb-shm;xcb;Xau;pixman-1;m;vulkan;graphene-1.0;m;gio-2.0;gobject-2.0;ffi;gmodule-2.0;glib-2.0;atomic;m;z;mount;blkid;selinux;sepol;pcre2-8;pthread;sysprof-capture-4
-GTK4_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
-GTK4_STATIC_LIBS:INTERNAL=
-GTK4_STATIC_LIBS_L:INTERNAL=
-GTK4_STATIC_LIBS_OTHER:INTERNAL=
-GTK4_STATIC_LIBS_PATHS:INTERNAL=
-GTK4_VERSION:INTERNAL=4.21.5
-GTK4_gtk4_INCLUDEDIR:INTERNAL=
-GTK4_gtk4_LIBDIR:INTERNAL=
-GTK4_gtk4_PREFIX:INTERNAL=
-GTK4_gtk4_VERSION:INTERNAL=
-MUTTER_CFLAGS:INTERNAL=-I/usr/include/mutter-18;-I/usr/include;-I/usr/include/mutter-18/clutter;-I/usr/include/mutter-18/cogl;-I/usr/include/mutter-18/mtk;-I/usr/include/graphene-1.0;-I/usr/lib64/graphene-1.0/include;-mfpmath=sse;-msse;-msse2;-I/usr/include/atk-1.0;-I/usr/include/pango-1.0;-I/usr/include/harfbuzz;-I/usr/include/fribidi;-I/usr/include/cairo;-I/usr/include/pixman-1;-I/usr/include/colord-1;-I/usr/include/gnome-settings-daemon-50;-I/usr/include/libei-1.0;-I/usr/include/libdrm;-I/usr/include/gnome-desktop-4.0;-I/usr/include/gsettings-desktop-schemas;-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/gio-unix-2.0;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/libxml2;-DWITH_GZFILEOP;-I/usr/include/startup-notification-1.0;-I/usr/include/libwacom-1.0;-I/usr/include/gudev-1.0;-I/usr/include/libevdev-1.0;-I/usr/include/pipewire-0.3;-I/usr/include/spa-0.2;-D_REENTRANT;-fno-strict-aliasing;-fno-strict-overflow;-I/usr/include/gobject-introspection-1.0;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-I/usr/include/sysprof-6;-pthread
-MUTTER_CFLAGS_I:INTERNAL=
-MUTTER_CFLAGS_OTHER:INTERNAL=-mfpmath=sse;-msse;-msse2;-DWITH_GZFILEOP;-D_REENTRANT;-fno-strict-aliasing;-fno-strict-overflow;-pthread
-MUTTER_FOUND:INTERNAL=1
-MUTTER_INCLUDEDIR:INTERNAL=/usr/include
-MUTTER_INCLUDE_DIRS:INTERNAL=/usr/include/mutter-18;/usr/include;/usr/include/mutter-18/clutter;/usr/include/mutter-18/cogl;/usr/include/mutter-18/mtk;/usr/include/graphene-1.0;/usr/lib64/graphene-1.0/include;/usr/include/atk-1.0;/usr/include/pango-1.0;/usr/include/harfbuzz;/usr/include/fribidi;/usr/include/cairo;/usr/include/pixman-1;/usr/include/colord-1;/usr/include/gnome-settings-daemon-50;/usr/include/libei-1.0;/usr/include/libdrm;/usr/include/gnome-desktop-4.0;/usr/include/gsettings-desktop-schemas;/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include/freetype2;/usr/include/libpng16;/usr/include/gio-unix-2.0;/usr/include/libmount;/usr/include/blkid;/usr/include/libxml2;/usr/include/startup-notification-1.0;/usr/include/libwacom-1.0;/usr/include/gudev-1.0;/usr/include/libevdev-1.0;/usr/include/pipewire-0.3;/usr/include/spa-0.2;/usr/include/gobject-introspection-1.0;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/sysprof-6
-MUTTER_LDFLAGS:INTERNAL=-L/usr/lib64;-lmutter-18;-lXi;-L/usr/lib64/mutter-18;-lmutter-clutter-18;-lmutter-cogl-18;-lwayland-server;-lEGL;-lGL;-lmutter-mtk-18;-lm;-lgraphene-1.0;-lGLESv2;-latk-1.0;-lxkbcommon;-lcairo;-lpixman-1;-llcms2;-lgio-2.0;-lgobject-2.0;-lglib-2.0;-lXfixes;-lX11
-MUTTER_LDFLAGS_OTHER:INTERNAL=
-MUTTER_LIBDIR:INTERNAL=/usr/lib64
-MUTTER_LIBRARIES:INTERNAL=mutter-18;Xi;mutter-clutter-18;mutter-cogl-18;wayland-server;EGL;GL;mutter-mtk-18;m;graphene-1.0;GLESv2;atk-1.0;xkbcommon;cairo;pixman-1;lcms2;gio-2.0;gobject-2.0;glib-2.0;Xfixes;X11
-MUTTER_LIBRARY_DIRS:INTERNAL=/usr/lib64;/usr/lib64/mutter-18
-MUTTER_LIBS:INTERNAL=
-MUTTER_LIBS_L:INTERNAL=
-MUTTER_LIBS_OTHER:INTERNAL=
-MUTTER_LIBS_PATHS:INTERNAL=
-MUTTER_MODULE_NAME:INTERNAL=libmutter-18
-MUTTER_PREFIX:INTERNAL=/usr
-MUTTER_STATIC_CFLAGS:INTERNAL=-I/usr/include/mutter-18;-I/usr/include;-I/usr/include/mutter-18/clutter;-I/usr/include/mutter-18/cogl;-I/usr/include/mutter-18/mtk;-I/usr/include/graphene-1.0;-I/usr/lib64/graphene-1.0/include;-mfpmath=sse;-msse;-msse2;-I/usr/include/atk-1.0;-I/usr/include/pango-1.0;-I/usr/include/harfbuzz;-I/usr/include/fribidi;-I/usr/include/cairo;-I/usr/include/pixman-1;-I/usr/include/colord-1;-I/usr/include/gnome-settings-daemon-50;-I/usr/include/libei-1.0;-I/usr/include/libdrm;-I/usr/include/gnome-desktop-4.0;-I/usr/include/gsettings-desktop-schemas;-I/usr/include/gdk-pixbuf-2.0;-I/usr/include/glycin-2;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/gio-unix-2.0;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/libxml2;-DWITH_GZFILEOP;-I/usr/include/startup-notification-1.0;-I/usr/include/libwacom-1.0;-I/usr/include/gudev-1.0;-I/usr/include/libevdev-1.0;-I/usr/include/pipewire-0.3;-I/usr/include/spa-0.2;-D_REENTRANT;-fno-strict-aliasing;-fno-strict-overflow;-I/usr/include/gobject-introspection-1.0;-I/usr/include/glib-2.0;-I/usr/lib64/glib-2.0/include;-I/usr/include/sysprof-6;-pthread;-DLZMA_API_STATIC
-MUTTER_STATIC_CFLAGS_I:INTERNAL=
-MUTTER_STATIC_CFLAGS_OTHER:INTERNAL=-mfpmath=sse;-msse;-msse2;-DWITH_GZFILEOP;-D_REENTRANT;-fno-strict-aliasing;-fno-strict-overflow;-pthread;-DLZMA_API_STATIC
-MUTTER_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include/mutter-18;/usr/include;/usr/include/mutter-18/clutter;/usr/include/mutter-18/cogl;/usr/include/mutter-18/mtk;/usr/include/graphene-1.0;/usr/lib64/graphene-1.0/include;/usr/include/atk-1.0;/usr/include/pango-1.0;/usr/include/harfbuzz;/usr/include/fribidi;/usr/include/cairo;/usr/include/pixman-1;/usr/include/colord-1;/usr/include/gnome-settings-daemon-50;/usr/include/libei-1.0;/usr/include/libdrm;/usr/include/gnome-desktop-4.0;/usr/include/gsettings-desktop-schemas;/usr/include/gdk-pixbuf-2.0;/usr/include/glycin-2;/usr/include/freetype2;/usr/include/libpng16;/usr/include/gio-unix-2.0;/usr/include/libmount;/usr/include/blkid;/usr/include/libxml2;/usr/include/startup-notification-1.0;/usr/include/libwacom-1.0;/usr/include/gudev-1.0;/usr/include/libevdev-1.0;/usr/include/pipewire-0.3;/usr/include/spa-0.2;/usr/include/gobject-introspection-1.0;/usr/include/glib-2.0;/usr/lib64/glib-2.0/include;/usr/include/sysprof-6
-MUTTER_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lmutter-18;-lXi;-L/usr/lib64/mutter-18;-lmutter-clutter-18;-lmutter-cogl-18;-lwayland-server;-pthread;-lrt;-lEGL;-lGL;-lmutter-mtk-18;-lm;-lgraphene-1.0;-lm;-pthread;-lGLESv2;-latk-1.0;-lxkbcommon;-lpangocairo-1.0;-lm;-lpangoft2-1.0;-lm;-lharfbuzz-gobject;-lpango-1.0;-lm;-lfribidi;-lthai;-ldatrie;-lXft;-lcairo;-lm;-ldl;-lxcb-render;-lxcb-shm;-lpixman-1;-lm;-pthread;-lcolord;-leis;-lm;-ldisplay-info;-lm;-ldrm;-lgnome-desktop-4;-lm;-lrt;-lgdk_pixbuf-2.0;-lm;-lglycin-2;-lfontconfig;-pthread;-lm;-lfreetype;-lbz2;-lpng16;-lm;-lharfbuzz;-pthread;-lm;-lgraphite2;-lbrotlidec;-lbrotlicommon;-llcms2;-lm;-lgio-2.0;-lgmodule-2.0;-pthread;-lmount;-lblkid;-lselinux;-lsepol;-lxkbregistry;-lxml2;-lm;-lz;-llzma;-pthread;-lpthread;-lseccomp;-lcanberra;-lstartup-notification-1;-lwacom;-lgudev-1.0;-levdev;-lrt;-lpipewire-0.3;-lgirepository-1.0;-lgobject-2.0;-lglib-2.0;-latomic;-lm;-lsysprof-capture-4;-Wl,-z,nodelete;-pthread;-lpcre2-8;-pthread;-lpthread;-lffi;-lXrandr;-lXinerama;-lXext;-lXcomposite;-lXcursor;-lXrender;-lXdamage;-lXfixes;-lX11-xcb;-lX11;-lpthread;-lxcb-res;-lxcb;-lXau;-lsystemd;-linput;-ludev;-lrt;-pthread;-lgbm
-MUTTER_STATIC_LDFLAGS_OTHER:INTERNAL=-pthread;-pthread;-pthread;-pthread;-pthread;-pthread;-pthread;-Wl,-z,nodelete;-pthread;-pthread;-pthread
-MUTTER_STATIC_LIBDIR:INTERNAL=
-MUTTER_STATIC_LIBRARIES:INTERNAL=mutter-18;Xi;mutter-clutter-18;mutter-cogl-18;wayland-server;rt;EGL;GL;mutter-mtk-18;m;graphene-1.0;m;GLESv2;atk-1.0;xkbcommon;pangocairo-1.0;m;pangoft2-1.0;m;harfbuzz-gobject;pango-1.0;m;fribidi;thai;datrie;Xft;cairo;m;dl;xcb-render;xcb-shm;pixman-1;m;colord;eis;m;display-info;m;drm;gnome-desktop-4;m;rt;gdk_pixbuf-2.0;m;glycin-2;fontconfig;m;freetype;bz2;png16;m;harfbuzz;m;graphite2;brotlidec;brotlicommon;lcms2;m;gio-2.0;gmodule-2.0;mount;blkid;selinux;sepol;xkbregistry;xml2;m;z;lzma;pthread;seccomp;canberra;startup-notification-1;wacom;gudev-1.0;evdev;rt;pipewire-0.3;girepository-1.0;gobject-2.0;glib-2.0;atomic;m;sysprof-capture-4;pcre2-8;pthread;ffi;Xrandr;Xinerama;Xext;Xcomposite;Xcursor;Xrender;Xdamage;Xfixes;X11-xcb;X11;pthread;xcb-res;xcb;Xau;systemd;input;udev;rt;gbm
-MUTTER_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64;/usr/lib64/mutter-18
-MUTTER_STATIC_LIBS:INTERNAL=
-MUTTER_STATIC_LIBS_L:INTERNAL=
-MUTTER_STATIC_LIBS_OTHER:INTERNAL=
-MUTTER_STATIC_LIBS_PATHS:INTERNAL=
-MUTTER_VERSION:INTERNAL=50.beta
-MUTTER_libmutter-14_INCLUDEDIR:INTERNAL=
-MUTTER_libmutter-14_LIBDIR:INTERNAL=
-MUTTER_libmutter-14_PREFIX:INTERNAL=
-MUTTER_libmutter-14_VERSION:INTERNAL=
-MUTTER_libmutter-18_INCLUDEDIR:INTERNAL=
-MUTTER_libmutter-18_LIBDIR:INTERNAL=
-MUTTER_libmutter-18_PREFIX:INTERNAL=
-MUTTER_libmutter-18_VERSION:INTERNAL=
 //ADVANCED property for variable: PKG_CONFIG_ARGN
 PKG_CONFIG_ARGN-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: PKG_CONFIG_EXECUTABLE
 PKG_CONFIG_EXECUTABLE-ADVANCED:INTERNAL=1
-SIGCPP_CFLAGS:INTERNAL=-I/usr/include/sigc++-2.0;-I/usr/lib64/sigc++-2.0/include
-SIGCPP_CFLAGS_I:INTERNAL=
-SIGCPP_CFLAGS_OTHER:INTERNAL=
-SIGCPP_FOUND:INTERNAL=1
-SIGCPP_INCLUDEDIR:INTERNAL=/usr/include
-SIGCPP_INCLUDE_DIRS:INTERNAL=/usr/include/sigc++-2.0;/usr/lib64/sigc++-2.0/include
-SIGCPP_LDFLAGS:INTERNAL=-L/usr/lib64;-lsigc-2.0
-SIGCPP_LDFLAGS_OTHER:INTERNAL=
-SIGCPP_LIBDIR:INTERNAL=/usr/lib64
-SIGCPP_LIBRARIES:INTERNAL=sigc-2.0
-SIGCPP_LIBRARY_DIRS:INTERNAL=/usr/lib64
-SIGCPP_LIBS:INTERNAL=
-SIGCPP_LIBS_L:INTERNAL=
-SIGCPP_LIBS_OTHER:INTERNAL=
-SIGCPP_LIBS_PATHS:INTERNAL=
-SIGCPP_MODULE_NAME:INTERNAL=sigc++-2.0
-SIGCPP_PREFIX:INTERNAL=/usr
-SIGCPP_STATIC_CFLAGS:INTERNAL=-I/usr/include/sigc++-2.0;-I/usr/lib64/sigc++-2.0/include
-SIGCPP_STATIC_CFLAGS_I:INTERNAL=
-SIGCPP_STATIC_CFLAGS_OTHER:INTERNAL=
-SIGCPP_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include/sigc++-2.0;/usr/lib64/sigc++-2.0/include
-SIGCPP_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lsigc-2.0
-SIGCPP_STATIC_LDFLAGS_OTHER:INTERNAL=
-SIGCPP_STATIC_LIBDIR:INTERNAL=
-SIGCPP_STATIC_LIBRARIES:INTERNAL=sigc-2.0
-SIGCPP_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
-SIGCPP_STATIC_LIBS:INTERNAL=
-SIGCPP_STATIC_LIBS_L:INTERNAL=
-SIGCPP_STATIC_LIBS_OTHER:INTERNAL=
-SIGCPP_STATIC_LIBS_PATHS:INTERNAL=
-SIGCPP_VERSION:INTERNAL=2.12.1
-SIGCPP_sigc++-2.0_INCLUDEDIR:INTERNAL=
-SIGCPP_sigc++-2.0_LIBDIR:INTERNAL=
-SIGCPP_sigc++-2.0_PREFIX:INTERNAL=
-SIGCPP_sigc++-2.0_VERSION:INTERNAL=
-__pkg_config_arguments_GDK_PIXBUF:INTERNAL=REQUIRED;gdk-pixbuf-2.0
-__pkg_config_arguments_GLIB:INTERNAL=REQUIRED;glib-2.0;gobject-2.0
-__pkg_config_arguments_GTK4:INTERNAL=REQUIRED;gtk4
-__pkg_config_arguments_MUTTER:INTERNAL=REQUIRED;libmutter-18
-__pkg_config_arguments_SIGCPP:INTERNAL=REQUIRED;IMPORTED_TARGET;sigc++-2.0
-__pkg_config_checked_GDK_PIXBUF:INTERNAL=1
-__pkg_config_checked_GLIB:INTERNAL=1
-__pkg_config_checked_GTK4:INTERNAL=1
-__pkg_config_checked_MUTTER:INTERNAL=1
-__pkg_config_checked_SIGCPP:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GDK_PIXBUF_gdk_pixbuf-2.0
-pkgcfg_lib_GDK_PIXBUF_gdk_pixbuf-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GDK_PIXBUF_glib-2.0
-pkgcfg_lib_GDK_PIXBUF_glib-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GDK_PIXBUF_gobject-2.0
-pkgcfg_lib_GDK_PIXBUF_gobject-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GLIB_glib-2.0
-pkgcfg_lib_GLIB_glib-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GLIB_gobject-2.0
-pkgcfg_lib_GLIB_gobject-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_cairo
-pkgcfg_lib_GTK4_cairo-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_cairo-gobject
-pkgcfg_lib_GTK4_cairo-gobject-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_gdk_pixbuf-2.0
-pkgcfg_lib_GTK4_gdk_pixbuf-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_gio-2.0
-pkgcfg_lib_GTK4_gio-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_glib-2.0
-pkgcfg_lib_GTK4_glib-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_gobject-2.0
-pkgcfg_lib_GTK4_gobject-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_graphene-1.0
-pkgcfg_lib_GTK4_graphene-1.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_gtk-4
-pkgcfg_lib_GTK4_gtk-4-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_harfbuzz
-pkgcfg_lib_GTK4_harfbuzz-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_pango-1.0
-pkgcfg_lib_GTK4_pango-1.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_pangocairo-1.0
-pkgcfg_lib_GTK4_pangocairo-1.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_GTK4_vulkan
-pkgcfg_lib_GTK4_vulkan-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_EGL
-pkgcfg_lib_MUTTER_EGL-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_GL
-pkgcfg_lib_MUTTER_GL-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_GLESv2
-pkgcfg_lib_MUTTER_GLESv2-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_X11
-pkgcfg_lib_MUTTER_X11-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_Xfixes
-pkgcfg_lib_MUTTER_Xfixes-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_Xi
-pkgcfg_lib_MUTTER_Xi-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_atk-1.0
-pkgcfg_lib_MUTTER_atk-1.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_cairo
-pkgcfg_lib_MUTTER_cairo-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_gio-2.0
-pkgcfg_lib_MUTTER_gio-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_glib-2.0
-pkgcfg_lib_MUTTER_glib-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_gobject-2.0
-pkgcfg_lib_MUTTER_gobject-2.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_graphene-1.0
-pkgcfg_lib_MUTTER_graphene-1.0-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_lcms2
-pkgcfg_lib_MUTTER_lcms2-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_m
-pkgcfg_lib_MUTTER_m-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_mutter-18
-pkgcfg_lib_MUTTER_mutter-18-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_mutter-clutter-18
-pkgcfg_lib_MUTTER_mutter-clutter-18-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_mutter-cogl-18
-pkgcfg_lib_MUTTER_mutter-cogl-18-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_mutter-mtk-18
-pkgcfg_lib_MUTTER_mutter-mtk-18-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_pixman-1
-pkgcfg_lib_MUTTER_pixman-1-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_wayland-server
-pkgcfg_lib_MUTTER_wayland-server-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_MUTTER_xkbcommon
-pkgcfg_lib_MUTTER_xkbcommon-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: pkgcfg_lib_SIGCPP_sigc-2.0
-pkgcfg_lib_SIGCPP_sigc-2.0-ADVANCED:INTERNAL=1
+WAYLAND_CFLAGS:INTERNAL=-I/usr/include
+WAYLAND_CFLAGS_I:INTERNAL=
+WAYLAND_CFLAGS_OTHER:INTERNAL=
+WAYLAND_CLIENT_CFLAGS:INTERNAL=-I/usr/include
+WAYLAND_CLIENT_CFLAGS_I:INTERNAL=
+WAYLAND_CLIENT_CFLAGS_OTHER:INTERNAL=
+WAYLAND_CLIENT_FOUND:INTERNAL=1
+WAYLAND_CLIENT_INCLUDEDIR:INTERNAL=
+WAYLAND_CLIENT_INCLUDE_DIRS:INTERNAL=/usr/include
+WAYLAND_CLIENT_LDFLAGS:INTERNAL=-L/usr/lib64;-lwayland-egl;-lwayland-client;-lm;-lEGL;-lGLESv2
+WAYLAND_CLIENT_LDFLAGS_OTHER:INTERNAL=
+WAYLAND_CLIENT_LIBDIR:INTERNAL=
+WAYLAND_CLIENT_LIBRARIES:INTERNAL=wayland-egl;wayland-client;m;EGL;GLESv2
+WAYLAND_CLIENT_LIBRARY_DIRS:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_LIBS:INTERNAL=
+WAYLAND_CLIENT_LIBS_L:INTERNAL=
+WAYLAND_CLIENT_LIBS_OTHER:INTERNAL=
+WAYLAND_CLIENT_LIBS_PATHS:INTERNAL=
+WAYLAND_CLIENT_MODULE_NAME:INTERNAL=
+WAYLAND_CLIENT_PREFIX:INTERNAL=
+WAYLAND_CLIENT_STATIC_CFLAGS:INTERNAL=-I/usr/include
+WAYLAND_CLIENT_STATIC_CFLAGS_I:INTERNAL=
+WAYLAND_CLIENT_STATIC_CFLAGS_OTHER:INTERNAL=
+WAYLAND_CLIENT_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include
+WAYLAND_CLIENT_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lwayland-egl;-lwayland-client;-lm;-pthread;-lrt;-lffi;-lEGL;-lGLESv2
+WAYLAND_CLIENT_STATIC_LDFLAGS_OTHER:INTERNAL=-pthread
+WAYLAND_CLIENT_STATIC_LIBDIR:INTERNAL=
+WAYLAND_CLIENT_STATIC_LIBRARIES:INTERNAL=wayland-egl;wayland-client;m;rt;ffi;EGL;GLESv2
+WAYLAND_CLIENT_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_STATIC_LIBS:INTERNAL=
+WAYLAND_CLIENT_STATIC_LIBS_L:INTERNAL=
+WAYLAND_CLIENT_STATIC_LIBS_OTHER:INTERNAL=
+WAYLAND_CLIENT_STATIC_LIBS_PATHS:INTERNAL=
+WAYLAND_CLIENT_VERSION:INTERNAL=
+WAYLAND_CLIENT_egl_INCLUDEDIR:INTERNAL=/usr/include
+WAYLAND_CLIENT_egl_LIBDIR:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_egl_MODULE_NAME:INTERNAL=egl
+WAYLAND_CLIENT_egl_PREFIX:INTERNAL=/usr
+WAYLAND_CLIENT_egl_VERSION:INTERNAL=1.5
+WAYLAND_CLIENT_glesv2_INCLUDEDIR:INTERNAL=/usr/include
+WAYLAND_CLIENT_glesv2_LIBDIR:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_glesv2_MODULE_NAME:INTERNAL=glesv2
+WAYLAND_CLIENT_glesv2_PREFIX:INTERNAL=/usr
+WAYLAND_CLIENT_glesv2_VERSION:INTERNAL=3.2
+WAYLAND_CLIENT_wayland-client_INCLUDEDIR:INTERNAL=/usr/include
+WAYLAND_CLIENT_wayland-client_LIBDIR:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_wayland-client_MODULE_NAME:INTERNAL=wayland-client
+WAYLAND_CLIENT_wayland-client_PREFIX:INTERNAL=/usr
+WAYLAND_CLIENT_wayland-client_VERSION:INTERNAL=1.24.0
+WAYLAND_CLIENT_wayland-egl_INCLUDEDIR:INTERNAL=/usr/include
+WAYLAND_CLIENT_wayland-egl_LIBDIR:INTERNAL=/usr/lib64
+WAYLAND_CLIENT_wayland-egl_MODULE_NAME:INTERNAL=wayland-egl
+WAYLAND_CLIENT_wayland-egl_PREFIX:INTERNAL=/usr
+WAYLAND_CLIENT_wayland-egl_VERSION:INTERNAL=18.1.0
+WAYLAND_FOUND:INTERNAL=1
+WAYLAND_INCLUDEDIR:INTERNAL=/usr/include
+WAYLAND_INCLUDE_DIRS:INTERNAL=/usr/include
+WAYLAND_LDFLAGS:INTERNAL=-L/usr/lib64;-lwayland-client;-lm
+WAYLAND_LDFLAGS_OTHER:INTERNAL=
+WAYLAND_LIBDIR:INTERNAL=/usr/lib64
+WAYLAND_LIBRARIES:INTERNAL=wayland-client;m
+WAYLAND_LIBRARY_DIRS:INTERNAL=/usr/lib64
+WAYLAND_LIBS:INTERNAL=
+WAYLAND_LIBS_L:INTERNAL=
+WAYLAND_LIBS_OTHER:INTERNAL=
+WAYLAND_LIBS_PATHS:INTERNAL=
+WAYLAND_MODULE_NAME:INTERNAL=wayland-client
+WAYLAND_PREFIX:INTERNAL=/usr
+WAYLAND_STATIC_CFLAGS:INTERNAL=-I/usr/include
+WAYLAND_STATIC_CFLAGS_I:INTERNAL=
+WAYLAND_STATIC_CFLAGS_OTHER:INTERNAL=
+WAYLAND_STATIC_INCLUDE_DIRS:INTERNAL=/usr/include
+WAYLAND_STATIC_LDFLAGS:INTERNAL=-L/usr/lib64;-lwayland-client;-lm;-pthread;-lrt;-lffi
+WAYLAND_STATIC_LDFLAGS_OTHER:INTERNAL=-pthread
+WAYLAND_STATIC_LIBDIR:INTERNAL=
+WAYLAND_STATIC_LIBRARIES:INTERNAL=wayland-client;m;rt;ffi
+WAYLAND_STATIC_LIBRARY_DIRS:INTERNAL=/usr/lib64
+WAYLAND_STATIC_LIBS:INTERNAL=
+WAYLAND_STATIC_LIBS_L:INTERNAL=
+WAYLAND_STATIC_LIBS_OTHER:INTERNAL=
+WAYLAND_STATIC_LIBS_PATHS:INTERNAL=
+WAYLAND_VERSION:INTERNAL=1.24.0
+WAYLAND_wayland-client_INCLUDEDIR:INTERNAL=
+WAYLAND_wayland-client_LIBDIR:INTERNAL=
+WAYLAND_wayland-client_PREFIX:INTERNAL=
+WAYLAND_wayland-client_VERSION:INTERNAL=
+__pkg_config_arguments_WAYLAND:INTERNAL=REQUIRED;wayland-client
+__pkg_config_arguments_WAYLAND_CLIENT:INTERNAL=REQUIRED;IMPORTED_TARGET;wayland-client;wayland-egl;egl;glesv2
+__pkg_config_checked_WAYLAND:INTERNAL=1
+__pkg_config_checked_WAYLAND_CLIENT:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_CLIENT_EGL
+pkgcfg_lib_WAYLAND_CLIENT_EGL-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_CLIENT_GLESv2
+pkgcfg_lib_WAYLAND_CLIENT_GLESv2-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_CLIENT_m
+pkgcfg_lib_WAYLAND_CLIENT_m-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_CLIENT_wayland-client
+pkgcfg_lib_WAYLAND_CLIENT_wayland-client-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_CLIENT_wayland-egl
+pkgcfg_lib_WAYLAND_CLIENT_wayland-egl-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_m
+pkgcfg_lib_WAYLAND_m-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: pkgcfg_lib_WAYLAND_wayland-client
+pkgcfg_lib_WAYLAND_wayland-client-ADVANCED:INTERNAL=1
 prefix_result:INTERNAL=/usr/lib64
 

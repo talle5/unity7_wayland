@@ -46,7 +46,7 @@ public:
   void SetQuirk(HoverQuirk quirk, bool active);
   bool GetQuirk(HoverQuirk quirk, bool allow_partial = true);
 
-  sigc::signal<void, bool> should_hover_changed;
+  sigc::signal<void(bool)> should_hover_changed;
 
   std::string DebugHoverQuirks();
 

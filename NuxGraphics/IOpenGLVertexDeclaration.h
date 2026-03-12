@@ -4,7 +4,7 @@
 #define IOPENGLVERTEXDECLARATION_H
 
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 
 
 namespace nux

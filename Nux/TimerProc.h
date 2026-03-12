@@ -18,8 +18,8 @@ class TimerHandler;
 class TimeOutSignal : public sigc::trackable
 {
     public:
-    sigc::signal<void, void *> tick;
-    sigc::signal<void, void *> expired;
+    sigc::signal<void(void *)> tick;
+    sigc::signal<void(void *)> expired;
 };
 using TimerFunctor = TimeOutSignal;
 

@@ -44,7 +44,7 @@ public:
 
   virtual ScopeData::Ptr GetScopeDataById(std::string const& scope_id) const = 0;
 
-  sigc::signal<void, ScopeDataList const&> scopes_changed;
+  sigc::signal<void(ScopeDataList const&)> scopes_changed;
 };
 
 class Scopes : public sigc::trackable, boost::noncopyable
@@ -72,10 +72,10 @@ public:
 
   nux::ROProperty<std::size_t> count;
 
-  sigc::signal<void, Scope::Ptr const&, int> scope_added;
-  sigc::signal<void, Scope::Ptr const&> scope_removed;
+  sigc::signal<void(Scope::Ptr const&(int))> scope_added;
+  sigc::signal<void(Scope::Ptr const&)> scope_removed;
 
-  sigc::signal<void, ScopeList const&> scopes_reordered;
+  sigc::signal<void(ScopeList const&)> scopes_reordered;
 
   virtual void AppendScope(std::string const& scope_id);
   virtual void InsertScope(std::string const& scope_id, unsigned index);

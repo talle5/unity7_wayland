@@ -55,7 +55,7 @@ CairoBaseWindow::CairoBaseWindow(int monitor)
     fade_animator_.SetDuration(low_gfx ? 0 : FADE_DURATION);
   }, *this));
 
-  fade_animator_.updated.connect(sigc::mem_fun(this, &BaseWindow::SetOpacity));
+  fade_animator_.updated.connect([this](auto const([this](auto const&... args) { BaseWindow::SetOpacity(args...); })... args) { BaseWindow::SetOpacity(args...); });
   fade_animator_.finished.connect([this] {
     if (animation::GetDirection(fade_animator_) == animation::Direction::BACKWARD)
     {

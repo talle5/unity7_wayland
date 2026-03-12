@@ -84,11 +84,11 @@ class LauncherModel : public unity::debug::Introspectable, public sigc::trackabl
     reverse_iterator shelf_rbegin();
     reverse_iterator shelf_rend();
 
-    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_added;
-    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_removed;
-    sigc::signal<void, AbstractLauncherIcon::Ptr const &> selection_changed;
-    sigc::signal<void> order_changed;
-    sigc::signal<void> saved;
+    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
+    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
+    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> selection_changed;
+    sigc::signal<void()> order_changed;
+    sigc::signal<void()> saved;
 
     protected:
     // Introspectable methods

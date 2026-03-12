@@ -114,7 +114,7 @@ Filter::Filter()
     fade_animator_.SetDuration(low_gfx ? 0 : FADE_DURATION);
   }, *this));
 
-  ApplicationManager::Default().window_opened.connect(sigc::hide(sigc::mem_fun(this, &Filter::OnWindowChanged)));
+  ApplicationManager::Default().window_opened.connect(sigc::hide([this](auto const([this](auto const&... args) { Filter::OnWindowChanged(args...); })... args) { Filter::OnWindowChanged(args...); }));
 }
 
 bool Filter::Visible() const
@@ -141,7 +141,7 @@ void Filter::UpdateFilteredWindows()
   if (lower_search.empty())
     return;
 
-  auto update_cb = sigc::hide(sigc::mem_fun(this, &Filter::OnWindowChanged));
+  auto update_cb = sigc::hide([this](auto const([this](auto const&... args) { Filter::OnWindowChanged(args...); })... args) { Filter::OnWindowChanged(args...); });
 
   for (auto const& app : ApplicationManager::Default().GetRunningApplications())
   {

@@ -19,7 +19,7 @@
  */
 
 #include "GnomeFileManager.h"
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 #include <UnityCore/GLibDBusProxy.h>
 #include <UnityCore/GLibSource.h>
@@ -48,7 +48,7 @@ struct GnomeFileManager::Impl {
                              "org.freedesktop.FileManager1", G_BUS_TYPE_SESSION,
                              G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS)
     {
-        auto callback = sigc::mem_fun(this, &Impl::OnOpenLocationsXidsUpdated);
+        auto callback = [this](auto const([this](auto const&... args) { Impl::OnOpenLocationsXidsUpdated(args...); })... args) { Impl::OnOpenLocationsXidsUpdated(args...); };
         filemanager_proxy_.GetProperty("XUbuntuOpenLocationsXids", callback);
         filemanager_proxy_.ConnectProperty("XUbuntuOpenLocationsXids", callback);
     }

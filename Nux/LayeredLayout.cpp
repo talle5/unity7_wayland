@@ -2,7 +2,7 @@
 
 #include "LayeredLayout.h"
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <cmath>
 
@@ -34,7 +34,7 @@ LayeredLayout::LayeredLayout())
       m_child_draw_queued(false)
 {
     m_ContentStacking = eStackLeft;
-    child_queue_draw.connect(sigc::mem_fun(this, &LayeredLayout::ChildQueueDraw));
+    child_queue_draw.connect([this](auto const([this](auto const&... args) { LayeredLayout::ChildQueueDraw(args...); })... args) { LayeredLayout::ChildQueueDraw(args...); });
 }
 
 LayeredLayout::~LayeredLayout() {}
@@ -242,7 +242,7 @@ void LayeredLayout::AddLayer(Area *area, bool expand, int x, int y, int width, i
     }
 
     props->m_vis_it = area->OnVisibleChanged.connect(
-        sigc::mem_fun(this, &LayeredLayout::ChildVisibilityChanged));
+        [this](auto const([this](auto const&... args) { LayeredLayout::ChildVisibilityChanged(args...); })... args) { LayeredLayout::ChildVisibilityChanged(args...); });
 
     if (area->IsLayout())
         Layout::AddLayout(static_cast<Layout *>(area));

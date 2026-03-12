@@ -47,11 +47,11 @@ public:
   virtual void ImplementValidateEntry() = 0;
 
 
-  sigc::signal<void> sigClick;
-  sigc::signal<void> sigIncrement;
-  sigc::signal<void> sigDecrement;
-  sigc::signal<void> sigValueChanged;
-  sigc::signal<void, int> sigIntValueChanged;
+  sigc::signal<void()> sigClick;
+  sigc::signal<void()> sigIncrement;
+  sigc::signal<void()> sigDecrement;
+  sigc::signal<void()> sigValueChanged;
+  sigc::signal<void(int)> sigIntValueChanged;
 
 protected:
   EditTextBox *m_EditLine;

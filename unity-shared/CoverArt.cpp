@@ -25,7 +25,7 @@
 #include "CoverArt.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/CairoTexture.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "DashStyle.h"
 #include "IconLoader.h"
@@ -60,7 +60,7 @@ CoverArt::CoverArt()
   , rotation_(0.0)
 {
   SetupViews();
-  scale.changed.connect(sigc::mem_fun(this, &CoverArt::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { CoverArt::UpdateScale(args...); })... args) { CoverArt::UpdateScale(args...); });
 }
 
 CoverArt::~CoverArt()
@@ -113,7 +113,7 @@ void CoverArt::SetImage(std::string const& image_hint)
   if (bLoadTexture)
   {
     StartWaiting();
-    slot_handle_ = IconLoader::GetDefault().LoadFromGIconString(image_hint, -1, -1, sigc::mem_fun(this, &CoverArt::TextureLoaded));
+    slot_handle_ = IconLoader::GetDefault().LoadFromGIconString(image_hint, -1, -1, [this](auto const([this](auto const&... args) { CoverArt::TextureLoaded(args...); })... args) { CoverArt::TextureLoaded(args...); });
   }
   else if (!image_hint.empty())
   {
@@ -121,12 +121,12 @@ void CoverArt::SetImage(std::string const& image_hint)
     if (icon.IsType(G_TYPE_ICON))
     {
       StartWaiting();
-      slot_handle_ = IconLoader::GetDefault().LoadFromGIconString(image_hint, ICON_SIZE.CP(scale), ICON_SIZE.CP(scale), sigc::mem_fun(this, &CoverArt::IconLoaded));
+      slot_handle_ = IconLoader::GetDefault().LoadFromGIconString(image_hint, ICON_SIZE.CP(scale), ICON_SIZE.CP(scale), [this](auto const([this](auto const&... args) { CoverArt::IconLoaded(args...); })... args) { CoverArt::IconLoaded(args...); });
     }
     else
     {
       StartWaiting();
-      slot_handle_ = IconLoader::GetDefault().LoadFromIconName(image_hint, ICON_SIZE.CP(scale), ICON_SIZE.CP(scale), sigc::mem_fun(this, &CoverArt::IconLoaded));
+      slot_handle_ = IconLoader::GetDefault().LoadFromIconName(image_hint, ICON_SIZE.CP(scale), ICON_SIZE.CP(scale), [this](auto const([this](auto const&... args) { CoverArt::IconLoaded(args...); })... args) { CoverArt::IconLoaded(args...); });
     }
   }
   else
@@ -141,8 +141,8 @@ void CoverArt::GenerateImage(std::string const& uri)
   if (notifier_)
   {
     StartWaiting();
-    notifier_->ready.connect(sigc::mem_fun(this, &CoverArt::OnThumbnailGenerated));
-    notifier_->error.connect(sigc::mem_fun(this, &CoverArt::OnThumbnailError));
+    notifier_->ready.connect([this](auto const([this](auto const&... args) { CoverArt::OnThumbnailGenerated(args...); })... args) { CoverArt::OnThumbnailGenerated(args...); });
+    notifier_->error.connect([this](auto const([this](auto const&... args) { CoverArt::OnThumbnailError(args...); })... args) { CoverArt::OnThumbnailError(args...); });
   }
   else
   {
@@ -420,7 +420,7 @@ void CoverArt::DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw)
 
       if (!frame_timeout_)
       {
-        frame_timeout_.reset(new glib::Timeout(22, sigc::mem_fun(this, &CoverArt::OnFrameTimeout)));
+        frame_timeout_.reset(new glib::Timeout(22, [this](auto const([this](auto const&... args) { CoverArt::OnFrameTimeout(args...); })... args) { CoverArt::OnFrameTimeout(args...); }));
       }
     }
   }

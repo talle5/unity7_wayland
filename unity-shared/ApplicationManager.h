@@ -94,7 +94,7 @@ class ApplicationWindow
     nux::ROProperty<bool> urgent;
     nux::ROProperty<bool> maximized;
 
-    sigc::signal<void> closed;
+    sigc::signal<void()> closed;
 };
 
 class Application
@@ -143,11 +143,11 @@ class Application
     nux::ROProperty<bool> urgent;
     nux::ROProperty<bool> starting;
 
-    sigc::signal<void> closed;
+    sigc::signal<void()> closed;
 
-    sigc::signal<void, ApplicationWindowPtr const &> window_opened;
-    sigc::signal<void, ApplicationWindowPtr const &> window_moved;
-    sigc::signal<void, ApplicationWindowPtr const &> window_closed;
+    sigc::signal<void(ApplicationWindowPtr const &)> window_opened;
+    sigc::signal<void(ApplicationWindowPtr const &)> window_moved;
+    sigc::signal<void(ApplicationWindowPtr const &)> window_closed;
 };
 
 class ApplicationSubject
@@ -194,12 +194,12 @@ class ApplicationManager
     virtual ApplicationWindowPtr GetWindowForId(unsigned long xid) const                       = 0;
     virtual void FocusWindowGroup(WindowList const &, bool show_on_visible, int monitor) const = 0;
 
-    sigc::signal<void, ApplicationPtr const &> application_started;
-    sigc::signal<void, ApplicationPtr const &> application_stopped;
-    sigc::signal<void, ApplicationPtr const &> active_application_changed;
-    sigc::signal<void, ApplicationWindowPtr const &> window_opened;
-    sigc::signal<void, ApplicationWindowPtr const &> window_closed;
-    sigc::signal<void, ApplicationWindowPtr const &> active_window_changed;
+    sigc::signal<void(ApplicationPtr const &)> application_started;
+    sigc::signal<void(ApplicationPtr const &)> application_stopped;
+    sigc::signal<void(ApplicationPtr const &)> active_application_changed;
+    sigc::signal<void(ApplicationWindowPtr const &)> window_opened;
+    sigc::signal<void(ApplicationWindowPtr const &)> window_closed;
+    sigc::signal<void(ApplicationWindowPtr const &)> active_window_changed;
 };
 
 bool operator==(ApplicationPtr const &, ApplicationPtr const &);

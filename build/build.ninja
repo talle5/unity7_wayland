@@ -11,7 +11,7 @@
 # =============================================================================
 
 # =============================================================================
-# Project: Unity7-Wayland
+# Project: unity
 # Configurations: Debug
 # =============================================================================
 
@@ -41,142 +41,43 @@ include CMakeFiles/rules.ninja
 
 cmake_ninja_workdir = /home/talles/Documentos/code/c++/unity/build/
 # =============================================================================
-# Object build statements for EXECUTABLE target nux_wayland
+# Object build statements for EXECUTABLE target unity_shell
 
 
 #############################################
-# Order-only phony target for nux_wayland
+# Order-only phony target for unity_shell
 
-build cmake_object_order_depends_target_nux_wayland: phony || .
+build cmake_object_order_depends_target_unity_shell: phony || .
 
-build CMakeFiles/nux_wayland.dir/main.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/main.cpp || cmake_object_order_depends_target_nux_wayland
+build CMakeFiles/unity_shell.dir/nux_client.cpp.o: CXX_COMPILER__unity_shell_unscanned_Debug /home/talles/Documentos/code/c++/unity/nux_client.cpp || cmake_object_order_depends_target_unity_shell
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/main.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/Area.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/Area.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/Area.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/BaseWindow.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/BaseWindow.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/BaseWindow.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/InputArea.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/InputArea.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/InputArea.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/View.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/View.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/View.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/Layout.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/Layout.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/Layout.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/Nux/PaintLayer.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/Nux/PaintLayer.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/Nux/PaintLayer.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/Nux
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/launcher/Launcher.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/launcher/Launcher.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/launcher/Launcher.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/launcher
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/launcher/LauncherModel.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/launcher
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/launcher/AbstractLauncherIcon.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/launcher
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/UnityCore/GLibWrapper.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/UnityCore/GLibWrapper.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/UnityCore/GLibWrapper.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/UnityCore
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/UnityCore/GLibSource.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/UnityCore/GLibSource.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/UnityCore/GLibSource.cpp.o.d
-  FLAGS = -g -std=gnu++23 -mfpmath=sse -msse -msse2 -DWITH_GZFILEOP -pthread
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/home/talles/Documentos/code/c++/unity/Nux -I/home/talles/Documentos/code/c++/unity/NuxCore -I/home/talles/Documentos/code/c++/unity/NuxGraphics -I/home/talles/Documentos/code/c++/unity/UnityCore -I/home/talles/Documentos/code/c++/unity/launcher -I/home/talles/Documentos/code/c++/unity/panel -I/home/talles/Documentos/code/c++/unity/dash -I/home/talles/Documentos/code/c++/unity/unity-shared -isystem /usr/include/gtk-4.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/fribidi -isystem /usr/include/harfbuzz -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/glycin-2 -isystem /usr/include/cairo -isystem /usr/include/libxml2 -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/pixman-1 -isystem /usr/include/graphene-1.0 -isystem /usr/lib64/graphene-1.0/include -isystem /usr/include/glib-2.0 -isystem /usr/lib64/glib-2.0/include -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/sysprof-6 -isystem /usr/include/sigc++-2.0 -isystem /usr/lib64/sigc++-2.0/include
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/UnityCore
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
+  DEP_FILE = CMakeFiles/unity_shell.dir/nux_client.cpp.o.d
+  FLAGS = -g -std=gnu++23
+  INCLUDES = -I/home/talles/Documentos/code/c++/unity
+  OBJECT_DIR = CMakeFiles/unity_shell.dir
+  OBJECT_FILE_DIR = CMakeFiles/unity_shell.dir
+  TARGET_SUPPORT_DIR = CMakeFiles/unity_shell.dir
 
 
 # =============================================================================
-# Link build statements for EXECUTABLE target nux_wayland
+# Link build statements for EXECUTABLE target unity_shell
 
 
 #############################################
-# Link the executable nux_wayland
+# Link the executable unity_shell
 
-build nux_wayland: CXX_EXECUTABLE_LINKER__nux_wayland_Debug CMakeFiles/nux_wayland.dir/main.cpp.o CMakeFiles/nux_wayland.dir/Nux/Area.cpp.o CMakeFiles/nux_wayland.dir/Nux/BaseWindow.cpp.o CMakeFiles/nux_wayland.dir/Nux/InputArea.cpp.o CMakeFiles/nux_wayland.dir/Nux/View.cpp.o CMakeFiles/nux_wayland.dir/Nux/Layout.cpp.o CMakeFiles/nux_wayland.dir/Nux/PaintLayer.cpp.o CMakeFiles/nux_wayland.dir/launcher/Launcher.cpp.o CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o CMakeFiles/nux_wayland.dir/UnityCore/GLibWrapper.cpp.o CMakeFiles/nux_wayland.dir/UnityCore/GLibSource.cpp.o | /usr/lib64/libgtk-4.so /usr/lib64/libpangocairo-1.0.so /usr/lib64/libpango-1.0.so /usr/lib64/libgdk_pixbuf-2.0.so /usr/lib64/libcairo-gobject.so /usr/lib64/libcairo.so /usr/lib64/libharfbuzz.so /usr/lib64/libvulkan.so /usr/lib64/libgraphene-1.0.so /usr/lib64/libgio-2.0.so /usr/lib64/libgobject-2.0.so /usr/lib64/libsigc-2.0.so /usr/lib64/libglib-2.0.so
+build unity_shell: CXX_EXECUTABLE_LINKER__unity_shell_Debug CMakeFiles/unity_shell.dir/nux_client.cpp.o
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/link.d
+  DEP_FILE = CMakeFiles/unity_shell.dir/link.d
   FLAGS = -g
-  LINK_FLAGS = -Wl,--dependency-file=CMakeFiles/nux_wayland.dir/link.d
-  LINK_LIBRARIES = /usr/lib64/libgtk-4.so  /usr/lib64/libpangocairo-1.0.so  /usr/lib64/libpango-1.0.so  /usr/lib64/libgdk_pixbuf-2.0.so  /usr/lib64/libcairo-gobject.so  /usr/lib64/libcairo.so  /usr/lib64/libharfbuzz.so  /usr/lib64/libvulkan.so  /usr/lib64/libgraphene-1.0.so  /usr/lib64/libgio-2.0.so  /usr/lib64/libgobject-2.0.so  /usr/lib64/libsigc-2.0.so  /usr/lib64/libglib-2.0.so
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
+  LINK_FLAGS = -Wl,--dependency-file=CMakeFiles/unity_shell.dir/link.d
+  LINK_LIBRARIES = -lwayland-egl  -lwayland-client  -lm  -lEGL  -lGLESv2
+  OBJECT_DIR = CMakeFiles/unity_shell.dir
   POST_BUILD = :
   PRE_LINK = :
-  TARGET_FILE = nux_wayland
-  TARGET_PDB = nux_wayland.dbg
-  TARGET_SUPPORT_DIR = CMakeFiles/nux_wayland.dir
+  TARGET_FILE = unity_shell
+  TARGET_PDB = unity_shell.dbg
+  TARGET_SUPPORT_DIR = CMakeFiles/unity_shell.dir
 
 
 #############################################
@@ -213,7 +114,7 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 #############################################
 # Folder: /home/talles/Documentos/code/c++/unity/build
 
-build all: phony nux_wayland
+build all: phony unity_shell
 
 # =============================================================================
 # Built-in targets

@@ -20,7 +20,7 @@
 
 #include "LauncherEntryRemote.h"
 #include <UnityCore/Variant.h>
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {

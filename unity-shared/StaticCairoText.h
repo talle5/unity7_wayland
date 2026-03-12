@@ -105,9 +105,9 @@ public:
   void SetScale(double);
   double GetScale() const;
 
-  sigc::signal<void, StaticCairoText*> sigTextChanged;
-  sigc::signal<void, StaticCairoText*> sigTextColorChanged;
-  sigc::signal<void, StaticCairoText*> sigFontChanged;
+  sigc::signal<void(StaticCairoText*)> sigTextChanged;
+  sigc::signal<void(StaticCairoText*)> sigTextColorChanged;
+  sigc::signal<void(StaticCairoText*)> sigFontChanged;
 
   void SetAcceptKeyNavFocus(bool accept);
 

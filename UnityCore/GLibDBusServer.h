@@ -59,9 +59,9 @@ public:
   void EmitSignal(std::string const& signal, GVariant* parameters = nullptr, std::string const& dest = "", std::string const& path = "");
   void EmitPropertyChanged(std::string const& property, std::string const& path = "");
 
-  sigc::signal<void, std::string const&> registered;
-  sigc::signal<void, std::string const&> unregistered;
-  sigc::signal<void> fully_unregistered;
+  sigc::signal<void(std::string const&)> registered;
+  sigc::signal<void(std::string const&)> unregistered;
+  sigc::signal<void()> fully_unregistered;
 
 private:
   // not copyable class
@@ -100,9 +100,9 @@ public:
   std::string const& Name() const;
   bool OwnsName() const;
 
-  sigc::signal<void> connected;
-  sigc::signal<void> name_acquired;
-  sigc::signal<void> name_lost;
+  sigc::signal<void()> connected;
+  sigc::signal<void()> name_acquired;
+  sigc::signal<void()> name_lost;
 
 private:
   // not copyable class

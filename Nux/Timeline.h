@@ -25,10 +25,10 @@ class Timeline
     unsigned long Duration;
     bool IsPlaying;
 
-    sigc::signal<void, unsigned long> NewFrame;
-    sigc::signal<void> Completed;
-    sigc::signal<void> Started;
-    sigc::signal<void> Paused;
+    sigc::signal<void(unsigned long)> NewFrame;
+    sigc::signal<void()> Completed;
+    sigc::signal<void()> Started;
+    sigc::signal<void()> Paused;
 
     protected:
     unsigned long _ElapsedTime;

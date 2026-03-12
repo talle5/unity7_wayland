@@ -38,10 +38,10 @@ public:
 
 
 
-  sigc::signal<void, int, int, long> sigMouseDown;
-  sigc::signal<void, int, int, long> sigMouseUp;
-  sigc::signal<void, int, int, int, int, long> sigMouseDrag;
-  sigc::signal<void, bool> sigDraw;
+  sigc::signal<void(int(int(long)))> sigMouseDown;
+  sigc::signal<void(int(int(long)))> sigMouseUp;
+  sigc::signal<void(int(int(int(int(long)))))> sigMouseDrag;
+  sigc::signal<void(bool)> sigDraw;
 
 private:
   VLayout *m_vlayout;

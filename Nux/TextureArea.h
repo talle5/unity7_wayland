@@ -36,9 +36,9 @@ class TextureArea : public View
 
     [[nodiscard]] Matrix4 Get2DRotation() const;
 
-    sigc::signal<void, int, int> sigMouseDown;
+    sigc::signal<void(int(int))> sigMouseDown;
 
-    sigc::signal<void, int, int> sigMouseDrag;
+    sigc::signal<void(int(int))> sigMouseDrag;
 
 
     protected:

@@ -20,7 +20,7 @@
  */
 
 #include <pthread.h>
-#include "../NuxCore/Logger.h"
+
 #include "UnityCore/GLibSource.h"
 #include "UnityCore/DesktopUtilities.h"
 #include "ThumbnailGenerator.h"
@@ -170,7 +170,7 @@ ThumbnailNotifier::Ptr ThumbnailGeneratorImpl::GetThumbnail(std::string const& u
     // Delay the thumbnail update until after this method has returned with the notifier
     if (!thread_return_timer_)
     {
-      thread_return_timer_.reset(new glib::Timeout(0, sigc::mem_fun(this, &ThumbnailGeneratorImpl::OnThumbnailComplete), glib::Source::Priority::LOW));
+      thread_return_timer_.reset(new glib::Timeout(0, [this](auto const([this](auto const&... args) { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); })... args) { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); }, glib::Source::Priority::LOW));
     }
 
     pthread_mutex_unlock (&thumbnails_mutex_);
@@ -262,7 +262,7 @@ void ThumbnailGeneratorImpl::RunGenerate()
 
     if (!thread_return_timer_)
     {
-      thread_return_timer_.reset(new glib::Timeout(0, sigc::mem_fun(this, &ThumbnailGeneratorImpl::OnThumbnailComplete), glib::Source::Priority::LOW));
+      thread_return_timer_.reset(new glib::Timeout(0, [this](auto const([this](auto const&... args) { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); })... args) { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); }, glib::Source::Priority::LOW));
     }
 
     pthread_mutex_unlock (&thumbnails_mutex_);

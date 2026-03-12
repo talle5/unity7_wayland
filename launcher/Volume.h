@@ -55,12 +55,12 @@ public:
   virtual void StopDrive() = 0;
   virtual void Unmount() = 0;
 
-  sigc::signal<void> changed;
-  sigc::signal<void> removed;
-  sigc::signal<void> mounted;
-  sigc::signal<void> unmounted;
-  sigc::signal<void> ejected;
-  sigc::signal<void> stopped;
+  sigc::signal<void()> changed;
+  sigc::signal<void()> removed;
+  sigc::signal<void()> mounted;
+  sigc::signal<void()> unmounted;
+  sigc::signal<void()> ejected;
+  sigc::signal<void()> stopped;
 
 private:
   Volume(Volume const&) = delete;

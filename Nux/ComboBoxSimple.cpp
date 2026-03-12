@@ -17,10 +17,10 @@ ComboBoxSimple::ComboBoxSimple())
 
 
     _combo_box_opening_area->mouse_down.connect(
-        sigc::mem_fun(this, &ComboBoxSimple::RecvMouseDown));
-    _combo_box_opening_area->mouse_up.connect(sigc::mem_fun(this, &ComboBoxSimple::RecvMouseUp));
-    _combo_box_area->mouse_down.connect(sigc::mem_fun(this, &ComboBoxSimple::RecvMouseDown));
-    _combo_box_area->mouse_up.connect(sigc::mem_fun(this, &ComboBoxSimple::RecvMouseUp));
+        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseDown(args...); })... args) { ComboBoxSimple::RecvMouseDown(args...); });
+    _combo_box_opening_area->mouse_up.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseUp(args...); })... args) { ComboBoxSimple::RecvMouseUp(args...); });
+    _combo_box_area->mouse_down.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseDown(args...); })... args) { ComboBoxSimple::RecvMouseDown(args...); });
+    _combo_box_area->mouse_up.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseUp(args...); })... args) { ComboBoxSimple::RecvMouseUp(args...); });
 
 
 
@@ -34,16 +34,16 @@ ComboBoxSimple::ComboBoxSimple())
         Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
     _combo_box_area->geometry_changed.connect(
-        sigc::mem_fun(this, &ComboBoxSimple::RecvGeometryChanged));
+        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvGeometryChanged(args...); })... args) { ComboBoxSimple::RecvGeometryChanged(args...); });
 
 
     m_CurrentMenu->SetParentMenu(0);
     m_CurrentMenu->sigActionTriggered.connect(
-        sigc::mem_fun(this, &ComboBoxSimple::RecvSigActionTriggered));
+        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvSigActionTriggered(args...); })... args) { ComboBoxSimple::RecvSigActionTriggered(args...); });
     m_CurrentMenu->sigTerminateMenuCascade.connect(
-        sigc::mem_fun(this, &ComboBoxSimple::RecvSigTerminateMenuCascade));
+        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvSigTerminateMenuCascade(args...); })... args) { ComboBoxSimple::RecvSigTerminateMenuCascade(args...); });
     m_CurrentMenu->sigClosingMenu.connect(
-        sigc::mem_fun(this, &ComboBoxSimple::RecvClosingMenuSignal));
+        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvClosingMenuSignal(args...); })... args) { ComboBoxSimple::RecvClosingMenuSignal(args...); });
 }
 
 ComboBoxSimple::~ComboBoxSimple()

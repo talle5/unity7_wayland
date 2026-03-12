@@ -56,7 +56,7 @@ PreviewInfoHintWidget::PreviewInfoHintWidget(dash::Preview::Ptr preview_model, i
 , preview_model_(preview_model)
 {
   SetupViews();
-  scale.changed.connect(sigc::mem_fun(this, &PreviewInfoHintWidget::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { PreviewInfoHintWidget::UpdateScale(args...); })... args) { PreviewInfoHintWidget::UpdateScale(args...); });
 }
 
 void PreviewInfoHintWidget::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw)

@@ -23,7 +23,7 @@
 
 #include <glib.h>
 #include <gio/gdesktopappinfo.h>
-#include "../NuxCore/Logger.h"
+
 
 #include "DesktopUtilities.h"
 #include "GLibWrapper.h"

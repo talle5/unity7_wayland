@@ -20,7 +20,7 @@
 
 #include "GnomeKeyGrabberImpl.h"
 
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {
@@ -79,7 +79,7 @@ GnomeGrabber::Impl::Impl(Grabber* parent, bool test_mode)
 {
   shell_server_.AddObjects(shell::INTROSPECTION_XML, shell::DBUS_OBJECT_PATH);
   shell_object_ = shell_server_.GetObject(shell::DBUS_INTERFACE);
-  shell_object_->SetMethodsCallsHandlerFull(sigc::mem_fun(this, &Impl::OnShellMethodCall));
+  shell_object_->SetMethodsCallsHandlerFull([this](auto const([this](auto const&... args) { Impl::OnShellMethodCall(args...); })... args) { Impl::OnShellMethodCall(args...); });
 
   whitelist_changed_signal_.Connect(settings_, "changed::" + WHITELIST_KEY, [this] (GSettings*, gchar*) {
     UpdateWhitelist();

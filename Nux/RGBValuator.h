@@ -79,7 +79,7 @@ class RGBValuator : public View
 
 
 
-    sigc::signal<void, float, float, float, float> sigColorChanged;
+    sigc::signal<void(float(float(float(float))))> sigColorChanged;
 
     protected:
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);

@@ -24,7 +24,7 @@
 #include "Nux/WindowThread.h"
 #include "NuxGraphics/GraphicsEngine.h"
 #include "../Nux/Layout.h"
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/Variant.h>
 #include <UnityCore/Preview.h>
 #include <unity-protocol.h>
@@ -176,8 +176,8 @@ TestRunner::~TestRunner ()
 void TestRunner::Init ()
 {
   container_ = new previews::PreviewContainer(NUX_TRACKER_LOCATION);
-  container_->navigate_right.connect(sigc::mem_fun(this, &TestRunner::NavRight));
-  container_->navigate_left.connect(sigc::mem_fun(this, &TestRunner::NavLeft));
+  container_->navigate_right.connect([this](auto const([this](auto const&... args) { TestRunner::NavRight(args...); })... args) { TestRunner::NavRight(args...); });
+  container_->navigate_left.connect([this](auto const([this](auto const&... args) { TestRunner::NavLeft(args...); })... args) { TestRunner::NavLeft(args...); });
   container_->request_close.connect([this]() { exit(0); });
 
   DummyView* dummyView = new DummyView(container_.get());

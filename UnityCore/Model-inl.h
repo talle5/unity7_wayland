@@ -20,7 +20,7 @@
 #ifndef UNITY_MODEL_INL_H
 #define UNITY_MODEL_INL_H
 
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {
@@ -43,7 +43,7 @@ Model<RowAdaptor>::Model (ModelType model_type)
 template<class RowAdaptor>
 void Model<RowAdaptor>::Init ()
 {
-  swarm_name.changed.connect(sigc::mem_fun(this, &Model<RowAdaptor>::OnSwarmNameChanged));
+  swarm_name.changed.connect([this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnSwarmNameChanged(args...); })... args) { Model<RowAdaptor>::OnSwarmNameChanged(args...); });
   count.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_count, this));
   seqnum.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_seqnum, this));
   model.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_model, this));
@@ -115,11 +115,11 @@ void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const& new_model, GetDee
     case ModelType::REMOTE_SHARED:
       sig_manager_.Add(new TransactionSignalType(model_,
                                                  "begin-transaction",
-                                                 sigc::mem_fun(this, &Model<RowAdaptor>::OnTransactionBegin)));
+                                                 [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnTransactionBegin(args...); })... args) { Model<RowAdaptor>::OnTransactionBegin(args...); }));
 
       sig_manager_.Add(new TransactionSignalType(model_,
                                                  "end-transaction",
-                                                 sigc::mem_fun(this, &Model<RowAdaptor>::OnTransactionEnd)));
+                                                 [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnTransactionEnd(args...); })... args) { Model<RowAdaptor>::OnTransactionEnd(args...); }));
       break;
 
     case ModelType::REMOTE:
@@ -133,15 +133,15 @@ void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const& new_model, GetDee
 
   sig_manager_.Add(new RowSignalType(model_,
                                      "row-added",
-                                     sigc::mem_fun(this, &Model<RowAdaptor>::OnRowAdded)));
+                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowAdded(args...); })... args) { Model<RowAdaptor>::OnRowAdded(args...); }));
 
   sig_manager_.Add(new RowSignalType(model_,
                                      "row-changed",
-                                     sigc::mem_fun(this, &Model<RowAdaptor>::OnRowChanged)));
+                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowChanged(args...); })... args) { Model<RowAdaptor>::OnRowChanged(args...); }));
 
   sig_manager_.Add(new RowSignalType(model_,
                                      "row-removed",
-                                     sigc::mem_fun(this, &Model<RowAdaptor>::OnRowRemoved)));
+                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowRemoved(args...); })... args) { Model<RowAdaptor>::OnRowRemoved(args...); }));
 
   model.EmitChanged(model_);
 

@@ -46,7 +46,7 @@ public:
   ActionButton(std::string const& action_hint, std::string const& label, std::string const& icon_hint, NUX_FILE_LINE_PROTO);
   ~ActionButton();
 
-  sigc::signal<void, ActionButton*, std::string const&> activate;
+  sigc::signal<void(ActionButton*(std::string const&))> activate;
 
   void SetFont(std::string const& font_hint);
   void SetExtraHint(std::string const& extra_hint, std::string const& font_hint);

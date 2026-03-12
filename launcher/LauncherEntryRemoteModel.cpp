@@ -18,7 +18,7 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 
 #include "LauncherEntryRemoteModel.h"

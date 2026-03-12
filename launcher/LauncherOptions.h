@@ -105,7 +105,7 @@ public:
   nux::Property<bool> scroll_inactive_icons;
   nux::Property<bool> minimize_window_on_click;
 
-  sigc::signal<void> option_changed;
+  sigc::signal<void()> option_changed;
 
 private:
   glib::Source::UniquePtr changed_idle_;

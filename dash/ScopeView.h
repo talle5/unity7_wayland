@@ -74,7 +74,7 @@ public:
   nux::Property<double> scale;
   nux::Property<bool> neko_mode;
 
-  sigc::signal<void, ResultView::ActivateType, LocalResult const&, GVariant*, std::string const&> result_activated;
+  sigc::signal<void(ResultView::ActivateType(LocalResult const&(GVariant*(std::string const&))))> result_activated;
 
   typedef std::function<void(std::string const& scope_id, std::string const& search_query, glib::Error const& err)> SearchCallback;
   bool PerformSearch(std::string const& search_query, SearchCallback const& callback);

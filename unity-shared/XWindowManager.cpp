@@ -18,7 +18,7 @@
  */
 
 #include "XWindowManager.h"
-#include "../NuxCore/Logger.h"
+
 #include <core/atoms.h>
 #include <core/core.h>
 #include <gdk/gdkx.h>

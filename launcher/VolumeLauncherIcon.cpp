@@ -84,7 +84,7 @@ public:
   void ConnectSignals()
   {
     connections_.Add(volume_->changed.connect([this] { UpdateIcon(); }));
-    connections_.Add(volume_->removed.connect(sigc::mem_fun(this, &Impl::OnVolumeRemoved)));
+    connections_.Add(volume_->removed.connect([this](auto const([this](auto const&... args) { Impl::OnVolumeRemoved(args...); })... args) { Impl::OnVolumeRemoved(args...); }));
     connections_.Add(devices_settings_->changed.connect([this] { UpdateVisibility(); }));
     connections_.Add(parent_->windows_changed.connect([this] (int) { UpdateVisibility(); }));
   }

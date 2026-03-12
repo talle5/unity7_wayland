@@ -33,9 +33,9 @@ PanelTitlebarGrabArea::PanelTitlebarGrabArea()
 {
     EnableDoubleClick(true);
 
-    mouse_down.connect(sigc::mem_fun(this, &PanelTitlebarGrabArea::OnMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &PanelTitlebarGrabArea::OnMouseUp));
-    mouse_drag.connect(sigc::mem_fun(this, &PanelTitlebarGrabArea::OnGrabMove));
+    mouse_down.connect([this](auto const([this](auto const&... args) { PanelTitlebarGrabArea::OnMouseDown(args...); })... args) { PanelTitlebarGrabArea::OnMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { PanelTitlebarGrabArea::OnMouseUp(args...); })... args) { PanelTitlebarGrabArea::OnMouseUp(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { PanelTitlebarGrabArea::OnGrabMove(args...); })... args) { PanelTitlebarGrabArea::OnGrabMove(args...); });
 
     mouse_double_click.connect([this](int x, int y, unsigned long button_flags, unsigned long) {
         if (nux::GetEventButton(button_flags) == 1)

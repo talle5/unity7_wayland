@@ -23,7 +23,7 @@
 
 #include "../Nux/TextureArea.h"
 #include "../Nux/View.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 #include "../NuxGraphics/GraphicsEngine.h"
 
 #include <UnityCore/IndicatorEntry.h>
@@ -88,9 +88,9 @@ public:
 
   virtual void SetMonitor(int monitor);
 
-  sigc::signal<void, PanelIndicatorEntryView*, bool> active_changed;
-  sigc::signal<void, PanelIndicatorEntryView*> refreshed;
-  sigc::signal<void, bool> show_now_changed;
+  sigc::signal<void(PanelIndicatorEntryView*(bool))> active_changed;
+  sigc::signal<void(PanelIndicatorEntryView*)> refreshed;
+  sigc::signal<void(bool)> show_now_changed;
 
 protected:
   std::string GetName() const;

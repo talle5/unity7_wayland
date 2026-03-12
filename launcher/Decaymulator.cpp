@@ -24,14 +24,14 @@ namespace ui {
 
 Decaymulator::Decaymulator()
 {
-  value.changed.connect(sigc::mem_fun(this, &Decaymulator::OnValueChanged));
+  value.changed.connect([this](auto const([this](auto const&... args) { Decaymulator::OnValueChanged(args...); })... args) { Decaymulator::OnValueChanged(args...); });
 }
 
 void Decaymulator::OnValueChanged(int value)
 {
   if (!decay_timer_ && value > 0)
   {
-    decay_timer_.reset(new glib::Timeout(10, sigc::mem_fun(this, &Decaymulator::OnDecayTimeout)));
+    decay_timer_.reset(new glib::Timeout(10, [this](auto const([this](auto const&... args) { Decaymulator::OnDecayTimeout(args...); })... args) { Decaymulator::OnDecayTimeout(args...); }));
   }
 }
 

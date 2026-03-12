@@ -23,7 +23,7 @@
 
 #include <unordered_map>
 #include <memory>
-#include "../NuxCore/Logger.h"
+
 #include <vector>
 
 #include "GLibWrapper.h"
@@ -117,7 +117,7 @@ public:
   glib::Signal<void, GDBusProxy*, GVariant*, GStrv> g_property_signal_;
   glib::Signal<void, GDBusProxy*, GParamSpec*> name_owner_signal_;
   glib::Source::UniquePtr reconnect_timeout_;
-  sigc::signal<void> proxy_acquired;
+  sigc::signal<void()> proxy_acquired;
 
   SignalHandlers signal_handlers_;
   SignalHandlers property_handlers_;
@@ -536,7 +536,7 @@ void DBusProxy::Impl::Connect(std::string const& signal_name, ReplyCallback cons
   if (proxy_ && glib::object_cast<GObject>(proxy_) != g_signal_connection_.object())
   {
     // It's the first time we connect to a signal so we need to setup the call handler
-    g_signal_connection_.Connect(proxy_, "g-signal", sigc::mem_fun(this, &Impl::OnProxySignal));
+    g_signal_connection_.Connect(proxy_, "g-signal", [this](auto const([this](auto const&... args) { Impl::OnProxySignal(args...); })... args) { Impl::OnProxySignal(args...); });
   }
 
   signal_handlers_[signal_name].push_back(callback);

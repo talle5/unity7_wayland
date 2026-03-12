@@ -31,7 +31,7 @@ namespace unity
 namespace launcher
 {
 
-class TooltipManager : public boost::noncopyable
+class TooltipManager
 {
 public:
   TooltipManager();

@@ -16,7 +16,7 @@ public:
   virtual ~TickSource();
 
 
-  sigc::signal<void, long long> tick;
+  sigc::signal<void(long long)> tick;
 };
 
 

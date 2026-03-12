@@ -5,7 +5,7 @@ events:
     kind: "find-v1"
     backtrace:
       - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_UNAME"
     description: "Path to a program."
@@ -20,40 +20,37 @@ events:
     names:
       - "uname"
     candidate_directories:
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
       - "/usr/bin/"
       - "/bin/"
     searched_directories:
-      - "/home/talles/.cargo/bin/uname"
       - "/home/talles/.deno/bin/uname"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/uname"
-      - "/home/talles/.local/bin/uname"
+      - "/home/talles/.cargo/bin/uname"
+      - "/usr/lib64/ccache/uname"
       - "/usr/local/bin/uname"
     found: "/usr/bin/uname"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
     kind: "message-v1"
     backtrace:
       - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:212 (message)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     message: |
-      The system is: Linux - 7.0.0-0.rc1.260226gf4d0ec0aa20d4.17.fc45.x86_64 - x86_64
+      The system is: Linux - 7.0.0-0.rc2.21.fc45.x86_64 - x86_64
   -
     kind: "find-v1"
     backtrace:
       - "/usr/share/cmake/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_MAKE_PROGRAM"
     description: "Program used to build from build.ninja files."
@@ -70,35 +67,30 @@ events:
       - "ninja"
       - "samu"
     candidate_directories:
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
       - "/usr/bin/"
     searched_directories:
-      - "/home/talles/.cargo/bin/ninja-build"
-      - "/home/talles/.cargo/bin/ninja"
-      - "/home/talles/.cargo/bin/samu"
       - "/home/talles/.deno/bin/ninja-build"
       - "/home/talles/.deno/bin/ninja"
       - "/home/talles/.deno/bin/samu"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja-build"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/samu"
-      - "/home/talles/.local/bin/ninja-build"
-      - "/home/talles/.local/bin/ninja"
-      - "/home/talles/.local/bin/samu"
+      - "/home/talles/.cargo/bin/ninja-build"
+      - "/home/talles/.cargo/bin/ninja"
+      - "/home/talles/.cargo/bin/samu"
+      - "/usr/lib64/ccache/ninja-build"
+      - "/usr/lib64/ccache/ninja"
+      - "/usr/lib64/ccache/samu"
       - "/usr/local/bin/ninja-build"
       - "/usr/local/bin/ninja"
       - "/usr/local/bin/samu"
     found: "/usr/bin/ninja-build"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -109,7 +101,7 @@ events:
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "file"
     variable: "src_in"
     description: "Path to a file."
@@ -128,10 +120,9 @@ events:
     found: "/usr/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -140,7 +131,7 @@ events:
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     message: |
       Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
       Compiler: /usr/bin/g++ 
@@ -161,7 +152,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_AR"
     description: "Path to a program."
@@ -177,18 +168,16 @@ events:
       - "ar"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/ar"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -196,7 +185,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_RANLIB"
     description: "Path to a program."
@@ -212,18 +201,16 @@ events:
       - "ranlib"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/ranlib"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -231,7 +218,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_STRIP"
     description: "Path to a program."
@@ -247,18 +234,16 @@ events:
       - "strip"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/strip"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -266,7 +251,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_LINKER"
     description: "Path to a program."
@@ -282,18 +267,16 @@ events:
       - "ld"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/ld"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -301,7 +284,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_NM"
     description: "Path to a program."
@@ -317,18 +300,16 @@ events:
       - "nm"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/nm"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -336,7 +317,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_OBJDUMP"
     description: "Path to a program."
@@ -352,18 +333,16 @@ events:
       - "objdump"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/objdump"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -371,7 +350,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_OBJCOPY"
     description: "Path to a program."
@@ -387,18 +366,16 @@ events:
       - "objcopy"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/objcopy"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -406,7 +383,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_READELF"
     description: "Path to a program."
@@ -422,18 +399,16 @@ events:
       - "readelf"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/readelf"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -441,7 +416,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_DLLTOOL"
     description: "Path to a program."
@@ -457,25 +432,22 @@ events:
       - "dlltool"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     searched_directories:
       - "/usr/bin/dlltool"
-      - "/home/talles/.cargo/bin/dlltool"
       - "/home/talles/.deno/bin/dlltool"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/dlltool"
-      - "/home/talles/.local/bin/dlltool"
+      - "/home/talles/.cargo/bin/dlltool"
+      - "/usr/lib64/ccache/dlltool"
       - "/usr/local/bin/dlltool"
     found: false
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -483,7 +455,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_ADDR2LINE"
     description: "Path to a program."
@@ -499,18 +471,16 @@ events:
       - "addr2line"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     found: "/usr/bin/addr2line"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -518,7 +488,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_TAPI"
     description: "Path to a program."
@@ -534,25 +504,22 @@ events:
       - "tapi"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     searched_directories:
       - "/usr/bin/tapi"
-      - "/home/talles/.cargo/bin/tapi"
       - "/home/talles/.deno/bin/tapi"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/tapi"
-      - "/home/talles/.local/bin/tapi"
+      - "/home/talles/.cargo/bin/tapi"
+      - "/usr/lib64/ccache/tapi"
       - "/usr/local/bin/tapi"
     found: false
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -560,7 +527,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_CXX_COMPILER_AR"
     description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
@@ -579,37 +546,32 @@ events:
       - "gcc-ar"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     searched_directories:
       - "/usr/bin/gcc-ar-16.0"
-      - "/home/talles/.cargo/bin/gcc-ar-16.0"
       - "/home/talles/.deno/bin/gcc-ar-16.0"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16.0"
-      - "/home/talles/.local/bin/gcc-ar-16.0"
+      - "/home/talles/.cargo/bin/gcc-ar-16.0"
+      - "/usr/lib64/ccache/gcc-ar-16.0"
       - "/usr/local/bin/gcc-ar-16.0"
       - "/usr/bin/gcc-ar-16"
-      - "/home/talles/.cargo/bin/gcc-ar-16"
       - "/home/talles/.deno/bin/gcc-ar-16"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16"
-      - "/home/talles/.local/bin/gcc-ar-16"
+      - "/home/talles/.cargo/bin/gcc-ar-16"
+      - "/usr/lib64/ccache/gcc-ar-16"
       - "/usr/local/bin/gcc-ar-16"
       - "/usr/bin/gcc-ar16"
-      - "/home/talles/.cargo/bin/gcc-ar16"
       - "/home/talles/.deno/bin/gcc-ar16"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar16"
-      - "/home/talles/.local/bin/gcc-ar16"
+      - "/home/talles/.cargo/bin/gcc-ar16"
+      - "/usr/lib64/ccache/gcc-ar16"
       - "/usr/local/bin/gcc-ar16"
     found: "/usr/bin/gcc-ar"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -617,7 +579,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:30 (find_program)"
       - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_CXX_COMPILER_RANLIB"
     description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
@@ -636,37 +598,32 @@ events:
       - "gcc-ranlib"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
     searched_directories:
       - "/usr/bin/gcc-ranlib-16.0"
-      - "/home/talles/.cargo/bin/gcc-ranlib-16.0"
       - "/home/talles/.deno/bin/gcc-ranlib-16.0"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16.0"
-      - "/home/talles/.local/bin/gcc-ranlib-16.0"
+      - "/home/talles/.cargo/bin/gcc-ranlib-16.0"
+      - "/usr/lib64/ccache/gcc-ranlib-16.0"
       - "/usr/local/bin/gcc-ranlib-16.0"
       - "/usr/bin/gcc-ranlib-16"
-      - "/home/talles/.cargo/bin/gcc-ranlib-16"
       - "/home/talles/.deno/bin/gcc-ranlib-16"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16"
-      - "/home/talles/.local/bin/gcc-ranlib-16"
+      - "/home/talles/.cargo/bin/gcc-ranlib-16"
+      - "/usr/lib64/ccache/gcc-ranlib-16"
       - "/usr/local/bin/gcc-ranlib-16"
       - "/usr/bin/gcc-ranlib16"
-      - "/home/talles/.cargo/bin/gcc-ranlib16"
       - "/home/talles/.deno/bin/gcc-ranlib16"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib16"
-      - "/home/talles/.local/bin/gcc-ranlib16"
+      - "/home/talles/.cargo/bin/gcc-ranlib16"
+      - "/usr/lib64/ccache/gcc-ranlib16"
       - "/usr/local/bin/gcc-ranlib16"
     found: "/usr/bin/gcc-ranlib"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
   -
@@ -674,12 +631,12 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
       - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-Bfg7Hg"
-      binary: "/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-Bfg7Hg"
+      source: "/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-yJNTdu"
+      binary: "/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-yJNTdu"
     cmakeVariables:
       CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
@@ -689,10 +646,10 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-Bfg7Hg'
+        Change Dir: '/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-yJNTdu'
         
-        Run Build Command(s): /usr/bin/ninja-build -v cmTC_962ae
-        [1/2] /usr/bin/g++   -v -o CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_5d65b
+        [1/2] /usr/bin/g++   -v -o CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -702,8 +659,8 @@ events:
         Thread model: posix
         Supported LTO compression algorithms: zlib zstd
         gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) 
-        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/'
-         /usr/libexec/gcc/x86_64-redhat-linux/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_962ae.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -mtls-dialect=gnu2 -version -o /tmp/ccgKmAVK.s
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/'
+         /usr/libexec/gcc/x86_64-redhat-linux/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_5d65b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -mtls-dialect=gnu2 -version -o /tmp/ccop2SpE.s
         GNU C++20 (GCC) version 16.0.1 20260209 (Red Hat 16.0.1-0) (x86_64-redhat-linux)
         	compiled by GNU C version 16.0.1 20260209 (Red Hat 16.0.1-0), GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.3.1, isl version isl-0.24-GMP
         
@@ -720,13 +677,13 @@ events:
          /usr/include
         End of search list.
         Compiler executable checksum: 6eff850b66eb8d515adcc5520fe96535
-        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/'
-         as -v --64 -o CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccgKmAVK.s
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/'
+         as -v --64 -o CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccop2SpE.s
         GNU assembler version 2.46 (x86_64-redhat-linux) using BFD version version 2.46-1.fc45
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.'
-        [2/2] : && /usr/bin/g++  -v -Wl,-v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_962ae   && :
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.'
+        [2/2] : && /usr/bin/g++  -v -Wl,-v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_5d65b   && :
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper
@@ -739,12 +696,12 @@ events:
         gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) 
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_962ae' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_962ae.'
-         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJOTsIH.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_962ae /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_5d65b' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_5d65b.'
+         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfBAV7b.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_5d65b /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)
-        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJOTsIH.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_962ae /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfBAV7b.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_5d65b /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         GNU ld version 2.46-1.fc45
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_962ae' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_962ae.'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_5d65b' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_5d65b.'
         
       exitCode: 0
   -
@@ -752,7 +709,7 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:217 (message)"
       - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     message: |
       Parsed CXX implicit include dir info: rv=done
         found start of include info
@@ -778,15 +735,15 @@ events:
     backtrace:
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:253 (message)"
       - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     message: |
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-Bfg7Hg']
+        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/build/CMakeFiles/CMakeScratch/TryCompile-yJNTdu']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_962ae]
-        ignore line: [[1/2] /usr/bin/g++   -v -o CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_5d65b]
+        ignore line: [[1/2] /usr/bin/g++   -v -o CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/g++]
         ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
@@ -796,8 +753,8 @@ events:
         ignore line: [Thread model: posix]
         ignore line: [Supported LTO compression algorithms: zlib zstd]
         ignore line: [gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) ]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/']
-        ignore line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_962ae.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -mtls-dialect=gnu2 -version -o /tmp/ccgKmAVK.s]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/']
+        ignore line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_5d65b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -mtls-dialect=gnu2 -version -o /tmp/ccop2SpE.s]
         ignore line: [GNU C++20 (GCC) version 16.0.1 20260209 (Red Hat 16.0.1-0) (x86_64-redhat-linux)]
         ignore line: [	compiled by GNU C version 16.0.1 20260209 (Red Hat 16.0.1-0)  GMP version 6.3.0  MPFR version 4.2.2  MPC version 1.3.1  isl version isl-0.24-GMP]
         ignore line: []
@@ -814,13 +771,13 @@ events:
         ignore line: [ /usr/include]
         ignore line: [End of search list.]
         ignore line: [Compiler executable checksum: 6eff850b66eb8d515adcc5520fe96535]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/']
-        ignore line: [ as -v --64 -o CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccgKmAVK.s]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/']
+        ignore line: [ as -v --64 -o CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccop2SpE.s]
         ignore line: [GNU assembler version 2.46 (x86_64-redhat-linux) using BFD version version 2.46-1.fc45]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.']
-        ignore line: [[2/2] : && /usr/bin/g++  -v -Wl -v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_962ae   && :]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [[2/2] : && /usr/bin/g++  -v -Wl -v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_5d65b   && :]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/g++]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper]
@@ -833,13 +790,13 @@ events:
         ignore line: [gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) ]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_962ae' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_962ae.']
-        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJOTsIH.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_962ae /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_5d65b' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_5d65b.']
+        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfBAV7b.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_5d65b /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/collect2] ==> ignore
           arg [-plugin] ==> ignore
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so] ==> ignore
           arg [-plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccJOTsIH.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccfBAV7b.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-latomic_asneeded] ==> ignore
@@ -855,7 +812,7 @@ events:
           arg [-dynamic-linker] ==> ignore
           arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_962ae] ==> ignore
+          arg [cmTC_5d65b] ==> ignore
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o]
@@ -867,7 +824,7 @@ events:
           arg [-L/lib] ==> dir [/lib]
           arg [-L/usr/lib] ==> dir [/usr/lib]
           arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
           arg [-lstdc++] ==> lib [stdc++]
           arg [-lm] ==> lib [m]
           arg [-lgcc_s] ==> lib [gcc_s]
@@ -879,7 +836,7 @@ events:
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         ignore line: [collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)]
-        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJOTsIH.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_962ae /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_962ae.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfBAV7b.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_5d65b /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_5d65b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         linker tool for 'CXX': /usr/bin/ld
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> [/usr/lib64/crt1.o]
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> [/usr/lib64/crti.o]
@@ -903,7 +860,7 @@ events:
       - "/usr/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:38 (message)"
       - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:299 (cmake_determine_linker_id)"
       - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:61 (project)"
+      - "CMakeLists.txt:2 (project)"
     message: |
       Running the CXX compiler's linker: "/usr/bin/ld" "-v"
       GNU ld version 2.46-1.fc45
@@ -911,7 +868,7 @@ events:
     kind: "find-v1"
     backtrace:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:517 (find_program)"
-      - "CMakeLists.txt:67 (find_package)"
+      - "CMakeLists.txt:6 (find_package)"
     mode: "program"
     variable: "PKG_CONFIG_EXECUTABLE"
     description: "pkg-config executable"
@@ -927,10 +884,9 @@ events:
       - "pkg-config"
       - "pkgconf"
     candidate_directories:
-      - "/home/talles/.cargo/bin/"
       - "/home/talles/.deno/bin/"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-      - "/home/talles/.local/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
       - "/usr/local/bin/"
       - "/usr/bin/"
       - "/usr/local/bin/"
@@ -951,23 +907,20 @@ events:
       - "/opt/sbin/"
       - "/opt/"
     searched_directories:
-      - "/home/talles/.cargo/bin/pkg-config"
-      - "/home/talles/.cargo/bin/pkgconf"
       - "/home/talles/.deno/bin/pkg-config"
       - "/home/talles/.deno/bin/pkgconf"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/pkg-config"
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/pkgconf"
-      - "/home/talles/.local/bin/pkg-config"
-      - "/home/talles/.local/bin/pkgconf"
+      - "/home/talles/.cargo/bin/pkg-config"
+      - "/home/talles/.cargo/bin/pkgconf"
+      - "/usr/lib64/ccache/pkg-config"
+      - "/usr/lib64/ccache/pkgconf"
       - "/usr/local/bin/pkg-config"
       - "/usr/local/bin/pkgconf"
     found: "/usr/bin/pkg-config"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -987,9 +940,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_gtk-4"
+    variable: "pkgcfg_lib_WAYLAND_wayland-client"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1000,60 +953,15 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "gtk-4"
+      - "wayland-client"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libgtk-4.so"
+    found: "/usr/lib64/libwayland-client.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_pangocairo-1.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "pangocairo-1.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libpangocairo-1.0.so"
-    search_context:
-      ENV{PATH}:
         - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -1075,9 +983,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_pango-1.0"
+    variable: "pkgcfg_lib_WAYLAND_m"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1088,16 +996,62 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "pango-1.0"
+      - "m"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libpango-1.0.so"
+    found: "/usr/lib64/libm.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+...
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
+      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
+      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
+      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
+    mode: "library"
+    variable: "pkgcfg_lib_DEPS_wayland-egl"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "wayland-egl"
+    candidate_directories:
+      - "/usr/lib64/"
+    found: "/usr/lib64/libwayland-egl.so"
+    search_context:
+      ENV{PATH}:
+        - "/home/talles/.deno/bin"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -1119,9 +1073,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_gdk_pixbuf-2.0"
+    variable: "pkgcfg_lib_DEPS_wayland-client"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1132,16 +1086,15 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "gdk_pixbuf-2.0"
+      - "wayland-client"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libgdk_pixbuf-2.0.so"
+    found: "/usr/lib64/libwayland-client.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -1163,9 +1116,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_cairo-gobject"
+    variable: "pkgcfg_lib_DEPS_m"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1176,16 +1129,15 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "cairo-gobject"
+      - "m"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libcairo-gobject.so"
+    found: "/usr/lib64/libm.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -1207,9 +1159,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_cairo"
+    variable: "pkgcfg_lib_DEPS_EGL"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1220,16 +1172,15 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "cairo"
+      - "EGL"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libcairo.so"
+    found: "/usr/lib64/libEGL.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
@@ -1251,9 +1202,9 @@ events:
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
       - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
+      - "CMakeLists.txt:7 (pkg_check_modules)"
     mode: "library"
-    variable: "pkgcfg_lib_GTK4_harfbuzz"
+    variable: "pkgcfg_lib_DEPS_GLESv2"
     description: "Path to a library."
     settings:
       SearchFramework: "NEVER"
@@ -1264,324 +1215,15 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "harfbuzz"
+      - "GLESv2"
     candidate_directories:
       - "/usr/lib64/"
-    found: "/usr/lib64/libharfbuzz.so"
+    found: "/usr/lib64/libGLESv2.so"
     search_context:
       ENV{PATH}:
-        - "/home/talles/.cargo/bin"
         - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_vulkan"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "vulkan"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libvulkan.so"
-    search_context:
-      ENV{PATH}:
         - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_graphene-1.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "graphene-1.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libgraphene-1.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_gio-2.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "gio-2.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libgio-2.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_gobject-2.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "gobject-2.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libgobject-2.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:68 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GTK4_glib-2.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "glib-2.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libglib-2.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:69 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_SIGCPP_sigc-2.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "sigc-2.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libsigc-2.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
-        - "/usr/local/bin"
-        - "/usr/bin"
-      CMAKE_INSTALL_PREFIX: "/usr/local"
-      CMAKE_SYSTEM_PREFIX_PATH:
-        - "/usr/local"
-        - "/usr"
-        - "/"
-        - "/usr"
-        - "/usr/local"
-        - "/usr/X11R6"
-        - "/usr/pkg"
-        - "/opt"
-      CMAKE_SYSTEM_LIBRARY_PATH:
-        - "/usr/lib/X11"
-  -
-    kind: "find-v1"
-    backtrace:
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:761 (find_library)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
-      - "/usr/share/cmake/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
-      - "CMakeLists.txt:70 (pkg_check_modules)"
-    mode: "library"
-    variable: "pkgcfg_lib_GLIB_glib-2.0"
-    description: "Path to a library."
-    settings:
-      SearchFramework: "NEVER"
-      SearchAppBundle: "NEVER"
-      CMAKE_FIND_USE_CMAKE_PATH: true
-      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
-      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
-      CMAKE_FIND_USE_INSTALL_PREFIX: true
-    names:
-      - "glib-2.0"
-    candidate_directories:
-      - "/usr/lib64/"
-    found: "/usr/lib64/libglib-2.0.so"
-    search_context:
-      ENV{PATH}:
-        - "/home/talles/.cargo/bin"
-        - "/home/talles/.deno/bin"
-        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
-        - "~/.local/bin/"
+        - "/usr/lib64/ccache"
         - "/usr/local/bin"
         - "/usr/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"

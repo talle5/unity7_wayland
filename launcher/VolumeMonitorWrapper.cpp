@@ -27,8 +27,8 @@ VolumeMonitorWrapper::VolumeMonitorWrapper()
   : monitor_(g_volume_monitor_get())
 {
   typedef glib::Signal<void, GVolumeMonitor*, GVolume*> VolumeSignal;
-  sig_manager_.Add(new VolumeSignal(monitor_, "volume-added", sigc::mem_fun(this, &VolumeMonitorWrapper::OnVolumeAdded)));
-  sig_manager_.Add(new VolumeSignal(monitor_, "volume-removed", sigc::mem_fun(this, &VolumeMonitorWrapper::OnVolumeRemoved)));
+  sig_manager_.Add(new VolumeSignal(monitor_, "volume-added", [this](auto const([this](auto const&... args) { VolumeMonitorWrapper::OnVolumeAdded(args...); })... args) { VolumeMonitorWrapper::OnVolumeAdded(args...); }));
+  sig_manager_.Add(new VolumeSignal(monitor_, "volume-removed", [this](auto const([this](auto const&... args) { VolumeMonitorWrapper::OnVolumeRemoved(args...); })... args) { VolumeMonitorWrapper::OnVolumeRemoved(args...); }));
 }
 
 VolumeMonitorWrapper::VolumeList VolumeMonitorWrapper::GetVolumes()

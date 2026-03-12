@@ -26,7 +26,7 @@
 #include "../Nux/LayeredLayout.h"
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "CairoTexture.h"
 #include "StaticCairoText.h"
@@ -117,19 +117,19 @@ TextInput::TextInput(NUX_FILE_LINE_DECL)
 
   hint_ = new StaticCairoText("");
   hint_->SetTextColor(hint_color);
-  hint_color.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::UpdateHintColor)));
+  hint_color.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::UpdateHintColor(args...); })... args) { TextInput::UpdateHintColor(args...); }));
 
   hint_->SetScale(scale);
   hint_layout_->AddView(hint_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-  hint_font_name.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::UpdateHintFont)));
-  hint_font_size.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::UpdateHintFont)));
+  hint_font_name.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::UpdateHintFont(args...); })... args) { TextInput::UpdateHintFont(args...); }));
+  hint_font_size.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::UpdateHintFont(args...); })... args) { TextInput::UpdateHintFont(args...); }));
   UpdateHintFont();
 
   pango_entry_ = new IMTextEntry();
   pango_entry_->SetFontFamily(PANGO_ENTRY_DEFAULT_FONT_FAMILY.c_str());
   pango_entry_->cursor_moved.connect([this](int i) { QueueDraw(); });
-  pango_entry_->mouse_down.connect(sigc::mem_fun(this, &TextInput::OnMouseButtonDown));
-  pango_entry_->end_key_focus.connect(sigc::mem_fun(this, &TextInput::OnEndKeyFocus));
+  pango_entry_->mouse_down.connect([this](auto const([this](auto const&... args) { TextInput::OnMouseButtonDown(args...); })... args) { TextInput::OnMouseButtonDown(args...); });
+  pango_entry_->end_key_focus.connect([this](auto const([this](auto const&... args) { TextInput::OnEndKeyFocus(args...); })... args) { TextInput::OnEndKeyFocus(args...); });
   pango_entry_->text_changed.connect([this](nux::TextEntry*) {
     hint_->SetVisible(input_string().empty());
   });
@@ -147,11 +147,11 @@ TextInput::TextInput(NUX_FILE_LINE_DECL)
   warning_ = new IconTexture(LoadWarningIcon(DEFAULT_ICON_SIZE.CP(scale)));
   warning_->SetVisible(caps_lock_on());
   layout_->AddView(warning_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-  caps_lock_on.changed.connect(sigc::mem_fun(this, &TextInput::OnLockStateChanged));
+  caps_lock_on.changed.connect([this](auto const([this](auto const&... args) { TextInput::OnLockStateChanged(args...); })... args) { TextInput::OnLockStateChanged(args...); });
 
-  show_lock_warnings.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::CheckLocks)));
-  scale.changed.connect(sigc::mem_fun(this, &TextInput::UpdateScale));
-  Settings::Instance().font_scaling.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::UpdateSize)));
+  show_lock_warnings.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::CheckLocks(args...); })... args) { TextInput::CheckLocks(args...); }));
+  scale.changed.connect([this](auto const([this](auto const&... args) { TextInput::UpdateScale(args...); })... args) { TextInput::UpdateScale(args...); });
+  Settings::Instance().font_scaling.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::UpdateSize(args...); })... args) { TextInput::UpdateSize(args...); }));
 
   // Activator
   activator_ = new IconTexture(LoadActivatorIcon(activator_icon(), activator_icon_size().CP(scale)));
@@ -180,14 +180,14 @@ TextInput::TextInput(NUX_FILE_LINE_DECL)
   spinner_->scale = scale();
   layout_->AddView(spinner_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
 
-  TextureCache::GetDefault().themed_invalidated.connect(sigc::mem_fun(this, &TextInput::UpdateTextures));
-  theme::Settings::Get()->font.changed.connect(sigc::hide(sigc::mem_fun(this, &TextInput::UpdateFont)));
+  TextureCache::GetDefault().themed_invalidated.connect([this](auto const([this](auto const&... args) { TextInput::UpdateTextures(args...); })... args) { TextInput::UpdateTextures(args...); });
+  theme::Settings::Get()->font.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { TextInput::UpdateFont(args...); })... args) { TextInput::UpdateFont(args...); }));
   sig_manager_.Add<void, GdkKeymap*>(gdk_keymap_get_default(), "state-changed", [this](GdkKeymap*) { CheckLocks(); });
 
-  input_string.SetGetterFunction(sigc::mem_fun(this, &TextInput::get_input_string));
-  input_string.SetSetterFunction(sigc::mem_fun(this, &TextInput::set_input_string));
-  im_active.SetGetterFunction(sigc::mem_fun(this, &TextInput::get_im_active));
-  im_preedit.SetGetterFunction(sigc::mem_fun(this, &TextInput::get_im_preedit));
+  input_string.SetGetterFunction([this](auto const([this](auto const&... args) { TextInput::get_input_string(args...); })... args) { TextInput::get_input_string(args...); });
+  input_string.SetSetterFunction([this](auto const([this](auto const&... args) { TextInput::set_input_string(args...); })... args) { TextInput::set_input_string(args...); });
+  im_active.SetGetterFunction([this](auto const([this](auto const&... args) { TextInput::get_im_active(args...); })... args) { TextInput::get_im_active(args...); });
+  im_preedit.SetGetterFunction([this](auto const([this](auto const&... args) { TextInput::get_im_preedit(args...); })... args) { TextInput::get_im_preedit(args...); });
   input_hint.changed.connect([this](std::string const& s) { OnInputHintChanged(); });
 
   warning_->mouse_enter.connect([this] (int x, int y, int button, int key_flags) {

@@ -42,8 +42,8 @@ public:
 
   void ShowAppmenu(unsigned xid, int x, int y) const;
 
-  sigc::signal<void, uint32_t> updated_win;
-  sigc::signal<void, unsigned, int, int> on_show_appmenu;
+  sigc::signal<void(uint32_t)> updated_win;
+  sigc::signal<void(unsigned(int(int)))> on_show_appmenu;
 
 private:
   struct Impl;

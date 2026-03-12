@@ -21,7 +21,9 @@
 #ifndef ICONTEXTURESOURCE_H
 #define ICONTEXTURESOURCE_H
 
-#include "CairoBaseWindow.h"
+// #include "CairoBaseWindow.h"
+#include "NuxCore/color/Color.h"
+#include "NuxGraphics/IOpenGLTexture.h"
 
 namespace unity::ui
 {

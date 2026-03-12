@@ -26,7 +26,7 @@
 #include "Nux/WindowThread.h"
 #include "NuxGraphics/GraphicsEngine.h"
 #include "../NuxCore/AnimationController.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "ApplicationStarterImp.h"
 #include "unity-shared/BGHash.h"

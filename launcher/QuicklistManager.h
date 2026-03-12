@@ -47,8 +47,8 @@ public:
   void RecvShowQuicklist(nux::BaseWindow* window);
   void RecvHideQuicklist(nux::BaseWindow* window);
 
-  sigc::signal<void, std::shared_ptr<QuicklistView> const&> quicklist_opened;
-  sigc::signal<void, std::shared_ptr<QuicklistView> const&> quicklist_closed;
+  sigc::signal<void(std::shared_ptr<QuicklistView)> const&> quicklist_opened;
+  sigc::signal<void(std::shared_ptr<QuicklistView)> const&> quicklist_closed;
 
 private:
   QuicklistManager();

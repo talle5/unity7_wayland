@@ -45,7 +45,7 @@ class ClientArea : public View
                               unsigned short
     );
 
-    sigc::signal<void, DrawAreaContext, bool> sigClientDraw;
+    sigc::signal<void(DrawAreaContext(bool))> sigClientDraw;
     void SetClientViewport(GraphicsEngine &graphics_engine);
     void Setup2DMode(GraphicsEngine &graphics_engine);
 

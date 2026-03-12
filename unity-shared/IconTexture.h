@@ -25,7 +25,7 @@
 #include "../Nux/View.h"
 // FIXME: Nux/TextureArea.h needs View included first.
 #include "../Nux/TextureArea.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 #include "../NuxGraphics/GraphicsEngine.h"
 #include <UnityCore/GLibWrapper.h>
 
@@ -73,7 +73,7 @@ public:
   };
   void SetDrawMode(DrawMode mode);
 
-  sigc::signal<void, BaseTexturePtr const&> texture_updated;
+  sigc::signal<void(BaseTexturePtr const&)> texture_updated;
 
 protected:
   // Key navigation

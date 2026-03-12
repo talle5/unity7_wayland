@@ -95,7 +95,7 @@ public:
    */
   void DrawInnerCleanup(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geo);
   
-  sigc::signal<void> need_redraw;
+  sigc::signal<void()> need_redraw;
 
 private:
   friend class OverlayRendererImpl;

@@ -76,7 +76,7 @@ PreviewRatingsWidget::PreviewRatingsWidget(NUX_FILE_LINE_DECL)
   SetLayout(layout_);
 
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &PreviewRatingsWidget::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { PreviewRatingsWidget::UpdateScale(args...); })... args) { PreviewRatingsWidget::UpdateScale(args...); });
 }
 
 void PreviewRatingsWidget::SetRating(float rating)

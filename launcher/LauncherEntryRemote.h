@@ -64,16 +64,16 @@ namespace unity
         std::string GetName() const;
         void AddProperties(debug::IntrospectionData&);
 
-        sigc::signal<void, LauncherEntryRemote*, std::string> dbus_name_changed; // gives the old name as arg
-        sigc::signal<void, LauncherEntryRemote*> emblem_changed;
-        sigc::signal<void, LauncherEntryRemote*> count_changed;
-        sigc::signal<void, LauncherEntryRemote*> progress_changed;
-        sigc::signal<void, LauncherEntryRemote*> quicklist_changed;
+        sigc::signal<void(LauncherEntryRemote*(std::string))> dbus_name_changed; // gives the old name as arg
+        sigc::signal<void(LauncherEntryRemote*)> emblem_changed;
+        sigc::signal<void(LauncherEntryRemote*)> count_changed;
+        sigc::signal<void(LauncherEntryRemote*)> progress_changed;
+        sigc::signal<void(LauncherEntryRemote*)> quicklist_changed;
 
-        sigc::signal<void, LauncherEntryRemote*> emblem_visible_changed;
-        sigc::signal<void, LauncherEntryRemote*> count_visible_changed;
-        sigc::signal<void, LauncherEntryRemote*> progress_visible_changed;
-        sigc::signal<void, LauncherEntryRemote*> urgent_changed;
+        sigc::signal<void(LauncherEntryRemote*)> emblem_visible_changed;
+        sigc::signal<void(LauncherEntryRemote*)> count_visible_changed;
+        sigc::signal<void(LauncherEntryRemote*)> progress_visible_changed;
+        sigc::signal<void(LauncherEntryRemote*)> urgent_changed;
 
     private:
         std::string _dbus_name;

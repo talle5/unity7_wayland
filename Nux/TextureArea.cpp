@@ -1,7 +1,7 @@
 
 
 #include "TextureArea.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -10,12 +10,12 @@ namespace nux
 
 TextureArea::TextureArea()) : View()
 {
-    mouse_down.connect(sigc::mem_fun(this, &TextureArea::RecvMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &TextureArea::RecvMouseUp));
-    mouse_enter.connect(sigc::mem_fun(this, &TextureArea::RecvMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &TextureArea::RecvMouseLeave));
-    mouse_click.connect(sigc::mem_fun(this, &TextureArea::RecvMouseClick));
-    mouse_drag.connect(sigc::mem_fun(this, &TextureArea::RecvMouseDrag));
+    mouse_down.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseDown(args...); })... args) { TextureArea::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseUp(args...); })... args) { TextureArea::RecvMouseUp(args...); });
+    mouse_enter.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseEnter(args...); })... args) { TextureArea::RecvMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseLeave(args...); })... args) { TextureArea::RecvMouseLeave(args...); });
+    mouse_click.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseClick(args...); })... args) { TextureArea::RecvMouseClick(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseDrag(args...); })... args) { TextureArea::RecvMouseDrag(args...); });
 
     paint_layer_ = new ColorLayer(nux::color::Black);
     rotation_2d_.Identity();

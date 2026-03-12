@@ -38,7 +38,7 @@ ColorPreview::ColorPreview(RGB const &c) : View(), m_Color(c)
       << ", B:" << (int)(m_Color.b * 255) << " ]";
     m_ColorValue->SetText(s.str());
 
-    m_ColorArea->mouse_click.connect(sigc::mem_fun(this, &ColorPreview::RecvClick));
+    m_ColorArea->mouse_click.connect([this](auto const([this](auto const&... args) { ColorPreview::RecvClick(args...); })... args) { ColorPreview::RecvClick(args...); });
 
     m_hlayout->AddView(m_ColorArea, 0);
     m_hlayout->AddView(m_ColorValue, 1);
@@ -46,7 +46,7 @@ ColorPreview::ColorPreview(RGB const &c) : View(), m_Color(c)
     SetCompositionLayout(m_hlayout);
 
     m_ChangeDetectionTimer = new TimerFunctor();
-    m_ChangeDetectionTimer->tick.connect(sigc::mem_fun(this, &ColorPreview::RecvTimer));
+    m_ChangeDetectionTimer->tick.connect([this](auto const([this](auto const&... args) { ColorPreview::RecvTimer(args...); })... args) { ColorPreview::RecvTimer(args...); });
     m_ChangeTimerHandler = 0;
 }
 

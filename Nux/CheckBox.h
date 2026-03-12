@@ -19,11 +19,11 @@ public:
   ~CheckBox() override;
 
 
-  sigc::signal<void, CheckBox *> click;
+  sigc::signal<void(CheckBox *)> click;
 
 
 
-  sigc::signal<void, CheckBox *> state_change;
+  sigc::signal<void(CheckBox *)> state_change;
 
 
 

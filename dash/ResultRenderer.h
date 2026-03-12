@@ -74,7 +74,7 @@ public:
   nux::Property<int> height;
   nux::Property<double> scale;
 
-  sigc::signal<void> NeedsRedraw;
+  sigc::signal<void()> NeedsRedraw;
 };
 
 }

@@ -20,11 +20,13 @@
 #ifndef UNITY_GLIB_SOURCE_H
 #define UNITY_GLIB_SOURCE_H
 
-#include <boost/utility.hpp>
+
+#include <functional>
 #include <sigc++/sigc++.h>
 #include <glib.h>
 #include <memory>
 #include <unordered_map>
+#include <glib-2.0/glib/gmain.h>
 
 namespace unity
 {
@@ -50,7 +52,7 @@ namespace glib
  * allocated sources. They also implicitly allow to remove running Sources
  * by setting their value to nullptr.
  */
-class Source : public boost::noncopyable
+class Source
 {
 public:
   typedef std::shared_ptr<Source> Ptr;
@@ -94,7 +96,7 @@ public:
    * can happen both when the Remove() method is called and when the callback
    * function returns false.
    */
-  sigc::signal<void, unsigned int> removed;
+  sigc::signal<void(unsigned int)> removed;
 
 protected:
   Source();
@@ -189,7 +191,7 @@ private:
  * This is meant to be an utility class that ensures that all the Sources
  * are removed and destructed when the container itself is destructed.
  */
-class SourceManager : public boost::noncopyable
+class SourceManager
 {
 public:
   SourceManager();

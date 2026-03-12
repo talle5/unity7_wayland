@@ -65,15 +65,15 @@ Result& Result::operator=(Result const& other)
 
 void Result::SetupGetters()
 {
-  uri.SetGetterFunction(sigc::mem_fun(this, &Result::GetURI));
-  icon_hint.SetGetterFunction(sigc::mem_fun(this, &Result::GetIconHint));
-  category_index.SetGetterFunction(sigc::mem_fun(this, &Result::GetCategoryIndex));
-  result_type.SetGetterFunction(sigc::mem_fun(this, &Result::GetResultType));
-  mimetype.SetGetterFunction(sigc::mem_fun(this, &Result::GetMimeType));
-  name.SetGetterFunction(sigc::mem_fun(this, &Result::GetName));
-  comment.SetGetterFunction(sigc::mem_fun(this, &Result::GetComment));
-  dnd_uri.SetGetterFunction(sigc::mem_fun(this, &Result::GetDndURI));
-  hints.SetGetterFunction(sigc::mem_fun(this, &Result::GetHints));
+  uri.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetURI(args...); })... args) { Result::GetURI(args...); });
+  icon_hint.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetIconHint(args...); })... args) { Result::GetIconHint(args...); });
+  category_index.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetCategoryIndex(args...); })... args) { Result::GetCategoryIndex(args...); });
+  result_type.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetResultType(args...); })... args) { Result::GetResultType(args...); });
+  mimetype.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetMimeType(args...); })... args) { Result::GetMimeType(args...); });
+  name.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetName(args...); })... args) { Result::GetName(args...); });
+  comment.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetComment(args...); })... args) { Result::GetComment(args...); });
+  dnd_uri.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetDndURI(args...); })... args) { Result::GetDndURI(args...); });
+  hints.SetGetterFunction([this](auto const([this](auto const&... args) { Result::GetHints(args...); })... args) { Result::GetHints(args...); });
 }
 
 std::string Result::GetURI() const { return GetStringAt(ResultColumn::URI); }

@@ -11,7 +11,7 @@
 # =============================================================================
 
 # =============================================================================
-# Project: unity-mutter-wayland
+# Project: unity
 # Configurations: Debug
 # =============================================================================
 
@@ -41,60 +41,41 @@ include CMakeFiles/rules.ninja
 
 cmake_ninja_workdir = /home/talles/Documentos/code/c++/unity/cmake-build-debug/
 # =============================================================================
-# Object build statements for EXECUTABLE target nux_wayland
+# Object build statements for EXECUTABLE target unity_shell
 
 
 #############################################
-# Order-only phony target for nux_wayland
+# Order-only phony target for unity_shell
 
-build cmake_object_order_depends_target_nux_wayland: phony || .
+build cmake_object_order_depends_target_unity_shell: phony || .
 
-build CMakeFiles/nux_wayland.dir/main.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/main.cpp || cmake_object_order_depends_target_nux_wayland
+build CMakeFiles/unity_shell.dir/nux_client.cpp.o: CXX_COMPILER__unity_shell_unscanned_Debug /home/talles/Documentos/code/c++/unity/nux_client.cpp || cmake_object_order_depends_target_unity_shell
   CONFIG = Debug
-  DEFINES = -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_76 -DMUTTER_API_VERSION=\"18\"
-  DEP_FILE = CMakeFiles/nux_wayland.dir/main.cpp.o.d
+  DEP_FILE = CMakeFiles/unity_shell.dir/nux_client.cpp.o.d
   FLAGS = -g -std=gnu++23 -fdiagnostics-color=always
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/usr/include/mutter-18 -I/usr/include/mutter-18/clutter -I/usr/include/mutter-18/cogl -I/usr/include/mutter-18/mtk -I/usr/include/graphene-1.0 -I/usr/lib64/graphene-1.0/include -I/usr/include/atk-1.0 -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/colord-1 -I/usr/include/gnome-settings-daemon-50 -I/usr/include/libei-1.0 -I/usr/include/libdrm -I/usr/include/gnome-desktop-4.0 -I/usr/include/gsettings-desktop-schemas -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/libxml2 -I/usr/include/startup-notification-1.0 -I/usr/include/libwacom-1.0 -I/usr/include/gudev-1.0 -I/usr/include/libevdev-1.0 -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/gobject-introspection-1.0 -I/usr/include/glib-2.0 -I/usr/lib64/glib-2.0/include -I/usr/include/sysprof-6 -I/usr/include/gtk-4.0 -I/home/talles/Documentos/code/c++/unity/Nux
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir
-
-build CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/launcher/LauncherModel.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEFINES = -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_76 -DMUTTER_API_VERSION=\"18\"
-  DEP_FILE = CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o.d
-  FLAGS = -g -std=gnu++23 -fdiagnostics-color=always
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/usr/include/mutter-18 -I/usr/include/mutter-18/clutter -I/usr/include/mutter-18/cogl -I/usr/include/mutter-18/mtk -I/usr/include/graphene-1.0 -I/usr/lib64/graphene-1.0/include -I/usr/include/atk-1.0 -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/colord-1 -I/usr/include/gnome-settings-daemon-50 -I/usr/include/libei-1.0 -I/usr/include/libdrm -I/usr/include/gnome-desktop-4.0 -I/usr/include/gsettings-desktop-schemas -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/libxml2 -I/usr/include/startup-notification-1.0 -I/usr/include/libwacom-1.0 -I/usr/include/gudev-1.0 -I/usr/include/libevdev-1.0 -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/gobject-introspection-1.0 -I/usr/include/glib-2.0 -I/usr/lib64/glib-2.0/include -I/usr/include/sysprof-6 -I/usr/include/gtk-4.0 -I/home/talles/Documentos/code/c++/unity/Nux
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/launcher
-
-build CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o: CXX_COMPILER__nux_wayland_unscanned_Debug /home/talles/Documentos/code/c++/unity/launcher/AbstractLauncherIcon.cpp || cmake_object_order_depends_target_nux_wayland
-  CONFIG = Debug
-  DEFINES = -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_76 -DMUTTER_API_VERSION=\"18\"
-  DEP_FILE = CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o.d
-  FLAGS = -g -std=gnu++23 -fdiagnostics-color=always
-  INCLUDES = -I/home/talles/Documentos/code/c++/unity -I/usr/include/mutter-18 -I/usr/include/mutter-18/clutter -I/usr/include/mutter-18/cogl -I/usr/include/mutter-18/mtk -I/usr/include/graphene-1.0 -I/usr/lib64/graphene-1.0/include -I/usr/include/atk-1.0 -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/colord-1 -I/usr/include/gnome-settings-daemon-50 -I/usr/include/libei-1.0 -I/usr/include/libdrm -I/usr/include/gnome-desktop-4.0 -I/usr/include/gsettings-desktop-schemas -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/libxml2 -I/usr/include/startup-notification-1.0 -I/usr/include/libwacom-1.0 -I/usr/include/gudev-1.0 -I/usr/include/libevdev-1.0 -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -I/usr/include/gobject-introspection-1.0 -I/usr/include/glib-2.0 -I/usr/lib64/glib-2.0/include -I/usr/include/sysprof-6 -I/usr/include/gtk-4.0 -I/home/talles/Documentos/code/c++/unity/Nux
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
-  OBJECT_FILE_DIR = CMakeFiles/nux_wayland.dir/launcher
+  INCLUDES = -I/home/talles/Documentos/code/c++/unity
+  OBJECT_DIR = CMakeFiles/unity_shell.dir
+  OBJECT_FILE_DIR = CMakeFiles/unity_shell.dir
 
 
 # =============================================================================
-# Link build statements for EXECUTABLE target nux_wayland
+# Link build statements for EXECUTABLE target unity_shell
 
 
 #############################################
-# Link the executable nux_wayland
+# Link the executable unity_shell
 
-build nux_wayland: CXX_EXECUTABLE_LINKER__nux_wayland_Debug CMakeFiles/nux_wayland.dir/main.cpp.o CMakeFiles/nux_wayland.dir/launcher/LauncherModel.cpp.o CMakeFiles/nux_wayland.dir/launcher/AbstractLauncherIcon.cpp.o
+build unity_shell: CXX_EXECUTABLE_LINKER__unity_shell_Debug CMakeFiles/unity_shell.dir/nux_client.cpp.o
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/nux_wayland.dir/link.d
+  DEP_FILE = CMakeFiles/unity_shell.dir/link.d
   FLAGS = -g
-  LINK_FLAGS = -Wl,--dependency-file=CMakeFiles/nux_wayland.dir/link.d
-  LINK_LIBRARIES = -lmutter-18  -lXi  -lmutter-clutter-18  -lmutter-cogl-18  -lwayland-server  -lEGL  -lGL  -lmutter-mtk-18  -lm  -lgraphene-1.0  -lGLESv2  -latk-1.0  -lxkbcommon  -lcairo  -lpixman-1  -llcms2  -lgio-2.0  -lgobject-2.0  -lglib-2.0  -lXfixes  -lX11  -lgtk-4  -lpangocairo-1.0  -lpango-1.0  -lgdk_pixbuf-2.0  -lcairo-gobject  -lcairo  -lharfbuzz  -lvulkan  -lgraphene-1.0  -lgio-2.0  -lgobject-2.0  -lglib-2.0  -lgobject-2.0  -lglib-2.0  -lgdk_pixbuf-2.0  -lgobject-2.0  -lglib-2.0  -lpthread  -lGLESv2  -latk-1.0  -lxkbcommon  -lcairo  -lpixman-1  -llcms2  -lXfixes  -lX11  -lgtk-4  -lpangocairo-1.0  -lpango-1.0  -lcairo-gobject  -lharfbuzz  -lvulkan  -lpthread
-  OBJECT_DIR = CMakeFiles/nux_wayland.dir
+  LINK_FLAGS = -Wl,--dependency-file=CMakeFiles/unity_shell.dir/link.d
+  LINK_LIBRARIES = -lwayland-client  -lm
+  OBJECT_DIR = CMakeFiles/unity_shell.dir
   POST_BUILD = :
   PRE_LINK = :
-  TARGET_FILE = nux_wayland
-  TARGET_PDB = nux_wayland.dbg
+  TARGET_FILE = unity_shell
+  TARGET_PDB = unity_shell.dbg
 
 
 #############################################
@@ -130,7 +111,7 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 #############################################
 # Folder: /home/talles/Documentos/code/c++/unity/cmake-build-debug
 
-build all: phony nux_wayland
+build all: phony unity_shell
 
 # =============================================================================
 # Built-in targets

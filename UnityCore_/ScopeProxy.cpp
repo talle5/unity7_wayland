@@ -24,7 +24,7 @@
 #include "MiscUtils.h"
 
 #include <unity-protocol.h>
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {
@@ -283,11 +283,11 @@ ScopeProxy::Impl::Impl(ScopeProxy*const owner, ScopeData::Ptr const& scope_data)
   signals_conn_.Add(utils::ConnectProperties(owner_->visible, scope_data_->visible));
   // Writable properties.
   owner_->view_type.SetGetterFunction([this]() { return view_type.Get(); });
-  owner_->view_type.SetSetterFunction(sigc::mem_fun(this, &Impl::set_view_type));
+  owner_->view_type.SetSetterFunction([this](auto const([this](auto const&... args) { Impl::set_view_type(args...); })... args) { Impl::set_view_type(args...); });
   
-  owner_->filters.SetGetterFunction(sigc::mem_fun(this, &Impl::filters));
-  owner_->categories.SetGetterFunction(sigc::mem_fun(this, &Impl::categories));
-  owner_->results.SetGetterFunction(sigc::mem_fun(this, &Impl::results));
+  owner_->filters.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::filters(args...); })... args) { Impl::filters(args...); });
+  owner_->categories.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::categories(args...); })... args) { Impl::categories(args...); });
+  owner_->results.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::results(args...); })... args) { Impl::results(args...); });
 }
 
 ScopeProxy::Impl::~Impl()
@@ -342,28 +342,28 @@ void ScopeProxy::Impl::OnNewScope(glib::Object<UnityProtocolScopeProxy> const& s
   // remote properties
   view_type = static_cast<ScopeViewType>(unity_protocol_scope_proxy_get_view_type(scope_proxy_));
 
-  auto sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::connected", sigc::mem_fun(this, &Impl::OnScopeConnectedChanged));
+  auto sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::connected", [this](auto const([this](auto const&... args) { Impl::OnScopeConnectedChanged(args...); })... args) { Impl::OnScopeConnectedChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::connected", sigc::mem_fun(this, &Impl::OnScopeConnectedChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::connected", [this](auto const([this](auto const&... args) { Impl::OnScopeConnectedChanged(args...); })... args) { Impl::OnScopeConnectedChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::is-master", sigc::mem_fun(this, &Impl::OnScopeIsMasterChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::is-master", [this](auto const([this](auto const&... args) { Impl::OnScopeIsMasterChanged(args...); })... args) { Impl::OnScopeIsMasterChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::search-hint", sigc::mem_fun(this, &Impl::OnScopeSearchHintChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::search-hint", [this](auto const([this](auto const&... args) { Impl::OnScopeSearchHintChanged(args...); })... args) { Impl::OnScopeSearchHintChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::view-type", sigc::mem_fun(this, &Impl::OnScopeViewTypeChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::view-type", [this](auto const([this](auto const&... args) { Impl::OnScopeViewTypeChanged(args...); })... args) { Impl::OnScopeViewTypeChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::filters-model", sigc::mem_fun(this, &Impl::OnScopeFiltersChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::filters-model", [this](auto const([this](auto const&... args) { Impl::OnScopeFiltersChanged(args...); })... args) { Impl::OnScopeFiltersChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::categories-model", sigc::mem_fun(this, &Impl::OnScopeCategoriesChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::categories-model", [this](auto const([this](auto const&... args) { Impl::OnScopeCategoriesChanged(args...); })... args) { Impl::OnScopeCategoriesChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::metadata", sigc::mem_fun(this, &Impl::OnScopeMetadataChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::metadata", [this](auto const([this](auto const&... args) { Impl::OnScopeMetadataChanged(args...); })... args) { Impl::OnScopeMetadataChanged(args...); });
   gsignals_.Add(sig);
-  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::optional-metadata", sigc::mem_fun(this, &Impl::OnScopeOptionalMetadataChanged));
+  sig = std::make_shared<ScopePropertySignal>(scope_proxy_, "notify::optional-metadata", [this](auto const([this](auto const&... args) { Impl::OnScopeOptionalMetadataChanged(args...); })... args) { Impl::OnScopeOptionalMetadataChanged(args...); });
   gsignals_.Add(sig);
 
-  gsignals_.Add<void, UnityProtocolScopeProxy*, const gchar*, guint32*, int>(scope_proxy_, "category-order-changed", sigc::mem_fun(this, &Impl::OnScopeCategoryOrderChanged));
-  gsignals_.Add<void, UnityProtocolScopeProxy*, const gchar*, GVariant*>(scope_proxy_, "filter-settings-changed", sigc::mem_fun(this, &Impl::OnScopeFilterSettingsChanged));
-  gsignals_.Add<void, UnityProtocolScopeProxy*, UnityProtocolChannelType>(scope_proxy_, "results-invalidated", sigc::mem_fun(this, &Impl::OnScopeResultsInvalidated));
+  gsignals_.Add<void, UnityProtocolScopeProxy*, const gchar*, guint32*, int>(scope_proxy_, "category-order-changed", [this](auto const([this](auto const&... args) { Impl::OnScopeCategoryOrderChanged(args...); })... args) { Impl::OnScopeCategoryOrderChanged(args...); });
+  gsignals_.Add<void, UnityProtocolScopeProxy*, const gchar*, GVariant*>(scope_proxy_, "filter-settings-changed", [this](auto const([this](auto const&... args) { Impl::OnScopeFilterSettingsChanged(args...); })... args) { Impl::OnScopeFilterSettingsChanged(args...); });
+  gsignals_.Add<void, UnityProtocolScopeProxy*, UnityProtocolChannelType>(scope_proxy_, "results-invalidated", [this](auto const([this](auto const&... args) { Impl::OnScopeResultsInvalidated(args...); })... args) { Impl::OnScopeResultsInvalidated(args...); });
 
   scope_proxy_connected_ = unity_protocol_scope_proxy_get_connected(scope_proxy_);
 

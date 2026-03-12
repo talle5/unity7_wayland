@@ -2,7 +2,7 @@
 
 #include "HSplitter.h"
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -189,11 +189,11 @@ void HSplitter::AddWidget(Area *ic, float stretchfactor)
 
         unsigned int no = (unsigned int)m_InterfaceObject.size();
         splitter->mouse_down.connect(
-            sigc::bind(sigc::mem_fun(this, &HSplitter::OnSplitterMouseDown), no));
+            sigc::bind([this](auto const([this](auto const&... args) { HSplitter::OnSplitterMouseDown(args...); })... args) { HSplitter::OnSplitterMouseDown(args...); }, no));
         splitter->mouse_drag.connect(
-            sigc::bind(sigc::mem_fun(this, &HSplitter::OnSplitterMouseDrag), no));
+            sigc::bind([this](auto const([this](auto const&... args) { HSplitter::OnSplitterMouseDrag(args...); })... args) { HSplitter::OnSplitterMouseDrag(args...); }, no));
         splitter->mouse_up.connect(
-            sigc::bind(sigc::mem_fun(this, &HSplitter::OnSplitterMouseUp), no));
+            sigc::bind([this](auto const([this](auto const&... args) { HSplitter::OnSplitterMouseUp(args...); })... args) { HSplitter::OnSplitterMouseUp(args...); }, no));
 
         ic->SetParentObject(this);
         m_InterfaceObject.push_back(ic);

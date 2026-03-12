@@ -21,7 +21,7 @@
  */
 
 #include "Tracks.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
@@ -50,9 +50,9 @@ Tracks::Tracks(dash::Tracks::Ptr tracks, NUX_FILE_LINE_DECL)
 
   if (tracks_)
   {
-    sig_conn_.Add(tracks_->track_added.connect(sigc::mem_fun(this, &Tracks::OnTrackAdded)));
-    sig_conn_.Add(tracks_->track_changed.connect(sigc::mem_fun(this, &Tracks::OnTrackUpdated)));
-    sig_conn_.Add(tracks_->track_removed.connect(sigc::mem_fun(this, &Tracks::OnTrackRemoved)));
+    sig_conn_.Add(tracks_->track_added.connect([this](auto const([this](auto const&... args) { Tracks::OnTrackAdded(args...); })... args) { Tracks::OnTrackAdded(args...); }));
+    sig_conn_.Add(tracks_->track_changed.connect([this](auto const([this](auto const&... args) { Tracks::OnTrackUpdated(args...); })... args) { Tracks::OnTrackUpdated(args...); }));
+    sig_conn_.Add(tracks_->track_removed.connect([this](auto const([this](auto const&... args) { Tracks::OnTrackRemoved(args...); })... args) { Tracks::OnTrackRemoved(args...); }));
 
     // Add what we've got.
     for (std::size_t i = 0; i < tracks_->count.Get(); ++i)
@@ -60,7 +60,7 @@ Tracks::Tracks(dash::Tracks::Ptr tracks, NUX_FILE_LINE_DECL)
   }
 
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &Tracks::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { Tracks::UpdateScale(args...); })... args) { Tracks::UpdateScale(args...); });
 }
 
 std::string Tracks::GetName() const

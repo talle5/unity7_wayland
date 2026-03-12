@@ -66,7 +66,7 @@ public:
 
   std::string GetActiveScopeId() const;
 
-  sigc::signal<void, std::string const&> scope_activated;
+  sigc::signal<void(std::string const&)> scope_activated;
 
 private:
   void SetupBackground();

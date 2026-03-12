@@ -55,8 +55,8 @@ ScopeBarIcon::ScopeBarIcon(std::string id_, std::string icon_hint, std::string n
   SetAcceptKeyNavFocusOnMouseDown(false);
   SetAcceptKeyNavFocusOnMouseEnter(true);
 
-  active.changed.connect(sigc::mem_fun(this, &ScopeBarIcon::OnActiveChanged));
-  scale.changed.connect(sigc::mem_fun(this, &ScopeBarIcon::UpdateScale));
+  active.changed.connect([this](auto const([this](auto const&... args) { ScopeBarIcon::OnActiveChanged(args...); })... args) { ScopeBarIcon::OnActiveChanged(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { ScopeBarIcon::UpdateScale(args...); })... args) { ScopeBarIcon::UpdateScale(args...); });
   key_nav_focus_change.connect([this](nux::Area*, bool, nux::KeyNavDirection){ QueueDraw(); });
 }
 

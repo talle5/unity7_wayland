@@ -38,12 +38,12 @@ WindowedLauncherIcon::WindowedLauncherIcon(AbstractLauncherIcon::IconType icon_t
     : SimpleLauncherIcon(icon_type), last_scroll_timestamp_(0), progressive_scroll_(0)
 {
     WindowManager &wm = WindowManager::Default();
-    wm.window_minimized.connect(sigc::mem_fun(this, &WindowedLauncherIcon::OnWindowMinimized));
+    wm.window_minimized.connect([this](auto const([this](auto const&... args) { WindowedLauncherIcon::OnWindowMinimized(args...); })... args) { WindowedLauncherIcon::OnWindowMinimized(args...); });
     wm.screen_viewport_switch_ended.connect(
-        sigc::mem_fun(this, &WindowedLauncherIcon::EnsureWindowState));
-    wm.terminate_expo.connect(sigc::mem_fun(this, &WindowedLauncherIcon::EnsureWindowState));
+        [this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowState(args...); })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
+    wm.terminate_expo.connect([this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowState(args...); })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
     UScreen::GetDefault()->changed.connect(
-        sigc::hide(sigc::hide(sigc::mem_fun(this, &WindowedLauncherIcon::EnsureWindowsLocation))));
+        sigc::hide(sigc::hide([this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowsLocation(args...); })... args) { WindowedLauncherIcon::EnsureWindowsLocation(args...); })));
 
     windows_changed.connect([this](int) {
         if (WindowManager::Default().IsScaleActiveForGroup() && IsActive())

@@ -40,7 +40,7 @@ FilterAllButton::FilterAllButton(NUX_FILE_LINE_DECL)
   SetActive(true);
   SetInputEventSensitivity(false);
 
-  state_change.connect(sigc::mem_fun(this, &FilterAllButton::OnStateChanged));
+  state_change.connect([this](auto const([this](auto const&... args) { FilterAllButton::OnStateChanged(args...); })... args) { FilterAllButton::OnStateChanged(args...); });
 }
 
 void FilterAllButton::SetFilter(Filter::Ptr const& filter)
@@ -48,7 +48,7 @@ void FilterAllButton::SetFilter(Filter::Ptr const& filter)
   filter_ = filter;
   OnFilteringChanged(filter_->filtering); // Evil hack ;)
 
-  filtering_connection_ = filter_->filtering.changed.connect(sigc::mem_fun(this, &FilterAllButton::OnFilteringChanged));
+  filtering_connection_ = filter_->filtering.changed.connect([this](auto const([this](auto const&... args) { FilterAllButton::OnFilteringChanged(args...); })... args) { FilterAllButton::OnFilteringChanged(args...); });
 }
 
 void FilterAllButton::OnStateChanged(nux::View* view)

@@ -47,13 +47,13 @@ VScrollBar::VScrollBar()) : ScrollBar()
 
 
 
-    _slider->mouse_down.connect(sigc::mem_fun(this, &VScrollBar::OnSliderMouseDown));
-    _slider->mouse_up.connect(sigc::mem_fun(this, &VScrollBar::OnSliderMouseUp));
-    _slider->mouse_drag.connect(sigc::mem_fun(this, &VScrollBar::OnSliderMouseDrag));
+    _slider->mouse_down.connect([this](auto const([this](auto const&... args) { VScrollBar::OnSliderMouseDown(args...); })... args) { VScrollBar::OnSliderMouseDown(args...); });
+    _slider->mouse_up.connect([this](auto const([this](auto const&... args) { VScrollBar::OnSliderMouseUp(args...); })... args) { VScrollBar::OnSliderMouseUp(args...); });
+    _slider->mouse_drag.connect([this](auto const([this](auto const&... args) { VScrollBar::OnSliderMouseDrag(args...); })... args) { VScrollBar::OnSliderMouseDrag(args...); });
 
-    _track->mouse_down.connect(sigc::mem_fun(this, &VScrollBar::RecvTrackMouseDown));
-    _track->mouse_up.connect(sigc::mem_fun(this, &VScrollBar::RecvTrackMouseUp));
-    _track->mouse_drag.connect(sigc::mem_fun(this, &VScrollBar::RecvTrackMouseDrag));
+    _track->mouse_down.connect([this](auto const([this](auto const&... args) { VScrollBar::RecvTrackMouseDown(args...); })... args) { VScrollBar::RecvTrackMouseDown(args...); });
+    _track->mouse_up.connect([this](auto const([this](auto const&... args) { VScrollBar::RecvTrackMouseUp(args...); })... args) { VScrollBar::RecvTrackMouseUp(args...); });
+    _track->mouse_drag.connect([this](auto const([this](auto const&... args) { VScrollBar::RecvTrackMouseDrag(args...); })... args) { VScrollBar::RecvTrackMouseDrag(args...); });
 
 
 
@@ -71,15 +71,15 @@ VScrollBar::VScrollBar()) : ScrollBar()
     vlayout->AddView(_scroll_down_button, 0, eCenter, eFix);
 
     callback = new TimerFunctor;
-    callback->tick.connect(sigc::mem_fun(this, &VScrollBar::VScrollBarHandler));
+    callback->tick.connect([this](auto const([this](auto const&... args) { VScrollBar::VScrollBarHandler(args...); })... args) { VScrollBar::VScrollBarHandler(args...); });
     up_callback = new TimerFunctor;
-    up_callback->tick.connect(sigc::mem_fun(this, &VScrollBar::ScrollUp));
+    up_callback->tick.connect([this](auto const([this](auto const&... args) { VScrollBar::ScrollUp(args...); })... args) { VScrollBar::ScrollUp(args...); });
     down_callback = new TimerFunctor;
-    down_callback->tick.connect(sigc::mem_fun(this, &VScrollBar::ScrollDown));
+    down_callback->tick.connect([this](auto const([this](auto const&... args) { VScrollBar::ScrollDown(args...); })... args) { VScrollBar::ScrollDown(args...); });
     trackup_callback = new TimerFunctor;
-    trackup_callback->tick.connect(sigc::mem_fun(this, &VScrollBar::TrackUp));
+    trackup_callback->tick.connect([this](auto const([this](auto const&... args) { VScrollBar::TrackUp(args...); })... args) { VScrollBar::TrackUp(args...); });
     trackdown_callback = new TimerFunctor;
-    trackdown_callback->tick.connect(sigc::mem_fun(this, &VScrollBar::TrackDown));
+    trackdown_callback->tick.connect([this](auto const([this](auto const&... args) { VScrollBar::TrackDown(args...); })... args) { VScrollBar::TrackDown(args...); });
 
     SetLayout(vlayout);
     SetAcceptMouseWheelEvent(true);

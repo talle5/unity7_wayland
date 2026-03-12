@@ -56,12 +56,12 @@ public:
   [[nodiscard]] bool IsCtrlKeyPressed() const { return m_CTRL_KEY; }
 
 
-  sigc::signal<void, RangeValue *> sigValueChanged;
-  sigc::signal<void, float> sigFloatChanged;
-  sigc::signal<void, float> sigMouseDown;
-  sigc::signal<void, float> sigMouseUp;
-  sigc::signal<void, float> sigMouseDrag;
-  sigc::signal<void, float> sigSetTypedValue;
+  sigc::signal<void(RangeValue *)> sigValueChanged;
+  sigc::signal<void(float)> sigFloatChanged;
+  sigc::signal<void(float)> sigMouseDown;
+  sigc::signal<void(float)> sigMouseUp;
+  sigc::signal<void(float)> sigMouseDrag;
+  sigc::signal<void(float)> sigSetTypedValue;
 
 
   void EmitFloatChangedSignal();

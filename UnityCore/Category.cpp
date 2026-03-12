@@ -59,11 +59,11 @@ Category& Category::operator=(Category const& other)
 
 void Category::SetupGetters()
 {
-  id.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), CategoryColumn::ID));
-  name.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), CategoryColumn::DISPLAY_NAME));
-  icon_hint.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), CategoryColumn::ICON_HINT));
-  renderer_name.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), CategoryColumn::RENDERER_NAME));
-  index.SetGetterFunction(sigc::mem_fun(this, &Category::get_index));
+  id.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, CategoryColumn::ID));
+  name.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, CategoryColumn::DISPLAY_NAME));
+  icon_hint.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, CategoryColumn::ICON_HINT));
+  renderer_name.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, CategoryColumn::RENDERER_NAME));
+  index.SetGetterFunction([this](auto const([this](auto const&... args) { Category::get_index(args...); })... args) { Category::get_index(args...); });
 }
 
 std::size_t Category::get_index() const

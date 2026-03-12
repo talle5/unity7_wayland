@@ -21,7 +21,7 @@
 #include <gdk/gdk.h>
 #include <gio/gdesktopappinfo.h>
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibWrapper.h>
 
 namespace unity {

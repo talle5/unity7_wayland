@@ -19,7 +19,7 @@
 
 #include "GnomeSessionManagerImpl.h"
 
-#include "../NuxCore/Logger.h"
+
 #include "Variant.h"
 
 #include <grp.h>
@@ -93,7 +93,7 @@ GnomeManager::Impl::Impl(GnomeManager* manager, bool test_mode)
 {
   shell_server_.AddObjects(shell::INTROSPECTION_XML, shell::DBUS_OBJECT_PATH);
   shell_object_ = shell_server_.GetObject(shell::DBUS_INTERFACE);
-  shell_object_->SetMethodsCallsHandler(sigc::mem_fun(this, &Impl::OnShellMethodCall));
+  shell_object_->SetMethodsCallsHandler([this](auto const([this](auto const&... args) { Impl::OnShellMethodCall(args...); })... args) { Impl::OnShellMethodCall(args...); });
 
   manager_->is_locked = false;
   manager_->is_locked.changed.connect([this] (bool locked) {
@@ -161,8 +161,8 @@ GnomeManager::Impl::Impl(GnomeManager* manager, bool test_mode)
                                                   "org.freedesktop.DisplayManager",
                                                   G_BUS_TYPE_SYSTEM);
 
-    dm_proxy_->Connect("SessionAdded", sigc::hide(sigc::mem_fun(this, &Impl::UpdateHaveOtherOpenSessions)));
-    dm_proxy_->Connect("SessionRemoved", sigc::hide(sigc::mem_fun(this, &Impl::UpdateHaveOtherOpenSessions)));
+    dm_proxy_->Connect("SessionAdded", sigc::hide([this](auto const([this](auto const&... args) { Impl::UpdateHaveOtherOpenSessions(args...); })... args) { Impl::UpdateHaveOtherOpenSessions(args...); }));
+    dm_proxy_->Connect("SessionRemoved", sigc::hide([this](auto const([this](auto const&... args) { Impl::UpdateHaveOtherOpenSessions(args...); })... args) { Impl::UpdateHaveOtherOpenSessions(args...); }));
 
     UpdateHaveOtherOpenSessions();
 

@@ -109,7 +109,7 @@ public:
   /*
    * Returns a deque of Query types when the service provides them
    */
-  sigc::signal<void, Queries> queries_updated;
+  sigc::signal<void(Queries)> queries_updated;
 
 private:
   HudImpl *pimpl_;

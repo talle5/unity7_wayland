@@ -20,7 +20,7 @@
  */
 
 #include "MenuBar.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -210,23 +210,23 @@ void MenuBar::AddMenu(const char *MenuLabel, MenuPage *menu, IOpenGLBaseTexture 
     }
 
     menubar_item->area->mouse_enter.connect(
-        sigc::bind(sigc::mem_fun(this, &MenuBar::EmitItemMouseEnter), menubar_item));
+        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseEnter(args...); })... args) { MenuBar::EmitItemMouseEnter(args...); }, menubar_item));
     menubar_item->area->mouse_leave.connect(
-        sigc::bind(sigc::mem_fun(this, &MenuBar::EmitItemMouseLeave), menubar_item));
+        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseLeave(args...); })... args) { MenuBar::EmitItemMouseLeave(args...); }, menubar_item));
     menubar_item->area->mouse_down.connect(
-        sigc::bind(sigc::mem_fun(this, &MenuBar::EmitItemMouseDown), menubar_item));
+        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseDown(args...); })... args) { MenuBar::EmitItemMouseDown(args...); }, menubar_item));
     menubar_item->area->mouse_drag.connect(
-        sigc::bind(sigc::mem_fun(this, &MenuBar::RecvItemMouseDrag), menubar_item));
+        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::RecvItemMouseDrag(args...); })... args) { MenuBar::RecvItemMouseDrag(args...); }, menubar_item));
     menubar_item->area->mouse_up.connect(
-        sigc::bind(sigc::mem_fun(this, &MenuBar::EmitItemMouseUp), menubar_item));
+        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseUp(args...); })... args) { MenuBar::EmitItemMouseUp(args...); }, menubar_item));
 
     menubar_item->menu->SetParentMenu(0);
     menubar_item->menu->sigActionTriggered.connect(
-        sigc::mem_fun(this, &MenuBar::RecvSigActionTriggered));
+        [this](auto const([this](auto const&... args) { MenuBar::RecvSigActionTriggered(args...); })... args) { MenuBar::RecvSigActionTriggered(args...); });
     menubar_item->menu->sigTerminateMenuCascade.connect(
-        sigc::mem_fun(this, &MenuBar::RecvSigTerminateMenuCascade));
+        [this](auto const([this](auto const&... args) { MenuBar::RecvSigTerminateMenuCascade(args...); })... args) { MenuBar::RecvSigTerminateMenuCascade(args...); });
     menubar_item->menu->sigMouseDownOutsideMenuCascade.connect(
-        sigc::mem_fun(this, &MenuBar::RecvSigMouseDownOutsideMenuCascade));
+        [this](auto const([this](auto const&... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); })... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); });
 
     m_hlayout->AddView(menubar_item->area, 0, eCenter);
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(m_hlayout);

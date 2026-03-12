@@ -21,11 +21,11 @@ class RadioButton : public AbstractCheckedButton
     ~RadioButton() override;
 
 
-    sigc::signal<void, RadioButton *> click;
+    sigc::signal<void(RadioButton *)> click;
 
 
 
-    sigc::signal<void, RadioButton *> state_change;
+    sigc::signal<void(RadioButton *)> state_change;
 
 
 

@@ -48,10 +48,10 @@ Filter::Filter(DeeModel* model, DeeModelIter* iter)
   // Add some filters to handle updates and removed
   signal_manager_.Add(new RowSignalType(model_,
                                         "row-changed",
-                                        sigc::mem_fun(this, &Filter::OnRowChanged)));
+                                        [this](auto const([this](auto const&... args) { Filter::OnRowChanged(args...); })... args) { Filter::OnRowChanged(args...); }));
   signal_manager_.Add(new RowSignalType(model_,
                                         "row-removed",
-                                        sigc::mem_fun(this, &Filter::OnRowRemoved)));
+                                        [this](auto const([this](auto const&... args) { Filter::OnRowRemoved(args...); })... args) { Filter::OnRowRemoved(args...); }));
 
   SetupGetters();
 }
@@ -65,13 +65,13 @@ Filter::~Filter()
 
 void Filter::SetupGetters()
 {
-  id.SetGetterFunction(sigc::mem_fun(this, &Filter::get_id));
-  name.SetGetterFunction(sigc::mem_fun(this, &Filter::get_name));
-  icon_hint.SetGetterFunction(sigc::mem_fun(this, &Filter::get_icon_hint));
-  renderer_name.SetGetterFunction(sigc::mem_fun(this, &Filter::get_renderer_name));
-  visible.SetGetterFunction(sigc::mem_fun(this, &Filter::get_visible));
-  collapsed.SetGetterFunction(sigc::mem_fun(this, &Filter::get_collapsed));
-  filtering.SetGetterFunction(sigc::mem_fun(this, &Filter::get_filtering));
+  id.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_id(args...); })... args) { Filter::get_id(args...); });
+  name.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_name(args...); })... args) { Filter::get_name(args...); });
+  icon_hint.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_icon_hint(args...); })... args) { Filter::get_icon_hint(args...); });
+  renderer_name.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_renderer_name(args...); })... args) { Filter::get_renderer_name(args...); });
+  visible.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_visible(args...); })... args) { Filter::get_visible(args...); });
+  collapsed.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_collapsed(args...); })... args) { Filter::get_collapsed(args...); });
+  filtering.SetGetterFunction([this](auto const([this](auto const&... args) { Filter::get_filtering(args...); })... args) { Filter::get_filtering(args...); });
 }
 
 Filter::Ptr Filter::FilterFromIter(DeeModel* model, DeeModelIter* iter)

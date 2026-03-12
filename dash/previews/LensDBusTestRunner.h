@@ -42,8 +42,8 @@ public:
   , results_(new Results(ModelType::REMOTE))
   , results_variant_(NULL)
   {
-    proxy_->Connect("Changed", sigc::mem_fun(this, &ScopeDBusTestRunner::OnChanged));
-    results_->end_transaction.connect(sigc::mem_fun(this, &ScopeDBusTestRunner::ResultsModelUpdated));
+    proxy_->Connect("Changed", [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::OnChanged(args...); })... args) { ScopeDBusTestRunner::OnChanged(args...); });
+    results_->end_transaction.connect([this](auto const([this](auto const&... args) { ScopeDBusTestRunner::ResultsModelUpdated(args...); })... args) { ScopeDBusTestRunner::ResultsModelUpdated(args...); });
   }
 
   virtual ~ScopeDBusTestRunner() {}
@@ -128,7 +128,7 @@ public:
                  g_variant_new("(sa{sv})",
                                search_string.c_str(),
                                &b),
-                 sigc::mem_fun(this, &ScopeDBusTestRunner::OnSearchFinished),
+                 [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::OnSearchFinished(args...); })... args) { ScopeDBusTestRunner::OnSearchFinished(args...); },
                  search_cancellable_);
 
     g_variant_builder_clear(&b);
@@ -185,7 +185,7 @@ public:
     proxy_->Call("Activate",
                  g_variant_new("(su)", uri.c_str(),
                                UNITY_PROTOCOL_ACTION_TYPE_PREVIEW_RESULT),
-                 sigc::mem_fun(this, &ScopeDBusTestRunner::ActivationReply),
+                 [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::ActivationReply(args...); })... args) { ScopeDBusTestRunner::ActivationReply(args...); },
                  preview_cancellable_);
   }
 
@@ -224,8 +224,8 @@ public:
   }
 
 
-  sigc::signal<void, std::string const&, dash::Preview::Ptr> preview_ready;
-  sigc::signal<void, Hints const&> search_finished;
+  sigc::signal<void(std::string const&(dash::Preview::Ptr))> preview_ready;
+  sigc::signal<void(Hints const&)> search_finished;
 
 protected:
   uint64_t ExtractModelSeqnum(GVariant *parameters)

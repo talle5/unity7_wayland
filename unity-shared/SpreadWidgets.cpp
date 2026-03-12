@@ -43,7 +43,7 @@ public:
   Decorations(int monitor_)
     : monitor(monitor_)
   {
-    monitor.changed.connect(sigc::mem_fun(this, &Decorations::Update));
+    monitor.changed.connect([this](auto const([this](auto const&... args) { Decorations::Update(args...); })... args) { Decorations::Update(args...); });
     SetBackgroundColor(nux::color::Transparent);
 
     Update(monitor);

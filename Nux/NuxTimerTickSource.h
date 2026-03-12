@@ -12,9 +12,9 @@ namespace nux {
 class NuxTimerTickSource : public animation::TickSource {
 public:
   NuxTimerTickSource() : foo(0) {
-    timer_.tick.connect(sigc::mem_fun(this, &NuxTimerTickSource::Tick));
+    timer_.tick.connect([this](auto const([this](auto const&... args) { NuxTimerTickSource::Tick(args...); })... args) { NuxTimerTickSource::Tick(args...); });
     timer_.expired.connect(
-        sigc::mem_fun(this, &NuxTimerTickSource::TimerExpired));
+        [this](auto const([this](auto const&... args) { NuxTimerTickSource::TimerExpired(args...); })... args) { NuxTimerTickSource::TimerExpired(args...); });
     unsigned int period = 16;
     int duration = -1;
     timer_handle_ =

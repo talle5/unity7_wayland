@@ -31,7 +31,7 @@
 #include <unordered_map>
 #include <functional>
 
-#include <boost/utility.hpp>
+
 #include <dee.h>
 #include <glib.h>
 #include <gio/gio.h>

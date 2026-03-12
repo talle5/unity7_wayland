@@ -4,7 +4,7 @@
 #define TEMPLATEPRIMITIVEBUFFER_H
 
 #include "../NuxCore/Math/Vector.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 
 namespace nux
 {

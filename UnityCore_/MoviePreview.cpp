@@ -61,11 +61,11 @@ MoviePreview::Impl::Impl(MoviePreview* owner,
 void MoviePreview::Impl::SetupGetters()
 {
   owner_->year.SetGetterFunction(
-      sigc::mem_fun(this, &MoviePreview::Impl::get_year));
+      [this](auto const([this](auto const&... args) { MoviePreview::Impl::get_year(args...); })... args) { MoviePreview::Impl::get_year(args...); });
   owner_->rating.SetGetterFunction(
-      sigc::mem_fun(this, &MoviePreview::Impl::get_rating));
+      [this](auto const([this](auto const&... args) { MoviePreview::Impl::get_rating(args...); })... args) { MoviePreview::Impl::get_rating(args...); });
   owner_->num_ratings.SetGetterFunction(
-      sigc::mem_fun(this, &MoviePreview::Impl::get_num_ratings));
+      [this](auto const([this](auto const&... args) { MoviePreview::Impl::get_num_ratings(args...); })... args) { MoviePreview::Impl::get_num_ratings(args...); });
 }
 
 MoviePreview::MoviePreview(unity::glib::Object<GObject> const& proto_obj)

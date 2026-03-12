@@ -66,7 +66,7 @@ Controller::Impl::Impl(Controller *parent, menu::Manager::Ptr const &indicators,
       opacity_maximized_toggle_(false)
 {
     UScreen *screen = UScreen::GetDefault();
-    screen->changed.connect(sigc::mem_fun(this, &Impl::OnScreenChanged));
+    screen->changed.connect([this](auto const([this](auto const&... args) { Impl::OnScreenChanged(args...); })... args) { Impl::OnScreenChanged(args...); });
     OnScreenChanged(screen->GetPrimaryMonitor(), screen->GetMonitors());
 }
 

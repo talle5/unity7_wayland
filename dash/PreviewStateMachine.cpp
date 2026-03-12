@@ -17,7 +17,7 @@
  */
 
 #include "PreviewStateMachine.h"
-#include "../NuxCore/Logger.h"
+
 namespace unity
 {
 namespace dash

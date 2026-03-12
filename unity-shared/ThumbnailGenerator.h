@@ -48,8 +48,8 @@ public:
   void Cancel();
   bool IsCancelled() const;
 
-  sigc::signal<void, std::string> ready;
-  sigc::signal<void, std::string> error;
+  sigc::signal<void(std::string)> ready;
+  sigc::signal<void(std::string)> error;
 
 private:
   glib::Cancellable cancel_;

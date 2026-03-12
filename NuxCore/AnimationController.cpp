@@ -104,7 +104,7 @@ struct na::AnimationController::Impl {
 };
 
 na::AnimationController::AnimationController(na::TickSource &tick_source) : pimpl(new Impl)
-{ tick_source.tick.connect(sigc::mem_fun(this, &na::AnimationController::OnTick)); }
+{ tick_source.tick.connect([this](auto const([this](auto const&... args) { na::AnimationController::OnTick(args...); })... args) { na::AnimationController::OnTick(args...); }); }
 
 na::AnimationController::~AnimationController() { delete pimpl; }
 

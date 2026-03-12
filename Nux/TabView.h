@@ -26,8 +26,8 @@ public:
 
   bool CanBreakLayout() override { return false; }
 
-  sigc::signal<void, TabView *> sigTabChanged;
-  sigc::signal<void, int> sigTabIndexChanged;
+  sigc::signal<void(TabView *)> sigTabChanged;
+  sigc::signal<void(int)> sigTabIndexChanged;
 
 private:
   class TabElement {

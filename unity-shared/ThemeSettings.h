@@ -44,7 +44,7 @@ public:
   std::string ThemedFilePath(std::string const& basename, std::vector<std::string> const& extra_folders = {}, std::vector<std::string> const& extra_extensions = {}) const;
   _GtkIconTheme* UnityIconTheme() const;
 
-  sigc::signal<void> icons_changed;
+  sigc::signal<void()> icons_changed;
 
 private:
   Settings();

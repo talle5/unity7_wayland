@@ -3,7 +3,7 @@
 #include "FileSelector.h"
 
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -24,9 +24,9 @@ FileSelector::FileSelector()) : View()
 
     m_OpenButton->SetMinimumWidth(20);
 
-    m_OpenButton->mouse_enter.connect(sigc::mem_fun(this, &FileSelector::RecvMouseEnter));
-    m_OpenButton->mouse_leave.connect(sigc::mem_fun(this, &FileSelector::RecvMouseLeave));
-    m_OpenButton->mouse_click.connect(sigc::mem_fun(this, &FileSelector::RecvOpenButtonClick));
+    m_OpenButton->mouse_enter.connect([this](auto const([this](auto const&... args) { FileSelector::RecvMouseEnter(args...); })... args) { FileSelector::RecvMouseEnter(args...); });
+    m_OpenButton->mouse_leave.connect([this](auto const([this](auto const&... args) { FileSelector::RecvMouseLeave(args...); })... args) { FileSelector::RecvMouseLeave(args...); });
+    m_OpenButton->mouse_click.connect([this](auto const([this](auto const&... args) { FileSelector::RecvOpenButtonClick(args...); })... args) { FileSelector::RecvOpenButtonClick(args...); });
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
     SetLayout(m_hlayout);

@@ -136,8 +136,8 @@ bool View::SetLayout(Layout *layout)
     view_layout_ = layout;
     LayoutAdded.emit(this, view_layout_);
 
-    view_layout_->queue_draw.connect(sigc::mem_fun(this, &View::ChildViewQueuedDraw));
-    view_layout_->child_queue_draw.connect(sigc::mem_fun(this, &View::ChildViewQueuedDraw));
+    view_layout_->queue_draw.connect([this](auto const([this](auto const&... args) { View::ChildViewQueuedDraw(args...); })... args) { View::ChildViewQueuedDraw(args...); });
+    view_layout_->child_queue_draw.connect([this](auto const([this](auto const&... args) { View::ChildViewQueuedDraw(args...); })... args) { View::ChildViewQueuedDraw(args...); });
     return true;
 }
 

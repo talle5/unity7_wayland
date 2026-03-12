@@ -81,7 +81,7 @@ public:
 
   bool ShouldHide() const;
 
-  sigc::signal<void, bool> should_hide_changed;
+  sigc::signal<void(bool)> should_hide_changed;
 
   std::string DebugHideQuirks() const;
 

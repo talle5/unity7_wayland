@@ -70,7 +70,7 @@ public:
 
   int PanelHeight(int monitor = 0) const;
 
-  sigc::signal<void> changed;
+  sigc::signal<void()> changed;
 
 private:
   void OnThemeChanged(std::string const&);

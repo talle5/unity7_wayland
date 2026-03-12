@@ -29,10 +29,10 @@ public:
   [[nodiscard]] int GetMaxValue() const;
   void SetRange(int MinValue, int Maxvalue);
 
-  sigc::signal<void, SpinBox *> sigIncrement;
-  sigc::signal<void, SpinBox *> sigDecrement;
-  sigc::signal<void, SpinBox *> sigValueChanged;
-  sigc::signal<void, int> sigValue;
+  sigc::signal<void(SpinBox *)> sigIncrement;
+  sigc::signal<void(SpinBox *)> sigDecrement;
+  sigc::signal<void(SpinBox *)> sigValueChanged;
+  sigc::signal<void(int)> sigValue;
 
 protected:
   void InitializeWidgets();

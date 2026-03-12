@@ -51,8 +51,8 @@ public:
   bool Animating() const;
   bool Cancelled() const;
 
-  sigc::signal<void> anim_completed;
-  sigc::signal<void> drag_cancel_request;
+  sigc::signal<void()> anim_completed;
+  sigc::signal<void()> drag_cancel_request;
 
 protected:
   void DrawContent(nux::GraphicsEngine& gfxContext, bool forceDraw);

@@ -28,7 +28,7 @@ public:
                       unsigned long key_flags);
   void RecvOpenButtonClick(int x, int y, unsigned long button_flags,
                            unsigned long key_flags);
-  sigc::signal<void> sigClick;
+  sigc::signal<void()> sigClick;
 
 private:
   EditTextBox *m_FileEditTextBox;

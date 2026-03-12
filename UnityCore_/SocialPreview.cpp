@@ -78,11 +78,11 @@ SocialPreview::Impl::Impl(SocialPreview* owner, glib::Object<GObject> const& pro
 void SocialPreview::Impl::SetupGetters()
 {
   owner_->sender.SetGetterFunction(
-            sigc::mem_fun(this, &SocialPreview::Impl::get_sender));
+            [this](auto const([this](auto const&... args) { SocialPreview::Impl::get_sender(args...); })... args) { SocialPreview::Impl::get_sender(args...); });
   owner_->content.SetGetterFunction(
-            sigc::mem_fun(this, &SocialPreview::Impl::get_content));
+            [this](auto const([this](auto const&... args) { SocialPreview::Impl::get_content(args...); })... args) { SocialPreview::Impl::get_content(args...); });
   owner_->avatar.SetGetterFunction(
-            sigc::mem_fun(this, &SocialPreview::Impl::get_avatar));
+            [this](auto const([this](auto const&... args) { SocialPreview::Impl::get_avatar(args...); })... args) { SocialPreview::Impl::get_avatar(args...); });
 }
 
 SocialPreview::SocialPreview(unity::glib::Object<GObject> const& proto_obj)

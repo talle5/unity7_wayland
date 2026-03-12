@@ -18,7 +18,7 @@
  */
 
 #include "DesktopApplicationManager.h"
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 
 namespace unity

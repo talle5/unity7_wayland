@@ -75,17 +75,17 @@ ApplicationPreview::Impl::Impl(ApplicationPreview* owner, glib::Object<GObject> 
 void ApplicationPreview::Impl::SetupGetters()
 {
   owner_->last_update.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_last_update));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_last_update(args...); })... args) { ApplicationPreview::Impl::get_last_update(args...); });
   owner_->copyright.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_copyright));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_copyright(args...); })... args) { ApplicationPreview::Impl::get_copyright(args...); });
   owner_->license.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_license));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_license(args...); })... args) { ApplicationPreview::Impl::get_license(args...); });
   owner_->app_icon.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_app_icon));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_app_icon(args...); })... args) { ApplicationPreview::Impl::get_app_icon(args...); });
   owner_->rating.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_rating));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_rating(args...); })... args) { ApplicationPreview::Impl::get_rating(args...); });
   owner_->num_ratings.SetGetterFunction(
-            sigc::mem_fun(this, &ApplicationPreview::Impl::get_num_ratings));
+            [this](auto const([this](auto const&... args) { ApplicationPreview::Impl::get_num_ratings(args...); })... args) { ApplicationPreview::Impl::get_num_ratings(args...); });
 }
 
 ApplicationPreview::ApplicationPreview(unity::glib::Object<GObject> const& proto_obj)

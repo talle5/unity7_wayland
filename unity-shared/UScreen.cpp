@@ -17,7 +17,7 @@
  */
 
 #include "UScreen.h"
-#include "../NuxCore/Logger.h"
+
 #include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/GraphicsDisplay.h"
 
@@ -35,8 +35,8 @@ UScreen::UScreen()
            "org.freedesktop.login1.Manager",
            G_BUS_TYPE_SYSTEM)
 {
-  size_changed_signal_.Connect(screen_, "size-changed", sigc::mem_fun(this, &UScreen::Changed));
-  monitors_changed_signal_.Connect(screen_, "monitors-changed", sigc::mem_fun(this, &UScreen::Changed));
+  size_changed_signal_.Connect(screen_, "size-changed", [this](auto const([this](auto const&... args) { UScreen::Changed(args...); })... args) { UScreen::Changed(args...); });
+  monitors_changed_signal_.Connect(screen_, "monitors-changed", [this](auto const([this](auto const&... args) { UScreen::Changed(args...); })... args) { UScreen::Changed(args...); });
   proxy_.Connect("PrepareForSleep", [this] (GVariant* data) {
     gboolean val;
     g_variant_get(data, "(b)", &val);

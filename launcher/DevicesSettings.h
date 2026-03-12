@@ -32,7 +32,7 @@ namespace unity
 namespace launcher
 {
 
-class DevicesSettings : boost::noncopyable, public sigc::trackable
+class DevicesSettings, public sigc::trackable
 {
 public:
   typedef std::shared_ptr<DevicesSettings> Ptr;
@@ -43,7 +43,7 @@ public:
   virtual void TryToBlacklist(std::string const& uuid) = 0;
   virtual void TryToUnblacklist(std::string const& uuid) = 0;
 
-  sigc::signal<void> changed;
+  sigc::signal<void()> changed;
 };
 
 }

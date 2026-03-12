@@ -82,7 +82,7 @@ class StaticText : public View
 
     std::shared_ptr<nux::IOpenGLBaseTexture> GetTextTexture();
 
-    sigc::signal<void, StaticText *> text_changed;
+    sigc::signal<void(StaticText *)> text_changed;
 
     protected:
     void ApplyMinWidth() override;

@@ -30,9 +30,9 @@ namespace nux
     void SetStep(float f);
     float GetStep();
 
-    sigc::signal<void> sigIncrement;
-    sigc::signal<void> sigDecrement;
-    sigc::signal<void, float> sigValueChanged;
+    sigc::signal<void()> sigIncrement;
+    sigc::signal<void()> sigDecrement;
+    sigc::signal<void(float)> sigValueChanged;
 
   protected:
     void InitializeWidgets();

@@ -61,8 +61,8 @@ public:
 
   MenuPage *GetMenuPage() { return m_CurrentMenu; }
 
-  sigc::signal<void, ComboBoxSimple *> sigTriggered;
-  sigc::signal<void, ActionItem *> sigActionTriggered;
+  sigc::signal<void(ComboBoxSimple *)> sigTriggered;
+  sigc::signal<void(ActionItem *)> sigActionTriggered;
 
 protected:
   virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,

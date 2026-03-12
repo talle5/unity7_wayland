@@ -18,7 +18,7 @@
  *              Marco Trevisan <3v1n0@ubuntu.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibWrapper.h>
 #include <boost/algorithm/string/erase.hpp>
 
@@ -128,26 +128,26 @@ void PanelMenuView::OnStyleChanged()
 void PanelMenuView::SetupPanelMenuViewSignals()
 {
     auto &am = ApplicationManager::Default();
-    am.active_window_changed.connect(sigc::mem_fun(this, &PanelMenuView::OnActiveWindowChanged));
-    am.active_application_changed.connect(sigc::mem_fun(this, &PanelMenuView::OnActiveAppChanged));
-    am.application_started.connect(sigc::mem_fun(this, &PanelMenuView::OnApplicationStarted));
-    am.application_stopped.connect(sigc::mem_fun(this, &PanelMenuView::OnApplicationClosed));
-    am.window_opened.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowOpened));
-    am.window_closed.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowClosed));
+    am.active_window_changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnActiveWindowChanged(args...); })... args) { PanelMenuView::OnActiveWindowChanged(args...); });
+    am.active_application_changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnActiveAppChanged(args...); })... args) { PanelMenuView::OnActiveAppChanged(args...); });
+    am.application_started.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnApplicationStarted(args...); })... args) { PanelMenuView::OnApplicationStarted(args...); });
+    am.application_stopped.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnApplicationClosed(args...); })... args) { PanelMenuView::OnApplicationClosed(args...); });
+    am.window_opened.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowOpened(args...); })... args) { PanelMenuView::OnWindowOpened(args...); });
+    am.window_closed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowClosed(args...); })... args) { PanelMenuView::OnWindowClosed(args...); });
 
-    mouse_enter.connect(sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseLeave));
-    opacity_animator_.updated.connect(sigc::mem_fun(this, &PanelMenuView::OnFadeAnimatorUpdated));
-    entry_added.connect(sigc::mem_fun(this, &PanelMenuView::OnEntryViewAdded));
-    Style::Instance().changed.connect(sigc::mem_fun(this, &PanelMenuView::OnStyleChanged));
+    mouse_enter.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseEnter(args...); })... args) { PanelMenuView::OnPanelViewMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseLeave(args...); })... args) { PanelMenuView::OnPanelViewMouseLeave(args...); });
+    opacity_animator_.updated.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnFadeAnimatorUpdated(args...); })... args) { PanelMenuView::OnFadeAnimatorUpdated(args...); });
+    entry_added.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnEntryViewAdded(args...); })... args) { PanelMenuView::OnEntryViewAdded(args...); });
+    Style::Instance().changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnStyleChanged(args...); })... args) { PanelMenuView::OnStyleChanged(args...); });
 
     menu_manager_->integrated_menus.changed.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnLIMChanged));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnLIMChanged(args...); })... args) { PanelMenuView::OnLIMChanged(args...); });
     menu_manager_->always_show_menus.changed.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnAlwaysShowMenusChanged));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnAlwaysShowMenusChanged(args...); })... args) { PanelMenuView::OnAlwaysShowMenusChanged(args...); });
 
     auto update_target_cb
-        = sigc::hide(sigc::mem_fun(this, &PanelMenuView::UpdateTargetWindowItems));
+        = sigc::hide([this](auto const([this](auto const&... args) { PanelMenuView::UpdateTargetWindowItems(args...); })... args) { PanelMenuView::UpdateTargetWindowItems(args...); });
     maximized_window.changed.connect(update_target_cb);
     active_window.changed.connect(update_target_cb);
 
@@ -173,12 +173,12 @@ void PanelMenuView::SetupWindowButtons()
     window_buttons_->ComputeContentSize();
 
     window_buttons_->mouse_enter.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseEnter));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseEnter(args...); })... args) { PanelMenuView::OnPanelViewMouseEnter(args...); });
     window_buttons_->mouse_leave.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseLeave));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseLeave(args...); })... args) { PanelMenuView::OnPanelViewMouseLeave(args...); });
     /* This is needed since when buttons are redrawn, the panel is not. See bug #1090439 */
     window_buttons_->opacity.changed.connect(
-        sigc::hide(sigc::mem_fun(this, &PanelMenuView::QueueDraw)));
+        sigc::hide([this](auto const([this](auto const&... args) { PanelMenuView::QueueDraw(args...); })... args) { PanelMenuView::QueueDraw(args...); }));
     AddChild(window_buttons_.get());
 
     SetupLayout();
@@ -194,61 +194,61 @@ void PanelMenuView::SetupTitlebarGrabArea()
 {
     titlebar_grab_area_ = new PanelTitlebarGrabArea();
     titlebar_grab_area_->SetParentObject(this);
-    titlebar_grab_area_->clicked.connect(sigc::mem_fun(this, &PanelMenuView::OnMaximizedActivate));
+    titlebar_grab_area_->clicked.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedActivate(args...); })... args) { PanelMenuView::OnMaximizedActivate(args...); });
     titlebar_grab_area_->double_clicked.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnMaximizedDoubleClicked));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedDoubleClicked(args...); })... args) { PanelMenuView::OnMaximizedDoubleClicked(args...); });
     titlebar_grab_area_->middle_clicked.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnMaximizedMiddleClicked));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedMiddleClicked(args...); })... args) { PanelMenuView::OnMaximizedMiddleClicked(args...); });
     titlebar_grab_area_->right_clicked.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnMaximizedRightClicked));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedRightClicked(args...); })... args) { PanelMenuView::OnMaximizedRightClicked(args...); });
     titlebar_grab_area_->grab_started.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnMaximizedGrabStart));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedGrabStart(args...); })... args) { PanelMenuView::OnMaximizedGrabStart(args...); });
     titlebar_grab_area_->grab_move.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnMaximizedGrabMove));
-    titlebar_grab_area_->grab_end.connect(sigc::mem_fun(this, &PanelMenuView::OnMaximizedGrabEnd));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedGrabMove(args...); })... args) { PanelMenuView::OnMaximizedGrabMove(args...); });
+    titlebar_grab_area_->grab_end.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnMaximizedGrabEnd(args...); })... args) { PanelMenuView::OnMaximizedGrabEnd(args...); });
     titlebar_grab_area_->mouse_enter.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseEnter));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseEnter(args...); })... args) { PanelMenuView::OnPanelViewMouseEnter(args...); });
     titlebar_grab_area_->mouse_leave.connect(
-        sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseLeave));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseLeave(args...); })... args) { PanelMenuView::OnPanelViewMouseLeave(args...); });
     AddChild(titlebar_grab_area_.get());
 }
 
 void PanelMenuView::SetupWindowManagerSignals()
 {
     WindowManager &wm = WindowManager::Default();
-    wm.window_minimized.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMinimized));
-    wm.window_unminimized.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowUnminimized));
-    wm.window_maximized.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMaximized));
-    wm.window_restored.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowRestored));
-    wm.window_fullscreen.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMaximized));
-    wm.window_unfullscreen.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowUnFullscreen));
-    wm.window_unmapped.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowUnmapped));
-    wm.window_mapped.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMapped));
-    wm.window_moved.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMoved));
-    wm.window_resized.connect(sigc::mem_fun(this, &PanelMenuView::OnWindowMoved));
-    wm.initiate_spread.connect(sigc::mem_fun(this, &PanelMenuView::OnSpreadInitiate));
-    wm.terminate_spread.connect(sigc::mem_fun(this, &PanelMenuView::OnSpreadTerminate));
-    wm.initiate_expo.connect(sigc::mem_fun(this, &PanelMenuView::RefreshAndRedraw));
-    wm.terminate_expo.connect(sigc::mem_fun(this, &PanelMenuView::RefreshAndRedraw));
-    wm.screen_viewport_switch_ended.connect(sigc::mem_fun(this, &PanelMenuView::RefreshAndRedraw));
-    wm.show_desktop_changed.connect(sigc::mem_fun(this, &PanelMenuView::OnShowDesktopChanged));
+    wm.window_minimized.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMinimized(args...); })... args) { PanelMenuView::OnWindowMinimized(args...); });
+    wm.window_unminimized.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowUnminimized(args...); })... args) { PanelMenuView::OnWindowUnminimized(args...); });
+    wm.window_maximized.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMaximized(args...); })... args) { PanelMenuView::OnWindowMaximized(args...); });
+    wm.window_restored.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowRestored(args...); })... args) { PanelMenuView::OnWindowRestored(args...); });
+    wm.window_fullscreen.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMaximized(args...); })... args) { PanelMenuView::OnWindowMaximized(args...); });
+    wm.window_unfullscreen.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowUnFullscreen(args...); })... args) { PanelMenuView::OnWindowUnFullscreen(args...); });
+    wm.window_unmapped.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowUnmapped(args...); })... args) { PanelMenuView::OnWindowUnmapped(args...); });
+    wm.window_mapped.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMapped(args...); })... args) { PanelMenuView::OnWindowMapped(args...); });
+    wm.window_moved.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMoved(args...); })... args) { PanelMenuView::OnWindowMoved(args...); });
+    wm.window_resized.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnWindowMoved(args...); })... args) { PanelMenuView::OnWindowMoved(args...); });
+    wm.initiate_spread.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnSpreadInitiate(args...); })... args) { PanelMenuView::OnSpreadInitiate(args...); });
+    wm.terminate_spread.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnSpreadTerminate(args...); })... args) { PanelMenuView::OnSpreadTerminate(args...); });
+    wm.initiate_expo.connect([this](auto const([this](auto const&... args) { PanelMenuView::RefreshAndRedraw(args...); })... args) { PanelMenuView::RefreshAndRedraw(args...); });
+    wm.terminate_expo.connect([this](auto const([this](auto const&... args) { PanelMenuView::RefreshAndRedraw(args...); })... args) { PanelMenuView::RefreshAndRedraw(args...); });
+    wm.screen_viewport_switch_ended.connect([this](auto const([this](auto const&... args) { PanelMenuView::RefreshAndRedraw(args...); })... args) { PanelMenuView::RefreshAndRedraw(args...); });
+    wm.show_desktop_changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnShowDesktopChanged(args...); })... args) { PanelMenuView::OnShowDesktopChanged(args...); });
 }
 
 void PanelMenuView::SetupUBusManagerInterests()
 {
     ubus_manager_.RegisterInterest(UBUS_SWITCHER_SHOWN,
-                                   sigc::mem_fun(this, &PanelMenuView::OnSwitcherShown));
+                                   [this](auto const([this](auto const&... args) { PanelMenuView::OnSwitcherShown(args...); })... args) { PanelMenuView::OnSwitcherShown(args...); });
     ubus_manager_.RegisterInterest(UBUS_LAUNCHER_START_KEY_NAV,
-                                   sigc::mem_fun(this, &PanelMenuView::OnLauncherKeyNavStarted));
+                                   [this](auto const([this](auto const&... args) { PanelMenuView::OnLauncherKeyNavStarted(args...); })... args) { PanelMenuView::OnLauncherKeyNavStarted(args...); });
     ubus_manager_.RegisterInterest(UBUS_LAUNCHER_END_KEY_NAV,
-                                   sigc::mem_fun(this, &PanelMenuView::OnLauncherKeyNavEnded));
+                                   [this](auto const([this](auto const&... args) { PanelMenuView::OnLauncherKeyNavEnded(args...); })... args) { PanelMenuView::OnLauncherKeyNavEnded(args...); });
     ubus_manager_.RegisterInterest(UBUS_LAUNCHER_START_KEY_SWITCHER,
-                                   sigc::mem_fun(this, &PanelMenuView::OnLauncherKeyNavStarted));
+                                   [this](auto const([this](auto const&... args) { PanelMenuView::OnLauncherKeyNavStarted(args...); })... args) { PanelMenuView::OnLauncherKeyNavStarted(args...); });
     ubus_manager_.RegisterInterest(UBUS_LAUNCHER_END_KEY_SWITCHER,
-                                   sigc::mem_fun(this, &PanelMenuView::OnLauncherKeyNavEnded));
+                                   [this](auto const([this](auto const&... args) { PanelMenuView::OnLauncherKeyNavEnded(args...); })... args) { PanelMenuView::OnLauncherKeyNavEnded(args...); });
     ubus_manager_.RegisterInterest(
         UBUS_LAUNCHER_SELECTION_CHANGED,
-        sigc::mem_fun(this, &PanelMenuView::OnLauncherSelectionChanged));
+        [this](auto const([this](auto const&... args) { PanelMenuView::OnLauncherSelectionChanged(args...); })... args) { PanelMenuView::OnLauncherSelectionChanged(args...); });
 }
 
 void PanelMenuView::OverlayShown()
@@ -283,7 +283,7 @@ void PanelMenuView::UpdateTargetWindowItems()
 
         if (ApplicationWindowPtr const &win
             = ApplicationManager::Default().GetWindowForId(target_window)) {
-            auto refresh_cb = sigc::hide(sigc::mem_fun(this, &PanelMenuView::RefreshAndRedraw));
+            auto refresh_cb = sigc::hide([this](auto const([this](auto const&... args) { PanelMenuView::RefreshAndRedraw(args...); })... args) { PanelMenuView::RefreshAndRedraw(args...); });
             win_name_changed_conn_ = win->title.changed.connect(refresh_cb);
 
             if (ApplicationPtr const &app = win->application())
@@ -894,10 +894,10 @@ void PanelMenuView::OnEntryAdded(indicator::Entry::Ptr const &entry)
 void PanelMenuView::OnEntryViewAdded(PanelIndicatorEntryView *view)
 {
     view->SetFocusedState(focused());
-    view->mouse_enter.connect(sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseEnter));
-    view->mouse_leave.connect(sigc::mem_fun(this, &PanelMenuView::OnPanelViewMouseLeave));
-    view->active_changed.connect(sigc::mem_fun(this, &PanelMenuView::OnActiveChanged));
-    view->show_now_changed.connect(sigc::mem_fun(this, &PanelMenuView::UpdateShowNow));
+    view->mouse_enter.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseEnter(args...); })... args) { PanelMenuView::OnPanelViewMouseEnter(args...); });
+    view->mouse_leave.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnPanelViewMouseLeave(args...); })... args) { PanelMenuView::OnPanelViewMouseLeave(args...); });
+    view->active_changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::OnActiveChanged(args...); })... args) { PanelMenuView::OnActiveChanged(args...); });
+    view->show_now_changed.connect([this](auto const([this](auto const&... args) { PanelMenuView::UpdateShowNow(args...); })... args) { PanelMenuView::UpdateShowNow(args...); });
 }
 
 void PanelMenuView::NotifyAllMenusClosed()
@@ -920,7 +920,7 @@ bool PanelMenuView::OnNewAppShow()
     if (sources_.GetSource(NEW_APP_HIDE_TIMEOUT))
         new_app_menu_shown_ = false;
 
-    auto cb_func = sigc::mem_fun(this, &PanelMenuView::OnNewAppHide);
+    auto cb_func = [this](auto const([this](auto const&... args) { PanelMenuView::OnNewAppHide(args...); })... args) { PanelMenuView::OnNewAppHide(args...); };
     sources_.AddTimeoutSeconds(menu_manager_->discovery(), cb_func, NEW_APP_HIDE_TIMEOUT);
 
     return false;
@@ -992,7 +992,7 @@ void PanelMenuView::OnActiveAppChanged(ApplicationPtr const &new_app)
                  * menus and to show the menus only when an application has been
                  * kept active for some time */
 
-                auto cb_func = sigc::mem_fun(this, &PanelMenuView::OnNewAppShow);
+                auto cb_func = [this](auto const([this](auto const&... args) { PanelMenuView::OnNewAppShow(args...); })... args) { PanelMenuView::OnNewAppShow(args...); };
                 sources_.AddTimeout(300, cb_func, NEW_APP_SHOW_TIMEOUT);
             }
         } else {
@@ -1199,7 +1199,7 @@ void PanelMenuView::OnWindowMoved(unsigned long xid)
             timeout_length = 60;
         }
 
-        auto cb_func = sigc::mem_fun(this, &PanelMenuView::UpdateActiveWindowPosition);
+        auto cb_func = [this](auto const([this](auto const&... args) { PanelMenuView::UpdateActiveWindowPosition(args...); })... args) { PanelMenuView::UpdateActiveWindowPosition(args...); };
         sources_.AddTimeout(timeout_length, cb_func, WINDOW_MOVED_TIMEOUT);
     }
 
@@ -1587,7 +1587,7 @@ void PanelMenuView::UpdateShowNow(bool status)
     }
 
     if (status && !show_now_activated_) {
-        auto cb_func = sigc::mem_fun(this, &PanelMenuView::UpdateShowNowWithDelay);
+        auto cb_func = [this](auto const([this](auto const&... args) { PanelMenuView::UpdateShowNowWithDelay(args...); })... args) { PanelMenuView::UpdateShowNowWithDelay(args...); };
         sources_.AddTimeout(menu_manager_->show_menus_wait(), cb_func, UPDATE_SHOW_NOW_TIMEOUT);
     }
 }

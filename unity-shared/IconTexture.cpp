@@ -24,7 +24,7 @@
 #include <pango/pangocairo.h>
 
 
-#include "../NuxCore/Logger.h"
+
 #include "../NuxGraphics/GLThread.h"
 #include <UnityCore/GLibWrapper.h>
 
@@ -141,18 +141,18 @@ void IconTexture::LoadIcon()
   {
     _handle = IconLoader::GetDefault().LoadFromGIconString(_icon_name.empty() ? DEFAULT_GICON : _icon_name.c_str(),
                                                            -1, size,
-                                                           sigc::mem_fun(this, &IconTexture::IconLoaded));
+                                                           [this](auto const([this](auto const&... args) { IconTexture::IconLoaded(args...); })... args) { IconTexture::IconLoaded(args...); });
   }
   else if (_icon_name.find("://") != std::string::npos)
   {
     _handle = IconLoader::GetDefault().LoadFromURI(_icon_name,
-                                                   -1, size, sigc::mem_fun(this, &IconTexture::IconLoaded));
+                                                   -1, size, [this](auto const([this](auto const&... args) { IconTexture::IconLoaded(args...); })... args) { IconTexture::IconLoaded(args...); });
   }
   else
   {
     _handle = IconLoader::GetDefault().LoadFromIconName(_icon_name,
                                                         -1, size,
-                                                        sigc::mem_fun(this, &IconTexture::IconLoaded));
+                                                        [this](auto const([this](auto const&... args) { IconTexture::IconLoaded(args...); })... args) { IconTexture::IconLoaded(args...); });
   }
 }
 
@@ -174,7 +174,7 @@ void IconTexture::Refresh(glib::Object<GdkPixbuf> const& pixbuf)
   std::string id("IconTexture.");
   id += _icon_name.empty() ? DEFAULT_ICON : _icon_name;
   _texture_cached = cache.FindTexture(id, _texture_size.width, _texture_size.height,
-                                      sigc::mem_fun(this, &IconTexture::CreateTextureCallback));
+                                      [this](auto const([this](auto const&... args) { IconTexture::CreateTextureCallback(args...); })... args) { IconTexture::CreateTextureCallback(args...); });
   QueueDraw();
   _loading = false;
 }

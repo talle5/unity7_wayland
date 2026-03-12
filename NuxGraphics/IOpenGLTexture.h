@@ -1,8 +1,6 @@
 #pragma once
 
-#include <epoxy/gl.h>
-#include <memory>
-#include <vector>
+#include <GL/gl.h>
 
 namespace nux
 {

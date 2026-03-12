@@ -19,7 +19,7 @@
  *              Brandon Schaefer <brandon.schaefer@canonical.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 
 #include "UnityWindowStyle.h"
 
@@ -65,9 +65,9 @@ UnityWindowStyle::UnityWindowStyle()
       LoadAllTextureInScale(scale);
   }
 
-  settings.Instance().dpi_changed.connect(sigc::mem_fun(this, &UnityWindowStyle::CleanUpUnusedTextures));
-  UScreen::GetDefault()->changed.connect(sigc::mem_fun(this, &UnityWindowStyle::OnMonitorChanged));
-  theme::Settings::Get()->font.changed.connect(sigc::mem_fun(this, &UnityWindowStyle::OnThemeChanged));
+  settings.Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { UnityWindowStyle::CleanUpUnusedTextures(args...); })... args) { UnityWindowStyle::CleanUpUnusedTextures(args...); });
+  UScreen::GetDefault()->changed.connect([this](auto const([this](auto const&... args) { UnityWindowStyle::OnMonitorChanged(args...); })... args) { UnityWindowStyle::OnMonitorChanged(args...); });
+  theme::Settings::Get()->font.changed.connect([this](auto const([this](auto const&... args) { UnityWindowStyle::OnThemeChanged(args...); })... args) { UnityWindowStyle::OnThemeChanged(args...); });
 }
 
 void UnityWindowStyle::LoadAllTextureInScale(double scale)

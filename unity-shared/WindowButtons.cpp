@@ -36,8 +36,8 @@ namespace internal
 {
 WindowButton::WindowButton(panel::WindowButtonType type)
     : nux::Button("", NUX_TRACKER_LOCATION),
-      enabled(sigc::mem_fun(this, &WindowButton::IsViewEnabled),
-              sigc::mem_fun(this, &WindowButton::EnabledSetter)),
+      enabled([this](auto const([this](auto const&... args) { WindowButton::IsViewEnabled(args...); })... args) { WindowButton::IsViewEnabled(args...); },
+              [this](auto const([this](auto const&... args) { WindowButton::EnabledSetter(args...); })... args) { WindowButton::EnabledSetter(args...); }),
       overlay_mode(false), type_(type), monitor_(0)
 {
     overlay_mode.changed.connect([this](bool) {
@@ -45,7 +45,7 @@ WindowButton::WindowButton(panel::WindowButtonType type)
         QueueDraw();
     });
     SetAcceptKeyNavFocusOnMouseDown(false);
-    panel::Style::Instance().changed.connect(sigc::mem_fun(this, &WindowButton::LoadImages));
+    panel::Style::Instance().changed.connect([this](auto const([this](auto const&... args) { WindowButton::LoadImages(args...); })... args) { WindowButton::LoadImages(args...); });
     LoadImages();
 }
 
@@ -222,12 +222,12 @@ void WindowButton::AddProperties(debug::IntrospectionData &introspection)
 
 WindowButtons::WindowButtons()
     : HLayout("", NUX_TRACKER_LOCATION), monitor(0), controlled_window(0),
-      opacity(1.0f, sigc::mem_fun(this, &WindowButtons::OpacitySetter)), focused(true)
+      opacity(1.0f, [this](auto const([this](auto const&... args) { WindowButtons::OpacitySetter(args...); })... args) { WindowButtons::OpacitySetter(args...); }), focused(true)
 {
     controlled_window.changed.connect(
-        sigc::mem_fun(this, &WindowButtons::OnControlledWindowChanged));
-    focused.changed.connect(sigc::hide(sigc::mem_fun(this, &WindowButtons::QueueDraw)));
-    monitor.changed.connect(sigc::mem_fun(this, &WindowButtons::OnMonitorChanged));
+        [this](auto const([this](auto const&... args) { WindowButtons::OnControlledWindowChanged(args...); })... args) { WindowButtons::OnControlledWindowChanged(args...); });
+    focused.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { WindowButtons::QueueDraw(args...); })... args) { WindowButtons::QueueDraw(args...); }));
+    monitor.changed.connect([this](auto const([this](auto const&... args) { WindowButtons::OnMonitorChanged(args...); })... args) { WindowButtons::OnMonitorChanged(args...); });
 
     auto lambda_enter = [this](int x, int y, unsigned long button_flags, unsigned long key_flags) {
         mouse_enter.emit(x, y, button_flags, key_flags);
@@ -246,7 +246,7 @@ WindowButtons::WindowButtons()
     but = new internal::WindowButton(panel::WindowButtonType::CLOSE);
     AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
     AddChild(but);
-    but->click.connect(sigc::mem_fun(this, &WindowButtons::OnCloseClicked));
+    but->click.connect([this](auto const([this](auto const&... args) { WindowButtons::OnCloseClicked(args...); })... args) { WindowButtons::OnCloseClicked(args...); });
     but->mouse_enter.connect(lambda_enter);
     but->mouse_leave.connect(lambda_leave);
     but->mouse_move.connect(lambda_moved);
@@ -254,7 +254,7 @@ WindowButtons::WindowButtons()
     but = new internal::WindowButton(panel::WindowButtonType::MINIMIZE);
     AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
     AddChild(but);
-    but->click.connect(sigc::mem_fun(this, &WindowButtons::OnMinimizeClicked));
+    but->click.connect([this](auto const([this](auto const&... args) { WindowButtons::OnMinimizeClicked(args...); })... args) { WindowButtons::OnMinimizeClicked(args...); });
     but->mouse_enter.connect(lambda_enter);
     but->mouse_leave.connect(lambda_leave);
     but->mouse_move.connect(lambda_moved);
@@ -262,7 +262,7 @@ WindowButtons::WindowButtons()
     but = new internal::WindowButton(panel::WindowButtonType::UNMAXIMIZE);
     AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
     AddChild(but);
-    but->click.connect(sigc::mem_fun(this, &WindowButtons::OnRestoreClicked));
+    but->click.connect([this](auto const([this](auto const&... args) { WindowButtons::OnRestoreClicked(args...); })... args) { WindowButtons::OnRestoreClicked(args...); });
     but->mouse_enter.connect(lambda_enter);
     but->mouse_leave.connect(lambda_leave);
     but->mouse_move.connect(lambda_moved);
@@ -270,7 +270,7 @@ WindowButtons::WindowButtons()
     but = new internal::WindowButton(panel::WindowButtonType::MAXIMIZE);
     AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
     AddChild(but);
-    but->click.connect(sigc::mem_fun(this, &WindowButtons::OnMaximizeClicked));
+    but->click.connect([this](auto const([this](auto const&... args) { WindowButtons::OnMaximizeClicked(args...); })... args) { WindowButtons::OnMaximizeClicked(args...); });
     but->mouse_enter.connect(lambda_enter);
     but->mouse_leave.connect(lambda_leave);
     but->mouse_move.connect(lambda_moved);
@@ -279,15 +279,15 @@ WindowButtons::WindowButtons()
     SetContentDistribution(nux::MAJOR_POSITION_START);
 
     ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN,
-                                   sigc::mem_fun(this, &WindowButtons::OnOverlayShown));
+                                   [this](auto const([this](auto const&... args) { WindowButtons::OnOverlayShown(args...); })... args) { WindowButtons::OnOverlayShown(args...); });
     ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN,
-                                   sigc::mem_fun(this, &WindowButtons::OnOverlayHidden));
+                                   [this](auto const([this](auto const&... args) { WindowButtons::OnOverlayHidden(args...); })... args) { WindowButtons::OnOverlayHidden(args...); });
     Settings::Instance().form_factor.changed.connect(
-        sigc::mem_fun(this, &WindowButtons::OnDashSettingsUpdated));
+        [this](auto const([this](auto const&... args) { WindowButtons::OnDashSettingsUpdated(args...); })... args) { WindowButtons::OnDashSettingsUpdated(args...); });
     WindowManager::Default().initiate_spread.connect(
-        sigc::mem_fun(this, &WindowButtons::OnSpreadInitiate));
+        [this](auto const([this](auto const&... args) { WindowButtons::OnSpreadInitiate(args...); })... args) { WindowButtons::OnSpreadInitiate(args...); });
     WindowManager::Default().terminate_spread.connect(
-        sigc::mem_fun(this, &WindowButtons::OnSpreadTerminate));
+        [this](auto const([this](auto const&... args) { WindowButtons::OnSpreadTerminate(args...); })... args) { WindowButtons::OnSpreadTerminate(args...); });
 }
 
 void WindowButtons::UpdateDPIChanged()

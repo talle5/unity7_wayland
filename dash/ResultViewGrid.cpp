@@ -21,7 +21,7 @@
  */
 #include <algorithm>
 
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "../NuxGraphics/GdkGraphics.h"
 #include <unity-protocol.h>
@@ -85,23 +85,23 @@ ResultViewGrid::ResultViewGrid(NUX_FILE_LINE_DECL)
   EnableDoubleClick(true);
   SetAcceptKeyNavFocusOnMouseDown(false);
 
-  auto queue_draw_cb = sigc::hide(sigc::mem_fun(this, &ResultViewGrid::QueueDraw));
+  auto queue_draw_cb = sigc::hide([this](auto const([this](auto const&... args) { ResultViewGrid::QueueDraw(args...); })... args) { ResultViewGrid::QueueDraw(args...); });
   horizontal_spacing.changed.connect(queue_draw_cb);
   vertical_spacing.changed.connect(queue_draw_cb);
   padding.changed.connect(queue_draw_cb);
   selected_index_.changed.connect(queue_draw_cb);
   expanded.changed.connect([this](bool value) { if (value) all_results_preloaded_ = false; });
   results_per_row.changed.connect([this](int value) { if (value > 0) all_results_preloaded_ = false; });
-  scale.changed.connect(sigc::mem_fun(this, &ResultViewGrid::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { ResultViewGrid::UpdateScale(args...); })... args) { ResultViewGrid::UpdateScale(args...); });
 
-  key_nav_focus_change.connect(sigc::mem_fun(this, &ResultViewGrid::OnKeyNavFocusChange));
+  key_nav_focus_change.connect([this](auto const([this](auto const&... args) { ResultViewGrid::OnKeyNavFocusChange(args...); })... args) { ResultViewGrid::OnKeyNavFocusChange(args...); });
   key_nav_focus_activate.connect([this] (nux::Area *area) {
     Activate(focused_result_, selected_index_, ResultView::ActivateType::DIRECT);
   });
-  key_down.connect(sigc::mem_fun(this, &ResultViewGrid::OnKeyDown));
-  mouse_move.connect(sigc::mem_fun(this, &ResultViewGrid::MouseMove));
-  mouse_click.connect(sigc::mem_fun(this, &ResultViewGrid::MouseClick));
-  mouse_double_click.connect(sigc::mem_fun(this, &ResultViewGrid::MouseDoubleClick));
+  key_down.connect([this](auto const([this](auto const&... args) { ResultViewGrid::OnKeyDown(args...); })... args) { ResultViewGrid::OnKeyDown(args...); });
+  mouse_move.connect([this](auto const([this](auto const&... args) { ResultViewGrid::MouseMove(args...); })... args) { ResultViewGrid::MouseMove(args...); });
+  mouse_click.connect([this](auto const([this](auto const&... args) { ResultViewGrid::MouseClick(args...); })... args) { ResultViewGrid::MouseClick(args...); });
+  mouse_double_click.connect([this](auto const([this](auto const&... args) { ResultViewGrid::MouseDoubleClick(args...); })... args) { ResultViewGrid::MouseDoubleClick(args...); });
 
   mouse_down.connect([this](int x, int y, unsigned long mouse_state, unsigned long button_state)
   {
@@ -234,7 +234,7 @@ void ResultViewGrid::QueueLazyLoad()
   {
     lazy_load_source_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
       // dont need to reset the last start index as all the previous ones would have been preloaded already.
-    lazy_load_source_->Run(sigc::mem_fun(this, &ResultViewGrid::DoLazyLoad));
+    lazy_load_source_->Run([this](auto const([this](auto const&... args) { ResultViewGrid::DoLazyLoad(args...); })... args) { ResultViewGrid::DoLazyLoad(args...); });
   }
 }
 
@@ -298,7 +298,7 @@ bool ResultViewGrid::DoLazyLoad()
   else if (!lazy_load_source_)
   {
     lazy_load_source_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
-    lazy_load_source_->Run(sigc::mem_fun(this, &ResultViewGrid::DoLazyLoad));
+    lazy_load_source_->Run([this](auto const([this](auto const&... args) { ResultViewGrid::DoLazyLoad(args...); })... args) { ResultViewGrid::DoLazyLoad(args...); });
   }
   QueueDraw();
 

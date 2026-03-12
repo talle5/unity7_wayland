@@ -27,7 +27,7 @@
 #include "Nux/NuxTimerTickSource.h"
 #include "../NuxCore/AnimationController.h"
 #include "../Nux/Layout.h"
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/Variant.h>
 #include <UnityCore/Preview.h>
 #include <unity-protocol.h>

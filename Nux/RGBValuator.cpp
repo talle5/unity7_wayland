@@ -5,7 +5,7 @@
 #include "Area.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <string>
 #include <sstream>
@@ -106,36 +106,36 @@ void RGBValuator::InitializeWidgets()
     m_DoubleRegExp.SetMinimum(0);
 
 
-    red_valuator_->mouse_down.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDown_Red));
+    red_valuator_->mouse_down.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDown_Red(args...); })... args) { RGBValuator::OnReceiveMouseDown_Red(args...); });
     green_valuator_->mouse_down.connect(
-        sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDown_Green));
-    blue_valuator_->mouse_down.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDown_Blue));
+        [this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDown_Green(args...); })... args) { RGBValuator::OnReceiveMouseDown_Green(args...); });
+    blue_valuator_->mouse_down.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDown_Blue(args...); })... args) { RGBValuator::OnReceiveMouseDown_Blue(args...); });
     alpha_valuator_->mouse_down.connect(
-        sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDown_Alpha));
-    red_valuator_->mouse_drag.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDrag_Red));
+        [this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDown_Alpha(args...); })... args) { RGBValuator::OnReceiveMouseDown_Alpha(args...); });
+    red_valuator_->mouse_drag.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDrag_Red(args...); })... args) { RGBValuator::OnReceiveMouseDrag_Red(args...); });
     green_valuator_->mouse_drag.connect(
-        sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDrag_Green));
-    blue_valuator_->mouse_drag.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDrag_Blue));
+        [this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDrag_Green(args...); })... args) { RGBValuator::OnReceiveMouseDrag_Green(args...); });
+    blue_valuator_->mouse_drag.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDrag_Blue(args...); })... args) { RGBValuator::OnReceiveMouseDrag_Blue(args...); });
     alpha_valuator_->mouse_drag.connect(
-        sigc::mem_fun(this, &RGBValuator::OnReceiveMouseDrag_Alpha));
-    m_ColorModel->click.connect(sigc::mem_fun(this, &RGBValuator::OnChangeColorModel));
-    m_ColorFormat->click.connect(sigc::mem_fun(this, &RGBValuator::OnChangeColorFormat));
+        [this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseDrag_Alpha(args...); })... args) { RGBValuator::OnReceiveMouseDrag_Alpha(args...); });
+    m_ColorModel->click.connect([this](auto const([this](auto const&... args) { RGBValuator::OnChangeColorModel(args...); })... args) { RGBValuator::OnChangeColorModel(args...); });
+    m_ColorFormat->click.connect([this](auto const([this](auto const&... args) { RGBValuator::OnChangeColorFormat(args...); })... args) { RGBValuator::OnChangeColorFormat(args...); });
 
     m_ColorModel->SetFont(GetSysBoldFont());
     m_ColorFormat->SetFont(GetSysBoldFont());
 
-    red_valuator_->mouse_up.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseUp_Red));
-    green_valuator_->mouse_up.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseUp_Green));
-    blue_valuator_->mouse_up.connect(sigc::mem_fun(this, &RGBValuator::OnReceiveMouseUp_Blue));
+    red_valuator_->mouse_up.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseUp_Red(args...); })... args) { RGBValuator::OnReceiveMouseUp_Red(args...); });
+    green_valuator_->mouse_up.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseUp_Green(args...); })... args) { RGBValuator::OnReceiveMouseUp_Green(args...); });
+    blue_valuator_->mouse_up.connect([this](auto const([this](auto const&... args) { RGBValuator::OnReceiveMouseUp_Blue(args...); })... args) { RGBValuator::OnReceiveMouseUp_Blue(args...); });
 
     red_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind(sigc::mem_fun(this, &RGBValuator::OnComponentInput), 0));
+        sigc::bind([this](auto const([this](auto const&... args) { RGBValuator::OnComponentInput(args...); })... args) { RGBValuator::OnComponentInput(args...); }, 0));
     green_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind(sigc::mem_fun(this, &RGBValuator::OnComponentInput), 1));
+        sigc::bind([this](auto const([this](auto const&... args) { RGBValuator::OnComponentInput(args...); })... args) { RGBValuator::OnComponentInput(args...); }, 1));
     blue_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind(sigc::mem_fun(this, &RGBValuator::OnComponentInput), 2));
+        sigc::bind([this](auto const([this](auto const&... args) { RGBValuator::OnComponentInput(args...); })... args) { RGBValuator::OnComponentInput(args...); }, 2));
     alpha_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind(sigc::mem_fun(this, &RGBValuator::OnComponentInput), 3));
+        sigc::bind([this](auto const([this](auto const&... args) { RGBValuator::OnComponentInput(args...); })... args) { RGBValuator::OnComponentInput(args...); }, 3));
 
 
 

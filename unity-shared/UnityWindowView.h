@@ -54,7 +54,7 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 
     std::shared_ptr<nux::InputArea> GetBoundingArea();
 
-    sigc::signal<void> request_close;
+    sigc::signal<void()> request_close;
 
     protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);

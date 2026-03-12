@@ -44,12 +44,12 @@ BFBLauncherIcon::BFBLauncherIcon()
   UpdateIcon();
   UpdateDefaultSearchText();
 
-  theme::Settings::Get()->theme.changed.connect(sigc::hide(sigc::mem_fun(this, &BFBLauncherIcon::UpdateIcon)));
-  Settings::Instance().remote_content.changed.connect(sigc::hide(sigc::mem_fun(this, &BFBLauncherIcon::UpdateDefaultSearchText)));
+  theme::Settings::Get()->theme.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { BFBLauncherIcon::UpdateIcon(args...); })... args) { BFBLauncherIcon::UpdateIcon(args...); }));
+  Settings::Instance().remote_content.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { BFBLauncherIcon::UpdateDefaultSearchText(args...); })... args) { BFBLauncherIcon::UpdateDefaultSearchText(args...); }));
 
   mouse_enter.connect([this](int m) { ubus_manager_.SendMessage(UBUS_DASH_ABOUT_TO_SHOW, NULL); });
-  ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN, sigc::bind(sigc::mem_fun(this, &BFBLauncherIcon::OnOverlayShown), true));
-  ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN, sigc::bind(sigc::mem_fun(this, &BFBLauncherIcon::OnOverlayShown), false));
+  ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN, sigc::bind([this](auto const([this](auto const&... args) { BFBLauncherIcon::OnOverlayShown(args...); })... args) { BFBLauncherIcon::OnOverlayShown(args...); }, true));
+  ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN, sigc::bind([this](auto const([this](auto const&... args) { BFBLauncherIcon::OnOverlayShown(args...); })... args) { BFBLauncherIcon::OnOverlayShown(args...); }, false));
 }
 
 void BFBLauncherIcon::UpdateIcon()
@@ -119,7 +119,7 @@ AbstractLauncherIcon::MenuItemsVector BFBLauncherIcon::GetMenus()
   glib::Object<DbusmenuMenuitem> menu_item;
 
   typedef glib::Signal<void, DbusmenuMenuitem*, int> ItemSignal;
-  auto callback = sigc::mem_fun(this, &BFBLauncherIcon::OnMenuitemActivated);
+  auto callback = [this](auto const([this](auto const&... args) { BFBLauncherIcon::OnMenuitemActivated(args...); })... args) { BFBLauncherIcon::OnMenuitemActivated(args...); };
 
   // Other scopes..
   for (auto scope_data : reader_->GetScopesData())

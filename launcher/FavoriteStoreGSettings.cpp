@@ -18,7 +18,7 @@
 *              Marco Trevisan <marco.trevisan@canonical.com>
 */
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 
 #include "FavoriteStoreGSettings.h"

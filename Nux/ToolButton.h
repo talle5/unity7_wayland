@@ -35,7 +35,7 @@ public:
   void RecvMouseLeave(int x, int y, unsigned long button_flags,
                       unsigned long key_flags);
 
-  sigc::signal<void> sigClick;
+  sigc::signal<void()> sigClick;
 
 protected:
   void Draw(GraphicsEngine &GfxContext, bool force_draw) override;

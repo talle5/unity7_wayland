@@ -34,10 +34,10 @@ namespace launcher
 
 SimpleLauncherIcon::SimpleLauncherIcon(IconType type)
   : LauncherIcon(type)
-  , icon_name("", sigc::mem_fun(this, &SimpleLauncherIcon::SetIconName))
-  , icon_pixbuf(glib::Object<GdkPixbuf>(), sigc::mem_fun(this, &SimpleLauncherIcon::SetIconPixbuf))
+  , icon_name("", [this](auto const([this](auto const&... args) { SimpleLauncherIcon::SetIconName(args...); })... args) { SimpleLauncherIcon::SetIconName(args...); })
+  , icon_pixbuf(glib::Object<GdkPixbuf>(), [this](auto const([this](auto const&... args) { SimpleLauncherIcon::SetIconPixbuf(args...); })... args) { SimpleLauncherIcon::SetIconPixbuf(args...); })
 {
-  theme::Settings::Get()->icons_changed.connect(sigc::mem_fun(this, &SimpleLauncherIcon::ReloadIcon));
+  theme::Settings::Get()->icons_changed.connect([this](auto const([this](auto const&... args) { SimpleLauncherIcon::ReloadIcon(args...); })... args) { SimpleLauncherIcon::ReloadIcon(args...); });
 }
 
 void SimpleLauncherIcon::ActivateLauncherIcon(ActionArg arg)

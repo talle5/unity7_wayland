@@ -20,7 +20,7 @@
 #include "PreviewPlayer.h"
 #include <unity-protocol.h>
 #include "../NuxCore/NuxCore.h"
-#include "../NuxCore/Logger.h"
+
 
 
 namespace unity

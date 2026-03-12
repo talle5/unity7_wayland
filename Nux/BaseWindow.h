@@ -76,9 +76,9 @@ class BaseWindow : public View
 
     void *GetBackupTextureData(int &width, int &height, int &format);
 
-    sigc::signal<void, BaseWindow *> sigVisible;
+    sigc::signal<void(BaseWindow *)> sigVisible;
 
-    sigc::signal<void, BaseWindow *> sigHidden;
+    sigc::signal<void(BaseWindow *)> sigHidden;
 
     std::string GetWindowName() { return _name; }
 

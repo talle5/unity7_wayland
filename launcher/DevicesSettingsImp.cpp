@@ -20,7 +20,7 @@
 #include <list>
 
 #include <gio/gio.h>
-#include "../NuxCore/Logger.h"
+
 
 #include "DevicesSettingsImp.h"
 #include <UnityCore/GLibSignal.h>

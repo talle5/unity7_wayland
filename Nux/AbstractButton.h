@@ -51,13 +51,13 @@ class AbstractButton : public View
         same_size_as_content_ = false;
         label_font_size_      = 0;
 
-        mouse_click.connect(sigc::mem_fun(this, &RecvClick));
-        mouse_down.connect(sigc::mem_fun(this, &RecvMouseDown));
-        mouse_double_click.connect(sigc::mem_fun(this, &RecvMouseDown));
-        mouse_up.connect(sigc::mem_fun(this, &RecvMouseUp));
-        mouse_move.connect(sigc::mem_fun(this, &RecvMouseMove));
-        mouse_enter.connect(sigc::mem_fun(this, &RecvMouseEnter));
-        mouse_leave.connect(sigc::mem_fun(this, &RecvMouseLeave));
+        mouse_click.connect([this](auto const([this](auto const&... args) { RecvClick(args...); })... args) { RecvClick(args...); });
+        mouse_down.connect([this](auto const([this](auto const&... args) { RecvMouseDown(args...); })... args) { RecvMouseDown(args...); });
+        mouse_double_click.connect([this](auto const([this](auto const&... args) { RecvMouseDown(args...); })... args) { RecvMouseDown(args...); });
+        mouse_up.connect([this](auto const([this](auto const&... args) { RecvMouseUp(args...); })... args) { RecvMouseUp(args...); });
+        mouse_move.connect([this](auto const([this](auto const&... args) { RecvMouseMove(args...); })... args) { RecvMouseMove(args...); });
+        mouse_enter.connect([this](auto const([this](auto const&... args) { RecvMouseEnter(args...); })... args) { RecvMouseEnter(args...); });
+        mouse_leave.connect([this](auto const([this](auto const&... args) { RecvMouseLeave(args...); })... args) { RecvMouseLeave(args...); });
     }
 
     ~AbstractButton() override = default;
@@ -72,7 +72,7 @@ class AbstractButton : public View
             Deactivate();
     }
 
-    sigc::signal<void, AbstractButton *> visual_state_change;
+    sigc::signal<void(AbstractButton *)> visual_state_change;
 
 
 

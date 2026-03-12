@@ -37,8 +37,8 @@ public:
   virtual bool RemoveAction(CompAction const&) = 0;
   virtual bool RemoveAction(uint32_t id) = 0;
 
-  sigc::signal<void, CompAction const&> action_added;
-  sigc::signal<void, CompAction const&> action_removed;
+  sigc::signal<void(CompAction const&)> action_added;
+  sigc::signal<void(CompAction const&)> action_removed;
 
   virtual CompAction::Vector& GetActions() = 0;
 };

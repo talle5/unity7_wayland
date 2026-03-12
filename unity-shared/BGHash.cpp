@@ -20,7 +20,7 @@
 
 #include "BGHash.h"
 #include <gdk/gdkx.h>
-#include "../NuxCore/Logger.h"
+
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 
@@ -38,7 +38,7 @@ BGHash::BGHash()
   : transition_animator_(Settings::Instance().low_gfx() ? 0 : TRANSITION_DURATION)
   , override_color_(nux::color::Transparent)
 {
-  transition_animator_.updated.connect(sigc::mem_fun(this, &BGHash::OnTransitionUpdated));
+  transition_animator_.updated.connect([this](auto const([this](auto const&... args) { BGHash::OnTransitionUpdated(args...); })... args) { BGHash::OnTransitionUpdated(args...); });
   WindowManager::Default().average_color = unity::colors::Aubergine;
 
   Settings::Instance().low_gfx.changed.connect(sigc::track_obj([this] (bool low_gfx) {

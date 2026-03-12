@@ -22,7 +22,7 @@
 #define UNITY_INDICATOR_H
 
 #include <vector>
-#include <boost/utility.hpp>
+
 #include <sigc++/connection.h>
 
 #include "IndicatorEntry.h"
@@ -52,12 +52,12 @@ public:
   Entries const& GetEntries() const;
 
   // Signals
-  sigc::signal<void> updated;
-  sigc::signal<void, Entry::Ptr const&> on_entry_added;
-  sigc::signal<void, Entry::Ptr const&> on_entry_removed;
-  sigc::signal<void, std::string const&, unsigned, int, int, unsigned> on_show_menu;
-  sigc::signal<void, std::string const&> on_secondary_activate;
-  sigc::signal<void, std::string const&, int> on_scroll;
+  sigc::signal<void()> updated;
+  sigc::signal<void(Entry::Ptr const&)> on_entry_added;
+  sigc::signal<void(Entry::Ptr const&)> on_entry_removed;
+  sigc::signal<void(std::string const&(unsigned(int(int(unsigned)))))> on_show_menu;
+  sigc::signal<void(std::string const&)> on_secondary_activate;
+  sigc::signal<void(std::string const&(int))> on_scroll;
 
 private:
   Entries entries_;

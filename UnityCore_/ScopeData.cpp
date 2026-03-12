@@ -20,7 +20,7 @@
 
 #include "ScopeData.h"
 #include <unity-protocol.h>
-#include "../NuxCore/Logger.h"
+
 
 #include "GLibWrapper.h"
 

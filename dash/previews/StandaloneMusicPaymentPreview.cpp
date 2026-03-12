@@ -26,7 +26,7 @@
 #include "NuxGraphics/GraphicsEngine.h"
 #include "../Nux/Layout.h"
 #include "../NuxCore/AnimationController.h"
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/Variant.h>
 #include <UnityCore/Preview.h>
 #include <unity-protocol.h>

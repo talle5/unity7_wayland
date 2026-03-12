@@ -50,7 +50,7 @@ SocialPreviewComments::SocialPreviewComments(dash::Preview::Ptr preview_model, N
 , preview_model_(preview_model)
 {
   SetupViews();
-  scale.changed.connect(sigc::hide(sigc::mem_fun(this, &SocialPreviewComments::SetupViews)));
+  scale.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { SocialPreviewComments::SetupViews(args...); })... args) { SocialPreviewComments::SetupViews(args...); }));
 }
 
 void SocialPreviewComments::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw)

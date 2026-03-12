@@ -104,8 +104,8 @@ void FilterGenre::SetFilter(Filter::Ptr const& filter)
 
   expanded = !filter_->collapsed();
 
-  filter_->option_added.connect(sigc::mem_fun(this, &FilterGenre::OnOptionAdded));
-  filter_->option_removed.connect(sigc::mem_fun(this, &FilterGenre::OnOptionRemoved));
+  filter_->option_added.connect([this](auto const([this](auto const&... args) { FilterGenre::OnOptionAdded(args...); })... args) { FilterGenre::OnOptionAdded(args...); });
+  filter_->option_removed.connect([this](auto const([this](auto const&... args) { FilterGenre::OnOptionRemoved(args...); })... args) { FilterGenre::OnOptionRemoved(args...); });
 
   // finally - make sure we are up-todate with our filter list
   for (auto it : filter_->options())

@@ -21,7 +21,7 @@
 #include "config.h"
 
 #include <glib.h>
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/Variant.h>
 
@@ -115,16 +115,16 @@ public:
   {
     InitializeLowGfx();
 
-    parent_->form_factor.SetGetterFunction(sigc::mem_fun(this, &Impl::GetFormFactor));
-    parent_->form_factor.SetSetterFunction(sigc::mem_fun(this, &Impl::SetFormFactor));
-    parent_->double_click_activate.SetGetterFunction(sigc::mem_fun(this, &Impl::GetDoubleClickActivate));
-    parent_->remote_content.SetGetterFunction(sigc::mem_fun(this, &Impl::GetRemoteContentEnabled));
-    parent_->launcher_position.SetGetterFunction(sigc::mem_fun(this, &Impl::GetLauncherPosition));
-    parent_->launcher_position.SetSetterFunction(sigc::mem_fun(this, &Impl::SetLauncherPosition));
-    parent_->desktop_type.SetGetterFunction(sigc::mem_fun(this, &Impl::GetDesktopType));
-    parent_->pam_check_account_type.SetGetterFunction(sigc::mem_fun(this, &Impl::GetPamCheckAccountType));
-    parent_->supports_3d.changed.connect(sigc::mem_fun(this, &Impl::OnSupports3DChanged));
-    parent_->low_gfx.changed.connect(sigc::mem_fun(this, &Impl::UpdateCompizProfile));
+    parent_->form_factor.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetFormFactor(args...); })... args) { Impl::GetFormFactor(args...); });
+    parent_->form_factor.SetSetterFunction([this](auto const([this](auto const&... args) { Impl::SetFormFactor(args...); })... args) { Impl::SetFormFactor(args...); });
+    parent_->double_click_activate.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetDoubleClickActivate(args...); })... args) { Impl::GetDoubleClickActivate(args...); });
+    parent_->remote_content.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetRemoteContentEnabled(args...); })... args) { Impl::GetRemoteContentEnabled(args...); });
+    parent_->launcher_position.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetLauncherPosition(args...); })... args) { Impl::GetLauncherPosition(args...); });
+    parent_->launcher_position.SetSetterFunction([this](auto const([this](auto const&... args) { Impl::SetLauncherPosition(args...); })... args) { Impl::SetLauncherPosition(args...); });
+    parent_->desktop_type.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetDesktopType(args...); })... args) { Impl::GetDesktopType(args...); });
+    parent_->pam_check_account_type.SetGetterFunction([this](auto const([this](auto const&... args) { Impl::GetPamCheckAccountType(args...); })... args) { Impl::GetPamCheckAccountType(args...); });
+    parent_->supports_3d.changed.connect([this](auto const([this](auto const&... args) { Impl::OnSupports3DChanged(args...); })... args) { Impl::OnSupports3DChanged(args...); });
+    parent_->low_gfx.changed.connect([this](auto const([this](auto const&... args) { Impl::UpdateCompizProfile(args...); })... args) { Impl::UpdateCompizProfile(args...); });
 
     for (unsigned i = 0; i < monitors::MAX; ++i)
       em_converters_.emplace_back(std::make_shared<EMConverter>());
@@ -190,7 +190,7 @@ public:
       UpdateRemoteContentSearch();
     });
 
-    UScreen::GetDefault()->changed.connect(sigc::hide(sigc::hide(sigc::mem_fun(this, &Impl::UpdateDPI))));
+    UScreen::GetDefault()->changed.connect(sigc::hide(sigc::hide([this](auto const([this](auto const&... args) { Impl::UpdateDPI(args...); })... args) { Impl::UpdateDPI(args...); })));
 
     // The order is important here, DPI is the last thing to be updated
     UpdateLimSetting();

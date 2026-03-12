@@ -47,7 +47,7 @@ public:
   nux::Property<int> vertical_spacing;
   nux::Property<int> padding;
 
-  sigc::signal<void> selection_change;
+  sigc::signal<void()> selection_change;
 
   virtual int GetSelectedIndex() const;
   virtual void SetSelectedIndex(int index);

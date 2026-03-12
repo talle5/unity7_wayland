@@ -19,7 +19,7 @@
 
 #include "ScopeView.h"
 
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HScrollBar.h"
 #include "../Nux/VScrollBar.h"
 
@@ -155,22 +155,22 @@ ScopeView::ScopeView(Scope::Ptr const& scope, nux::Area* show_filters)
   SetupViews(show_filters);
 
   search_string.SetGetterFunction([this] { return search_string_; });
-  filters_expanded.changed.connect(sigc::mem_fun(this, &ScopeView::OnScopeFilterExpanded));
-  view_type.changed.connect(sigc::mem_fun(this, &ScopeView::OnViewTypeChanged));
-  scale.changed.connect(sigc::mem_fun(this, &ScopeView::UpdateScale));
+  filters_expanded.changed.connect([this](auto const([this](auto const&... args) { ScopeView::OnScopeFilterExpanded(args...); })... args) { ScopeView::OnScopeFilterExpanded(args...); });
+  view_type.changed.connect([this](auto const([this](auto const&... args) { ScopeView::OnViewTypeChanged(args...); })... args) { ScopeView::OnViewTypeChanged(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { ScopeView::UpdateScale(args...); })... args) { ScopeView::UpdateScale(args...); });
 
-  auto conn = nux::GetWindowCompositor().key_nav_focus_change.connect(sigc::mem_fun(this, &ScopeView::OnCompositorKeyNavFocusChanged));
+  auto conn = nux::GetWindowCompositor().key_nav_focus_change.connect([this](auto const([this](auto const&... args) { ScopeView::OnCompositorKeyNavFocusChanged(args...); })... args) { ScopeView::OnCompositorKeyNavFocusChanged(args...); });
   key_nav_focus_connection_ = conn_manager_.Add(conn);
 
   if (scope_)
   {
-    conn_manager_.Add(scope_->categories.changed.connect(sigc::mem_fun(this, &ScopeView::SetupCategories)));
+    conn_manager_.Add(scope_->categories.changed.connect([this](auto const([this](auto const&... args) { ScopeView::SetupCategories(args...); })... args) { ScopeView::SetupCategories(args...); }));
     SetupCategories(scope->categories);
 
-    conn_manager_.Add(scope_->results.changed.connect(sigc::mem_fun(this, &ScopeView::SetupResults)));
+    conn_manager_.Add(scope_->results.changed.connect([this](auto const([this](auto const&... args) { ScopeView::SetupResults(args...); })... args) { ScopeView::SetupResults(args...); }));
     SetupResults(scope->results);
 
-    conn_manager_.Add(scope_->filters.changed.connect(sigc::mem_fun(this, &ScopeView::SetupFilters)));
+    conn_manager_.Add(scope_->filters.changed.connect([this](auto const([this](auto const&... args) { ScopeView::SetupFilters(args...); })... args) { ScopeView::SetupFilters(args...); }));
     SetupFilters(scope->filters);
 
     neko_mode.changed.connect([this] (bool) { SetupCategories(scope_->categories); });
@@ -309,11 +309,11 @@ void ScopeView::SetupCategories(Categories::Ptr const& categories)
 
   QueueCategoryCountsCheck();
 
-  auto conn = categories->category_added.connect(sigc::mem_fun(this, &ScopeView::OnCategoryAdded));
+  auto conn = categories->category_added.connect([this](auto const([this](auto const&... args) { ScopeView::OnCategoryAdded(args...); })... args) { ScopeView::OnCategoryAdded(args...); });
   category_added_connection_ = conn_manager_.Add(conn);
-  conn = categories->category_changed.connect(sigc::mem_fun(this, &ScopeView::OnCategoryChanged));
+  conn = categories->category_changed.connect([this](auto const([this](auto const&... args) { ScopeView::OnCategoryChanged(args...); })... args) { ScopeView::OnCategoryChanged(args...); });
   category_changed_connection_ = conn_manager_.Add(conn);
-  conn = categories->category_removed.connect(sigc::mem_fun(this, &ScopeView::OnCategoryRemoved));
+  conn = categories->category_removed.connect([this](auto const([this](auto const&... args) { ScopeView::OnCategoryRemoved(args...); })... args) { ScopeView::OnCategoryRemoved(args...); });
   category_removed_connection_ = conn_manager_.Add(conn);
 
   categories->model.changed.connect(sigc::hide([this]() { ClearCategories(); }));
@@ -322,7 +322,7 @@ void ScopeView::SetupCategories(Categories::Ptr const& categories)
   for (unsigned int i = 0; i < categories->count(); ++i)
     OnCategoryAdded(categories->RowAtIndex(i));
 
-  scope_->category_order.changed.connect(sigc::mem_fun(this, &ScopeView::OnCategoryOrderChanged));
+  scope_->category_order.changed.connect([this](auto const([this](auto const&... args) { ScopeView::OnCategoryOrderChanged(args...); })... args) { ScopeView::OnCategoryOrderChanged(args...); });
 }
 
 
@@ -375,9 +375,9 @@ void ScopeView::SetupResults(Results::Ptr const& results)
   if (!results)
     return;
 
-  auto conn = results->result_added.connect(sigc::mem_fun(this, &ScopeView::OnResultAdded));
+  auto conn = results->result_added.connect([this](auto const([this](auto const&... args) { ScopeView::OnResultAdded(args...); })... args) { ScopeView::OnResultAdded(args...); });
   result_added_connection_ = conn_manager_.Add(conn);
-  conn = results->result_removed.connect(sigc::mem_fun(this, &ScopeView::OnResultRemoved));
+  conn = results->result_removed.connect([this](auto const([this](auto const&... args) { ScopeView::OnResultRemoved(args...); })... args) { ScopeView::OnResultRemoved(args...); });
   result_removed_connection_ = conn_manager_.Add(conn);
 
   results->model.changed.connect([this] (glib::Object<DeeModel> model)
@@ -404,9 +404,9 @@ void ScopeView::SetupFilters(Filters::Ptr const& filters)
   if (!filters)
     return;
 
-  auto conn = filters->filter_added.connect(sigc::mem_fun(this, &ScopeView::OnFilterAdded));
+  auto conn = filters->filter_added.connect([this](auto const([this](auto const&... args) { ScopeView::OnFilterAdded(args...); })... args) { ScopeView::OnFilterAdded(args...); });
   filter_added_connection_ = conn_manager_.Add(conn);
-  conn = filters->filter_removed.connect(sigc::mem_fun(this, &ScopeView::OnFilterRemoved));
+  conn = filters->filter_removed.connect([this](auto const([this](auto const&... args) { ScopeView::OnFilterRemoved(args...); })... args) { ScopeView::OnFilterRemoved(args...); });
   filter_removed_connection_ = conn_manager_.Add(conn);
 
   auto clear_filters = [this] ()
@@ -473,7 +473,7 @@ void ScopeView::OnCategoryAdded(Category const& category)
 
   category_views_.insert(category_views_.begin() + index, group);
 
-  group->expanded.connect(sigc::mem_fun(this, &ScopeView::OnGroupExpanded));
+  group->expanded.connect([this](auto const([this](auto const&... args) { ScopeView::OnGroupExpanded(args...); })... args) { ScopeView::OnGroupExpanded(args...); });
 
   /* Reset result count */
   counts_[group] = 0;
@@ -663,7 +663,7 @@ void ScopeView::QueueReinitializeFilterCategoryModels(unsigned int start_categor
   }
   if (!fix_filter_models_idle_)
   {
-    fix_filter_models_idle_.reset(new glib::Idle(sigc::mem_fun(this, &ScopeView::ReinitializeCategoryResultModels), glib::Source::Priority::HIGH));
+    fix_filter_models_idle_.reset(new glib::Idle([this](auto const([this](auto const&... args) { ScopeView::ReinitializeCategoryResultModels(args...); })... args) { ScopeView::ReinitializeCategoryResultModels(args...); }, glib::Source::Priority::HIGH));
   }
 }
 

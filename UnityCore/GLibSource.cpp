@@ -233,7 +233,7 @@ bool SourceManager::Add(Source::Ptr const& source, std::string const& nick)
   }
 
   sources_[source_nick] = source;
-  source->removed.connect(sigc::mem_fun(this, &SourceManager::OnSourceRemoved));
+  source->removed.connect([this](auto const&... args) { SourceManager::OnSourceRemoved(args...); });
 
   return true;
 }

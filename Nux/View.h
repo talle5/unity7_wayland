@@ -52,11 +52,11 @@ class View : public InputArea
 
     virtual bool SetLayout(Layout *layout);
 
-    sigc::signal<void, View *, Layout *> LayoutAdded;
-    sigc::signal<void, View *, Layout *> LayoutRemoved;
+    sigc::signal<void(View *(Layout *))> LayoutAdded;
+    sigc::signal<void(View *(Layout *))> LayoutRemoved;
 
-    sigc::signal<void, View *> queue_draw;
-    sigc::signal<void, Area *> child_queue_draw;
+    sigc::signal<void(View *)> queue_draw;
+    sigc::signal<void(Area *)> child_queue_draw;
 
     Area *KeyNavIteration(KeyNavDirection direction) override;
     bool AcceptKeyNavFocus() override;

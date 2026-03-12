@@ -57,11 +57,11 @@ namespace nux
         ~Button() override;
 
 
-        sigc::signal<void, Button*> click;
+        sigc::signal<void(Button*)> click;
 
 
 
-        sigc::signal<void, Button*> state_change;
+        sigc::signal<void(Button*)> state_change;
 
 
 

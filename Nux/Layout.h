@@ -92,10 +92,10 @@ class Layout : public Area
 
     virtual void ChildQueueDraw(Area *area);
 
-    sigc::signal<void, Layout *> queue_draw;
-    sigc::signal<void, Area *> child_queue_draw;
-    sigc::signal<void, Layout *, Area *> ViewAdded;
-    sigc::signal<void, Layout *, Area *> ViewRemoved;
+    sigc::signal<void(Layout *)> queue_draw;
+    sigc::signal<void(Area *)> child_queue_draw;
+    sigc::signal<void(Layout *(Area *))> ViewAdded;
+    sigc::signal<void(Layout *(Area *))> ViewRemoved;
 
     virtual void ResetQueueDraw();
 

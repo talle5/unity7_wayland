@@ -23,7 +23,7 @@
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/GridHLayout.h"
@@ -60,7 +60,7 @@ GenericPreview::GenericPreview(dash::Preview::Ptr preview_model)
 {
   SetupViews();
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &GenericPreview::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { GenericPreview::UpdateScale(args...); })... args) { GenericPreview::UpdateScale(args...); });
 }
 
 GenericPreview::~GenericPreview()

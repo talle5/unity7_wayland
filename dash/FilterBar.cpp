@@ -21,7 +21,7 @@
 
 
 #include "../Nux/VLayout.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
@@ -48,7 +48,7 @@ FilterBar::FilterBar(NUX_FILE_LINE_DECL)
   , scale(DEFAULT_SCALE)
 {
   SetLayout(new nux::VLayout(NUX_TRACKER_LOCATION));
-  scale.changed.connect(sigc::mem_fun(this, &FilterBar::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { FilterBar::UpdateScale(args...); })... args) { FilterBar::UpdateScale(args...); });
   UpdateScale(scale);
 }
 

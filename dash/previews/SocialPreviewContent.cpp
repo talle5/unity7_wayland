@@ -61,7 +61,7 @@ SocialPreviewContent::SocialPreviewContent(std::string const& text, NUX_FILE_LIN
   if (text.length() > 0)
     SetText(text);
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &SocialPreviewContent::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { SocialPreviewContent::UpdateScale(args...); })... args) { SocialPreviewContent::UpdateScale(args...); });
 }
 
 void SocialPreviewContent::SetText(std::string const& text)
@@ -146,7 +146,7 @@ void SocialPreviewContent::SetupViews()
   SetLayout(layout);
 
   nux::Geometry bubble_geo = GetGeometry();
-  cr_bubble_.reset(new nux::CairoWrapper(bubble_geo, sigc::bind(sigc::mem_fun(this, &SocialPreviewContent::RedrawBubble), nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
+  cr_bubble_.reset(new nux::CairoWrapper(bubble_geo, sigc::bind([this](auto const([this](auto const&... args) { SocialPreviewContent::RedrawBubble(args...); })... args) { SocialPreviewContent::RedrawBubble(args...); }, nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)));
 }
 
 void SocialPreviewContent::UpdateBaloonTexture()

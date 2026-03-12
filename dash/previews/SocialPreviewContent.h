@@ -51,7 +51,7 @@ public:
 
   void SetText(std::string const& text);
 
-  sigc::signal<void> request_close() const { return preview_container_.request_close; }
+  sigc::signal<void()> request_close() const { return preview_container_.request_close; }
 
 protected:
   virtual void Draw(nux::GraphicsEngine& gfx_engine, bool force_draw);

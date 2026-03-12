@@ -92,7 +92,7 @@ public:
 
   void SetFiltersExpanded(bool filters_expanded);
 
-  sigc::signal<void, PlacesGroup*> expanded;
+  sigc::signal<void(PlacesGroup*)> expanded;
 
   glib::Variant GetCurrentFocus() const;
   void SetCurrentFocus(glib::Variant const& variant);

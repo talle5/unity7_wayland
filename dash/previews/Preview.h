@@ -67,7 +67,7 @@ public:
 
   static previews::Preview::Ptr PreviewForModel(dash::Preview::Ptr model);
 
-  sigc::signal<void> request_close() const;
+  sigc::signal<void()> request_close() const;
 
   virtual nux::Area* FindKeyFocusArea(unsigned int key_symbol,
                                       unsigned long x11_key_code,

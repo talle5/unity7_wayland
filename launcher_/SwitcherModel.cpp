@@ -139,9 +139,9 @@ void SwitcherModel::InsertIcon(AbstractLauncherIcon::Ptr const &application)
 void SwitcherModel::ConnectToIconSignals(launcher::AbstractLauncherIcon::Ptr const &icon)
 {
     icon->quirks_changed.connect(
-        sigc::hide(sigc::hide(sigc::mem_fun(this, &SwitcherModel::OnIconQuirksChanged))));
+        sigc::hide(sigc::hide([this](auto const([this](auto const&... args) { SwitcherModel::OnIconQuirksChanged(args...); })... args) { SwitcherModel::OnIconQuirksChanged(args...); })));
     icon->windows_changed.connect(sigc::hide(
-        sigc::bind(sigc::mem_fun(this, &SwitcherModel::OnIconWindowsUpdated), icon.get())));
+        sigc::bind([this](auto const([this](auto const&... args) { SwitcherModel::OnIconWindowsUpdated(args...); })... args) { SwitcherModel::OnIconWindowsUpdated(args...); }, icon.get())));
 }
 
 void SwitcherModel::AddIcon(AbstractLauncherIcon::Ptr const &icon)

@@ -70,23 +70,23 @@ TabView::TabView()) : View()
     _scroll_right->SetMaximumSize(TAB_BUTTON_WIDTH, TAB_BUTTON_HEIGHT);
     _scroll_left->SetMaximumSize(TAB_BUTTON_WIDTH, TAB_BUTTON_HEIGHT);
 
-    _scroll_right->mouse_enter.connect(sigc::mem_fun(this, &TabView::RecvMouseEnter));
-    _scroll_right->mouse_leave.connect(sigc::mem_fun(this, &TabView::RecvMouseLeave));
-    _scroll_left->mouse_enter.connect(sigc::mem_fun(this, &TabView::RecvMouseEnter));
-    _scroll_left->mouse_leave.connect(sigc::mem_fun(this, &TabView::RecvMouseLeave));
+    _scroll_right->mouse_enter.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseEnter(args...); })... args) { TabView::RecvMouseEnter(args...); });
+    _scroll_right->mouse_leave.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseLeave(args...); })... args) { TabView::RecvMouseLeave(args...); });
+    _scroll_left->mouse_enter.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseEnter(args...); })... args) { TabView::RecvMouseEnter(args...); });
+    _scroll_left->mouse_leave.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseLeave(args...); })... args) { TabView::RecvMouseLeave(args...); });
 
-    _scroll_right->mouse_down.connect(sigc::mem_fun(this, &TabView::RecvTabRightMouseDown));
-    _scroll_left->mouse_down.connect(sigc::mem_fun(this, &TabView::RecvTabLeftMouseDown));
-    _scroll_right->mouse_up.connect(sigc::mem_fun(this, &TabView::RecvTabButtonMouseUp));
-    _scroll_left->mouse_up.connect(sigc::mem_fun(this, &TabView::RecvTabButtonMouseUp));
+    _scroll_right->mouse_down.connect([this](auto const([this](auto const&... args) { TabView::RecvTabRightMouseDown(args...); })... args) { TabView::RecvTabRightMouseDown(args...); });
+    _scroll_left->mouse_down.connect([this](auto const([this](auto const&... args) { TabView::RecvTabLeftMouseDown(args...); })... args) { TabView::RecvTabLeftMouseDown(args...); });
+    _scroll_right->mouse_up.connect([this](auto const([this](auto const&... args) { TabView::RecvTabButtonMouseUp(args...); })... args) { TabView::RecvTabButtonMouseUp(args...); });
+    _scroll_left->mouse_up.connect([this](auto const([this](auto const&... args) { TabView::RecvTabButtonMouseUp(args...); })... args) { TabView::RecvTabButtonMouseUp(args...); });
 
     _tabview_scroll_button_layout->AddView(_scroll_left, 1, eCenter);
     _tabview_scroll_button_layout->AddView(_scroll_right, 1, eCenter);
 
     tabright_callback = new TimerFunctor;
-    tabright_callback->tick.connect(sigc::mem_fun(this, &TabView::RecvTabRightTimerExpired));
+    tabright_callback->tick.connect([this](auto const([this](auto const&... args) { TabView::RecvTabRightTimerExpired(args...); })... args) { TabView::RecvTabRightTimerExpired(args...); });
     tableft_callback = new TimerFunctor;
-    tableft_callback->tick.connect(sigc::mem_fun(this, &TabView::RecvTabLeftTimerExpired));
+    tableft_callback->tick.connect([this](auto const([this](auto const&... args) { TabView::RecvTabLeftTimerExpired(args...); })... args) { TabView::RecvTabLeftTimerExpired(args...); });
 }
 
 TabView::~TabView()
@@ -321,9 +321,9 @@ void TabView::AddTab(const char *tab_name, Layout *tab_layout)
                                    PRACTICAL_WIDGET_HEIGHT);
 
     Tab->_tab_area->mouse_down.connect(
-        sigc::bind(sigc::mem_fun(this, &TabView::RecvTabMouseDown), Tab));
+        sigc::bind([this](auto const([this](auto const&... args) { TabView::RecvTabMouseDown(args...); })... args) { TabView::RecvTabMouseDown(args...); }, Tab));
     Tab->_tab_area->mouse_up.connect(
-        sigc::bind(sigc::mem_fun(this, &TabView::RecvTabMouseUp), Tab));
+        sigc::bind([this](auto const([this](auto const&... args) { TabView::RecvTabMouseUp(args...); })... args) { TabView::RecvTabMouseUp(args...); }, Tab));
 
     _tabview_heads_layout->AddView(Tab->_tab_area, 1, eCenter);
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(_tabview_heads_layout);

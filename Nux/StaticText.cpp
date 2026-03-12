@@ -13,7 +13,7 @@
 #include "View.h"
 #include "cairo/cairo.h"
 #include "pango/pangocairo.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <cmath>
 #include <epoxy/gl_generated.h>
 #include <glib-object.h>

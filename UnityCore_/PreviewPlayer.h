@@ -50,7 +50,7 @@ public:
   virtual void Resume(Callback const& callback = nullptr) = 0;
   virtual void Stop(Callback const& callback = nullptr) = 0;
 
-  sigc::signal<void, std::string const&, PlayerState, double> updated;
+  sigc::signal<void(std::string const&(PlayerState(double)))> updated;
 };
 
 class PreviewPlayerImpl;

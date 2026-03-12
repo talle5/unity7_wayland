@@ -20,7 +20,7 @@
 #include <iostream>
 #include <vector>
 
-#include "../NuxCore/Logger.h"
+
 #include <glib.h>
 #include <gtkmm-4.0/gtkmm.h>
 #include <signal.h>

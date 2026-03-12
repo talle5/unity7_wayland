@@ -76,7 +76,7 @@ public:
     });
 
     spin_ = dash::Style::Instance().GetSearchSpinIcon(scale);
-    scale.changed.connect(sigc::mem_fun(this, &PreviewContent::UpdateScale));
+    scale.changed.connect([this](auto const([this](auto const&... args) { PreviewContent::UpdateScale(args...); })... args) { PreviewContent::UpdateScale(args...); });
   }
 
   void UpdateScale(double scale)
@@ -335,7 +335,7 @@ public:
 
       if (!frame_timeout_)
       {
-        frame_timeout_.reset(new glib::Timeout(22, sigc::mem_fun(this, &PreviewContent::OnFrameTimeout)));
+        frame_timeout_.reset(new glib::Timeout(22, [this](auto const([this](auto const&... args) { PreviewContent::OnFrameTimeout(args...); })... args) { PreviewContent::OnFrameTimeout(args...); }));
       }
     }
 
@@ -364,9 +364,9 @@ public:
     return nullptr;
   }
 
-  sigc::signal<void> start_navigation;
-  sigc::signal<void> continue_navigation;
-  sigc::signal<void> end_navigation;
+  sigc::signal<void()> start_navigation;
+  sigc::signal<void()> continue_navigation;
+  sigc::signal<void()> end_navigation;
   nux::Property<double> scale;
 
 private:
@@ -417,10 +417,10 @@ PreviewContainer::PreviewContainer(NUX_FILE_LINE_DECL)
 
   SetupViews();
 
-  key_down.connect(sigc::mem_fun(this, &PreviewContainer::OnKeyDown));
-  mouse_click.connect(sigc::mem_fun(this, &PreviewContainer::OnMouseDown));
-  scale.changed.connect(sigc::mem_fun(this, &PreviewContainer::UpdateScale));
-  animation_.updated.connect(sigc::mem_fun(this, &PreviewContainer::QueueAnimation));
+  key_down.connect([this](auto const([this](auto const&... args) { PreviewContainer::OnKeyDown(args...); })... args) { PreviewContainer::OnKeyDown(args...); });
+  mouse_click.connect([this](auto const([this](auto const&... args) { PreviewContainer::OnMouseDown(args...); })... args) { PreviewContainer::OnMouseDown(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { PreviewContainer::UpdateScale(args...); })... args) { PreviewContainer::UpdateScale(args...); });
+  animation_.updated.connect([this](auto const([this](auto const&... args) { PreviewContainer::QueueAnimation(args...); })... args) { PreviewContainer::QueueAnimation(args...); });
 
   Settings::Instance().low_gfx.changed.connect(sigc::track_obj([this] (bool low_gfx) {
     animation_.SetDuration(low_gfx ? 0 : ANIM_DURATION_LONG);

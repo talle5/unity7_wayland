@@ -19,7 +19,7 @@
  *              Manuel de la Pena <manuel.delapena@canonical.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 #include <unity-protocol.h>
 
 #include "Preview.h"
@@ -195,22 +195,22 @@ Preview::Impl::Impl(Preview* owner, glib::Object<GObject> const& proto_obj)
 void Preview::Impl::SetupGetters()
 {
   owner_->renderer_name.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_renderer_name));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_renderer_name(args...); })... args) { Preview::Impl::get_renderer_name(args...); });
   owner_->title.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_title));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_title(args...); })... args) { Preview::Impl::get_title(args...); });
   owner_->subtitle.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_subtitle));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_subtitle(args...); })... args) { Preview::Impl::get_subtitle(args...); });
   owner_->description.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_description));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_description(args...); })... args) { Preview::Impl::get_description(args...); });
   owner_->image.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_image));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_image(args...); })... args) { Preview::Impl::get_image(args...); });
   owner_->image_source_uri.SetGetterFunction(
-    sigc::mem_fun(this, &Preview::Impl::get_image_source_uri));
+    [this](auto const([this](auto const&... args) { Preview::Impl::get_image_source_uri(args...); })... args) { Preview::Impl::get_image_source_uri(args...); });
 
   owner_->parent_scope.SetGetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::get_parent_scope));
+      [this](auto const([this](auto const&... args) { Preview::Impl::get_parent_scope(args...); })... args) { Preview::Impl::get_parent_scope(args...); });
   owner_->parent_scope.SetSetterFunction(
-      sigc::mem_fun(this, &Preview::Impl::set_parent_scope));
+      [this](auto const([this](auto const&... args) { Preview::Impl::set_parent_scope(args...); })... args) { Preview::Impl::set_parent_scope(args...); });
 }
 
 Preview::Preview(glib::Object<GObject> const& proto_obj)

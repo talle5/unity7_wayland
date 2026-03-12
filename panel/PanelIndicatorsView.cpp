@@ -22,7 +22,7 @@
 #include "../Nux/Area.h"
 #include "../Nux/HLayout.h"
 
-#include "../NuxCore/Logger.h"
+
 
 #include "PanelIndicatorsView.h"
 #include "PanelIndicatorEntryDropdownView.h"
@@ -39,7 +39,7 @@ using namespace indicator;
 
 PanelIndicatorsView::PanelIndicatorsView()
 : View(NUX_TRACKER_LOCATION)
-, opacity(1.0f, sigc::mem_fun(this, &PanelIndicatorsView::SetOpacity))
+, opacity(1.0f, [this](auto const([this](auto const&... args) { PanelIndicatorsView::SetOpacity(args...); })... args) { PanelIndicatorsView::SetOpacity(args...); })
 , layout_(new nux::HLayout("", NUX_TRACKER_LOCATION))
 , monitor_(0)
 , overlay_showing_(false)
@@ -74,8 +74,8 @@ void PanelIndicatorsView::AddIndicator(Indicator::Ptr const& indicator)
     OnEntryAdded(entry);
 
   auto& conn_manager = indicators_connections_[indicator];
-  conn_manager.Add(indicator->on_entry_added.connect(sigc::mem_fun(this, &PanelIndicatorsView::OnEntryAdded)));
-  conn_manager.Add(indicator->on_entry_removed.connect(sigc::mem_fun(this, &PanelIndicatorsView::RemoveEntry)));
+  conn_manager.Add(indicator->on_entry_added.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::OnEntryAdded(args...); })... args) { PanelIndicatorsView::OnEntryAdded(args...); }));
+  conn_manager.Add(indicator->on_entry_removed.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::RemoveEntry(args...); })... args) { PanelIndicatorsView::RemoveEntry(args...); }));
 }
 
 void PanelIndicatorsView::RemoveIndicator(Indicator::Ptr const& indicator)
@@ -326,7 +326,7 @@ void PanelIndicatorsView::AddEntryView(PanelIndicatorEntryView* view, IndicatorE
   if (!known_entry)
   {
     view->SetMonitor(monitor_);
-    view->refreshed.connect(sigc::mem_fun(this, &PanelIndicatorsView::OnEntryRefreshed));
+    view->refreshed.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::OnEntryRefreshed(args...); })... args) { PanelIndicatorsView::OnEntryRefreshed(args...); });
     entries_.insert({view->GetEntry(), view});
     on_indicator_updated.emit();
     entry_added.emit(view);

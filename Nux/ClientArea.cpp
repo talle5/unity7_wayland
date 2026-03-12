@@ -5,7 +5,7 @@
 #include "IOpenGLFrameBufferObject.h"
 #include "View.h"
 #include "WidgetMetrics.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -17,11 +17,11 @@ ClientArea::ClientArea() : View()
     m_FrameBufferObject   = std::make_shared<IOpenGLFrameBufferObject>();
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, 4 * PRACTICAL_WIDGET_HEIGHT);
 
-    mouse_down.connect(sigc::mem_fun(this, &ClientArea::RecvMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &ClientArea::RecvMouseUp));
-    mouse_drag.connect(sigc::mem_fun(this, &ClientArea::RecvMouseDrag));
-    mouse_move.connect(sigc::mem_fun(this, &ClientArea::RecvMouseMove));
-    key_down.connect(sigc::mem_fun(this, &ClientArea::RecvKeyEvent));
+    mouse_down.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseDown(args...); })... args) { ClientArea::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseUp(args...); })... args) { ClientArea::RecvMouseUp(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseDrag(args...); })... args) { ClientArea::RecvMouseDrag(args...); });
+    mouse_move.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseMove(args...); })... args) { ClientArea::RecvMouseMove(args...); });
+    key_down.connect([this](auto const([this](auto const&... args) { ClientArea::RecvKeyEvent(args...); })... args) { ClientArea::RecvKeyEvent(args...); });
 }
 
 ClientArea::~ClientArea() = default;

@@ -27,7 +27,7 @@
 
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/ConnectionManager.h>
-#include "../NuxGraphics/CairoGraphics.h"
+
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/TextureCache.h"
@@ -249,7 +249,7 @@ struct IconRenderer::LocalTextures
         ReloadIconSizedTextures(parent_->icon_size, parent_->image_size);
     }));
 
-    auto clear_labels = sigc::hide(sigc::mem_fun(this, &LocalTextures::ClearLabels));
+    auto clear_labels = sigc::hide([this](auto const([this](auto const&... args) { LocalTextures::ClearLabels(args...); })... args) { LocalTextures::ClearLabels(args...); });
     connections_.Add(Settings::Instance().font_scaling.changed.connect(clear_labels));
     connections_.Add(WindowManager::Default().average_color.changed.connect(clear_labels));
   }

@@ -25,7 +25,7 @@
 #include "../Nux/HLayout.h"
 #include "../Nux/TextureArea.h"
 #include "../Nux/VLayout.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 #include "../NuxGraphics/GraphicsEngine.h"
 
 #include <pango/pango.h>
@@ -86,7 +86,7 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
 
     // Required for a11y
     QuicklistMenuItem *GetSelectedMenuItem();
-    sigc::signal<void> selection_change;
+    sigc::signal<void()> selection_change;
 
     protected:
     void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);

@@ -20,11 +20,11 @@ public:
   ~AbstractCheckedButton() override;
 
 
-  sigc::signal<void, AbstractCheckedButton *> click;
+  sigc::signal<void(AbstractCheckedButton *)> click;
 
 
 
-  sigc::signal<void, AbstractCheckedButton *> state_change;
+  sigc::signal<void(AbstractCheckedButton *)> state_change;
 
 
 

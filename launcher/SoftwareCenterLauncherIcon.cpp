@@ -23,7 +23,7 @@
 
 #include <functional>
 
-#include "../NuxCore/Logger.h"
+
 #include <glib.h>
 #include <glib/gi18n-lib.h>
 #include "SoftwareCenterLauncherIcon.h"
@@ -60,8 +60,8 @@ SoftwareCenterLauncherIcon::SoftwareCenterLauncherIcon(ApplicationPtr const& app
   SetQuirk(Quirk::VISIBLE, false);
   SkipQuirkAnimation(Quirk::VISIBLE);
 
-  aptdaemon_trans_->Connect("PropertyChanged", sigc::mem_fun(this, &SoftwareCenterLauncherIcon::OnPropertyChanged));
-  aptdaemon_trans_->Connect("Finished", sigc::mem_fun(this, &SoftwareCenterLauncherIcon::OnFinished));
+  aptdaemon_trans_->Connect("PropertyChanged", [this](auto const([this](auto const&... args) { SoftwareCenterLauncherIcon::OnPropertyChanged(args...); })... args) { SoftwareCenterLauncherIcon::OnPropertyChanged(args...); });
+  aptdaemon_trans_->Connect("Finished", [this](auto const([this](auto const&... args) { SoftwareCenterLauncherIcon::OnFinished(args...); })... args) { SoftwareCenterLauncherIcon::OnFinished(args...); });
   aptdaemon_trans_->GetProperty("Progress", [this] (GVariant *value) {
     int32_t progress = glib::Variant(value).GetInt32();
     SetProgress(progress/100.0f);

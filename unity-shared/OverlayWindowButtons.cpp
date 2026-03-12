@@ -33,7 +33,7 @@ namespace unity
 OverlayWindowButtons::OverlayWindowButtons()
     : nux::BaseWindow("OverlayWindowButtons"), window_buttons_(new WindowButtons())
 {
-    auto queue_draw = sigc::hide(sigc::mem_fun(this, &OverlayWindowButtons::QueueDraw));
+    auto queue_draw = sigc::hide([this](auto const([this](auto const&... args) { OverlayWindowButtons::QueueDraw(args...); })... args) { OverlayWindowButtons::QueueDraw(args...); });
     window_buttons_->queue_draw.connect(queue_draw);
     window_buttons_->child_queue_draw.connect(queue_draw);
 

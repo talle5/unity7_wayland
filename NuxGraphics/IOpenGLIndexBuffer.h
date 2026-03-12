@@ -3,8 +3,8 @@
 #ifndef IOPENGLINDEXBUFFER_H
 #define IOPENGLINDEXBUFFER_H
 
-#include <epoxy/gl.h>
-#include <epoxy/gl.h>
+#include <GL/gl.h>
+#include <GL/gl.h>
 namespace nux
 {
 class IOpenGLIndexBuffer {

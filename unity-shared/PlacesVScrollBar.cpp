@@ -19,7 +19,7 @@
  */
 
 
-#include "../NuxGraphics/CairoGraphics.h"
+
 
 #include "PlacesVScrollBar.h"
 #include "unity-shared/CairoTexture.h"
@@ -36,7 +36,7 @@ PlacesVScrollBar::PlacesVScrollBar(NUX_FILE_LINE_DECL)
   , scale(1.0)
   , hovering(false)
 {
-  Style::Instance().changed.connect(sigc::mem_fun(this, &PlacesVScrollBar::OnStyleChanged));
+  Style::Instance().changed.connect([this](auto const([this](auto const&... args) { PlacesVScrollBar::OnStyleChanged(args...); })... args) { PlacesVScrollBar::OnStyleChanged(args...); });
   scale.changed.connect([this] (double scale) {
     QueueRelayout();
     QueueDraw();

@@ -28,8 +28,8 @@ CheckOptionFilter::CheckOptionFilter(DeeModel* model, DeeModelIter* iter)
 : Filter(model, iter)
 , show_all_button_(true)
 {
-  options.SetGetterFunction(sigc::mem_fun(this, &CheckOptionFilter::get_options));
-  show_all_button.SetGetterFunction(sigc::mem_fun(this, &CheckOptionFilter::get_show_all_button));
+  options.SetGetterFunction([this](auto const([this](auto const&... args) { CheckOptionFilter::get_options(args...); })... args) { CheckOptionFilter::get_options(args...); });
+  show_all_button.SetGetterFunction([this](auto const([this](auto const&... args) { CheckOptionFilter::get_show_all_button(args...); })... args) { CheckOptionFilter::get_show_all_button(args...); });
   Refresh();
 }
 
@@ -70,7 +70,7 @@ void CheckOptionFilter::Update(Filter::Hints& hints)
     FilterOption::Ptr option(new FilterOption(id, name, icon_hint, active));
 
     std::string data(id);
-    option->active.changed.connect(sigc::bind(sigc::mem_fun(this, &CheckOptionFilter::OptionChanged), data));
+    option->active.changed.connect(sigc::bind([this](auto const([this](auto const&... args) { CheckOptionFilter::OptionChanged(args...); })... args) { CheckOptionFilter::OptionChanged(args...); }, data));
     options_.push_back(option);
     option_added.emit(option);
   }

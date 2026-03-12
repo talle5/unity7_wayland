@@ -89,7 +89,7 @@ void Scopes::Impl::LoadScopes()
   if (!scopes_reader_)
     return;
 
-  scope_changed_connection_ = scopes_reader_->scopes_changed.connect(sigc::mem_fun(this, &Impl::UpdateScopes));
+  scope_changed_connection_ = scopes_reader_->scopes_changed.connect([this](auto const([this](auto const&... args) { Impl::UpdateScopes(args...); })... args) { Impl::UpdateScopes(args...); });
   UpdateScopes(scopes_reader_->GetScopesData());
 }
 

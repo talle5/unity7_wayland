@@ -138,21 +138,21 @@ public:
                  unsigned long key_flags);
 
 
-  sigc::signal<void, int> sigItemSelected;
+  sigc::signal<void(int)> sigItemSelected;
 
 
-  sigc::signal<void, MenuPage *, ActionItem *> sigActionTriggered;
-
-
-
-  sigc::signal<void> sigTerminateMenuCascade;
+  sigc::signal<void(MenuPage *(ActionItem *))> sigActionTriggered;
 
 
 
-  sigc::signal<void, MenuPage *, int, int> sigMouseDownOutsideMenuCascade;
+  sigc::signal<void()> sigTerminateMenuCascade;
 
-  sigc::signal<void, MenuPage *> sigOpeningMenu;
-  sigc::signal<void, MenuPage *> sigClosingMenu;
+
+
+  sigc::signal<void(MenuPage *(int(int)))> sigMouseDownOutsideMenuCascade;
+
+  sigc::signal<void(MenuPage *)> sigOpeningMenu;
+  sigc::signal<void(MenuPage *)> sigClosingMenu;
 
   void SetActive(bool b) {
     m_IsActive = b;

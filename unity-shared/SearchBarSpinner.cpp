@@ -40,7 +40,7 @@ SearchBarSpinner::SearchBarSpinner()
   rotate_.Rotate_z(0.0);
   UpdateScale(scale);
 
-  scale.changed.connect(sigc::mem_fun(this, &SearchBarSpinner::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { SearchBarSpinner::UpdateScale(args...); })... args) { SearchBarSpinner::UpdateScale(args...); });
 }
 
 void SearchBarSpinner::UpdateScale(double scale)
@@ -146,7 +146,7 @@ void SearchBarSpinner::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
 
   if (state_ == STATE_SEARCHING && !frame_timeout_)
   {
-    frame_timeout_.reset(new glib::Timeout(22, sigc::mem_fun(this, &SearchBarSpinner::OnFrameTimeout)));
+    frame_timeout_.reset(new glib::Timeout(22, [this](auto const([this](auto const&... args) { SearchBarSpinner::OnFrameTimeout(args...); })... args) { SearchBarSpinner::OnFrameTimeout(args...); }));
   }
 }
 

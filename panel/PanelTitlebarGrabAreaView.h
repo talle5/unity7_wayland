@@ -42,13 +42,13 @@ class PanelTitlebarGrabArea : public nux::InputArea, public unity::debug::Intros
     void SetGrabbed(bool enabled);
     bool IsGrabbed();
 
-    sigc::signal<void, int, int> clicked;
-    sigc::signal<void, int, int> middle_clicked;
-    sigc::signal<void, int, int> double_clicked;
-    sigc::signal<void, int, int> right_clicked;
-    sigc::signal<void, int, int> grab_started;
-    sigc::signal<void, int, int> grab_move;
-    sigc::signal<void, int, int> grab_end;
+    sigc::signal<void(int(int))> clicked;
+    sigc::signal<void(int(int))> middle_clicked;
+    sigc::signal<void(int(int))> double_clicked;
+    sigc::signal<void(int(int))> right_clicked;
+    sigc::signal<void(int(int))> grab_started;
+    sigc::signal<void(int(int))> grab_move;
+    sigc::signal<void(int(int))> grab_end;
 
     protected:
     std::string GetName() const;

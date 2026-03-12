@@ -19,7 +19,7 @@
  */
 
 
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibWrapper.h>
 
@@ -62,20 +62,20 @@ PanelIndicatorEntryView::PanelIndicatorEntryView(Entry::Ptr const& proxy, int pa
   , padding_(padding < 0 ? 0 : padding)
   , cv_(unity::Settings::Instance().em(monitor_))
 {
-  proxy_->active_changed.connect(sigc::mem_fun(this, &PanelIndicatorEntryView::OnActiveChanged));
-  proxy_->show_now_changed.connect(sigc::mem_fun(&show_now_changed, &sigc::signal<void, bool>::emit));
-  proxy_->updated.connect(sigc::mem_fun(this, &PanelIndicatorEntryView::Refresh));
+  proxy_->active_changed.connect([this](auto const([this](auto const&... args) { PanelIndicatorEntryView::OnActiveChanged(args...); })... args) { PanelIndicatorEntryView::OnActiveChanged(args...); });
+  proxy_->show_now_changed.connect(sigc::mem_fun(&show_now_changed, &sigc::signal<void(bool)>::emit));
+  proxy_->updated.connect([this](auto const([this](auto const&... args) { PanelIndicatorEntryView::Refresh(args...); })... args) { PanelIndicatorEntryView::Refresh(args...); });
 
-  InputArea::mouse_down.connect(sigc::mem_fun(this, &PanelIndicatorEntryView::OnMouseDown));
-  InputArea::mouse_up.connect(sigc::mem_fun(this, &PanelIndicatorEntryView::OnMouseUp));
+  InputArea::mouse_down.connect([this](auto const([this](auto const&... args) { PanelIndicatorEntryView::OnMouseDown(args...); })... args) { PanelIndicatorEntryView::OnMouseDown(args...); });
+  InputArea::mouse_up.connect([this](auto const([this](auto const&... args) { PanelIndicatorEntryView::OnMouseUp(args...); })... args) { PanelIndicatorEntryView::OnMouseUp(args...); });
 
   if (type_ == INDICATOR)
   {
     InputArea::SetAcceptMouseWheelEvent(true);
-    InputArea::mouse_wheel.connect(sigc::mem_fun(this, &PanelIndicatorEntryView::OnMouseWheel));
+    InputArea::mouse_wheel.connect([this](auto const([this](auto const&... args) { PanelIndicatorEntryView::OnMouseWheel(args...); })... args) { PanelIndicatorEntryView::OnMouseWheel(args...); });
   }
 
-  auto refresh_cb = sigc::mem_fun(this, &PanelIndicatorEntryView::Refresh);
+  auto refresh_cb = [this](auto const([this](auto const&... args) { PanelIndicatorEntryView::Refresh(args...); })... args) { PanelIndicatorEntryView::Refresh(args...); };
   panel::Style::Instance().changed.connect(refresh_cb);
   unity::Settings::Instance().dpi_changed.connect(refresh_cb);
 

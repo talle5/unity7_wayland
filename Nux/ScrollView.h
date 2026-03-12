@@ -76,7 +76,7 @@ class ScrollView : public View
 
 
 
-    sigc::signal<void, int, int> scrolling;
+    sigc::signal<void(int(int))> scrolling;
 
     public:
     void SetViewContentLeftMargin(int margin) { m_ViewContentLeftMargin = margin; }

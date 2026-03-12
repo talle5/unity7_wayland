@@ -47,7 +47,7 @@ PreviewNavigator::PreviewNavigator(Orientation direction, NUX_FILE_LINE_DECL)
   UpdateTexture();
 
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &PreviewNavigator::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { PreviewNavigator::UpdateScale(args...); })... args) { PreviewNavigator::UpdateScale(args...); });
 }
 
 void PreviewNavigator::SetEnabled(bool enabled)
@@ -143,8 +143,8 @@ void PreviewNavigator::SetupViews()
     layout_->AddView(texture_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
 
     texture_->mouse_click.connect([this](int, int, unsigned long, unsigned long) { activated.emit(); });
-    texture_->mouse_enter.connect(sigc::mem_fun(this, &PreviewNavigator::TexRecvMouseEnter));
-    texture_->mouse_leave.connect(sigc::mem_fun(this, &PreviewNavigator::TexRecvMouseLeave));
+    texture_->mouse_enter.connect([this](auto const([this](auto const&... args) { PreviewNavigator::TexRecvMouseEnter(args...); })... args) { PreviewNavigator::TexRecvMouseEnter(args...); });
+    texture_->mouse_leave.connect([this](auto const([this](auto const&... args) { PreviewNavigator::TexRecvMouseLeave(args...); })... args) { PreviewNavigator::TexRecvMouseLeave(args...); });
   }
 
   layout_->AddSpace(0, 1);

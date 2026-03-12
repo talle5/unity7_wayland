@@ -26,8 +26,8 @@ public:
 
   [[nodiscard]] bool IsClosing() const;
 
-  sigc::signal<void> opened;
-  sigc::signal<void> closed;
+  sigc::signal<void()> opened;
+  sigc::signal<void()> closed;
 
 private:
   class Impl;

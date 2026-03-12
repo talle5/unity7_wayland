@@ -66,12 +66,12 @@ public:
   nux::ROProperty<uint64_t> seqnum;
   nux::ROProperty<glib::Object<DeeModel>> model;
 
-  sigc::signal<void, RowAdaptor&> row_added;
-  sigc::signal<void, RowAdaptor&> row_changed;
-  sigc::signal<void, RowAdaptor&> row_removed;
+  sigc::signal<void(RowAdaptor&)> row_added;
+  sigc::signal<void(RowAdaptor&)> row_changed;
+  sigc::signal<void(RowAdaptor&)> row_removed;
 
-  sigc::signal<void, uint64_t, uint64_t> begin_transaction;
-  sigc::signal<void, uint64_t, uint64_t> end_transaction;
+  sigc::signal<void(uint64_t(uint64_t))> begin_transaction;
+  sigc::signal<void(uint64_t(uint64_t))> end_transaction;
 
   typedef std::function<DeeModelTag*(glib::Object<DeeModel> const& model)> GetDeeTagFunc;
 

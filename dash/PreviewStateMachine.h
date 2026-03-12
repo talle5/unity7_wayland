@@ -54,7 +54,7 @@ public:
   nux::Property<int> left_results;
   nux::Property<int> right_results;
 
-  sigc::signal<void, Preview::Ptr> PreviewActivated;
+  sigc::signal<void(Preview::Ptr)> PreviewActivated;
 
 private:
   void CheckPreviewRequirementsFulfilled();

@@ -20,7 +20,7 @@
 
 #include "JSONParser.h"
 
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {

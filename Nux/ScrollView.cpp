@@ -37,13 +37,13 @@ ScrollView::ScrollView())
     SetMinimumSize(30, 30);
     SetGeometry(Geometry(0, 0, 400, 200));
 
-    _hscrollbar->OnScrollLeft.connect(sigc::mem_fun(this, &ScrollView::ScrollLeft));
-    _hscrollbar->OnScrollRight.connect(sigc::mem_fun(this, &ScrollView::ScrollRight));
-    _vscrollbar->OnScrollUp.connect(sigc::mem_fun(this, &ScrollView::ScrollUp));
-    _vscrollbar->OnScrollDown.connect(sigc::mem_fun(this, &ScrollView::ScrollDown));
+    _hscrollbar->OnScrollLeft.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollLeft(args...); })... args) { ScrollView::ScrollLeft(args...); });
+    _hscrollbar->OnScrollRight.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollRight(args...); })... args) { ScrollView::ScrollRight(args...); });
+    _vscrollbar->OnScrollUp.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollUp(args...); })... args) { ScrollView::ScrollUp(args...); });
+    _vscrollbar->OnScrollDown.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollDown(args...); })... args) { ScrollView::ScrollDown(args...); });
 
-    mouse_wheel.connect(sigc::mem_fun(this, &ScrollView::RecvMouseWheel));
-    _vscrollbar->mouse_wheel.connect(sigc::mem_fun(this, &ScrollView::RecvMouseWheel));
+    mouse_wheel.connect([this](auto const([this](auto const&... args) { ScrollView::RecvMouseWheel(args...); })... args) { ScrollView::RecvMouseWheel(args...); });
+    _vscrollbar->mouse_wheel.connect([this](auto const([this](auto const&... args) { ScrollView::RecvMouseWheel(args...); })... args) { ScrollView::RecvMouseWheel(args...); });
 
     FormatContent();
 
@@ -55,9 +55,9 @@ void ScrollView::SetVScrollBar(VScrollBar *newVScrollBar)
 {
     if (_vscrollbar) {
 
-        _vscrollbar->OnScrollUp.connect(sigc::mem_fun(this, &ScrollView::ScrollUp));
-        _vscrollbar->OnScrollDown.connect(sigc::mem_fun(this, &ScrollView::ScrollDown));
-        _vscrollbar->mouse_wheel.connect(sigc::mem_fun(this, &ScrollView::RecvMouseWheel));
+        _vscrollbar->OnScrollUp.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollUp(args...); })... args) { ScrollView::ScrollUp(args...); });
+        _vscrollbar->OnScrollDown.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollDown(args...); })... args) { ScrollView::ScrollDown(args...); });
+        _vscrollbar->mouse_wheel.connect([this](auto const([this](auto const&... args) { ScrollView::RecvMouseWheel(args...); })... args) { ScrollView::RecvMouseWheel(args...); });
 
         _vscrollbar->
     }
@@ -68,9 +68,9 @@ void ScrollView::SetVScrollBar(VScrollBar *newVScrollBar)
     _vscrollbar->SetReconfigureParentLayoutOnGeometryChange(false);
 
 
-    _vscrollbar->OnScrollUp.connect(sigc::mem_fun(this, &ScrollView::ScrollUp));
-    _vscrollbar->OnScrollDown.connect(sigc::mem_fun(this, &ScrollView::ScrollDown));
-    _vscrollbar->mouse_wheel.connect(sigc::mem_fun(this, &ScrollView::RecvMouseWheel));
+    _vscrollbar->OnScrollUp.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollUp(args...); })... args) { ScrollView::ScrollUp(args...); });
+    _vscrollbar->OnScrollDown.connect([this](auto const([this](auto const&... args) { ScrollView::ScrollDown(args...); })... args) { ScrollView::ScrollDown(args...); });
+    _vscrollbar->mouse_wheel.connect([this](auto const([this](auto const&... args) { ScrollView::RecvMouseWheel(args...); })... args) { ScrollView::RecvMouseWheel(args...); });
 }
 
 ScrollView::~ScrollView(){

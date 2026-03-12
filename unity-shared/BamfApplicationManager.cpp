@@ -20,7 +20,7 @@
 #include "unity-shared/BamfApplicationManager.h"
 #include "unity-shared/WindowManager.h"
 
-#include "../NuxCore/Logger.h"
+
 #include "../NuxGraphics/XInputWindow.h"
 #include <UnityCore/DesktopUtilities.h>
 
@@ -518,9 +518,9 @@ Manager::Manager() : matcher_(bamf_matcher_get_default())
 {
     LOG_TRACE(logger) << "Create BAMF Application Manager";
     signals_.Add<void, BamfMatcher *, BamfView *>(matcher_, "view-opened",
-                                                  sigc::mem_fun(this, &Manager::OnViewOpened));
+                                                  [this](auto const([this](auto const&... args) { Manager::OnViewOpened(args...); })... args) { Manager::OnViewOpened(args...); });
     signals_.Add<void, BamfMatcher *, BamfView *>(matcher_, "view-closed",
-                                                  sigc::mem_fun(this, &Manager::OnViewClosed));
+                                                  [this](auto const([this](auto const&... args) { Manager::OnViewClosed(args...); })... args) { Manager::OnViewClosed(args...); });
 
     signals_.Add<void, BamfMatcher *, BamfView *, BamfView *>(
         matcher_, "active-window-changed",

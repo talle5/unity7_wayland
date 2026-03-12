@@ -38,9 +38,9 @@ public:
   Tracks();
   Tracks(ModelType model_type);
 
-  sigc::signal<void, Track const&> track_added;
-  sigc::signal<void, Track const&> track_changed;
-  sigc::signal<void, Track const&> track_removed;
+  sigc::signal<void(Track const&)> track_added;
+  sigc::signal<void(Track const&)> track_changed;
+  sigc::signal<void(Track const&)> track_removed;
 
 private:
   void OnRowAdded(Track& result);

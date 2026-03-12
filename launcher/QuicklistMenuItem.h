@@ -24,7 +24,7 @@
 
 
 #include "../Nux/View.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 
 #include <UnityCore/GLibWrapper.h>
 
@@ -84,13 +84,13 @@ public:
   void UpdateTexture();
   unsigned GetCairoSurfaceWidth() const;
 
-  sigc::signal<void, QuicklistMenuItem*> sigTextChanged;
-  sigc::signal<void, QuicklistMenuItem*> sigColorChanged;
-  sigc::signal<void, QuicklistMenuItem*> sigMouseEnter;
-  sigc::signal<void, QuicklistMenuItem*> sigMouseLeave;
-  sigc::signal<void, QuicklistMenuItem*, int, int> sigMouseReleased;
-  sigc::signal<void, QuicklistMenuItem*, int, int> sigMouseClick;
-  sigc::signal<void, QuicklistMenuItem*, int, int> sigMouseDrag;
+  sigc::signal<void(QuicklistMenuItem*)> sigTextChanged;
+  sigc::signal<void(QuicklistMenuItem*)> sigColorChanged;
+  sigc::signal<void(QuicklistMenuItem*)> sigMouseEnter;
+  sigc::signal<void(QuicklistMenuItem*)> sigMouseLeave;
+  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseReleased;
+  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseClick;
+  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseDrag;
 
   static const char* MARKUP_ENABLED_PROPERTY;
   static const char* MARKUP_ACCEL_DISABLED_PROPERTY;

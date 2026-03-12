@@ -97,7 +97,7 @@ class ColorEditor : public View
     void RecvCheckColorModel0(AbstractButton *button, color::Model color_mode,
                               color::Channel channel);
 
-    sigc::signal<void, ColorEditor *> sigChange;
+    sigc::signal<void(ColorEditor *)> sigChange;
 
     protected:
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);

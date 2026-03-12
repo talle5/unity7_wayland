@@ -87,7 +87,7 @@ public:
   nux::ROProperty<bool> collapsed;
   nux::ROProperty<bool> filtering;
 
-  sigc::signal<void> removed;
+  sigc::signal<void()> removed;
 
 protected:
   virtual void Update(Hints& hints) = 0;

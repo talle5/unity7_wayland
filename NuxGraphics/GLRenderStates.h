@@ -1,7 +1,7 @@
 #ifndef GLRENDERSTATES_H
 #define GLRENDERSTATES_H
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 
 namespace nux
 {

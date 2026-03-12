@@ -104,8 +104,8 @@ class SwitcherModel : public debug::Introspectable, public sigc::trackable
     void Select(launcher::AbstractLauncherIcon::Ptr const &selection);
     void Select(unsigned int index);
 
-    sigc::signal<void, launcher::AbstractLauncherIcon::Ptr const &> selection_changed;
-    sigc::signal<void> updated;
+    sigc::signal<void(launcher::AbstractLauncherIcon::Ptr const &)> selection_changed;
+    sigc::signal<void()> updated;
 
     protected:
     // Introspectable methods

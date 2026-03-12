@@ -31,8 +31,8 @@ MultiRangeFilter::MultiRangeFilter(DeeModel* model, DeeModelIter* iter)
 , right_pos_(-1)
 , ignore_changes_(false)
 {
-  options.SetGetterFunction(sigc::mem_fun(this, &MultiRangeFilter::get_options));
-  show_all_button.SetGetterFunction(sigc::mem_fun(this, &MultiRangeFilter::get_show_all_button));
+  options.SetGetterFunction([this](auto const([this](auto const&... args) { MultiRangeFilter::get_options(args...); })... args) { MultiRangeFilter::get_options(args...); });
+  show_all_button.SetGetterFunction([this](auto const([this](auto const&... args) { MultiRangeFilter::get_show_all_button(args...); })... args) { MultiRangeFilter::get_show_all_button(args...); });
   Refresh();
 }
 
@@ -82,7 +82,7 @@ void MultiRangeFilter::Update(Filter::Hints& hints)
     FilterOption::Ptr option(new FilterOption(id, name, icon_hint, active));
 
     std::string data(id);
-    option->active.changed.connect(sigc::bind(sigc::mem_fun(this, &MultiRangeFilter::OptionChanged), data));
+    option->active.changed.connect(sigc::bind([this](auto const([this](auto const&... args) { MultiRangeFilter::OptionChanged(args...); })... args) { MultiRangeFilter::OptionChanged(args...); }, data));
     options_.push_back(option);
     option_added.emit(option);
   }

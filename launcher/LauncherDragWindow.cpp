@@ -59,8 +59,8 @@ LauncherDragWindow::LauncherDragWindow(unsigned size, DeferredIconRenderer const
   });
 
   WindowManager& wm = WindowManager::Default();
-  wm.window_mapped.connect(sigc::hide(sigc::mem_fun(this, &LauncherDragWindow::CancelDrag)));
-  wm.window_unmapped.connect(sigc::hide(sigc::mem_fun(this, &LauncherDragWindow::CancelDrag)));
+  wm.window_mapped.connect(sigc::hide([this](auto const([this](auto const&... args) { LauncherDragWindow::CancelDrag(args...); })... args) { LauncherDragWindow::CancelDrag(args...); }));
+  wm.window_unmapped.connect(sigc::hide([this](auto const([this](auto const&... args) { LauncherDragWindow::CancelDrag(args...); })... args) { LauncherDragWindow::CancelDrag(args...); }));
 }
 
 LauncherDragWindow::~LauncherDragWindow()
@@ -112,7 +112,7 @@ void LauncherDragWindow::StartAnimation()
     return;
 
   animation_timer_.reset(new glib::Timeout(15));
-  animation_timer_->Run(sigc::mem_fun(this, &LauncherDragWindow::OnAnimationTimeout));
+  animation_timer_->Run([this](auto const([this](auto const&... args) { LauncherDragWindow::OnAnimationTimeout(args...); })... args) { LauncherDragWindow::OnAnimationTimeout(args...); });
 }
 
 bool LauncherDragWindow::OnAnimationTimeout()

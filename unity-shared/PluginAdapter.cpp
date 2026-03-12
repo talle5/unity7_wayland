@@ -26,7 +26,7 @@
 #include <gdk/gdkx.h>
 #include <glib.h>
 
-#include "../NuxCore/Logger.h"
+
 #include "../NuxGraphics/XInputWindow.h"
 
 namespace unity

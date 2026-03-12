@@ -52,7 +52,7 @@ public:
   std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
-  sigc::signal<void> activated;
+  sigc::signal<void()> activated;
 
   virtual bool AcceptKeyNavFocus() { return false; }
 

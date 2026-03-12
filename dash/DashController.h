@@ -55,7 +55,7 @@ public:
 
   nux::Property<bool> use_primary;
 
-  sigc::signal<void> on_realize;
+  sigc::signal<void()> on_realize;
 
   void HideDash();
   void QuicklyHideDash();

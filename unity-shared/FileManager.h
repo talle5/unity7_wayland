@@ -49,7 +49,7 @@ public:
   virtual WindowList WindowsForLocation(std::string const& location) const = 0;
   virtual std::string LocationForWindow(ApplicationWindowPtr const&) const = 0;
 
-  sigc::signal<void> locations_changed;
+  sigc::signal<void()> locations_changed;
 
 private:
   FileManager(FileManager const&) = delete;

@@ -29,8 +29,8 @@ RadioOptionFilter::RadioOptionFilter(DeeModel* model, DeeModelIter* iter)
 , show_all_button_(true)
 , ignore_changes_(false)
 {
-  options.SetGetterFunction(sigc::mem_fun(this, &RadioOptionFilter::get_options));
-  show_all_button.SetGetterFunction(sigc::mem_fun(this, &RadioOptionFilter::get_show_all_button));
+  options.SetGetterFunction([this](auto const([this](auto const&... args) { RadioOptionFilter::get_options(args...); })... args) { RadioOptionFilter::get_options(args...); });
+  show_all_button.SetGetterFunction([this](auto const([this](auto const&... args) { RadioOptionFilter::get_show_all_button(args...); })... args) { RadioOptionFilter::get_show_all_button(args...); });
   Refresh();
 }
 
@@ -70,7 +70,7 @@ void RadioOptionFilter::Update(Filter::Hints& hints)
     FilterOption::Ptr option(new FilterOption(id, name, icon_hint, active));
 
     std::string data(id);
-    option->active.changed.connect(sigc::bind(sigc::mem_fun(this, &RadioOptionFilter::OptionChanged), data));
+    option->active.changed.connect(sigc::bind([this](auto const([this](auto const&... args) { RadioOptionFilter::OptionChanged(args...); })... args) { RadioOptionFilter::OptionChanged(args...); }, data));
     options_.push_back(option);
     option_added.emit(option);
   }

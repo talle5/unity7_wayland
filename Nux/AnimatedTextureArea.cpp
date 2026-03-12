@@ -2,7 +2,7 @@
 
 #include "AnimatedTextureArea.h"
 #include "TimerProc.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -12,11 +12,11 @@ AnimatedTextureArea::AnimatedTextureArea() : View(), m_UserTexture(0)
 {
     SetMinMaxSize(32, 32);
 
-    mouse_down.connect(sigc::mem_fun(this, &AnimatedTextureArea::RecvMouseDown));
-    mouse_drag.connect(sigc::mem_fun(this, &AnimatedTextureArea::RecvMouseDrag));
+    mouse_down.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::RecvMouseDown(args...); })... args) { AnimatedTextureArea::RecvMouseDown(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::RecvMouseDrag(args...); })... args) { AnimatedTextureArea::RecvMouseDrag(args...); });
 
     m_TimerFunctor = new TimerFunctor();
-    m_TimerFunctor->tick.connect(sigc::mem_fun(this, &AnimatedTextureArea::TimerNextFrame));
+    m_TimerFunctor->tick.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::TimerNextFrame(args...); })... args) { AnimatedTextureArea::TimerNextFrame(args...); });
 }
 
 AnimatedTextureArea::~AnimatedTextureArea()

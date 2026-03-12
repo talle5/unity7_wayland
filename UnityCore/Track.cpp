@@ -48,11 +48,11 @@ Track& Track::operator=(Track const& other)
 
 void Track::SetupGetters()
 {
-  uri.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), 0));
-  track_number.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetIntAt), 1));
-  title.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), 2));
-  length.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetUIntAt), 3));
-  index.SetGetterFunction(sigc::mem_fun(this, &Track::get_index));
+  uri.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, 0));
+  track_number.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetIntAt(args...); })... args) { RowAdaptorBase::GetIntAt(args...); }, 1));
+  title.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, 2));
+  length.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetUIntAt(args...); })... args) { RowAdaptorBase::GetUIntAt(args...); }, 3));
+  index.SetGetterFunction([this](auto const([this](auto const&... args) { Track::get_index(args...); })... args) { Track::get_index(args...); });
 }
 
 std::size_t Track::get_index() const

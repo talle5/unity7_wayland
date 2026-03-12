@@ -19,7 +19,7 @@
 
 #include "RatingsFilter.h"
 
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {
@@ -32,8 +32,8 @@ RatingsFilter::RatingsFilter(DeeModel* model, DeeModelIter* iter)
 , rating(0.0f)
 , show_all_button_(true)
 {
-  rating.changed.connect(sigc::mem_fun(this, &RatingsFilter::OnRatingChanged));
-  show_all_button.SetGetterFunction(sigc::mem_fun(this, &RatingsFilter::get_show_all_button));
+  rating.changed.connect([this](auto const([this](auto const&... args) { RatingsFilter::OnRatingChanged(args...); })... args) { RatingsFilter::OnRatingChanged(args...); });
+  show_all_button.SetGetterFunction([this](auto const([this](auto const&... args) { RatingsFilter::get_show_all_button(args...); })... args) { RatingsFilter::get_show_all_button(args...); });
   Refresh();
 }
 

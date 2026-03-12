@@ -58,7 +58,7 @@ PlacesOverlayVScrollBar::PlacesOverlayVScrollBar(NUX_FILE_LINE_DECL)
     UpdateScrollbarSize();
   });
 
-  auto update_sb_cb = sigc::mem_fun(this, &PlacesOverlayVScrollBar::UpdateScrollbarSize);
+  auto update_sb_cb = [this](auto const([this](auto const&... args) { PlacesOverlayVScrollBar::UpdateScrollbarSize(args...); })... args) { PlacesOverlayVScrollBar::UpdateScrollbarSize(args...); };
   Style::Instance().changed.connect(update_sb_cb);
 
   auto update_sb_proximity_cb = sigc::hide(update_sb_cb);

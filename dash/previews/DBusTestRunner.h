@@ -25,7 +25,7 @@
 
 #include <UnityCore/Preview.h>
 #include <UnityCore/Results.h>
-#include "../NuxCore/Logger.h"
+
 
 namespace unity
 {
@@ -47,8 +47,8 @@ public:
   , dbus_path_(dbus_path)
   {
     proxy_ = new glib::DBusProxy(dbus_name, dbus_path, interface_name);
-    proxy_->connected.connect(sigc::mem_fun(this, &DBusTestRunner::OnProxyConnectionChanged));
-    proxy_->disconnected.connect(sigc::mem_fun(this, &DBusTestRunner::OnProxyDisconnected));
+    proxy_->connected.connect([this](auto const([this](auto const&... args) { DBusTestRunner::OnProxyConnectionChanged(args...); })... args) { DBusTestRunner::OnProxyConnectionChanged(args...); });
+    proxy_->disconnected.connect([this](auto const([this](auto const&... args) { DBusTestRunner::OnProxyDisconnected(args...); })... args) { DBusTestRunner::OnProxyDisconnected(args...); });
   }
   virtual ~DBusTestRunner() {}
 
@@ -62,7 +62,7 @@ public:
     LOG_DEBUG(logger) << "Dbus disconnected";
   }
 
-  sigc::signal<void, bool> connected;
+  sigc::signal<void(bool)> connected;
 
   glib::DBusProxy* proxy_;
 

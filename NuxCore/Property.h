@@ -17,7 +17,7 @@ namespace nux
     public:
         PropertyChangedSignal();
 
-        sigc::signal<void, T const&> changed;
+        sigc::signal<void(T const&)> changed;
 
         void DisableNotifications();
         void EnableNotifications();

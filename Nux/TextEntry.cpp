@@ -110,22 +110,22 @@ TextEntry::TextEntry(const char *text)
     cairo_font_options_set_hint_metrics(font_options_, CAIRO_HINT_METRICS_ON);
     cairo_font_options_set_subpixel_order(font_options_, CAIRO_SUBPIXEL_ORDER_RGB);
 
-    mouse_down.connect(sigc::mem_fun(this, &TextEntry::RecvMouseDown));
-    mouse_drag.connect(sigc::mem_fun(this, &TextEntry::RecvMouseDrag));
-    mouse_up.connect(sigc::mem_fun(this, &TextEntry::RecvMouseUp));
-    mouse_double_click.connect(sigc::mem_fun(this, &TextEntry::RecvMouseDoubleClick));
-    mouse_enter.connect(sigc::mem_fun(this, &TextEntry::RecvMouseEnter));
-    mouse_leave.connect(sigc::mem_fun(this, &TextEntry::RecvMouseLeave));
+    mouse_down.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseDown(args...); })... args) { TextEntry::RecvMouseDown(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseDrag(args...); })... args) { TextEntry::RecvMouseDrag(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseUp(args...); })... args) { TextEntry::RecvMouseUp(args...); });
+    mouse_double_click.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseDoubleClick(args...); })... args) { TextEntry::RecvMouseDoubleClick(args...); });
+    mouse_enter.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseEnter(args...); })... args) { TextEntry::RecvMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const&... args) { TextEntry::RecvMouseLeave(args...); })... args) { TextEntry::RecvMouseLeave(args...); });
 
-    key_down.connect(sigc::mem_fun(this, &TextEntry::RecvKeyEvent));
+    key_down.connect([this](auto const([this](auto const&... args) { TextEntry::RecvKeyEvent(args...); })... args) { TextEntry::RecvKeyEvent(args...); });
     key_up.connect([this](unsigned int keysym, unsigned long, unsigned long state) {
         RecvKeyEvent(NUX_KEYUP, keysym, state, nullptr, 0);
     });
 
     geometry_changed.connect([this](Area *, Geometry &) { QueueRefresh(true, false); });
 
-    begin_key_focus.connect(sigc::mem_fun(this, &TextEntry::RecvStartKeyFocus));
-    end_key_focus.connect(sigc::mem_fun(this, &TextEntry::RecvEndKeyFocus));
+    begin_key_focus.connect([this](auto const([this](auto const&... args) { TextEntry::RecvStartKeyFocus(args...); })... args) { TextEntry::RecvStartKeyFocus(args...); });
+    end_key_focus.connect([this](auto const([this](auto const&... args) { TextEntry::RecvEndKeyFocus(args...); })... args) { TextEntry::RecvEndKeyFocus(args...); });
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
     SetText(text);

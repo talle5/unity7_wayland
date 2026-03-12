@@ -10,12 +10,12 @@ KineticScrollView::KineticScrollView())
   last_child_mouse_position_x_(0),
   last_child_mouse_position_y_(0)
 {
-    mouse_down.connect(sigc::mem_fun(this, &KineticScrollView::OnMouseDown));
-    mouse_up.connect(sigc::mem_fun(this, &KineticScrollView::OnMouseUp));
-    mouse_drag.connect(sigc::mem_fun(this, &KineticScrollView::OnMouseDrag));
+    mouse_down.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseDown(args...); })... args) { KineticScrollView::OnMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseUp(args...); })... args) { KineticScrollView::OnMouseUp(args...); });
+    mouse_drag.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseDrag(args...); })... args) { KineticScrollView::OnMouseDrag(args...); });
 
     scroller_.content_position_changed.connect(
-        sigc::mem_fun(this, &KineticScrollView::SetLayoutTranslation));
+        [this](auto const([this](auto const&... args) { KineticScrollView::SetLayoutTranslation(args...); })... args) { KineticScrollView::SetLayoutTranslation(args...); });
 
     SetTrackChildMouseEvents(true);
 

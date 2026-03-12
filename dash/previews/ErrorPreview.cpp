@@ -26,7 +26,7 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/StaticCairoText.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "../Nux/HLayout.h"
 #include "../Nux/GridHLayout.h"
@@ -71,7 +71,7 @@ ErrorPreview::ErrorPreview(dash::Preview::Ptr preview_model)
   SetupViews();
 
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &ErrorPreview::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { ErrorPreview::UpdateScale(args...); })... args) { ErrorPreview::UpdateScale(args...); });
 }
 
 ErrorPreview::~ErrorPreview()
@@ -114,7 +114,7 @@ void ErrorPreview::LoadActions()
   {
     std::shared_ptr<ActionButton> button = this->CreateButton(action);
     button->scale = scale();
-    button->activate.connect(sigc::mem_fun(this, &ErrorPreview::OnActionActivated));
+    button->activate.connect([this](auto const([this](auto const&... args) { ErrorPreview::OnActionActivated(args...); })... args) { ErrorPreview::OnActionActivated(args...); });
     buttons_map_.insert(std::make_pair(action->id, button));
   }
 }

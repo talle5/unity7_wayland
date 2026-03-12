@@ -23,7 +23,7 @@
 #include "config.h"
 
 #include "PreviewStyle.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/PaintLayer.h"
 
 #include "unity-shared/ThemeSettings.h"

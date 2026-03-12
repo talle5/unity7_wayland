@@ -20,7 +20,7 @@
  */
 
 
-#include "../NuxCore/Logger.h"
+
 
 #include "FilterBasicButton.h"
 #include "FilterFactory.h"

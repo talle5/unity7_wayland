@@ -68,8 +68,8 @@ bool QuicklistManager::RegisterQuicklist(std::shared_ptr<QuicklistView> const& q
 
   _quicklist_list.push_back(quicklist);
 
-  quicklist->sigVisible.connect(sigc::mem_fun(this, &QuicklistManager::RecvShowQuicklist));
-  quicklist->sigHidden.connect(sigc::mem_fun(this, &QuicklistManager::RecvHideQuicklist));
+  quicklist->sigVisible.connect([this](auto const([this](auto const&... args) { QuicklistManager::RecvShowQuicklist(args...); })... args) { QuicklistManager::RecvShowQuicklist(args...); });
+  quicklist->sigHidden.connect([this](auto const([this](auto const&... args) { QuicklistManager::RecvHideQuicklist(args...); })... args) { QuicklistManager::RecvHideQuicklist(args...); });
 
   return true;
 }

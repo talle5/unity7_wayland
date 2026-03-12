@@ -39,18 +39,18 @@ HScrollBar::HScrollBar()) : ScrollBar()
 
 
     _scroll_right_button->mouse_down.connect(
-        sigc::mem_fun(this, &HScrollBar::RecvStartScrollRight));
-    _scroll_right_button->mouse_up.connect(sigc::mem_fun(this, &HScrollBar::RecvEndScrollRight));
-    _scroll_left_button->mouse_down.connect(sigc::mem_fun(this, &HScrollBar::RecvStartScrollLeft));
-    _scroll_left_button->mouse_up.connect(sigc::mem_fun(this, &HScrollBar::RecvEndScrollLeft));
+        [this](auto const([this](auto const&... args) { HScrollBar::RecvStartScrollRight(args...); })... args) { HScrollBar::RecvStartScrollRight(args...); });
+    _scroll_right_button->mouse_up.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvEndScrollRight(args...); })... args) { HScrollBar::RecvEndScrollRight(args...); });
+    _scroll_left_button->mouse_down.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvStartScrollLeft(args...); })... args) { HScrollBar::RecvStartScrollLeft(args...); });
+    _scroll_left_button->mouse_up.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvEndScrollLeft(args...); })... args) { HScrollBar::RecvEndScrollLeft(args...); });
 
-    _slider->mouse_down.connect(sigc::mem_fun(this, &HScrollBar::OnSliderMouseDown));
-    _slider->mouse_up.connect(sigc::mem_fun(this, &HScrollBar::OnSliderMouseUp));
-    _slider->mouse_drag.connect(sigc::mem_fun(this, &HScrollBar::OnSliderMouseDrag));
+    _slider->mouse_down.connect([this](auto const([this](auto const&... args) { HScrollBar::OnSliderMouseDown(args...); })... args) { HScrollBar::OnSliderMouseDown(args...); });
+    _slider->mouse_up.connect([this](auto const([this](auto const&... args) { HScrollBar::OnSliderMouseUp(args...); })... args) { HScrollBar::OnSliderMouseUp(args...); });
+    _slider->mouse_drag.connect([this](auto const([this](auto const&... args) { HScrollBar::OnSliderMouseDrag(args...); })... args) { HScrollBar::OnSliderMouseDrag(args...); });
 
-    _track->mouse_down.connect(sigc::mem_fun(this, &HScrollBar::RecvTrackMouseDown));
-    _track->mouse_up.connect(sigc::mem_fun(this, &HScrollBar::RecvTrackMouseUp));
-    _track->mouse_drag.connect(sigc::mem_fun(this, &HScrollBar::RecvTrackMouseDrag));
+    _track->mouse_down.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvTrackMouseDown(args...); })... args) { HScrollBar::RecvTrackMouseDown(args...); });
+    _track->mouse_up.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvTrackMouseUp(args...); })... args) { HScrollBar::RecvTrackMouseUp(args...); });
+    _track->mouse_drag.connect([this](auto const([this](auto const&... args) { HScrollBar::RecvTrackMouseDrag(args...); })... args) { HScrollBar::RecvTrackMouseDrag(args...); });
 
 
     _scroll_right_button->SetMinimumSize(HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT);
@@ -65,15 +65,15 @@ HScrollBar::HScrollBar()) : ScrollBar()
     hlayout->AddView(_scroll_right_button, 0, eCenter, eFix);
 
     callback = new TimerFunctor;
-    callback->tick.connect(sigc::mem_fun(this, &HScrollBar::HScrollBarHandler));
+    callback->tick.connect([this](auto const([this](auto const&... args) { HScrollBar::HScrollBarHandler(args...); })... args) { HScrollBar::HScrollBarHandler(args...); });
     left_callback = new TimerFunctor;
-    left_callback->tick.connect(sigc::mem_fun(this, &HScrollBar::ScrollLeft));
+    left_callback->tick.connect([this](auto const([this](auto const&... args) { HScrollBar::ScrollLeft(args...); })... args) { HScrollBar::ScrollLeft(args...); });
     right_callback = new TimerFunctor;
-    right_callback->tick.connect(sigc::mem_fun(this, &HScrollBar::ScrollRight));
+    right_callback->tick.connect([this](auto const([this](auto const&... args) { HScrollBar::ScrollRight(args...); })... args) { HScrollBar::ScrollRight(args...); });
     trackleft_callback = new TimerFunctor;
-    trackleft_callback->tick.connect(sigc::mem_fun(this, &HScrollBar::TrackLeft));
+    trackleft_callback->tick.connect([this](auto const([this](auto const&... args) { HScrollBar::TrackLeft(args...); })... args) { HScrollBar::TrackLeft(args...); });
     trackright_callback = new TimerFunctor;
-    trackright_callback->tick.connect(sigc::mem_fun(this, &HScrollBar::TrackRight));
+    trackright_callback->tick.connect([this](auto const([this](auto const&... args) { HScrollBar::TrackRight(args...); })... args) { HScrollBar::TrackRight(args...); });
 
     SetLayout(hlayout);
     SetAcceptMouseWheelEvent(true);

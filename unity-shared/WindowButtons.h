@@ -49,13 +49,13 @@ class WindowButtons : public nux::HLayout, public debug::Introspectable
     virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_pos,
                                           nux::NuxEventType event_type);
 
-    sigc::signal<void> close_clicked;
-    sigc::signal<void> minimize_clicked;
-    sigc::signal<void> restore_clicked;
-    sigc::signal<void> maximize_clicked;
-    sigc::signal<void, int, int, int, int, unsigned long, unsigned long> mouse_move;
-    sigc::signal<void, int, int, unsigned long, unsigned long> mouse_enter;
-    sigc::signal<void, int, int, unsigned long, unsigned long> mouse_leave;
+    sigc::signal<void()> close_clicked;
+    sigc::signal<void()> minimize_clicked;
+    sigc::signal<void()> restore_clicked;
+    sigc::signal<void()> maximize_clicked;
+    sigc::signal<void(int(int(int(int(unsigned long(unsigned long))))))> mouse_move;
+    sigc::signal<void(int(int(unsigned long(unsigned long))))> mouse_enter;
+    sigc::signal<void(int(int(unsigned long(unsigned long))))> mouse_leave;
 
     protected:
     std::string GetName() const;

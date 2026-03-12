@@ -27,7 +27,7 @@
 #include "config.h"
 
 #include <glib/gi18n-lib.h>
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "../Nux/GridHLayout.h"
 #include "../Nux/AbstractButton.h"

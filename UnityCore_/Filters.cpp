@@ -29,13 +29,13 @@ FilterAdaptor::FilterAdaptor(DeeModel* model,
                              DeeModelTag* renderer_tag)
   : RowAdaptorBase(model, iter, renderer_tag)
 {
-  renderer_name.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), 3));
+  renderer_name.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, 3));
 }
 
 FilterAdaptor::FilterAdaptor(FilterAdaptor const& other)
   : RowAdaptorBase(other.model_, other.iter_, other.tag_)
 {
-  renderer_name.SetGetterFunction(sigc::bind(sigc::mem_fun(this, &RowAdaptorBase::GetStringAt), 3));
+  renderer_name.SetGetterFunction(sigc::bind([this](auto const([this](auto const&... args) { RowAdaptorBase::GetStringAt(args...); })... args) { RowAdaptorBase::GetStringAt(args...); }, 3));
 }
 
 std::string FilterAdaptor::get_id() const
@@ -114,9 +114,9 @@ Filters::Filters()
 Filters::Filters(ModelType model_type)
 : Model<FilterAdaptor>::Model(model_type)
 {
-  row_added.connect(sigc::mem_fun(this, &Filters::OnRowAdded));
-  row_changed.connect(sigc::mem_fun(this, &Filters::OnRowChanged));
-  row_removed.connect(sigc::mem_fun(this, &Filters::OnRowRemoved));
+  row_added.connect([this](auto const([this](auto const&... args) { Filters::OnRowAdded(args...); })... args) { Filters::OnRowAdded(args...); });
+  row_changed.connect([this](auto const([this](auto const&... args) { Filters::OnRowChanged(args...); })... args) { Filters::OnRowChanged(args...); });
+  row_removed.connect([this](auto const([this](auto const&... args) { Filters::OnRowRemoved(args...); })... args) { Filters::OnRowRemoved(args...); });
 }
 
 Filters::~Filters()

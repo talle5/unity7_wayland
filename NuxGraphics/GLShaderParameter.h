@@ -1,7 +1,7 @@
 #ifndef GLSHADERPARAMETER_H
 #define GLSHADERPARAMETER_H
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 namespace nux
 {
 class GLShaderParameter

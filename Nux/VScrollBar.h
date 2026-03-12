@@ -73,10 +73,10 @@ public:
 
 
 
-  sigc::signal<void> sigClick;
-  sigc::signal<void, float, int> OnScrollUp;
-  sigc::signal<void, float, int> OnScrollDown;
-  sigc::signal<void> sigVScrollBarSliderMouseDown;
+  sigc::signal<void()> sigClick;
+  sigc::signal<void(float(int))> OnScrollUp;
+  sigc::signal<void(float(int))> OnScrollDown;
+  sigc::signal<void()> sigVScrollBarSliderMouseDown;
 
   bool b_MouseDownTimer;
   bool b_MouseUpTimer;

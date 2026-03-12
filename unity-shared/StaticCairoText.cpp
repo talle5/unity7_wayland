@@ -28,7 +28,7 @@
 #include "../NuxCore/Size.h"
 
 #include "../Nux/TextureArea.h"
-#include "../NuxGraphics/CairoGraphics.h"
+
 
 #include <pango/pangocairo.h>
 
@@ -128,7 +128,7 @@ StaticCairoText::Impl::Impl(StaticCairoText* parent, std::string const& text)
   , line_spacing_(0.5)
   , scale_(1.0f)
 {
-  auto font_changed_cb = sigc::hide(sigc::mem_fun(this, &Impl::OnFontChanged));
+  auto font_changed_cb = sigc::hide([this](auto const([this](auto const&... args) { Impl::OnFontChanged(args...); })... args) { Impl::OnFontChanged(args...); });
   font_changed_conn_ = theme::Settings::Get()->font.changed.connect(font_changed_cb);
   Settings::Instance().font_scaling.changed.connect(font_changed_cb);
 }

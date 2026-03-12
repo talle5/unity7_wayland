@@ -74,9 +74,9 @@ public:
 
   nux::Property<double> opacity;
 
-  sigc::signal<void> on_indicator_updated;
-  sigc::signal<void, PanelIndicatorEntryView*> entry_added;
-  sigc::signal<void, PanelIndicatorEntryView*> entry_removed;
+  sigc::signal<void()> on_indicator_updated;
+  sigc::signal<void(PanelIndicatorEntryView*)> entry_added;
+  sigc::signal<void(PanelIndicatorEntryView*)> entry_removed;
 
 protected:
   std::string GetName() const;

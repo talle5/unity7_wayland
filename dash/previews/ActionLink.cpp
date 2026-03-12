@@ -20,7 +20,7 @@
  */
 
 #include "ActionLink.h"
-#include "../NuxCore/Logger.h"
+
 #include "../Nux/VLayout.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/IconTexture.h"
@@ -48,7 +48,7 @@ ActionLink::ActionLink(std::string const& action_hint, std::string const& label,
   Init();
   BuildLayout(label);
   UpdateScale(scale);
-  scale.changed.connect(sigc::mem_fun(this, &ActionLink::UpdateScale));
+  scale.changed.connect([this](auto const([this](auto const&... args) { ActionLink::UpdateScale(args...); })... args) { ActionLink::UpdateScale(args...); });
 }
 
 std::string ActionLink::GetName() const
@@ -74,14 +74,14 @@ void ActionLink::Init()
   SetAcceptKeyNavFocusOnMouseEnter(true);
 
   // set properties to ensure that we do redraw when one of them changes
-  text_aligment.SetSetterFunction(sigc::mem_fun(this, &ActionLink::set_aligment));
-  text_aligment.SetGetterFunction(sigc::mem_fun(this, &ActionLink::get_aligment));
+  text_aligment.SetSetterFunction([this](auto const([this](auto const&... args) { ActionLink::set_aligment(args...); })... args) { ActionLink::set_aligment(args...); });
+  text_aligment.SetGetterFunction([this](auto const([this](auto const&... args) { ActionLink::get_aligment(args...); })... args) { ActionLink::get_aligment(args...); });
 
-  underline_state.SetSetterFunction(sigc::mem_fun(this, &ActionLink::set_underline));
-  underline_state.SetGetterFunction(sigc::mem_fun(this, &ActionLink::get_underline));
+  underline_state.SetSetterFunction([this](auto const([this](auto const&... args) { ActionLink::set_underline(args...); })... args) { ActionLink::set_underline(args...); });
+  underline_state.SetGetterFunction([this](auto const([this](auto const&... args) { ActionLink::get_underline(args...); })... args) { ActionLink::get_underline(args...); });
 
-  font_hint.SetSetterFunction(sigc::mem_fun(this, &ActionLink::set_font_hint));
-  font_hint.SetGetterFunction(sigc::mem_fun(this, &ActionLink::get_font_hint));
+  font_hint.SetSetterFunction([this](auto const([this](auto const&... args) { ActionLink::set_font_hint(args...); })... args) { ActionLink::set_font_hint(args...); });
+  font_hint.SetGetterFunction([this](auto const([this](auto const&... args) { ActionLink::get_font_hint(args...); })... args) { ActionLink::get_font_hint(args...); });
 
   key_nav_focus_change.connect([this] (nux::Area*, bool, nux::KeyNavDirection)
   {

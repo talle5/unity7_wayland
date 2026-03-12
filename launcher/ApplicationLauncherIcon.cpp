@@ -21,7 +21,7 @@
 #include "config.h"
 
 
-#include "../NuxCore/Logger.h"
+
 
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/DesktopUtilities.h>

@@ -17,7 +17,7 @@
  * Authored by: Jay Taoko <jay.taoko@canonical.com>
  */
 
-#include "../NuxCore/Logger.h"
+
 #include "BackgroundEffectHelper.h"
 
 #include "TextureCache.h"
@@ -38,16 +38,16 @@ nux::Property<BlurType> BackgroundEffectHelper::blur_type(BLUR_ACTIVE);
 nux::Geometry BackgroundEffectHelper::monitor_rect_;
 std::list<BackgroundEffectHelper*> BackgroundEffectHelper::registered_list_;
 std::vector<nux::Geometry> BackgroundEffectHelper::blur_geometries_;
-sigc::signal<void, nux::Geometry const&> BackgroundEffectHelper::blur_region_needs_update_;
+sigc::signal<void(nux::Geometry const&)> BackgroundEffectHelper::blur_region_needs_update_;
 
 BackgroundEffectHelper::BackgroundEffectHelper(nux::View* view)
   : owner(view)
   , enabled(false)
   , cache_dirty(true)
 {
-  enabled.changed.connect(sigc::mem_fun(this, &BackgroundEffectHelper::OnEnabledChanged));
-  owner.changed.connect(sigc::mem_fun(this, &BackgroundEffectHelper::OnOwnerChanged));
-  TextureCache::GetDefault().themed_invalidated.connect(sigc::mem_fun(this, &BackgroundEffectHelper::LoadTextures));
+  enabled.changed.connect([this](auto const([this](auto const&... args) { BackgroundEffectHelper::OnEnabledChanged(args...); })... args) { BackgroundEffectHelper::OnEnabledChanged(args...); });
+  owner.changed.connect([this](auto const([this](auto const&... args) { BackgroundEffectHelper::OnOwnerChanged(args...); })... args) { BackgroundEffectHelper::OnOwnerChanged(args...); });
+  TextureCache::GetDefault().themed_invalidated.connect([this](auto const([this](auto const&... args) { BackgroundEffectHelper::LoadTextures(args...); })... args) { BackgroundEffectHelper::LoadTextures(args...); });
   LoadTextures();
 }
 

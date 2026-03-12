@@ -78,9 +78,9 @@ ResultView::ResultView(NUX_FILE_LINE_DECL)
     return false;
   });
 
-  Settings::Instance().font_scaling.changed.connect(sigc::mem_fun(this, &ResultView::UpdateFontScale));
-  enable_texture_render.changed.connect(sigc::mem_fun(this, &ResultView::OnEnableRenderToTexture));
-  scale.changed.connect(sigc::mem_fun(this, &ResultView::UpdateScale));
+  Settings::Instance().font_scaling.changed.connect([this](auto const([this](auto const&... args) { ResultView::UpdateFontScale(args...); })... args) { ResultView::UpdateFontScale(args...); });
+  enable_texture_render.changed.connect([this](auto const([this](auto const&... args) { ResultView::OnEnableRenderToTexture(args...); })... args) { ResultView::OnEnableRenderToTexture(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { ResultView::UpdateScale(args...); })... args) { ResultView::UpdateScale(args...); });
 }
 
 ResultView::~ResultView()
@@ -165,8 +165,8 @@ void ResultView::SetResultsModel(Results::Ptr const& result_model)
 
   if (result_model_)
   {
-    result_connections_.Add(result_model_->result_added.connect(sigc::mem_fun(this, &ResultView::AddResult)));
-    result_connections_.Add(result_model_->result_removed.connect(sigc::mem_fun(this, &ResultView::RemoveResult)));
+    result_connections_.Add(result_model_->result_added.connect([this](auto const([this](auto const&... args) { ResultView::AddResult(args...); })... args) { ResultView::AddResult(args...); }));
+    result_connections_.Add(result_model_->result_removed.connect([this](auto const([this](auto const&... args) { ResultView::RemoveResult(args...); })... args) { ResultView::RemoveResult(args...); }));
   }
 }
 

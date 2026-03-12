@@ -1,6 +1,6 @@
 #pragma once
 
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 namespace nux
 {
 class ImageSurface

@@ -23,7 +23,7 @@
 #include <iostream>
 #include <sstream>
 #include <boost/algorithm/string.hpp>
-#include "../NuxCore/Logger.h"
+
 #include "../NuxCore/LoggingWriter.h"
 #include <UnityCore/GLibDBusServer.h>
 #include <UnityCore/Variant.h>
@@ -329,7 +329,7 @@ DebugDBusInterface::Impl::Impl(Introspectable* root)
     server_->AddObjects(dbus::INTROSPECTION_XML, dbus::OBJECT_PATH);
 
     for (auto const& obj : server_->GetObjects())
-      obj->SetMethodsCallsHandler(sigc::mem_fun(this, &Impl::HandleDBusMethodCall));
+      obj->SetMethodsCallsHandler([this](auto const([this](auto const&... args) { Impl::HandleDBusMethodCall(args...); })... args) { Impl::HandleDBusMethodCall(args...); });
   }
 }
 

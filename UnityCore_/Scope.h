@@ -96,8 +96,8 @@ public:
   virtual Results::Ptr GetResultsForCategory(unsigned category) const;
 
 
-  sigc::signal<void, LocalResult const&, ScopeHandledType, glib::HintsMap const&> activated;
-  sigc::signal<void, LocalResult const&, Preview::Ptr const&> preview_ready;
+  sigc::signal<void(LocalResult const&(ScopeHandledType(glib::HintsMap const&)))> activated;
+  sigc::signal<void(LocalResult const&(Preview::Ptr const&))> preview_ready;
 
 protected:
   virtual ScopeProxyInterface::Ptr CreateProxyInterface() const;

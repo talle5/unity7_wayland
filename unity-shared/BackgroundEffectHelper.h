@@ -64,7 +64,7 @@ public:
   static nux::Property<unity::BlurType> blur_type;
   static nux::Geometry monitor_rect_;
 
-  static sigc::signal<void, nux::Geometry const&> blur_region_needs_update_;
+  static sigc::signal<void(nux::Geometry const&)> blur_region_needs_update_;
 
 protected:
   static void Register   (BackgroundEffectHelper* self);

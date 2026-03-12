@@ -48,9 +48,9 @@ public:
   virtual void CloseActiveEntry() = 0;
 
   // Signals
-  sigc::signal<void, Indicator::Ptr const&> on_object_added;
-  sigc::signal<void, Indicator::Ptr const&> on_object_removed;
-  sigc::signal<void> icon_paths_changed;
+  sigc::signal<void(Indicator::Ptr const&)> on_object_added;
+  sigc::signal<void(Indicator::Ptr const&)> on_object_removed;
+  sigc::signal<void()> icon_paths_changed;
 
   /**
    * Service wants the view to activate an entry.
@@ -58,13 +58,13 @@ public:
    * Left or Right key to activate previous or next entry.
    * @param entry_id entry id
    */
-  sigc::signal<void, std::string const&> on_entry_activate_request;
+  sigc::signal<void(std::string const&)> on_entry_activate_request;
 
   /**
    * An entry just got activated. View needs to repaint it.
    * @param entry_id entry id
    */
-  sigc::signal<void, std::string const&, std::string const&, nux::Rect const&> on_entry_activated;
+  sigc::signal<void(std::string const&(std::string const&(nux::Rect const&)))> on_entry_activated;
 
   /**
    * The service is about to show a menu.
@@ -74,7 +74,7 @@ public:
    * @param y coordinate
    * @param button pressed button
    */
-  sigc::signal<void, std::string const&, unsigned, int, int, unsigned> on_entry_show_menu;
+  sigc::signal<void(std::string const&(unsigned(int(int(unsigned)))))> on_entry_show_menu;
 
 protected:
   void ActivateEntry(std::string const& panel, std::string const& entry_id, nux::Rect const& geometry);

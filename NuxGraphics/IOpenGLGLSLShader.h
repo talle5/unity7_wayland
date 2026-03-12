@@ -4,7 +4,7 @@
 #define IOPENGLSHADER_H
 
 #include "GLShaderParameter.h"
-#include <epoxy/gl.h>
+#include <GL/gl.h>
 namespace nux
 {
 

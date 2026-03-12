@@ -24,7 +24,7 @@
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/TextEntry.h"
-#include "../NuxCore/Logger.h"
+
 
 #include <gtkmm-4.0/gtkmm.h>
 #include <glib/gi18n-lib.h>
@@ -126,7 +126,7 @@ SearchBar::SearchBar(bool show_filter_hint, NUX_FILE_LINE_DECL)
 
   spinner_ = new SearchBarSpinner();
   spinner_->scale = scale();
-  spinner_->mouse_click.connect(sigc::mem_fun(this, &SearchBar::OnClearClicked));
+  spinner_->mouse_click.connect([this](auto const([this](auto const&... args) { SearchBar::OnClearClicked(args...); })... args) { SearchBar::OnClearClicked(args...); });
   entry_layout_->AddView(spinner_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
 
   nux::HLayout* hint_layout = new nux::HLayout(NUX_TRACKER_LOCATION);
@@ -138,11 +138,11 @@ SearchBar::SearchBar(bool show_filter_hint, NUX_FILE_LINE_DECL)
 
   pango_entry_ = new IMTextEntry();
   pango_entry_->SetFontFamily(PANGO_ENTRY_DEFAULT_FONT_FAMILY.c_str());
-  pango_entry_->text_changed.connect(sigc::mem_fun(this, &SearchBar::OnSearchChanged));
+  pango_entry_->text_changed.connect([this](auto const([this](auto const&... args) { SearchBar::OnSearchChanged(args...); })... args) { SearchBar::OnSearchChanged(args...); });
   pango_entry_->activated.connect([this]() { activated.emit(); });
   pango_entry_->cursor_moved.connect([this](int i) { QueueDraw(); });
-  pango_entry_->mouse_down.connect(sigc::mem_fun(this, &SearchBar::OnMouseButtonDown));
-  pango_entry_->end_key_focus.connect(sigc::mem_fun(this, &SearchBar::OnEndKeyFocus));
+  pango_entry_->mouse_down.connect([this](auto const([this](auto const&... args) { SearchBar::OnMouseButtonDown(args...); })... args) { SearchBar::OnMouseButtonDown(args...); });
+  pango_entry_->end_key_focus.connect([this](auto const([this](auto const&... args) { SearchBar::OnEndKeyFocus(args...); })... args) { SearchBar::OnEndKeyFocus(args...); });
   pango_entry_->key_up.connect([this] (unsigned int, unsigned long, unsigned long) {
     if (im_preedit())
     {
@@ -228,14 +228,14 @@ SearchBar::SearchBar(bool show_filter_hint, NUX_FILE_LINE_DECL)
   }
 
   UpdateFont();
-  theme::Settings::Get()->font.changed.connect(sigc::hide(sigc::mem_fun(this, &SearchBar::UpdateFont)));
+  theme::Settings::Get()->font.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { SearchBar::UpdateFont(args...); })... args) { SearchBar::UpdateFont(args...); }));
 
   search_hint.changed.connect([this](std::string const& s) { OnSearchHintChanged(); });
   search_string.SetGetterFunction([this] { return pango_entry_->GetText(); });
-  search_string.SetSetterFunction(sigc::mem_fun(this, &SearchBar::set_search_string));
-  showing_filters.changed.connect(sigc::mem_fun(this, &SearchBar::OnShowingFiltersChanged));
-  scale.changed.connect(sigc::mem_fun(this, &SearchBar::UpdateScale));
-  Settings::Instance().font_scaling.changed.connect(sigc::hide(sigc::mem_fun(this, &SearchBar::UpdateSearchBarSize)));
+  search_string.SetSetterFunction([this](auto const([this](auto const&... args) { SearchBar::set_search_string(args...); })... args) { SearchBar::set_search_string(args...); });
+  showing_filters.changed.connect([this](auto const([this](auto const&... args) { SearchBar::OnShowingFiltersChanged(args...); })... args) { SearchBar::OnShowingFiltersChanged(args...); });
+  scale.changed.connect([this](auto const([this](auto const&... args) { SearchBar::UpdateScale(args...); })... args) { SearchBar::UpdateScale(args...); });
+  Settings::Instance().font_scaling.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { SearchBar::UpdateSearchBarSize(args...); })... args) { SearchBar::UpdateSearchBarSize(args...); }));
   can_refine_search.changed.connect([this] (bool can_refine)
   {
     if (show_filter_hint_)
@@ -355,12 +355,12 @@ void SearchBar::OnSearchChanged(nux::TextEntry* text_entry)
   // timeout to see if the user is typing a sentence. If more characters are added, we
   // keep restarting the timeout unti the user has actuay paused.
   live_search_timeout_.reset(new glib::Timeout(live_search_wait()));
-  live_search_timeout_->Run(sigc::mem_fun(this, &SearchBar::OnLiveSearchTimeout));
+  live_search_timeout_->Run([this](auto const([this](auto const&... args) { SearchBar::OnLiveSearchTimeout(args...); })... args) { SearchBar::OnLiveSearchTimeout(args...); });
 
   // Don't animate the spinner immediately, the searches are fast and
   // the spinner would just flicker
   start_spinner_timeout_.reset(new glib::Timeout(SPINNER_TIMEOUT));
-  start_spinner_timeout_->Run(sigc::mem_fun(this, &SearchBar::OnSpinnerStartCb));
+  start_spinner_timeout_->Run([this](auto const([this](auto const&... args) { SearchBar::OnSpinnerStartCb(args...); })... args) { SearchBar::OnSpinnerStartCb(args...); });
 
   bool is_empty = pango_entry_->im_active() ? false : pango_entry_->GetText() == "";
   hint_->SetVisible(is_empty);
@@ -499,10 +499,10 @@ void SearchBar::OnEntryActivated()
 void SearchBar::ForceLiveSearch()
 {
   live_search_timeout_.reset(new glib::Timeout(live_search_wait()));
-  live_search_timeout_->Run(sigc::mem_fun(this, &SearchBar::OnLiveSearchTimeout));
+  live_search_timeout_->Run([this](auto const([this](auto const&... args) { SearchBar::OnLiveSearchTimeout(args...); })... args) { SearchBar::OnLiveSearchTimeout(args...); });
 
   start_spinner_timeout_.reset(new glib::Timeout(SPINNER_TIMEOUT));
-  start_spinner_timeout_->Run(sigc::mem_fun(this, &SearchBar::OnSpinnerStartCb));
+  start_spinner_timeout_->Run([this](auto const([this](auto const&... args) { SearchBar::OnSpinnerStartCb(args...); })... args) { SearchBar::OnSpinnerStartCb(args...); });
 }
 
 void SearchBar::SetSearchFinished()

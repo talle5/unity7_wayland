@@ -22,7 +22,7 @@
 
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "../Nux/PaintLayer.h"
-#include "../NuxCore/Logger.h"
+
 
 #include "DashStyle.h"
 #include "unity-shared/BackgroundEffectHelper.h"
@@ -125,11 +125,11 @@ OverlayRendererImpl::OverlayRendererImpl(OverlayRenderer *parent_)
   , parent(parent_)
 {
   parent->scale = Settings::Instance().em()->DPIScale();
-  parent->scale.changed.connect(sigc::hide(sigc::mem_fun(this, &OverlayRendererImpl::LoadScaledTextures)));
-  parent->owner_type.changed.connect(sigc::hide(sigc::mem_fun(this, &OverlayRendererImpl::LoadScaledTextures)));
-  Settings::Instance().low_gfx.changed.connect(sigc::hide(sigc::mem_fun(this, &OverlayRendererImpl::UpdateTextures)));
-  dash::Style::Instance().textures_changed.connect(sigc::mem_fun(this, &OverlayRendererImpl::UpdateTextures));
-  dash::Style::Instance().textures_changed.connect(sigc::mem_fun(this, &OverlayRendererImpl::LoadScaledTextures));
+  parent->scale.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { OverlayRendererImpl::LoadScaledTextures(args...); })... args) { OverlayRendererImpl::LoadScaledTextures(args...); }));
+  parent->owner_type.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { OverlayRendererImpl::LoadScaledTextures(args...); })... args) { OverlayRendererImpl::LoadScaledTextures(args...); }));
+  Settings::Instance().low_gfx.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { OverlayRendererImpl::UpdateTextures(args...); })... args) { OverlayRendererImpl::UpdateTextures(args...); }));
+  dash::Style::Instance().textures_changed.connect([this](auto const([this](auto const&... args) { OverlayRendererImpl::UpdateTextures(args...); })... args) { OverlayRendererImpl::UpdateTextures(args...); });
+  dash::Style::Instance().textures_changed.connect([this](auto const([this](auto const&... args) { OverlayRendererImpl::LoadScaledTextures(args...); })... args) { OverlayRendererImpl::LoadScaledTextures(args...); });
 
   UpdateTextures();
   LoadScaledTextures();
@@ -180,7 +180,7 @@ void OverlayRendererImpl::UpdateTextures()
   {
     auto& avg_color = WindowManager::Default().average_color;
     bg_layer_ = std::make_shared<nux::ColorLayer>(avg_color(), true, rop);
-    avg_color.changed.connect(sigc::mem_fun(this, &OverlayRendererImpl::OnBgColorChanged));
+    avg_color.changed.connect([this](auto const([this](auto const&... args) { OverlayRendererImpl::OnBgColorChanged(args...); })... args) { OverlayRendererImpl::OnBgColorChanged(args...); });
   }
 
   rop.Blend = true;

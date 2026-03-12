@@ -83,8 +83,8 @@ class Controller : public unity::debug::Introspectable, public sigc::trackable
 
     void ClearTooltips();
 
-    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_added;
-    sigc::signal<void, AbstractLauncherIcon::Ptr const &> icon_removed;
+    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
+    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
 
     protected:
     // Introspectable methods

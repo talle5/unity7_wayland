@@ -41,7 +41,7 @@ IconTextureSource::IconTextureSource()
   , last_rotation_(RENDERERS_SIZE)
   , transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(TRANSFORM_SIZE, std::vector<nux::Vec4>(4)))
 {
-  auto reset_count_cb = sigc::mem_fun(this, &IconTextureSource::ResetLastCount);
+  auto reset_count_cb = [this](auto const([this](auto const&... args) { IconTextureSource::ResetLastCount(args...); })... args) { IconTextureSource::ResetLastCount(args...); };
   Settings::Instance().dpi_changed.connect(reset_count_cb);
   Settings::Instance().font_scaling.changed.connect(sigc::hide(reset_count_cb));
 }

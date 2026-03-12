@@ -23,7 +23,7 @@
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
-#include "../NuxCore/Logger.h"
+
 #include <UnityCore/DesktopUtilities.h>
 #include <zeitgeist.h>
 #include "unity-shared/DesktopApplicationManager.h"

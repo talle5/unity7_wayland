@@ -94,17 +94,17 @@ PaymentPreview::Impl::Impl(PaymentPreview* owner, glib::Object<GObject> const& p
 void PaymentPreview::Impl::SetupGetters()
 {
   owner_->header.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_header));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_header(args...); })... args) { PaymentPreview::Impl::get_header(args...); });
   owner_->email.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_email));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_email(args...); })... args) { PaymentPreview::Impl::get_email(args...); });
   owner_->payment_method.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_payment_method));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_payment_method(args...); })... args) { PaymentPreview::Impl::get_payment_method(args...); });
   owner_->purchase_prize.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_purchase_prize));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_purchase_prize(args...); })... args) { PaymentPreview::Impl::get_purchase_prize(args...); });
   owner_->purchase_type.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_purchase_type));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_purchase_type(args...); })... args) { PaymentPreview::Impl::get_purchase_type(args...); });
   owner_->preview_type.SetGetterFunction(
-            sigc::mem_fun(this, &PaymentPreview::Impl::get_preview_type));
+            [this](auto const([this](auto const&... args) { PaymentPreview::Impl::get_preview_type(args...); })... args) { PaymentPreview::Impl::get_preview_type(args...); });
 }
 
 PaymentPreview::PaymentPreview(unity::glib::Object<GObject> const& proto_obj)

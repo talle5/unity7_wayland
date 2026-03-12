@@ -71,18 +71,18 @@ public:
   Manager(const Manager&) = delete;
   Manager& operator=(const Manager&) = delete;
 
-  sigc::signal<void> lock_requested;
-  sigc::signal<void> unlock_requested;
-  sigc::signal<void> prompt_lock_requested;
-  sigc::signal<void> locked;
-  sigc::signal<void> unlocked;
-  sigc::signal<void, bool /* inhibitors */> logout_requested;
-  sigc::signal<void, bool /* inhibitors */> reboot_requested;
-  sigc::signal<void, bool /* inhibitors */> shutdown_requested;
-  sigc::signal<void, bool /* is_idle */> presence_status_changed;
-  sigc::signal<void, bool /* active */> screensaver_requested;
+  sigc::signal<void()> lock_requested;
+  sigc::signal<void()> unlock_requested;
+  sigc::signal<void()> prompt_lock_requested;
+  sigc::signal<void()> locked;
+  sigc::signal<void()> unlocked;
+  sigc::signal<void(bool /* inhibitors */)> logout_requested;
+  sigc::signal<void(bool /* inhibitors */)> reboot_requested;
+  sigc::signal<void(bool /* inhibitors */)> shutdown_requested;
+  sigc::signal<void(bool /* is_idle */)> presence_status_changed;
+  sigc::signal<void(bool /* active */)> screensaver_requested;
 
-  sigc::signal<void> cancel_requested;
+  sigc::signal<void()> cancel_requested;
 };
 
 } // namespace session

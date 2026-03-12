@@ -68,9 +68,9 @@ public:
   nux::Property<unsigned> live_search_wait;
   nux::Property<double> scale;
 
-  sigc::signal<void> activated;
-  sigc::signal<void, std::string const&> search_changed;
-  sigc::signal<void, std::string const&> live_search_reached;
+  sigc::signal<void()> activated;
+  sigc::signal<void(std::string const&)> search_changed;
+  sigc::signal<void(std::string const&)> live_search_reached;
 
 private:
   void UpdateFont();

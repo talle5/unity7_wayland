@@ -47,8 +47,8 @@ FilterExpanderLabel::FilterExpanderLabel(std::string const &label, NUX_FILE_LINE
       top_bar_layout_(nullptr), expander_view_(nullptr), expander_layout_(nullptr),
       right_hand_contents_(nullptr), cairo_label_(nullptr)
 {
-    scale.changed.connect(sigc::mem_fun(this, &FilterExpanderLabel::UpdateScale));
-    expanded.changed.connect(sigc::mem_fun(this, &FilterExpanderLabel::DoExpandChange));
+    scale.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::UpdateScale(args...); })... args) { FilterExpanderLabel::UpdateScale(args...); });
+    expanded.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::DoExpandChange(args...); })... args) { FilterExpanderLabel::DoExpandChange(args...); });
     BuildLayout();
 }
 
