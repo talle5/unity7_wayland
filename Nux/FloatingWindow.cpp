@@ -1,13 +1,13 @@
 
 
+#include "../NuxGraphics/Events.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "Area.h"
-#include "Events.h"
 )
 #include "../NuxCore/Math/Point.h"
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
-#include "NuxCore.h"
+#include "../NuxCore/NuxCore.h"
 
 #include "FloatingWindow.h"
 #include "Theme.h"
@@ -57,17 +57,27 @@ namespace nux
         _resize_handle->SetMinimumSize(_resize_handle_width, _resize_handle_height);
         _resize_handle->SetGeometry(Geometry(0, 0, _resize_handle_width, _resize_handle_height));
 
-        _title_bar->mouse_down.connect(
-            [this](auto const([this](auto const&... args) { FloatingWindow::RecvTitleBarMouseDown(args...); })... args) { FloatingWindow::RecvTitleBarMouseDown(args...); });
-        _title_bar->mouse_drag.connect(
-            [this](auto const([this](auto const&... args) { FloatingWindow::RecvTitleBarMouseDrag(args...); })... args) { FloatingWindow::RecvTitleBarMouseDrag(args...); });
-        _close_button->mouse_click.connect(
-            [this](auto const([this](auto const&... args) { FloatingWindow::RecvCloseButtonClick(args...); })... args) { FloatingWindow::RecvCloseButtonClick(args...); });
+        _title_bar->mouse_down.connect([this](auto const&...args) {
+            FloatingWindow::RecvTitleBarMouseDown(args...);
+        })... args)
+        { FloatingWindow::RecvTitleBarMouseDown(args...); });
+        _title_bar->mouse_drag.connect([this](auto const&...args) {
+            FloatingWindow::RecvTitleBarMouseDrag(args...);
+        })... args)
+        { FloatingWindow::RecvTitleBarMouseDrag(args...); });
+        _close_button->mouse_click.connect([this](auto const&...args) {
+            FloatingWindow::RecvCloseButtonClick(args...);
+        })... args)
+        { FloatingWindow::RecvCloseButtonClick(args...); });
 
-        _resize_handle->mouse_drag.connect(
-            [this](auto const([this](auto const&... args) { FloatingWindow::OnSizeGrigMouseDrag(args...); })... args) { FloatingWindow::OnSizeGrigMouseDrag(args...); });
-        _resize_handle->mouse_down.connect(
-            [this](auto const([this](auto const&... args) { FloatingWindow::OnSizeGrigMouseDown(args...); })... args) { FloatingWindow::OnSizeGrigMouseDown(args...); });
+        _resize_handle->mouse_drag.connect([this](auto const&...args) {
+            FloatingWindow::OnSizeGrigMouseDrag(args...);
+        })... args)
+        { FloatingWindow::OnSizeGrigMouseDrag(args...); });
+        _resize_handle->mouse_down.connect([this](auto const&...args) {
+            FloatingWindow::OnSizeGrigMouseDown(args...);
+        })... args)
+        { FloatingWindow::OnSizeGrigMouseDown(args...); });
 
         _title_bar_layout->AddView((_window_title_bar), 1, eCenter, eFix);
         _title_bar_layout->AddView((_close_button), 0, eCenter, eFix);

@@ -20,7 +20,6 @@
 #ifndef _UNITY_SCROLL_VIEW_H_
 #define _UNITY_SCROLL_VIEW_H_
 
-
 #include "PlacesOverlayVScrollBar.h"
 
 namespace unity
@@ -30,13 +29,13 @@ namespace dash
 
 class ScrollView : public nux::ScrollView
 {
-public:
-  ScrollView(NUX_FILE_LINE_PROTO);
+    public:
+    ScrollView(NUX_FILE_LINE_PROTO);
 
-  nux::RWProperty<double> scale;
-  sigc::signal<void(ScrollDir)> page_direction;
+    nux::Property<double> scale;
+    nux::SimpleSignal<void(ScrollDir)> page_direction;
 
-  using nux::ScrollView::SetVScrollBar;
+    using nux::ScrollView::SetVScrollBar;
 };
 
 } // dash namespace

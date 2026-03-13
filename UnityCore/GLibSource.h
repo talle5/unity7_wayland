@@ -1,32 +1,31 @@
 
 /*
-* Copyright (C) 2012 Canonical Ltd
-*
-* This program is free software: you can redistribute it and/or modify
-* it under the terms of the GNU General Public License version 3 as
-* published by the Free Software Foundation.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*
-* Authored by: Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
-*/
+ * Copyright (C) 2012 Canonical Ltd
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Authored by: Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
+ */
 
 #ifndef UNITY_GLIB_SOURCE_H
 #define UNITY_GLIB_SOURCE_H
 
-
 #include <functional>
-#include <sigc++/sigc++.h>
 #include <glib.h>
 #include <memory>
 #include <unordered_map>
-#include <glib-2.0/glib/gmain.h>
+
+#include "NuxCore/ModernSignals.h"
 
 namespace unity
 {
@@ -54,74 +53,68 @@ namespace glib
  */
 class Source
 {
-public:
-  typedef std::shared_ptr<Source> Ptr;
-  typedef std::unique_ptr<Source> UniquePtr;
-  typedef std::function<bool()> Callback;
+    public:
+    typedef std::shared_ptr<Source> Ptr;
+    typedef std::unique_ptr<Source> UniquePtr;
+    typedef std::function<bool()> Callback;
 
-  /**
-   * This is an enum used for convenience, you can actually cast to this
-   * any integer: the bigger it is, the lower priority we have.
-   */
-  enum Priority
-  {
-    HIGH = G_PRIORITY_HIGH,                 // -100
-    DEFAULT = G_PRIORITY_DEFAULT,           // 0
-    HIGH_IDLE = G_PRIORITY_HIGH_IDLE,       // 100
-    DEFAULT_IDLE = G_PRIORITY_DEFAULT_IDLE, // 200
-    LOW = G_PRIORITY_LOW                    // 300
-  };
+    /**
+     * This is an enum used for convenience, you can actually cast to this
+     * any integer: the bigger it is, the lower priority we have.
+     */
+    enum Priority {
+        HIGH         = G_PRIORITY_HIGH,         // -100
+        DEFAULT      = G_PRIORITY_DEFAULT,      // 0
+        HIGH_IDLE    = G_PRIORITY_HIGH_IDLE,    // 100
+        DEFAULT_IDLE = G_PRIORITY_DEFAULT_IDLE, // 200
+        LOW          = G_PRIORITY_LOW           // 300
+    };
 
-  virtual ~Source();
-  unsigned int Id() const;
+    virtual ~Source();
+    unsigned int Id() const;
 
-  /**
-   * This Run a source using the @callback function as Source's callback.
-   * The method will return false if the source is already running, true otherwise.
-   */
-  bool Run(Callback const& callback);
-  bool IsRunning() const;
+    /**
+     * This Run a source using the @callback function as Source's callback.
+     * The method will return false if the source is already running, true otherwise.
+     */
+    bool Run(Callback const &callback);
+    bool IsRunning() const;
 
-  /**
-   * This removes a source, and stop it from being executed.
-   * After that a source has been removed, it can't be ran again.
-   */
-  void Remove();
+    /**
+     * This removes a source, and stop it from being executed.
+     * After that a source has been removed, it can't be ran again.
+     */
+    void Remove();
 
-  void SetPriority(Priority prio);
-  Priority GetPriority() const;
+    void SetPriority(Priority prio);
+    Priority GetPriority() const;
 
-  /**
-   * The removed signal is emitted when the Source has been removed and so it
-   * can happen both when the Remove() method is called and when the callback
-   * function returns false.
-   */
-  sigc::signal<void(unsigned int)> removed;
+    /**
+     * The removed signal is emitted when the Source has been removed and so it
+     * can happen both when the Remove() method is called and when the callback
+     * function returns false.
+     */
+    nux::SimpleSignal<void(unsigned int)> removed;
 
-protected:
-  Source();
+    protected:
+    Source();
 
-  GSource* source_;
+    GSource *source_;
 
-private:
-  struct CallBackData
-  {
-    CallBackData(Source* src, Callback const& callback)
-      : self(src)
-      , callback_fn_(callback)
-    {}
+    private:
+    struct CallBackData {
+        CallBackData(Source *src, Callback const &callback) : self(src), callback_fn_(callback) {}
 
-    Source* self;
-    Callback callback_fn_;
-  };
+        Source *self;
+        Callback callback_fn_;
+    };
 
-  static gboolean SourceCallback(gpointer data);
-  static void DestroyCallback(gpointer data);
+    static gboolean SourceCallback(gpointer data);
+    static void DestroyCallback(gpointer data);
 
-  unsigned int source_id_;
-  CallBackData* callback_data_;
+    unsigned int source_id_;
+    CallBackData *callback_data_;
 };
-
 
 /**
  * glib::Timeout is a wrapper to g_timeout and must be used to initialize a
@@ -134,14 +127,13 @@ private:
  */
 class Timeout : public Source
 {
-public:
-  Timeout(unsigned int milliseconds, Priority prio = Priority::DEFAULT);
-  Timeout(unsigned int milliseconds, Callback const& cb, Priority prio = Priority::DEFAULT);
+    public:
+    Timeout(unsigned int milliseconds, Priority prio = Priority::DEFAULT);
+    Timeout(unsigned int milliseconds, Callback const &cb, Priority prio = Priority::DEFAULT);
 
-private:
-  void Init(unsigned int milliseconds, Priority prio);
+    private:
+    void Init(unsigned int milliseconds, Priority prio);
 };
-
 
 /**
  * glib::TimeoutSeconds is a wrapper to g_timeout and must be used to initialize
@@ -154,14 +146,13 @@ private:
  */
 class TimeoutSeconds : public Source
 {
-public:
-  TimeoutSeconds(unsigned int seconds, Priority prio = Priority::DEFAULT);
-  TimeoutSeconds(unsigned int seconds, Callback const& cb, Priority prio = Priority::DEFAULT);
+    public:
+    TimeoutSeconds(unsigned int seconds, Priority prio = Priority::DEFAULT);
+    TimeoutSeconds(unsigned int seconds, Callback const &cb, Priority prio = Priority::DEFAULT);
 
-private:
-  void Init(unsigned int seconds, Priority prio);
+    private:
+    void Init(unsigned int seconds, Priority prio);
 };
-
 
 /**
  * glib::Idle is a wrapper to g_idle and must be used to initialize an idle
@@ -174,14 +165,13 @@ private:
  */
 class Idle : public Source
 {
-public:
-  Idle(Priority prio = Priority::DEFAULT_IDLE);
-  Idle(Callback const& cb, Priority prio = Priority::DEFAULT_IDLE);
+    public:
+    Idle(Priority prio = Priority::DEFAULT_IDLE);
+    Idle(Callback const &cb, Priority prio = Priority::DEFAULT_IDLE);
 
-private:
-  void Init(Priority prio);
+    private:
+    void Init(Priority prio);
 };
-
 
 /**
  * glib::SourceManager is a container for the glib::Source pointers.
@@ -193,44 +183,46 @@ private:
  */
 class SourceManager
 {
-public:
-  SourceManager();
-  ~SourceManager();
+    public:
+    SourceManager();
+    ~SourceManager();
 
-  /**
-   * Adds a new Source to the manager.
-   * Only new valid sources can be added to the manager.
-   *
-   * The developer may define a nickname for a Source, when adding a new Source
-   * with an already known nickname, the old Source will be removed, and the
-   * new one will replace it.
-   */
-  bool Add(Source* source, std::string const& nick = "");
-  bool Add(Source::Ptr const& source, std::string const& nick = "");
+    /**
+     * Adds a new Source to the manager.
+     * Only new valid sources can be added to the manager.
+     *
+     * The developer may define a nickname for a Source, when adding a new Source
+     * with an already known nickname, the old Source will be removed, and the
+     * new one will replace it.
+     */
+    bool Add(Source *source, std::string const &nick = "");
+    bool Add(Source::Ptr const &source, std::string const &nick = "");
 
-  Source::Ptr AddTimeout(unsigned int milliseconds, std::string const& nick = "");
-  Source::Ptr AddTimeout(unsigned int milliseconds, Source::Callback const& cb, std::string const& nick = "");
+    Source::Ptr AddTimeout(unsigned int milliseconds, std::string const &nick = "");
+    Source::Ptr AddTimeout(unsigned int milliseconds, Source::Callback const &cb,
+                           std::string const &nick = "");
 
-  Source::Ptr AddTimeoutSeconds(unsigned int seconds, std::string const& nick = "");
-  Source::Ptr AddTimeoutSeconds(unsigned int seconds, Source::Callback const& cb, std::string const& nick = "");
+    Source::Ptr AddTimeoutSeconds(unsigned int seconds, std::string const &nick = "");
+    Source::Ptr AddTimeoutSeconds(unsigned int seconds, Source::Callback const &cb,
+                                  std::string const &nick = "");
 
-  Source::Ptr AddIdle(std::string const& nick = "");
-  Source::Ptr AddIdle(Source::Callback const& cb, std::string const& nick = "");
+    Source::Ptr AddIdle(std::string const &nick = "");
+    Source::Ptr AddIdle(Source::Callback const &cb, std::string const &nick = "");
 
-  bool Remove(std::string const& nick);
-  bool Remove(unsigned int id);
-  void RemoveAll();
+    bool Remove(std::string const &nick);
+    bool Remove(unsigned int id);
+    void RemoveAll();
 
-  Source::Ptr GetSource(std::string const& nick) const;
-  Source::Ptr GetSource(unsigned int id) const;
+    Source::Ptr GetSource(std::string const &nick) const;
+    Source::Ptr GetSource(unsigned int id) const;
 
-protected: // For testing purposes
-  typedef std::unordered_map<std::string, Source::Ptr> SourcesMap;
-  SourcesMap sources_;
+    protected: // For testing purposes
+    typedef std::unordered_map<std::string, Source::Ptr> SourcesMap;
+    SourcesMap sources_;
 
-private:
-  void OnSourceRemoved(unsigned int id);
-  void RemoveItem(SourcesMap::iterator it);
+    private:
+    void OnSourceRemoved(unsigned int id);
+    void RemoveItem(SourcesMap::iterator it);
 };
 
 } // glib namespace

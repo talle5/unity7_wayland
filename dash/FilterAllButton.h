@@ -24,7 +24,7 @@
 #define UNITYSHELL_FILTERALLBUTTON_H
 
 #include <sigc++/connection.h>
-#include <UnityCore/ConnectionManager.h>
+
 #include <UnityCore/Filter.h>
 
 #include "FilterBasicButton.h"
@@ -36,22 +36,21 @@ namespace dash
 
 class FilterAllButton : public FilterBasicButton
 {
-  
-public:
-   FilterAllButton(NUX_FILE_LINE_PROTO);
 
-   void SetFilter(Filter::Ptr const& filter);
+    public:
+    FilterAllButton(NUX_FILE_LINE_PROTO);
 
-private:
-  void OnFilteringChanged(bool filtering);
-  void OnStateChanged(nux::View* view);
+    void SetFilter(Filter::Ptr const &filter);
 
-  Filter::Ptr filter_;
-  connection::Wrapper filtering_connection_;
+    private:
+    void OnFilteringChanged(bool filtering);
+    void OnStateChanged(nux::View *view);
+
+    Filter::Ptr filter_;
+    connection::Wrapper filtering_connection_;
 };
 
 } // namespace dash
 } // namespace unity
 
 #endif // UNITYSHELL_FILTERALLBUTTON_H
-

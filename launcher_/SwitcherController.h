@@ -62,7 +62,7 @@ struct Selection {
     unsigned long window_;
 };
 
-class Controller : public debug::Introspectable, public sigc::trackable
+class Controller : public debug::Introspectable
 {
     public:
     class Impl;
@@ -115,8 +115,8 @@ class Controller : public debug::Introspectable, public sigc::trackable
     std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    nux::RWProperty<bool> detail;
-    nux::ROProperty<DetailMode> detail_mode;
+    nux::Property<bool> detail;
+    nux::Property<DetailMode> detail_mode;
     nux::Property<FirstSelectionMode> first_selection_mode;
     nux::Property<bool> show_desktop_disabled;
     nux::Property<bool> mouse_disabled;

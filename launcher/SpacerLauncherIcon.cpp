@@ -19,7 +19,6 @@
 
 #include "SpacerLauncherIcon.h"
 
-#include "config.h"
 #include <glib/gi18n-lib.h>
 
 namespace unity
@@ -28,17 +27,14 @@ namespace launcher
 {
 
 SpacerLauncherIcon::SpacerLauncherIcon(int monitor)
-  : SingleMonitorLauncherIcon(IconType::SPACER, monitor)
+    : SingleMonitorLauncherIcon(IconType::SPACER, monitor)
 {
-  SetQuirk(Quirk::VISIBLE, true);
+    SetQuirk(Quirk::VISIBLE, true);
 
-  tooltip_text = _("Drop To Add Application");
+    tooltip_text = _("Drop To Add Application");
 }
 
-std::string SpacerLauncherIcon::GetName() const
-{
-    return "SpacerLauncherIcon";
-}
+std::string SpacerLauncherIcon::GetName() const { return "SpacerLauncherIcon"; }
 
 } // namespace launcher
 } // namespace unity

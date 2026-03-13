@@ -23,11 +23,10 @@
 #ifndef PREVIEWINFOHINTWIDGET_H
 #define PREVIEWINFOHINTWIDGET_H
 
-
 #include "../Nux/View.h"
-#include <UnityCore/Preview.h>
-#include "unity-shared/Introspectable.h"
 #include "PreviewContainer.h"
+#include "unity-shared/Introspectable.h"
+#include <UnityCore/Preview.h>
 
 namespace unity
 {
@@ -43,52 +42,49 @@ namespace previews
 
 class PreviewInfoHintWidget : public nux::View, public debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<PreviewInfoHintWidget> Ptr;
-  
+    public:
+    typedef std::shared_ptr<PreviewInfoHintWidget> Ptr;
 
-  PreviewInfoHintWidget(dash::Preview::Ptr preview_model, int icon_size);
+    PreviewInfoHintWidget(dash::Preview::Ptr preview_model, int icon_size);
 
-  nux::Property<double> scale;
+    nux::Property<double> scale;
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  void PreLayoutManagement();
+    void PreLayoutManagement();
 
-  sigc::signal<void()> request_close() const { return preview_container_.request_close; }
+    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
-protected:
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+    protected:
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-  void SetupBackground();
-  void SetupViews();
+    void SetupBackground();
+    void SetupViews();
 
-  void IconLoaded(std::string const& texid,
-                                    unsigned size,
-                                    glib::Object<GdkPixbuf> const& pixbuf,
-                                    std::string icon_name);
+    void IconLoaded(std::string const &texid, unsigned size, glib::Object<GdkPixbuf> const &pixbuf,
+                    std::string icon_name);
 
-protected:
-  int icon_size_;
-  nux::HLayout* layout_;
-  nux::VLayout* info_names_layout_;
-  nux::VLayout* info_values_layout_;
+    protected:
+    int icon_size_;
+    nux::HLayout *layout_;
+    nux::VLayout *info_names_layout_;
+    nux::VLayout *info_values_layout_;
 
-  dash::Preview::Ptr preview_model_;
+    dash::Preview::Ptr preview_model_;
 
-private:
-  PreviewContainer preview_container_;
+    private:
+    PreviewContainer preview_container_;
 
-  void UpdateScale(double scale);
+    void UpdateScale(double scale);
 };
 
 } // namespace previews
 } // namespace dash
 } // namespace unity
 
-#endif //PREVIEWINFOHINTWIDGET_H
+#endif // PREVIEWINFOHINTWIDGET_H

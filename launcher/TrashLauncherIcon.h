@@ -20,10 +20,9 @@
 #ifndef TRASHLAUNCHERICON_H
 #define TRASHLAUNCHERICON_H
 
-#include <gio/gio.h>
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/ConnectionManager.h>
+#include <UnityCore/GLibWrapper.h>
+#include <gio/gio.h>
 
 #include "DndData.h"
 #include "StorageLauncherIcon.h"
@@ -36,28 +35,28 @@ namespace launcher
 
 class TrashLauncherIcon : public StorageLauncherIcon
 {
-public:
-  TrashLauncherIcon(FileManager::Ptr const& = nullptr);
+    public:
+    TrashLauncherIcon(FileManager::Ptr const & = nullptr);
 
-protected:
-  void UpdateTrashIcon();
+    protected:
+    void UpdateTrashIcon();
 
-  nux::DndAction OnQueryAcceptDrop(DndData const& dnd_data);
-  bool OnShouldHighlightOnDrag(DndData const& dnd_data);
-  void OnAcceptDrop(DndData const& dnd_data);
+    nux::DndAction OnQueryAcceptDrop(DndData const &dnd_data);
+    bool OnShouldHighlightOnDrag(DndData const &dnd_data);
+    void OnAcceptDrop(DndData const &dnd_data);
 
-  WindowList GetStorageWindows() const override;
-  std::string GetName() const;
+    WindowList GetStorageWindows() const override;
+    std::string GetName() const;
 
-private:
-  void OpenInstanceLauncherIcon(unsigned long timestamp) override;
-  MenuItemsVector GetMenus();
+    private:
+    void OpenInstanceLauncherIcon(unsigned long timestamp) override;
+    MenuItemsVector GetMenus();
 
-  static void UpdateTrashIconCb(GObject* source, GAsyncResult* res, gpointer data);
+    static void UpdateTrashIconCb(GObject *source, GAsyncResult *res, gpointer data);
 
-  bool empty_;
-  glib::Cancellable cancellable_;
-  glib::Object<GFileMonitor> trash_monitor_;
+    bool empty_;
+    glib::Cancellable cancellable_;
+    glib::Object<GFileMonitor> trash_monitor_;
 };
 
 }

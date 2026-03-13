@@ -2,8 +2,7 @@
 
 #include "TimerProc.h"
 
-#include "NuxCore.h"
-
+#include "../NuxCore/NuxCore.h"
 
 #include <bits/types/struct_timeval.h>
 #include <glib.h>
@@ -20,10 +19,8 @@ using TimeStruct = struct {
     long usec;
 };
 
-
 static bool TimeIsGreater(TimeStruct t1, TimeStruct t2);
 static void TimeRightNow(TimeStruct *tv);
-
 
 static NThreadSafeCounter TimerUID = 0x01234567;
 
@@ -34,13 +31,11 @@ class TimerObject
 
     bool operator==(const TimerObject &timer_object);
 
-
     TimeStruct when;
     GLuint Type;
     gint64 ms_time;
     void *CallbackData{nullptr};
     TimeOutSignal *timeout_signal{nullptr};
-
 
     float Param{0};
     float ProgressDelta{0};
@@ -58,7 +53,7 @@ class TimerObject
 };
 
 TimerObject::TimerObject()
-    : Type(0), ms_time(0),  unsigned int(nullptr), glibid(0), uid(0),
+    : Type(0), ms_time(0), unsigned int(nullptr), glibid(0), uid(0),
       state_(TimerHandler::TIMER_STATE_STOPED)
 {
 }
@@ -126,11 +121,7 @@ int TimerHandle::GetElapsedTimed() const
     return 0;
 }
 
-
-TimerHandler::TimerHandler(WindowThread *window_thread)
-    : window_thread_(window_thread) 
-{
-}
+TimerHandler::TimerHandler(WindowThread *window_thread) : window_thread_(window_thread) {}
 
 void TimerHandler::StartEarlyTimerObjects()
 {
@@ -170,14 +161,7 @@ TimerHandle TimerHandler::AddOneShotTimer(unsigned int Period, TimeOutSignal *ti
 
         if (timer_object->glibid == 0) {
             early_timer_handlers_.push_back(timer_object);
-
-
-
-
         }
-
-
-
     }
 
     return timer_object;
@@ -203,14 +187,7 @@ TimerHandle TimerHandler::AddDurationTimer(unsigned int Period, int Duration,
 
         if (timer_object->glibid == 0) {
             early_timer_handlers_.push_back(timer_object);
-
-
-
-
         }
-
-
-
     }
 
     return timer_object;
@@ -236,25 +213,16 @@ TimerHandle TimerHandler::AddIterativeTimer(unsigned int Period, int NumberOfIte
 
         if (timer_object->glibid == 0) {
             early_timer_handlers_.push_back(timer_object);
-
-
-
-
         }
-
-
-
     }
 
     return timer_object;
 }
 
-
 void TimerHandler::AddHandle(TimerHandle const &timer_handle)
 {
     if (!timer_handle.Activated())
         return;
-
 
     timer_handle->uid = TimerUID.GetValue();
     TimerUID.Increment();
@@ -369,14 +337,12 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                 return false;
             }
 
-
             timer_object->ElapsedTime += timer_object->Period;
 
             if (timer_object->Type == TIMERTYPE_PERIODIC) {
                 timer_object->ProgressDelta
                     = float(timer_object->ElapsedTime) / float(timer_object->Period)
                       - timer_object->Param;
-
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
                     timer_object->ProgressDelta = 1.0f - timer_object->Param;
@@ -387,7 +353,6 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                 timer_object->ProgressDelta
                     = float(timer_object->ElapsedTime) / float(timer_object->Duration)
                       - timer_object->Param;
-
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
                     timer_object->ProgressDelta = 1.0f - timer_object->Param;
@@ -402,13 +367,14 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                 int duration = timer_object->Period * timer_object->ScheduledIteration;
 
                 timer_object->ProgressDelta
-                    = float(timer_object->ElapsedTime) / static_cast<float>(duration) - timer_object->Param;
-
+                    = float(timer_object->ElapsedTime) / static_cast<float>(duration)
+                      - timer_object->Param;
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
                     timer_object->ProgressDelta = 1.0f - timer_object->Param;
 
-                timer_object->Param = float(timer_object->ElapsedTime) / static_cast<float>(duration);
+                timer_object->Param
+                    = float(timer_object->ElapsedTime) / static_cast<float>(duration);
             } else {
                 nuxAssertMsg(0, "[TimerHandler::ExecTimerHandler] Unknown timer type.");
             }
@@ -426,10 +392,6 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                     timer_object->unsigned int);
                 timer_object->timeout_signal->tick.emit(timer_object->CallbackData);
                 nux::GraphicsEngine::GetWindowCompositor().SetProcessingTopView(nullptr);
-
-
-
-
             }
 
             bool expired_handler = false;
@@ -442,7 +404,6 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                 expired_handler = true;
             } else if ((timer_object->Type == TIMERTYPE_DURATION)
                        && (timer_object->Param >= 1.0f)) {
-
 
                 expired_handler = true;
             } else if ((timer_object->Type == TIMERTYPE_ITERATION)
@@ -475,7 +436,6 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
         }
     }
 
-
     for (auto it = timer_handler_queue_.begin(); it != timer_handler_queue_.end();) {
         auto const &timer_object = *it;
 
@@ -498,7 +458,6 @@ bool TimerHandler::FindTimerHandle(TimerHandle &timer_object)
     return (it != timer_handler_queue_.end());
 }
 
-
 int TimerHandler::DelayUntilNextTimerExpires()
 {
     if (timer_handler_queue_.empty())
@@ -516,8 +475,6 @@ int TimerHandler::DelayUntilNextTimerExpires()
         delay.sec  = first->when.sec - now.sec;
         delay.usec = first->when.usec - now.usec;
 
-
-
         if (delay.usec < 0) {
             delay.usec += 1000000;
             delay.sec--;
@@ -526,8 +483,6 @@ int TimerHandler::DelayUntilNextTimerExpires()
         return (delay.sec * 1000000 + delay.usec) / 1000;
     }
 }
-
-
 
 bool TimeIsGreater(TimeStruct t1, TimeStruct t2)
 {

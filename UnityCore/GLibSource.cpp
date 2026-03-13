@@ -19,6 +19,7 @@
 
 #include "GLibSource.h"
 #include <cstdint>
+#include <ranges>
 
 namespace unity
 {
@@ -365,19 +366,17 @@ void SourceManager::RemoveAll()
 void SourceManager::RemoveItem(SourcesMap::iterator it)
 {
   auto source = it->second;
-
-  source->removed.clear();
   source->Remove();
   sources_.erase(it);
 }
 
 Source::Ptr SourceManager::GetSource(unsigned int id) const
 {
-  for (auto it : sources_)
+  for (auto val : sources_ | std::views::values)
   {
-    if (it.second->Id() == id)
+    if (val->Id() == id)
     {
-      return it.second;
+      return val;
     }
   }
 

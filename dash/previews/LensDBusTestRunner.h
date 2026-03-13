@@ -21,7 +21,6 @@
 #ifndef LENSDBUSTESTRUNNER_H
 #define LENSDBUSTESTRUNNER_H
 
-
 #include "DBusTestRunner.h"
 #include "UnityCore/ScopeProxyInterface.h"
 
@@ -34,227 +33,214 @@ namespace previews
 
 class ScopeDBusTestRunner : public DBusTestRunner
 {
-public:
-  typedef std::map<std::string, unity::glib::Variant> Hints;
+    public:
+    typedef std::map<std::string, unity::glib::Variant> Hints;
 
-  ScopeDBusTestRunner(std::string const& dbus_name, std::string const& dbus_path, std::string const& interface_name)
-  : DBusTestRunner(dbus_name, dbus_path, interface_name)
-  , results_(new Results(ModelType::REMOTE))
-  , results_variant_(NULL)
-  {
-    proxy_->Connect("Changed", [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::OnChanged(args...); })... args) { ScopeDBusTestRunner::OnChanged(args...); });
-    results_->end_transaction.connect([this](auto const([this](auto const&... args) { ScopeDBusTestRunner::ResultsModelUpdated(args...); })... args) { ScopeDBusTestRunner::ResultsModelUpdated(args...); });
-  }
-
-  virtual ~ScopeDBusTestRunner() {}
-
-  void OnProxyConnectionChanged()
-  {
-    DBusTestRunner::OnProxyConnectionChanged();
-
-    if (proxy_->IsConnected())
+    ScopeDBusTestRunner(std::string const &dbus_name, std::string const &dbus_path,
+                        std::string const &interface_name)
+        : DBusTestRunner(dbus_name, dbus_path, interface_name),
+          results_(new Results(ModelType::REMOTE)), results_variant_(NULL)
     {
-      proxy_->Call("InfoRequest");
-      proxy_->Call("SetViewType", g_variant_new("(u)", ScopeViewType::SCOPE_VIEW));
-    }
-  }
-
-  void OnChanged(GVariant* parameters)
-  {
-    glib::String dbus_path;
-    gboolean search_in_global = FALSE;
-    gboolean visible = FALSE;
-    glib::String search_hint;
-    glib::String private_connection_name;
-    glib::String results_model_name;
-    glib::String global_results_model_name;
-    glib::String categories_model_name;
-    glib::String filters_model_name;
-    GVariantIter* hints_iter = NULL;
-
-    g_variant_get(parameters, "((sbbssssssa{sv}))",
-                  &dbus_path,
-                  &search_in_global,
-                  &visible,
-                  &search_hint,
-                  &private_connection_name,
-                  &results_model_name,
-                  &global_results_model_name,
-                  &categories_model_name,
-                  &filters_model_name,
-                  &hints_iter);
-
-    LOG_DEBUG(logger) << "Scope info changed for " << dbus_name_ << "\n"
-                      << "  Path: " << dbus_path << "\n"
-                      << "  SearchInGlobal: " << search_in_global << "\n"
-                      << "  Visible: " << visible << "\n"
-                      << "  PrivateConnName: " << private_connection_name << "\n"
-                      << "  Results: " << results_model_name << "\n"
-                      << "  GlobalModel: " << global_results_model_name << "\n"
-                      << "  Categories: " << categories_model_name << "\n"
-                      << "  Filters: " << filters_model_name << "\n";
-    if (dbus_path.Str() == dbus_path_)
-    {
-      results_->swarm_name = results_model_name;
-      LOG_DEBUG(logger) << "Received changes for " << dbus_path;
-    }
-    else
-    {
-      LOG_WARNING(logger) << "Paths do not match " << dbus_path_ << " != " << dbus_path;
+        proxy_->Connect("Changed", [this](auto const&...args) {
+            ScopeDBusTestRunner::OnChanged(args...);
+                        })... args)
+        { ScopeDBusTestRunner::OnChanged(args...); });
+        results_->end_transaction.connect([this](auto const&...args) {
+            ScopeDBusTestRunner::ResultsModelUpdated(args...);
+        })... args)
+        { ScopeDBusTestRunner::ResultsModelUpdated(args...); });
     }
 
-    connected_ = true;
-    connected.emit(connected_);
+    virtual ~ScopeDBusTestRunner() {}
 
-    g_variant_iter_free(hints_iter);
-  }
-
-  void Search(std::string const& search_string)
-  {
-    LOG_DEBUG(logger) << "Searching '" << dbus_name_ << "' for '" << search_string << "'";
-
-    if (proxy_ == NULL)
+    void OnProxyConnectionChanged()
     {
-      LOG_DEBUG(logger) << "Skipping search. Proxy not initialized. ('" << dbus_name_ << "')";
-      return;
+        DBusTestRunner::OnProxyConnectionChanged();
+
+        if (proxy_->IsConnected()) {
+            proxy_->Call("InfoRequest");
+            proxy_->Call("SetViewType", g_variant_new("(u)", ScopeViewType::SCOPE_VIEW));
+        }
     }
 
-    GVariantBuilder b;
-    g_variant_builder_init(&b, G_VARIANT_TYPE("a{sv}"));
-
-    search_cancellable_.Renew();
-
-    proxy_->Call("Search",
-                 g_variant_new("(sa{sv})",
-                               search_string.c_str(),
-                               &b),
-                 [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::OnSearchFinished(args...); })... args) { ScopeDBusTestRunner::OnSearchFinished(args...); },
-                 search_cancellable_);
-
-    g_variant_builder_clear(&b);
-  }
-  
-  void OnSearchFinished(GVariant* parameters)
-  {
-    Hints hints;
-    uint64_t reply_seqnum;
-    reply_seqnum = ExtractModelSeqnum (parameters);
-    if (results_->seqnum < reply_seqnum)
+    void OnChanged(GVariant *parameters)
     {
-      // wait for the end-transaction signal
-      if (results_variant_) g_variant_unref (results_variant_);
-      results_variant_ = g_variant_ref (parameters);
+        glib::String dbus_path;
+        gboolean search_in_global = FALSE;
+        gboolean visible          = FALSE;
+        glib::String search_hint;
+        glib::String private_connection_name;
+        glib::String results_model_name;
+        glib::String global_results_model_name;
+        glib::String categories_model_name;
+        glib::String filters_model_name;
+        GVariantIter *hints_iter = NULL;
 
-      return;
+        g_variant_get(parameters, "((sbbssssssa{sv}))", &dbus_path, &search_in_global, &visible,
+                      &search_hint, &private_connection_name, &results_model_name,
+                      &global_results_model_name, &categories_model_name, &filters_model_name,
+                      &hints_iter);
+
+        LOG_DEBUG(logger) << "Scope info changed for " << dbus_name_ << "\n"
+                          << "  Path: " << dbus_path << "\n"
+                          << "  SearchInGlobal: " << search_in_global << "\n"
+                          << "  Visible: " << visible << "\n"
+                          << "  PrivateConnName: " << private_connection_name << "\n"
+                          << "  Results: " << results_model_name << "\n"
+                          << "  GlobalModel: " << global_results_model_name << "\n"
+                          << "  Categories: " << categories_model_name << "\n"
+                          << "  Filters: " << filters_model_name << "\n";
+        if (dbus_path.Str() == dbus_path_) {
+            results_->swarm_name = results_model_name;
+            LOG_DEBUG(logger) << "Received changes for " << dbus_path;
+        } else {
+            LOG_WARNING(logger) << "Paths do not match " << dbus_path_ << " != " << dbus_path;
+        }
+
+        connected_ = true;
+        connected.emit(connected_);
+
+        g_variant_iter_free(hints_iter);
     }
 
-    glib::Variant dict (parameters);
-    dict.ASVToHints(hints);
-
-    search_finished.emit(hints);
-  }
-
-  void ResultsModelUpdated(uint64_t begin_seqnum, uint64_t end_seqnum)
-  {
-    if (results_variant_ != NULL &&
-        end_seqnum >= ExtractModelSeqnum (results_variant_))
+    void Search(std::string const &search_string)
     {
-      glib::Variant dict(results_variant_, glib::StealRef());
-      Hints hints;
+        LOG_DEBUG(logger) << "Searching '" << dbus_name_ << "' for '" << search_string << "'";
 
-      dict.ASVToHints(hints);
+        if (proxy_ == NULL) {
+            LOG_DEBUG(logger) << "Skipping search. Proxy not initialized. ('" << dbus_name_
+                              << "')";
+            return;
+        }
 
-      search_finished.emit(hints);
+        GVariantBuilder b;
+        g_variant_builder_init(&b, G_VARIANT_TYPE("a{sv}"));
 
-      results_variant_ = NULL;
-    }
-  }
+        search_cancellable_.Renew();
 
-  void Preview(std::string const& uri)
-  {
-    LOG_DEBUG(logger) << "Previewing '" << uri << "' on  '" << dbus_name_ << "'";
+        proxy_->Call(
+            "Search", g_variant_new("(sa{sv})", search_string.c_str(), &b),
+            [this](auto const&...args) {
+            ScopeDBusTestRunner::OnSearchFinished(args...);
+            })... args)
+        { ScopeDBusTestRunner::OnSearchFinished(args...); },
+            search_cancellable_);
 
-    if (!proxy_->IsConnected())
-    {
-      LOG_DEBUG(logger) << "Skipping preview. Proxy not connected. ('" << dbus_name_ << "')";
-      return;
+        g_variant_builder_clear(&b);
     }
 
-    preview_cancellable_.Renew();
-
-    proxy_->Call("Activate",
-                 g_variant_new("(su)", uri.c_str(),
-                               UNITY_PROTOCOL_ACTION_TYPE_PREVIEW_RESULT),
-                 [this](auto const([this](auto const&... args) { ScopeDBusTestRunner::ActivationReply(args...); })... args) { ScopeDBusTestRunner::ActivationReply(args...); },
-                 preview_cancellable_);
-  }
-
-  void ActivationReply(GVariant* parameters)
-  {    
-    glib::String uri;
-    guint32 handled;
-    GVariant* hints_variant;
-    Hints hints;
-    
-    g_variant_get(parameters, "((su@a{sv}))", &uri, &handled, &hints_variant);
-
-    glib::Variant dict (hints_variant, glib::StealRef());
-    dict.ASVToHints(hints);
-
-    LOG_WARNING(logger) << "ActivationReply type: " << handled;
-
-    if (handled == UNITY_PROTOCOL_HANDLED_TYPE_SHOW_PREVIEW)
+    void OnSearchFinished(GVariant *parameters)
     {
-      auto iter = hints.find("preview");
-      if (iter != hints.end())
-      {
-        dash::Preview::Ptr preview(dash::Preview::PreviewForVariant(iter->second));
+        Hints hints;
+        uint64_t reply_seqnum;
+        reply_seqnum = ExtractModelSeqnum(parameters);
+        if (results_->seqnum < reply_seqnum) {
+            // wait for the end-transaction signal
+            if (results_variant_)
+                g_variant_unref(results_variant_);
+            results_variant_ = g_variant_ref(parameters);
 
-        // would be nice to make parent_scope a shared_ptr,
-        // but that's not really doable from here
-        preview_ready.emit(uri.Str(), preview);
-        return;
-      }
+            return;
+        }
 
-      LOG_WARNING(logger) << "Unable to deserialize Preview";
-    }
-    else
-    {
-    }
-  }
+        glib::Variant dict(parameters);
+        dict.ASVToHints(hints);
 
-
-  sigc::signal<void(std::string const&(dash::Preview::Ptr))> preview_ready;
-  sigc::signal<void(Hints const&)> search_finished;
-
-protected:
-  uint64_t ExtractModelSeqnum(GVariant *parameters)
-  {
-    GVariant *dict;
-    guint64 seqnum64;
-    uint64_t seqnum = 0;
-
-    dict = g_variant_get_child_value (parameters, 0);
-    if (dict)
-    {
-      if (g_variant_lookup (dict, "model-seqnum", "t", &seqnum64))
-      {
-        seqnum = static_cast<uint64_t> (seqnum64);
-      }
-
-      g_variant_unref (dict);
+        search_finished.emit(hints);
     }
 
-    return seqnum;
-  }
+    void ResultsModelUpdated(uint64_t begin_seqnum, uint64_t end_seqnum)
+    {
+        if (results_variant_ != NULL && end_seqnum >= ExtractModelSeqnum(results_variant_)) {
+            glib::Variant dict(results_variant_, glib::StealRef());
+            Hints hints;
 
+            dict.ASVToHints(hints);
 
-  glib::Cancellable preview_cancellable_;
-  glib::Cancellable search_cancellable_;
-  Results::Ptr results_;
-  GVariant *results_variant_;
+            search_finished.emit(hints);
+
+            results_variant_ = NULL;
+        }
+    }
+
+    void Preview(std::string const &uri)
+    {
+        LOG_DEBUG(logger) << "Previewing '" << uri << "' on  '" << dbus_name_ << "'";
+
+        if (!proxy_->IsConnected()) {
+            LOG_DEBUG(logger) << "Skipping preview. Proxy not connected. ('" << dbus_name_ << "')";
+            return;
+        }
+
+        preview_cancellable_.Renew();
+
+        proxy_->Call(
+            "Activate",
+            g_variant_new("(su)", uri.c_str(), UNITY_PROTOCOL_ACTION_TYPE_PREVIEW_RESULT),
+            [this](auto const&...args) {
+            ScopeDBusTestRunner::ActivationReply(args...);
+            })... args)
+        { ScopeDBusTestRunner::ActivationReply(args...); },
+            preview_cancellable_);
+    }
+
+    void ActivationReply(GVariant *parameters)
+    {
+        glib::String uri;
+        guint32 handled;
+        GVariant *hints_variant;
+        Hints hints;
+
+        g_variant_get(parameters, "((su@a{sv}))", &uri, &handled, &hints_variant);
+
+        glib::Variant dict(hints_variant, glib::StealRef());
+        dict.ASVToHints(hints);
+
+        LOG_WARNING(logger) << "ActivationReply type: " << handled;
+
+        if (handled == UNITY_PROTOCOL_HANDLED_TYPE_SHOW_PREVIEW) {
+            auto iter = hints.find("preview");
+            if (iter != hints.end()) {
+                dash::Preview::Ptr preview(dash::Preview::PreviewForVariant(iter->second));
+
+                // would be nice to make parent_scope a shared_ptr,
+                // but that's not really doable from here
+                preview_ready.emit(uri.Str(), preview);
+                return;
+            }
+
+            LOG_WARNING(logger) << "Unable to deserialize Preview";
+        } else {
+        }
+    }
+
+    nux::SimpleSignal<void(std::string const &(dash::Preview::Ptr))> preview_ready;
+    nux::SimpleSignal<void(Hints const &)> search_finished;
+
+    protected:
+    uint64_t ExtractModelSeqnum(GVariant *parameters)
+    {
+        GVariant *dict;
+        unsigned long seqnum64;
+        uint64_t seqnum = 0;
+
+        dict = g_variant_get_child_value(parameters, 0);
+        if (dict) {
+            if (g_variant_lookup(dict, "model-seqnum", "t", &seqnum64)) {
+                seqnum = static_cast<uint64_t>(seqnum64);
+            }
+
+            g_variant_unref(dict);
+        }
+
+        return seqnum;
+    }
+
+    glib::Cancellable preview_cancellable_;
+    glib::Cancellable search_cancellable_;
+    Results::Ptr results_;
+    GVariant *results_variant_;
 };
-
 
 } // namespace previews
 } // namespace dash

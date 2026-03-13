@@ -47,11 +47,11 @@ class UnityWindowStyle
 {
 public:
   typedef std::shared_ptr<UnityWindowStyle> Ptr;
-  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+  typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
   static UnityWindowStyle::Ptr const& Get();
 
-  BaseTexturePtr GetTexture(double scale, WindowTextureType const& type);
+  std::shared_ptr<BaseTexture> GetTexture(double scale, WindowTextureType const& type);
   RawPixel GetCloseButtonPadding() const;
   RawPixel GetBorderSize() const;
   RawPixel GetInternalOffset() const;
@@ -68,7 +68,7 @@ private:
   void OnThemeChanged(std::string const&);
   void CleanUpUnusedTextures();
 
-  typedef std::array<BaseTexturePtr, size_t(WindowTextureType::Size)> UnityWindowTextures;
+  typedef std::array<std::shared_ptr<BaseTexture>, size_t(WindowTextureType::Size)> UnityWindowTextures;
   std::unordered_map<double, UnityWindowTextures> unity_window_textures_;
 
 };

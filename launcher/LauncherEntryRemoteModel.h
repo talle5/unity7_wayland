@@ -29,46 +29,40 @@
 namespace unity
 {
 
-class LauncherEntryRemoteModel : public sigc::trackable
+class LauncherEntryRemoteModel
 {
-public:
-  LauncherEntryRemoteModel();
-  ~LauncherEntryRemoteModel();
+    public:
+    LauncherEntryRemoteModel();
+    ~LauncherEntryRemoteModel();
 
-  unsigned int Size() const;
-  LauncherEntryRemote::Ptr LookupByUri(std::string const& app_uri);
-  LauncherEntryRemote::Ptr LookupByDesktopId(std::string const& desktop_id);
-  LauncherEntryRemote::Ptr LookupByDesktopFile(std::string const& desktop_file_path);
-  std::list<std::string> GetUris() const;
+    unsigned int Size() const;
+    LauncherEntryRemote::Ptr LookupByUri(std::string const &app_uri);
+    LauncherEntryRemote::Ptr LookupByDesktopId(std::string const &desktop_id);
+    LauncherEntryRemote::Ptr LookupByDesktopFile(std::string const &desktop_file_path);
+    std::list<std::string> GetUris() const;
 
-  sigc::signal<void(LauncherEntryRemote::Ptr const&)> entry_added;
-  sigc::signal<void(LauncherEntryRemote::Ptr const&)> entry_removed;
+    nux::SimpleSignal<void(LauncherEntryRemote::Ptr const &)> entry_added;
+    nux::SimpleSignal<void(LauncherEntryRemote::Ptr const &)> entry_removed;
 
-private:
-  void AddEntry(LauncherEntryRemote::Ptr const& entry);
-  void RemoveEntry(LauncherEntryRemote::Ptr const& entry);
-  void HandleUpdateRequest(std::string const& sender_name, GVariant* paramaters);
+    private:
+    void AddEntry(LauncherEntryRemote::Ptr const &entry);
+    void RemoveEntry(LauncherEntryRemote::Ptr const &entry);
+    void HandleUpdateRequest(std::string const &sender_name, GVariant *paramaters);
 
-  static void OnEntrySignalReceived(GDBusConnection* connection,
-                                    const gchar* sender_name,
-                                    const gchar* object_path,
-                                    const gchar* interface_name,
-                                    const gchar* signal_name,
-                                    GVariant* parameters,
-                                    gpointer user_data);
+    static void OnEntrySignalReceived(GDBusConnection *connection, const gchar *sender_name,
+                                      const gchar *object_path, const gchar *interface_name,
+                                      const gchar *signal_name, GVariant *parameters,
+                                      gpointer user_data);
 
-  static void OnDBusNameOwnerChanged(GDBusConnection* connection,
-                                     const gchar* sender_name,
-                                     const gchar* object_path,
-                                     const gchar* interface_name,
-                                     const gchar* signal_name,
-                                     GVariant* parameters,
-                                     gpointer user_data);
+    static void OnDBusNameOwnerChanged(GDBusConnection *connection, const gchar *sender_name,
+                                       const gchar *object_path, const gchar *interface_name,
+                                       const gchar *signal_name, GVariant *parameters,
+                                       gpointer user_data);
 
-  glib::Object<GDBusConnection> _conn;
-  unsigned int _launcher_entry_dbus_signal_id;
-  unsigned int _dbus_name_owner_changed_signal_id;
-  std::unordered_map<std::string, LauncherEntryRemote::Ptr> _entries_by_uri;
+    glib::Object<GDBusConnection> _conn;
+    unsigned int _launcher_entry_dbus_signal_id;
+    unsigned int _dbus_name_owner_changed_signal_id;
+    std::unordered_map<std::string, LauncherEntryRemote::Ptr> _entries_by_uri;
 };
 
 } // namespace

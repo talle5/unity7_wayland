@@ -57,13 +57,13 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     std::string GetName() const override;
     void AddProperties(debug::IntrospectionData &) override;
 
-    bool HandlesSpread() override;
+    bool HandlesSpread();
     bool ShowInSwitcher(bool current) override;
     bool AllowDetailViewInSwitcher() const override;
     uint64_t SwitcherPriority() override;
     void AboutToRemove() override;
 
-    void ActivateLauncherIcon(ActionArg arg) override;
+    void ActivateLauncherIcon(ActionArg arg);
     void PerformScroll(ScrollDirection direction, unsigned long timestamp) override;
     virtual void Focus(ActionArg arg);
     virtual bool Spread(bool current_desktop, int state, bool force);
@@ -82,7 +82,7 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     MenuItemsVector GetWindowsMenuItems();
 
     private:
-    void OnCenterStabilized(std::vector<nux::Point3> const &centers) override;
+    void OnCenterStabilized(std::vector<nux::Point3> const &centers);
     void OnWindowMinimized(unsigned long);
     void OnDndEnter();
     void OnDndLeave();

@@ -33,27 +33,27 @@ namespace dash
 
 class PaymentPreview : public Preview
 {
-public:
-  enum PreviewType { APPLICATION, MUSIC, ERROR };
+    public:
+    enum PreviewType { APPLICATION, MUSIC, ERROR };
 
-  typedef std::shared_ptr<PaymentPreview> Ptr;
+    typedef std::shared_ptr<PaymentPreview> Ptr;
 
-  PaymentPreview(unity::glib::Object<GObject> const& proto_obj);
-  ~PaymentPreview();
+    PaymentPreview(unity::glib::Object<GObject> const &proto_obj);
+    ~PaymentPreview();
 
-  // properties that contain the data
-  nux::RWProperty<std::string> title;
-  nux::RWProperty<std::string> subtitle;
-  nux::RWProperty<std::string> header;
-  nux::RWProperty<std::string> email;
-  nux::RWProperty<std::string> payment_method;
-  nux::RWProperty<std::string> purchase_prize;
-  nux::RWProperty<std::string> purchase_type;
-  nux::RWProperty<PaymentPreview::PreviewType> preview_type;
+    // properties that contain the data
+    nux::Property<std::string> title;
+    nux::Property<std::string> subtitle;
+    nux::Property<std::string> header;
+    nux::Property<std::string> email;
+    nux::Property<std::string> payment_method;
+    nux::Property<std::string> purchase_prize;
+    nux::Property<std::string> purchase_type;
+    nux::Property<PaymentPreview::PreviewType> preview_type;
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

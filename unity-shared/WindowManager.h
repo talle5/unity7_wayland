@@ -25,7 +25,7 @@
 
 // To bring in nux::Geometry we first need the Rect header, then Utils.
 #include "../Nux/Utils.h"
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include "../NuxCore/Rect.h"
 #include "NuxCore/Size.h"
 #include "unity-shared/Introspectable.h"
@@ -167,35 +167,35 @@ class WindowManager : public debug::Introspectable
     nux::Property<nux::RGBA> average_color;
 
     // Signals
-    sigc::signal<void(unsigned long)> window_mapped;
-    sigc::signal<void(unsigned long)> window_unmapped;
-    sigc::signal<void(unsigned long)> window_maximized;
-    sigc::signal<void(unsigned long)> window_restored;
-    sigc::signal<void(unsigned long)> window_minimized;
-    sigc::signal<void(unsigned long)> window_unminimized;
-    sigc::signal<void(unsigned long)> window_fullscreen;
-    sigc::signal<void(unsigned long)> window_unfullscreen;
-    sigc::signal<void(unsigned long)> window_shaded;
-    sigc::signal<void(unsigned long)> window_unshaded;
-    sigc::signal<void(unsigned long)> window_shown;
-    sigc::signal<void(unsigned long)> window_hidden;
-    sigc::signal<void(unsigned long)> window_resized;
-    sigc::signal<void(unsigned long)> window_moved;
-    sigc::signal<void(unsigned long)> window_focus_changed;
+    nux::SimpleSignal<void(unsigned long)> window_mapped;
+    nux::SimpleSignal<void(unsigned long)> window_unmapped;
+    nux::SimpleSignal<void(unsigned long)> window_maximized;
+    nux::SimpleSignal<void(unsigned long)> window_restored;
+    nux::SimpleSignal<void(unsigned long)> window_minimized;
+    nux::SimpleSignal<void(unsigned long)> window_unminimized;
+    nux::SimpleSignal<void(unsigned long)> window_fullscreen;
+    nux::SimpleSignal<void(unsigned long)> window_unfullscreen;
+    nux::SimpleSignal<void(unsigned long)> window_shaded;
+    nux::SimpleSignal<void(unsigned long)> window_unshaded;
+    nux::SimpleSignal<void(unsigned long)> window_shown;
+    nux::SimpleSignal<void(unsigned long)> window_hidden;
+    nux::SimpleSignal<void(unsigned long)> window_resized;
+    nux::SimpleSignal<void(unsigned long)> window_moved;
+    nux::SimpleSignal<void(unsigned long)> window_focus_changed;
 
-    sigc::signal<void()> show_desktop_changed;
+    nux::SimpleSignal<void()> show_desktop_changed;
 
-    sigc::signal<void()> initiate_spread;
-    sigc::signal<void()> terminate_spread;
+    nux::SimpleSignal<void()> initiate_spread;
+    nux::SimpleSignal<void()> terminate_spread;
 
-    sigc::signal<void()> initiate_expo;
-    sigc::signal<void()> terminate_expo;
+    nux::SimpleSignal<void()> initiate_expo;
+    nux::SimpleSignal<void()> terminate_expo;
 
-    sigc::signal<void()> screen_grabbed;
-    sigc::signal<void()> screen_ungrabbed;
-    sigc::signal<void()> screen_viewport_switch_started;
-    sigc::signal<void()> screen_viewport_switch_ended;
-    sigc::signal<void(int(int))> viewport_layout_changed;
+    nux::SimpleSignal<void()> screen_grabbed;
+    nux::SimpleSignal<void()> screen_ungrabbed;
+    nux::SimpleSignal<void()> screen_viewport_switch_started;
+    nux::SimpleSignal<void()> screen_viewport_switch_ended;
+    nux::SimpleSignal<void(int(int))> viewport_layout_changed;
 
     protected:
     std::string GetName() const;

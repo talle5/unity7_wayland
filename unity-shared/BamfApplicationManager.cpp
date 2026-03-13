@@ -20,11 +20,61 @@
 #include "unity-shared/BamfApplicationManager.h"
 #include "unity-shared/WindowManager.h"
 
-
 #include "../NuxGraphics/XInputWindow.h"
 #include <UnityCore/DesktopUtilities.h>
 
 DECLARE_LOGGER(logger, "unity.appmanager.desktop.bamf");
+
+// BAMF Stubs
+#define BAMF_IS_APPLICATION(x) (false)
+#define BAMF_IS_WINDOW(x)      (false)
+#define BAMF_IS_TAB(x)         (false)
+#define BAMF_WINDOW_MAXIMIZED  (1)
+
+typedef enum {
+    BAMF_WINDOW_NORMAL,
+    BAMF_WINDOW_DESKTOP,
+    BAMF_WINDOW_DOCK,
+    BAMF_WINDOW_DIALOG,
+    BAMF_WINDOW_TOOLBAR,
+    BAMF_WINDOW_MENU,
+    BAMF_WINDOW_UTILITY,
+    BAMF_WINDOW_SPLASHSCREEN
+} BamfWindowType;
+
+static inline const char *bamf_view_get_name(void *) { return ""; }
+static inline const char *bamf_view_get_icon(void *) { return ""; }
+static inline bool bamf_view_is_user_visible(void *) { return false; }
+static inline bool bamf_view_is_active(void *) { return false; }
+static inline bool bamf_view_is_running(void *) { return false; }
+static inline bool bamf_view_is_urgent(void *) { return false; }
+static inline bool bamf_view_is_starting(void *) { return false; }
+static inline bool bamf_view_is_closed(void *) { return true; }
+static inline bool bamf_view_is_sticky(void *) { return false; }
+static inline void bamf_view_set_sticky(void *, bool) {}
+static inline GList *bamf_view_peek_children(void *) { return nullptr; }
+static inline int bamf_window_get_monitor(void *) { return -1; }
+static inline int bamf_window_maximized(void *) { return 0; }
+static inline unsigned long bamf_window_get_xid(void *) { return 0; }
+static inline BamfWindowType bamf_window_get_window_type(void *) { return BAMF_WINDOW_NORMAL; }
+static inline unsigned long bamf_tab_get_xid(void *) { return 0; }
+static inline void bamf_tab_raise(void *) {}
+static inline void bamf_tab_close(void *) {}
+static inline const char *bamf_application_get_desktop_file(void *) { return ""; }
+static inline const char *bamf_application_get_application_type(void *) { return ""; }
+static inline char **bamf_application_get_supported_mime_types(void *) { return nullptr; }
+static inline void *bamf_application_get_focusable_child(void *) { return nullptr; }
+static inline void *bamf_control_get_default() { return nullptr; }
+static inline void bamf_control_create_local_desktop_file(void *, void *) {}
+static inline void *bamf_matcher_get_default() { return nullptr; }
+static inline void *bamf_matcher_get_application_for_xid(void *, unsigned long) { return nullptr; }
+static inline void *bamf_matcher_get_active_application(void *) { return nullptr; }
+static inline void *bamf_matcher_get_active_window(void *) { return nullptr; }
+static inline void *bamf_matcher_get_application_for_desktop_file(void *, const char *, bool)
+{ return nullptr; }
+static inline void *bamf_matcher_get_window_for_xid(void *, unsigned long) { return nullptr; }
+static inline GList *bamf_matcher_get_applications(void *) { return nullptr; }
+static inline GList *bamf_matcher_get_window_stack_for_monitor(void *, int) { return nullptr; }
 
 namespace unity
 {
@@ -518,9 +568,15 @@ Manager::Manager() : matcher_(bamf_matcher_get_default())
 {
     LOG_TRACE(logger) << "Create BAMF Application Manager";
     signals_.Add<void, BamfMatcher *, BamfView *>(matcher_, "view-opened",
-                                                  [this](auto const([this](auto const&... args) { Manager::OnViewOpened(args...); })... args) { Manager::OnViewOpened(args...); });
+                                                  [this](auto const&...args) {
+        Manager::OnViewOpened(args...);
+                                                  })... args)
+    { Manager::OnViewOpened(args...); });
     signals_.Add<void, BamfMatcher *, BamfView *>(matcher_, "view-closed",
-                                                  [this](auto const([this](auto const&... args) { Manager::OnViewClosed(args...); })... args) { Manager::OnViewClosed(args...); });
+                                                  [this](auto const&...args) {
+        Manager::OnViewClosed(args...);
+                                                  })... args)
+    { Manager::OnViewClosed(args...); });
 
     signals_.Add<void, BamfMatcher *, BamfView *, BamfView *>(
         matcher_, "active-window-changed",

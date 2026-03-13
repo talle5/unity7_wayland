@@ -27,45 +27,37 @@ namespace unity
 namespace dash
 {
 
-typedef enum 
-{
-  START,
-  CONTENT_AREA,
-  FILTER_BAR,
-  SCOPE_BAR,
-  SEARCH_BAR,
-  END
-} SplitPosition;
+typedef enum { START, CONTENT_AREA, FILTER_BAR, SCOPE_BAR, SEARCH_BAR, END } SplitPosition;
 
 class PreviewStateMachine
 {
-public:
-  PreviewStateMachine();
-  ~PreviewStateMachine();
+    public:
+    PreviewStateMachine();
+    ~PreviewStateMachine();
 
-  void ActivatePreview(Preview::Ptr preview); // potentially async call.
-  void Reset(); // resets the state but does not close the preview
-  void ClosePreview();
+    void ActivatePreview(Preview::Ptr preview); // potentially async call.
+    void Reset();                               // resets the state but does not close the preview
+    void ClosePreview();
 
-  void SetSplitPosition(SplitPosition position, int coord);
-  int  GetSplitPosition(SplitPosition position);
+    void SetSplitPosition(SplitPosition position, int coord);
+    int GetSplitPosition(SplitPosition position);
 
-  nux::Property<bool> preview_active;
-  nux::Property<int> left_results;
-  nux::Property<int> right_results;
+    nux::Property<bool> preview_active;
+    nux::Property<int> left_results;
+    nux::Property<int> right_results;
 
-  sigc::signal<void(Preview::Ptr)> PreviewActivated;
+    nux::SimpleSignal<void(Preview::Ptr)> PreviewActivated;
 
-private:
-  void CheckPreviewRequirementsFulfilled();
+    private:
+    void CheckPreviewRequirementsFulfilled();
 
-  // all stored co-ordinates are absolute geometry
-  // to make dealing with the views inside the scrollview easier to understand
-  std::unordered_map<int, int> split_positions_;
+    // all stored co-ordinates are absolute geometry
+    // to make dealing with the views inside the scrollview easier to understand
+    std::unordered_map<int, int> split_positions_;
 
-  Preview::Ptr stored_preview_;
-  bool requires_activation_;
-  bool requires_new_position_;
+    Preview::Ptr stored_preview_;
+    bool requires_activation_;
+    bool requires_new_position_;
 };
 
 }

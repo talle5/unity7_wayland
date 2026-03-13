@@ -22,7 +22,12 @@
 
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
-#include <libbamf/libbamf.h>
+// #include <libbamf/libbamf.h>
+struct BamfView;
+struct BamfWindow;
+struct BamfTab;
+struct BamfApplication;
+struct BamfMatcher;
 #include <unordered_map>
 
 #include "unity-shared/DesktopApplicationManager.h"

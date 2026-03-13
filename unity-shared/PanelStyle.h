@@ -22,11 +22,10 @@
 #ifndef PANEL_STYLE_H
 #define PANEL_STYLE_H
 
-#include "../NuxCore/ObjectPtr.h"
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
-#include <gtkmm-4.0/gtkmm.h>
 #include <UnityCore/GLibWrapper.h>
+#include <gtkmm-4.0/gtkmm.h>
 
 namespace nux
 {
@@ -44,45 +43,40 @@ enum class WidgetState : unsigned;
 namespace panel
 {
 using WindowButtonType = decoration::WindowButtonType;
-using WindowState = decoration::WidgetState;
-using BaseTexturePtr = std::shared_ptr<nux::IOpenGLBaseTexture>;
+using WindowState      = decoration::WidgetState;
+using std::shared_ptr<BaseTexture>   = std::shared_ptr<nux::IOpenGLBaseTexture>;
 
-enum class PanelItem
+enum class PanelItem { INDICATOR, MENU, TITLE };
+
+class Style
 {
-  INDICATOR,
-  MENU,
-  TITLE
-};
+    public:
+    Style();
+    ~Style();
 
-class Style : public sigc::trackable
-{
-public:
-  Style();
-  ~Style();
+    static Style &Instance();
 
-  static Style& Instance();
+    GtkStyleContext *GetStyleContext(PanelItem);
+    std::shared_ptr<BaseTexture> GetBackground(int monitor = 0);
+    std::shared_ptr<BaseTexture> GetWindowButton(WindowButtonType type, WindowState state, int monitor = 0);
+    std::shared_ptr<BaseTexture> GetDashWindowButton(WindowButtonType type, WindowState state, int monitor = 0);
+    std::string GetFontDescription(PanelItem);
 
-  GtkStyleContext* GetStyleContext(PanelItem);
-  BaseTexturePtr GetBackground(int monitor = 0);
-  BaseTexturePtr GetWindowButton(WindowButtonType type, WindowState state, int monitor = 0);
-  BaseTexturePtr GetDashWindowButton(WindowButtonType type, WindowState state, int monitor = 0);
-  std::string GetFontDescription(PanelItem);
+    int PanelHeight(int monitor = 0) const;
 
-  int PanelHeight(int monitor = 0) const;
+    nux::SimpleSignal<void()> changed;
 
-  sigc::signal<void()> changed;
+    private:
+    void OnThemeChanged(std::string const &);
+    void RefreshContext();
+    void DPIChanged();
 
-private:
-  void OnThemeChanged(std::string const&);
-  void RefreshContext();
-  void DPIChanged();
+    void UpdateFontSize();
+    void UpdatePanelHeight();
 
-  void UpdateFontSize();
-  void UpdatePanelHeight();
-
-  glib::Object<GtkStyleContext> style_context_;
-  std::vector<BaseTexturePtr> bg_textures_;
-  mutable std::vector<unsigned> panel_heights_;
+    glib::Object<GtkStyleContext> style_context_;
+    std::vector<std::shared_ptr<BaseTexture>> bg_textures_;
+    mutable std::vector<unsigned> panel_heights_;
 };
 
 }

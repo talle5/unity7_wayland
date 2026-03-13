@@ -21,6 +21,9 @@
 #define UNITYSHELL_SIMPLELAUNCHERICON_H
 
 #include "LauncherIcon.h"
+#include <string>
+#include <unordered_map>
+
 
 namespace unity
 {
@@ -31,28 +34,34 @@ class Launcher;
 
 class SimpleLauncherIcon : public LauncherIcon
 {
-  
-public:
-  SimpleLauncherIcon(IconType type);
 
-  // Properties
-  nux::Property<std::string> icon_name;
-  nux::Property<glib::Object<GdkPixbuf>> icon_pixbuf;
+    public:
+    SimpleLauncherIcon(IconType type)
+          : LauncherIcon(type)
+    {
+        // Removidos os SetSetters e ligações ao GTK.
+        // As propriedades modernas (icon_name, icon_pixbuf) agora guardam o valor sozinhas.
+    }
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // O Nux antigo esperava uma textura aqui.
+    // Para o nosso Unity moderno, retornamos nulo e o GraphicsEngine desenhará o ícone.
+    nux::IOpenGLBaseTexture* GetTextureForSize(int size)
+    {
+        return nullptr;
+    }
 
-  nux::IOpenGLBaseTexture* GetTextureForSize(int size) override;
-  virtual void ActivateLauncherIcon(ActionArg arg);
+    void ReloadIcon()
+    {
+        // Vazio - O Wayland cuidará do refresh
+    }
 
-private:
-  void ReloadIcon();
-  bool SetIconName(std::string& target, std::string const& value);
-  bool SetIconPixbuf(glib::Object<GdkPixbuf>& target, glib::Object<GdkPixbuf> const& value);
+    // Properties
+    nux::Property<std::string> icon_name;
+    nux::Property<unity::glib::Object<GdkPixbuf> > icon_pixbuf;
 
-private:
-  std::unordered_map<int, BaseTexturePtr> texture_map_;
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 };
 
 }

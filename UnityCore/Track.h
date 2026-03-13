@@ -20,7 +20,7 @@
 #ifndef UNITY_TRACK_H
 #define UNITY_TRACK_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 #include "ModelRowAdaptor.h"
 
@@ -37,21 +37,21 @@ namespace dash
  */
 class Track : public RowAdaptorBase
 {
-public:
-  Track(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag);
+    public:
+    Track(DeeModel *model, DeeModelIter *iter, DeeModelTag *tag);
 
-  Track(Track const& other);
-  Track& operator=(Track const& other);
+    Track(Track const &other);
+    Track &operator=(Track const &other);
 
-  nux::ROProperty<std::string> uri;
-  nux::ROProperty<int> track_number;
-  nux::ROProperty<std::string> title;
-  nux::ROProperty<unsigned> length;
-  nux::ROProperty<std::size_t> index;
+    nux::Property<std::string> uri;
+    nux::Property<int> track_number;
+    nux::Property<std::string> title;
+    nux::Property<unsigned> length;
+    nux::Property<std::size_t> index;
 
-private:
-  void SetupGetters();
-  std::size_t get_index() const;
+    private:
+    void SetupGetters();
+    std::size_t get_index() const;
 };
 
 }

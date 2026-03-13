@@ -23,7 +23,7 @@
 #include <memory>
 
 #include <gio/gio.h>
-#include <sigc++/signal.h>
+
 #include <sigc++/trackable.h>
 
 #include <UnityCore/GLibWrapper.h>
@@ -33,28 +33,27 @@ namespace unity
 namespace launcher
 {
 
-class AbstractVolumeMonitorWrapper : public sigc::trackable
+class AbstractVolumeMonitorWrapper
 {
-public:
-  typedef std::shared_ptr<AbstractVolumeMonitorWrapper> Ptr;
-  typedef std::list<glib::Object<GVolume>> VolumeList;
+    public:
+    typedef std::shared_ptr<AbstractVolumeMonitorWrapper> Ptr;
+    typedef std::list<glib::Object<GVolume> > VolumeList;
 
-  AbstractVolumeMonitorWrapper() = default;
-  virtual ~AbstractVolumeMonitorWrapper() {};
+    AbstractVolumeMonitorWrapper() = default;
+    virtual ~AbstractVolumeMonitorWrapper() {};
 
-  // Makes VolumeMonitorWrapper uncopyable
-  AbstractVolumeMonitorWrapper(AbstractVolumeMonitorWrapper const&) = delete;
-  AbstractVolumeMonitorWrapper& operator=(AbstractVolumeMonitorWrapper const&) = delete;
+    // Makes VolumeMonitorWrapper uncopyable
+    AbstractVolumeMonitorWrapper(AbstractVolumeMonitorWrapper const &)            = delete;
+    AbstractVolumeMonitorWrapper &operator=(AbstractVolumeMonitorWrapper const &) = delete;
 
-  virtual VolumeList GetVolumes() = 0;
+    virtual VolumeList GetVolumes() = 0;
 
-  // Signals
-  sigc::signal<void(glib::Object<GVolume)> const&> volume_added;
-  sigc::signal<void(glib::Object<GVolume)> const&> volume_removed;
+    // Signals
+    nux::SimpleSignal<void(glib::Object < GVolume)> const & > volume_added;
+    nux::SimpleSignal<void(glib::Object < GVolume)> const & > volume_removed;
 };
 
 }
 }
 
 #endif
-

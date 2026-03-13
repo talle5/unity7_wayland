@@ -10,43 +10,43 @@
 namespace nux
 {
 
-Vec3 SphericalToCartesianXBaseDeg(float r, float theta, float phi)
+Vec3<float> SphericalToCartesianXBaseDeg(float r, float theta, float phi)
 {
-    Vec3 v;
+    Vec3<float> v;
     v.x = r * std::cos(theta * pi / 180.0f) * std::sin(phi * pi / 180.0f);
     v.y = r * std::sin(theta * pi / 180.0f) * std::sin(phi * pi / 180.0f);
     v.z = r * std::cos(phi * pi / 180.0f);
     return v;
 }
 
-Vec3 SphericalToCartesianXBaseRad(float r, float theta, float phi)
+Vec3<float> SphericalToCartesianXBaseRad(float r, float theta, float phi)
 {
-    Vec3 v;
+    Vec3<float> v;
     v.x = r * std::cos(theta) * std::sin(phi);
     v.y = r * std::sin(theta) * std::sin(phi);
     v.z = r * std::cos(phi);
     return v;
 }
 
-Vec3 SphericalToCartesianZBaseDeg(float r, float theta, float phi)
+Vec3<float> SphericalToCartesianZBaseDeg(float r, float theta, float phi)
 {
-    Vec3 v;
+    Vec3<float> v;
     v.z = r * std::cos(theta * pi / 180.0f) * std::sin(phi * pi / 180.0f);
     v.x = r * std::sin(theta * pi / 180.0f) * std::sin(phi * pi / 180.0f);
     v.y = r * std::cos(phi * pi / 180.0f);
     return v;
 }
 
-Vec3 SphericalToCartesianZBaseRad(float r, float theta, float phi)
+Vec3<float> SphericalToCartesianZBaseRad(float r, float theta, float phi)
 {
-    Vec3 v;
+    Vec3<float> v;
     v.z = r * std::cos(theta) * std::sin(phi);
     v.x = r * std::sin(theta) * std::sin(phi);
     v.y = r * std::cos(phi);
     return v;
 }
 
-Vec3 CartesianToSphericalXBaseRad(float x, float y, float z)
+Vec3<float> CartesianToSphericalXBaseRad(float x, float y, float z)
 {
     float r, theta, phi;
     r     = std::sqrt(x * x + y * y + z * z);
@@ -55,7 +55,7 @@ Vec3 CartesianToSphericalXBaseRad(float x, float y, float z)
     return Vec3(r, theta, phi);
 }
 
-Vec3 CartesianToSphericalZBaseDeg(float x, float y, float z)
+Vec3<float> CartesianToSphericalZBaseDeg(float x, float y, float z)
 {
     float r, theta, phi;
     r     = std::sqrt(x * x + y * y + z * z);

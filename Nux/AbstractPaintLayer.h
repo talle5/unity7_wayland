@@ -4,7 +4,7 @@
 #define ABSTRACTPAINTLAYER_H
 
 #include "../NuxCore/Math/Matrix4.h"
-#include "Rect.h"
+#include "../NuxCore/Rect.h"
 namespace nux
 {
 class GraphicsEngine;

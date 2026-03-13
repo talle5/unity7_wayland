@@ -26,107 +26,101 @@
 
 #include "../NuxGraphics/GraphicsEngine.h"
 
-#include <UnityCore/IndicatorEntry.h>
 #include <UnityCore/GLibWrapper.h>
+#include <UnityCore/IndicatorEntry.h>
 
 #include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/EMConverter.h"
 #include "unity-shared/Introspectable.h"
 
-
 namespace unity
 {
 class PanelIndicatorEntryView : public nux::TextureArea, public debug::Introspectable
 {
-public:
-  enum IndicatorEntryType {
-    INDICATOR,
-    MENU,
-    DROP_DOWN,
-    OTHER
-  };
+    public:
+    enum IndicatorEntryType { INDICATOR, MENU, DROP_DOWN, OTHER };
 
-  typedef std::shared_ptr<PanelIndicatorEntryView> Ptr;
+    typedef std::shared_ptr<PanelIndicatorEntryView> Ptr;
 
-  PanelIndicatorEntryView(indicator::Entry::Ptr const& proxy, int padding = 5,
-                          IndicatorEntryType type = INDICATOR);
+    PanelIndicatorEntryView(indicator::Entry::Ptr const &proxy, int padding = 5,
+                            IndicatorEntryType type = INDICATOR);
 
-  IndicatorEntryType GetType() const;
-  indicator::Entry::Ptr const& GetEntry() const { return proxy_; }
-  std::string GetEntryID() const;
-  int GetEntryPriority() const;
+    IndicatorEntryType GetType() const;
+    indicator::Entry::Ptr const &GetEntry() const { return proxy_; }
+    std::string GetEntryID() const;
+    int GetEntryPriority() const;
 
-  std::string GetLabel() const;
-  bool IsLabelVisible() const;
-  bool IsLabelSensitive() const;
+    std::string GetLabel() const;
+    bool IsLabelVisible() const;
+    bool IsLabelSensitive() const;
 
-  bool IsIconVisible() const;
-  bool IsIconSensitive() const;
+    bool IsIconVisible() const;
+    bool IsIconSensitive() const;
 
-  void Activate(int button = 1);
-  void Unactivate();
+    void Activate(int button = 1);
+    void Unactivate();
 
-  void GetGeometryForSync(indicator::EntryLocationMap& locations);
+    void GetGeometryForSync(indicator::EntryLocationMap &locations);
 
-  bool GetShowNow() const;
-  bool IsSensitive() const;
-  bool IsActive() const;
-  bool IsVisible();
+    bool GetShowNow() const;
+    bool IsSensitive() const;
+    bool IsActive() const;
+    bool IsVisible();
 
-  void SetDisabled(bool disabled);
-  bool IsDisabled();
+    void SetDisabled(bool disabled);
+    bool IsDisabled();
 
-  void SetOpacity(double alpha);
-  double GetOpacity();
+    void SetOpacity(double alpha);
+    double GetOpacity();
 
-  void SetFocusedState(bool focused);
-  bool IsFocused() const;
+    void SetFocusedState(bool focused);
+    bool IsFocused() const;
 
-  void OverlayShown();
-  void OverlayHidden();
+    void OverlayShown();
+    void OverlayHidden();
 
-  virtual void SetMonitor(int monitor);
+    virtual void SetMonitor(int monitor);
 
-  sigc::signal<void(PanelIndicatorEntryView*(bool))> active_changed;
-  sigc::signal<void(PanelIndicatorEntryView*)> refreshed;
-  sigc::signal<void(bool)> show_now_changed;
+    nux::SimpleSignal<void(PanelIndicatorEntryView *(bool))> active_changed;
+    nux::SimpleSignal<void(PanelIndicatorEntryView *)> refreshed;
+    nux::SimpleSignal<void(bool)> show_now_changed;
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawEntryContent(cairo_t* cr, unsigned int width, unsigned int height,
-                                glib::Object<GdkPixbuf> const& pixbuf, bool scalable,
-                                glib::Object<PangoLayout> const& layout);
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawEntryContent(cairo_t *cr, unsigned int width, unsigned int height,
+                                  glib::Object<GdkPixbuf> const &pixbuf, bool scalable,
+                                  glib::Object<PangoLayout> const &layout);
 
-  void Refresh();
-  void SetActiveState(bool active, int button);
-  virtual void ShowMenu(int button = 1);
+    void Refresh();
+    void SetActiveState(bool active, int button);
+    virtual void ShowMenu(int button = 1);
 
-  indicator::Entry::Ptr proxy_;
+    indicator::Entry::Ptr proxy_;
 
-private:
-  void OnMouseDown(int x, int y, long button_flags, long key_flags);
-  void OnMouseUp(int x, int y, long button_flags, long key_flags);
-  void OnMouseWheel(int x, int y, int delta, unsigned long mouse_state, unsigned long key_state);
-  void OnActiveChanged(bool is_active);
+    private:
+    void OnMouseDown(int x, int y, long button_flags, long key_flags);
+    void OnMouseUp(int x, int y, long button_flags, long key_flags);
+    void OnMouseWheel(int x, int y, int delta, unsigned long mouse_state, unsigned long key_state);
+    void OnActiveChanged(bool is_active);
 
-  glib::Object<GdkPixbuf> MakePixbuf(int size);
+    glib::Object<GdkPixbuf> MakePixbuf(int size);
 
-  IndicatorEntryType type_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> entry_texture_;
-  nux::Geometry cached_geo_;
-  int monitor_;
-  double opacity_;
-  bool draw_active_;
-  bool overlay_showing_;
-  bool disabled_;
-  bool focused_;
-  int padding_;
+    IndicatorEntryType type_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> entry_texture_;
+    nux::Geometry cached_geo_;
+    int monitor_;
+    double opacity_;
+    bool draw_active_;
+    bool overlay_showing_;
+    bool disabled_;
+    bool focused_;
+    int padding_;
 
-  EMConverter::Ptr cv_;
+    EMConverter::Ptr cv_;
 };
 
 }

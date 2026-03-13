@@ -155,9 +155,9 @@ public:
   }
 
   double scale_;
-  dash::BaseTexturePtr corner_tex_;
-  dash::BaseTexturePtr left_edge_tex_;
-  dash::BaseTexturePtr horizontal_tex_;
+  dash::std::shared_ptr<BaseTexture> corner_tex_;
+  dash::std::shared_ptr<BaseTexture> left_edge_tex_;
+  dash::std::shared_ptr<BaseTexture> horizontal_tex_;
 };
 
 

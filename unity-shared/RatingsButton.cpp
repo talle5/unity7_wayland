@@ -21,11 +21,8 @@
 
 #include <math.h>
 
-
-
-
-#include "RatingsButton.h"
 #include "DashStyle.h"
+#include "RatingsButton.h"
 
 namespace
 {
@@ -35,257 +32,236 @@ const int NUM_STARS = 5;
 namespace unity
 {
 RatingsButton::RatingsButton(int star_size, int star_gap, NUX_FILE_LINE_DECL)
-  : nux::ToggleButton(NUX_FILE_LINE_PARAM)
-  , scale(1.0)
-  , star_size_(star_size)
-  , star_gap_(star_gap)
-  , editable_(true)
-  , rating_(0.0)
-  , focused_star_(-1)
+    : nux::ToggleButton(NUX_FILE_LINE_PARAM), scale(1.0), star_size_(star_size),
+      star_gap_(star_gap), editable_(true), rating_(0.0), focused_star_(-1)
 {
-  SetAcceptKeyNavFocusOnMouseDown(false);
-  SetAcceptKeyNavFocusOnMouseEnter(true);
+    SetAcceptKeyNavFocusOnMouseDown(false);
+    SetAcceptKeyNavFocusOnMouseEnter(true);
 
-  mouse_up.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseUp(args...); })... args) { RatingsButton::RecvMouseUp(args...); });
-  mouse_move.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseMove(args...); })... args) { RatingsButton::RecvMouseMove(args...); });
-  mouse_drag.connect([this](auto const([this](auto const&... args) { RatingsButton::RecvMouseDrag(args...); })... args) { RatingsButton::RecvMouseDrag(args...); });
+    mouse_up.connect([this](auto const&...args) {
+        RatingsButton::RecvMouseUp(args...);
+    })... args)
+    { RatingsButton::RecvMouseUp(args...); });
+    mouse_move.connect([this](auto const&...args) {
+        RatingsButton::RecvMouseMove(args...);
+    })... args)
+    { RatingsButton::RecvMouseMove(args...); });
+    mouse_drag.connect([this](auto const&...args) {
+        RatingsButton::RecvMouseDrag(args...);
+    })... args)
+    { RatingsButton::RecvMouseDrag(args...); });
 
-  key_nav_focus_change.connect([this](nux::Area* area, bool has_focus, nux::KeyNavDirection direction)
-  {
-    if (has_focus && direction != nux::KEY_NAV_NONE)
-      focused_star_ = 0;
-    else if (!has_focus)
-      focused_star_ = -1;
+    key_nav_focus_change.connect(
+        [this](nux::Area *area, bool has_focus, nux::KeyNavDirection direction) {
+            if (has_focus && direction != nux::KEY_NAV_NONE)
+                focused_star_ = 0;
+            else if (!has_focus)
+                focused_star_ = -1;
 
-    QueueDraw();
-  });
+            QueueDraw();
+        });
 
-  key_nav_focus_activate.connect([this](nux::Area*) { SetRating(static_cast<float>(focused_star_+1)/NUM_STARS); });
-  key_down.connect([this](auto const([this](auto const&... args) { RatingsButton::OnKeyDown(args...); })... args) { RatingsButton::OnKeyDown(args...); });
+    key_nav_focus_activate.connect(
+        [this](nux::Area *) { SetRating(static_cast<float>(focused_star_ + 1) / NUM_STARS); });
+    key_down.connect([this](auto const&...args) {
+        RatingsButton::OnKeyDown(args...);
+    })... args)
+    { RatingsButton::OnKeyDown(args...); });
 
-  scale.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { RatingsButton::QueueDraw(args...); })... args) { RatingsButton::QueueDraw(args...); }));
+    scale.changed.connect(
+        sigc::hide([this](auto const &...args) { RatingsButton::QueueDraw(args...); })... args)
+    { RatingsButton::QueueDraw(args...); }));
 }
 
 void RatingsButton::SetEditable(bool editable)
 {
-  editable_ = editable;
-  if (!editable_)
-    focused_star_ = -1;
-  QueueDraw();
+    editable_ = editable;
+    if (!editable_)
+        focused_star_ = -1;
+    QueueDraw();
 }
 
 void RatingsButton::SetRating(float rating)
 {
-  rating_ = rating;
-  QueueDraw();
+    rating_ = rating;
+    QueueDraw();
 }
 
-float RatingsButton::GetRating() const
+float RatingsButton::GetRating() const { return rating_; }
+
+void RatingsButton::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-  return rating_;
-}
+    int rating = static_cast<int>(GetRating() * NUM_STARS);
+    // FIXME: 9/26/2011
+    // We should probably support an API for saying whether the ratings
+    // should or shouldn't support half stars...but our only consumer at
+    // the moment is the applications scope which according to design
+    // (Bug #839759) shouldn't. So for now just force rounding.
+    //    int total_half_stars = rating % 2;
+    //    int total_full_stars = rating / 2;
+    int total_full_stars = rating;
 
-void RatingsButton::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
-{
-  int rating =  static_cast<int>(GetRating() * NUM_STARS);
-  // FIXME: 9/26/2011
-  // We should probably support an API for saying whether the ratings
-  // should or shouldn't support half stars...but our only consumer at
-  // the moment is the applications scope which according to design
-  // (Bug #839759) shouldn't. So for now just force rounding.
-  //    int total_half_stars = rating % 2;
-  //    int total_full_stars = rating / 2;
-  int total_full_stars = rating;
+    nux::Geometry const &geo = GetGeometry();
+    nux::Geometry geo_star(geo);
+    geo_star.width  = star_size_.CP(scale);
+    geo_star.height = star_size_.CP(scale);
 
-  nux::Geometry const& geo = GetGeometry();
-  nux::Geometry geo_star(geo);
-  geo_star.width = star_size_.CP(scale);
-  geo_star.height = star_size_.CP(scale);
+    gPainter.PaintBackground(GfxContext, geo);
+    // set up our texture mode
+    nux::TexCoordXForm texxform;
+    texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
+    texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_SCALE_COORD);
+    texxform.SetFilter(nux::TEXFILTER_LINEAR, nux::TEXFILTER_LINEAR);
 
-  gPainter.PaintBackground(GfxContext, geo);
-  // set up our texture mode
-  nux::TexCoordXForm texxform;
-  texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
-  texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_SCALE_COORD);
-  texxform.SetFilter(nux::TEXFILTER_LINEAR, nux::TEXFILTER_LINEAR);
+    // clear what is behind us
+    unsigned int alpha = 0, src = 0, dest = 0;
 
-  // clear what is behind us
-  unsigned int alpha = 0, src = 0, dest = 0;
+    GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
+    GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
-  GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    nux::RGBA col = nux::color::Black;
+    col.alpha     = 0;
+    GfxContext.QRP_Color(geo.x, geo.y, geo.width, geo.height, col);
 
-  nux::RGBA col = nux::color::Black;
-  col.alpha = 0;
-  GfxContext.QRP_Color(geo.x,
-                       geo.y,
-                       geo.width,
-                       geo.height,
-                       col);
+    for (int index = 0; index < NUM_STARS; ++index) {
+        dash::Style &style = dash::Style::Instance();
+        auto texture       = style.GetStarSelectedIcon();
+        if (index < total_full_stars) {
+            if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_NORMAL)
+                texture = style.GetStarSelectedIcon();
+            else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
+                texture = style.GetStarSelectedIcon();
+            else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRESSED)
+                texture = style.GetStarSelectedIcon();
+        } else {
+            if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_NORMAL)
+                texture = style.GetStarDeselectedIcon();
+            else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
+                texture = style.GetStarDeselectedIcon();
+            else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRESSED)
+                texture = style.GetStarDeselectedIcon();
+        }
 
-  for (int index = 0; index < NUM_STARS; ++index)
-  {
-    dash::Style& style = dash::Style::Instance();
-    auto texture = style.GetStarSelectedIcon();
-    if (index < total_full_stars)
-    {
-      if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_NORMAL)
-        texture = style.GetStarSelectedIcon();
-      else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
-        texture = style.GetStarSelectedIcon();
-      else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRESSED)
-        texture = style.GetStarSelectedIcon();
-    }
-    else
-    {
-      if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_NORMAL)
-        texture = style.GetStarDeselectedIcon();
-      else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRELIGHT)
-        texture = style.GetStarDeselectedIcon();
-      else if (GetVisualState() == nux::ButtonVisualState::VISUAL_STATE_PRESSED)
-        texture = style.GetStarDeselectedIcon();
-    }
+        GfxContext.QRP_1Tex(geo_star.x, geo_star.y, geo_star.width, geo_star.height,
+                            texture->GetDeviceTexture(), texxform,
+                            nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
-    GfxContext.QRP_1Tex(geo_star.x,
-                        geo_star.y,
-                        geo_star.width,
-                        geo_star.height,
-                        texture->GetDeviceTexture(),
-                        texxform,
-                        nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+        if (focused_star_ == index) {
+            GfxContext.QRP_1Tex(geo_star.x, geo_star.y, geo_star.width, geo_star.height,
+                                style.GetStarHighlightIcon()->GetDeviceTexture(), texxform,
+                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f));
+        }
 
-    if (focused_star_ == index)
-    {
-      GfxContext.QRP_1Tex(geo_star.x,
-                          geo_star.y,
-                          geo_star.width,
-                          geo_star.height,
-                          style.GetStarHighlightIcon()->GetDeviceTexture(),
-                          texxform,
-                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.5f));
+        geo_star.x += geo_star.width + star_gap_.CP(scale);
     }
 
-    geo_star.x += geo_star.width + star_gap_.CP(scale);
-
-  }
-
-  GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
-
+    GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
 }
 
 void RatingsButton::UpdateRatingToMouse(int x)
 {
-  int width = NUM_STARS*star_size_.CP(scale) + (NUM_STARS-1)*star_gap_.CP(scale);
-  float new_rating = (static_cast<float>(x) / width);
+    int width        = NUM_STARS * star_size_.CP(scale) + (NUM_STARS - 1) * star_gap_.CP(scale);
+    float new_rating = (static_cast<float>(x) / width);
 
-  // FIXME: change to * 2 once we decide to support also half-stars
-  new_rating = ceil((NUM_STARS * 1) * new_rating) / (NUM_STARS * 1);
-  new_rating = (new_rating > 1) ? 1 : ((new_rating < 0) ? 0 : new_rating);
+    // FIXME: change to * 2 once we decide to support also half-stars
+    new_rating = ceil((NUM_STARS * 1) * new_rating) / (NUM_STARS * 1);
+    new_rating = (new_rating > 1) ? 1 : ((new_rating < 0) ? 0 : new_rating);
 
-  SetRating(new_rating);
+    SetRating(new_rating);
 }
 
 void RatingsButton::RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags)
 {
-  if (!editable_)
-    return;
+    if (!editable_)
+        return;
 
-  UpdateRatingToMouse(x);
+    UpdateRatingToMouse(x);
 }
 
-void RatingsButton::RecvMouseDrag(int x, int y, int dx, int dy,
-                                        unsigned long button_flags,
-                                        unsigned long key_flags)
+void RatingsButton::RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                                  unsigned long key_flags)
 {
-  if (!editable_)
-    return;
+    if (!editable_)
+        return;
 
-  UpdateRatingToMouse(x);
+    UpdateRatingToMouse(x);
 }
 
-void RatingsButton::RecvMouseMove(int x, int y, int dx, int dy,
-                                        unsigned long button_flags,
-                                        unsigned long key_flags)
+void RatingsButton::RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                                  unsigned long key_flags)
 {
-  if (!editable_)
-    return;
+    if (!editable_)
+        return;
 
-  int width = NUM_STARS*star_size_.CP(scale)+ (NUM_STARS-1)*star_gap_.CP(scale);
-  focused_star_ = std::max(0, std::min(static_cast<int>(ceil((static_cast<float>(x) / width) * NUM_STARS) - 1), NUM_STARS - 1));
+    int width     = NUM_STARS * star_size_.CP(scale) + (NUM_STARS - 1) * star_gap_.CP(scale);
+    focused_star_ = std::max(
+        0, std::min(static_cast<int>(ceil((static_cast<float>(x) / width) * NUM_STARS) - 1),
+                    NUM_STARS - 1));
 
-  if (!HasKeyFocus())
-    nux::GetWindowCompositor().SetKeyFocusArea(this);
+    if (!HasKeyFocus())
+        nux::GetWindowCompositor().SetKeyFocusArea(this);
 
-  QueueDraw();
+    QueueDraw();
 }
 
-bool RatingsButton::InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char* character)
+bool RatingsButton::InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                    const char *character)
 {
-  nux::KeyNavDirection direction = nux::KEY_NAV_NONE;
+    nux::KeyNavDirection direction = nux::KEY_NAV_NONE;
 
-  switch (keysym)
-  {
+    switch (keysym) {
     case NUX_VK_LEFT:
-      direction = nux::KeyNavDirection::KEY_NAV_LEFT;
-      break;
+        direction = nux::KeyNavDirection::KEY_NAV_LEFT;
+        break;
     case NUX_VK_RIGHT:
-      direction = nux::KeyNavDirection::KEY_NAV_RIGHT;
-      break;
+        direction = nux::KeyNavDirection::KEY_NAV_RIGHT;
+        break;
     default:
-      direction = nux::KeyNavDirection::KEY_NAV_NONE;
-      break;
-  }
+        direction = nux::KeyNavDirection::KEY_NAV_NONE;
+        break;
+    }
 
-  if (direction == nux::KeyNavDirection::KEY_NAV_NONE)
-    return false;
-  else if (direction == nux::KEY_NAV_LEFT && (focused_star_ <= 0))
-    return false;
-  else if (direction == nux::KEY_NAV_RIGHT && (focused_star_ >= NUM_STARS - 1))
-    return false;
-  else
-   return true;
+    if (direction == nux::KeyNavDirection::KEY_NAV_NONE)
+        return false;
+    else if (direction == nux::KEY_NAV_LEFT && (focused_star_ <= 0))
+        return false;
+    else if (direction == nux::KEY_NAV_RIGHT && (focused_star_ >= NUM_STARS - 1))
+        return false;
+    else
+        return true;
 }
-
 
 void RatingsButton::OnKeyDown(unsigned long event_type, unsigned long event_keysym,
-                                    unsigned long event_state, const TCHAR* character,
-                                    unsigned short key_repeat_count)
+                              unsigned long event_state, const char *character,
+                              unsigned short key_repeat_count)
 {
-  if (!editable_)
-    return;
+    if (!editable_)
+        return;
 
-  switch (event_keysym)
-  {
+    switch (event_keysym) {
     case NUX_VK_LEFT:
-      --focused_star_;
-      break;
+        --focused_star_;
+        break;
     case NUX_VK_RIGHT:
-      ++focused_star_;
-      break;
+        ++focused_star_;
+        break;
     default:
-      return;
-  }
+        return;
+    }
 
-  QueueDraw();
+    QueueDraw();
 }
 
-bool RatingsButton::AcceptKeyNavFocus()
-{
-  return editable_;
-}
+bool RatingsButton::AcceptKeyNavFocus() { return editable_; }
 
-std::string RatingsButton::GetName() const
-{
-  return "RatingsButton";
-}
+std::string RatingsButton::GetName() const { return "RatingsButton"; }
 
-void RatingsButton::AddProperties(debug::IntrospectionData& introspection)
+void RatingsButton::AddProperties(debug::IntrospectionData &introspection)
 {
-  introspection
-    .add(GetAbsoluteGeometry())
-    .add("rating", GetRating())
-    .add("focused-star", focused_star_)
-    .add("editable", editable_);
+    introspection.add(GetAbsoluteGeometry())
+        .add("rating", GetRating())
+        .add("focused-star", focused_star_)
+        .add("editable", editable_);
 }
 
 } // namespace unity

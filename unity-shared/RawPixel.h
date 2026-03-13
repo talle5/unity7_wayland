@@ -40,8 +40,8 @@ private:
 };
 
 // User-Defined Literals (ex: 10_em, 10.0_em)
-RawPixel operator"" _em(long double pixel);
-RawPixel operator"" _em(unsigned long long pixel);
+RawPixel operator""_em(long double pixel);
+RawPixel operator""_em(unsigned long long pixel);
 
 } // namespace unity
 

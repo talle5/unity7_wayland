@@ -24,7 +24,6 @@
 #include <string>
 #include <unordered_map>
 
-
 #include <sigc++/trackable.h>
 
 /* A simple texture cache system, you ask the cache for a texture by id if the
@@ -35,36 +34,38 @@
 namespace unity
 {
 
-class TextureCache : public sigc::trackable
+class TextureCache
 {
-public:
-  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+    public:
+    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
-  ~TextureCache() = default;
+    ~TextureCache() = default;
 
-  // id, width, height -> texture
-  typedef std::function<nux::IOpenGLBaseTexture*(std::string const&, int, int)> CreateTextureCallback;
+    // id, width, height -> texture
+    typedef std::function<nux::IOpenGLBaseTexture *(std::string const &, int, int)>
+        CreateTextureCallback;
 
-  static TextureCache& GetDefault();
-  static nux::IOpenGLBaseTexture* LocalLoader(std::string const&, int, int);
-  static nux::IOpenGLBaseTexture* ThemedLoader(std::string const&, int, int);
+    static TextureCache &GetDefault();
+    static nux::IOpenGLBaseTexture *LocalLoader(std::string const &, int, int);
+    static nux::IOpenGLBaseTexture *ThemedLoader(std::string const &, int, int);
 
-  BaseTexturePtr FindTexture(std::string const& texture_id, int width = 0, int height = 0, CreateTextureCallback callback = ThemedLoader);
-  void Invalidate(std::string const& texture_id, int width = 0, int height = 0);
+    std::shared_ptr<BaseTexture> FindTexture(std::string const &texture_id, int width = 0, int height = 0,
+                               CreateTextureCallback callback = ThemedLoader);
+    void Invalidate(std::string const &texture_id, int width = 0, int height = 0);
 
-  // Return the current size of the cache.
-  std::size_t Size() const;
+    // Return the current size of the cache.
+    std::size_t Size() const;
 
-  sigc::signal<void()> themed_invalidated;
+    nux::SimpleSignal<void()> themed_invalidated;
 
-private:
-  TextureCache();
+    private:
+    TextureCache();
 
-  void OnDestroyNotify(nux::Trackable* Object, std::size_t key);
-  void OnThemeChanged(std::string const&);
+    void OnDestroyNotify(nux::Trackable *Object, std::size_t key);
+    void OnThemeChanged(std::string const &);
 
-  std::unordered_map<std::size_t, nux::IOpenGLBaseTexture*> cache_;
-  std::vector<std::size_t> themed_files_;
+    std::unordered_map<std::size_t, nux::IOpenGLBaseTexture *> cache_;
+    std::vector<std::size_t> themed_files_;
 };
 
 }

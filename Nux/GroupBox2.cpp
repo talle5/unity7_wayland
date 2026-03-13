@@ -2,8 +2,8 @@
 
 #include "GroupBox2.h"
 
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "Area.h"
-#include "GraphicsEngine.h"
 #include "Layout.h"
 
 #include "Rect.h"
@@ -31,7 +31,7 @@ GroupBox2::GroupBox2(const char *Caption) : View(), m_layout(0)
 
 GroupBox2::~GroupBox2() { m_CaptionArea->Dispose(); }
 
-void GroupBox2::Draw(GraphicsEngine &graphics_engine, bool )
+void GroupBox2::Draw(GraphicsEngine &graphics_engine, bool)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -108,12 +108,8 @@ void GroupBox2::PreLayoutManagement()
     }
 }
 
-long GroupBox2::PostLayoutManagement(long )
+long GroupBox2::PostLayoutManagement(long)
 {
-
-
-
-
 
     long ret         = 0;
     Geometry old_geo = Area::GetGeometry();

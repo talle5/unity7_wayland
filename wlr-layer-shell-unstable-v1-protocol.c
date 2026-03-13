@@ -63,7 +63,7 @@ static const struct wl_message zwlr_layer_shell_v1_requests[] = {
 	{ "destroy", "3", wlr_layer_shell_unstable_v1_types + 0 },
 };
 
-WL_PRIVATE const struct wl_interface zwlr_layer_shell_v1_interface = {
+const struct wl_interface zwlr_layer_shell_v1_interface = {
 	"zwlr_layer_shell_v1", 4,
 	2, zwlr_layer_shell_v1_requests,
 	0, NULL,

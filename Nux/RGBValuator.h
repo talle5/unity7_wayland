@@ -28,7 +28,6 @@ class RGBValuator : public View
 
     ~RGBValuator();
 
-
     void SetColorModel(color::Model cm);
     void SetColorFormat(color::Format cf);
     [[nodiscard]] RGB GetColor() const;
@@ -41,7 +40,6 @@ class RGBValuator : public View
 
     void SetHSV(float h, float s, float v);
     void SetHLS(float h, float l, float s);
-
 
     void OnReceiveMouseDown_Red(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void OnReceiveMouseDown_Green(int x, int y, unsigned long button_flags,
@@ -73,13 +71,9 @@ class RGBValuator : public View
     void OnChannelValidateKeyboardEntry();
     void OnChannelCharacter(unsigned int character, int componentIndex);
 
-
-
     void EmitColorChangedSignal();
 
-
-
-    sigc::signal<void(float(float(float(float))))> sigColorChanged;
+    nux::SimpleSignal<void(float(float(float(float))))> sigColorChanged;
 
     protected:
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
@@ -92,11 +86,7 @@ class RGBValuator : public View
     virtual bool AcceptKeyNavFocus();
 
     private:
-
-
     virtual void SetMinimumHeight(int h) {};
-
-
 
     virtual void SetMaximumHeight(int h) {};
 

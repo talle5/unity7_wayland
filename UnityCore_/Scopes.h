@@ -22,7 +22,6 @@
 #define UNITY_SCOPES_H
 
 #include <sigc++/trackable.h>
-#include <sigc++/signal.h>
 
 #include "Scope.h"
 
@@ -33,62 +32,62 @@ namespace dash
 
 typedef std::vector<ScopeData::Ptr> ScopeDataList;
 
-class ScopesReader : public sigc::trackable, boost::noncopyable
+class ScopesReader, boost::noncopyable
 {
-public:
-  typedef std::shared_ptr<ScopesReader> Ptr;
-  virtual ~ScopesReader() {}
+    public:
+    typedef std::shared_ptr<ScopesReader> Ptr;
+    virtual ~ScopesReader() {}
 
-  virtual void LoadScopes() = 0;
-  virtual ScopeDataList const& GetScopesData() const = 0;
+    virtual void LoadScopes()                          = 0;
+    virtual ScopeDataList const &GetScopesData() const = 0;
 
-  virtual ScopeData::Ptr GetScopeDataById(std::string const& scope_id) const = 0;
+    virtual ScopeData::Ptr GetScopeDataById(std::string const &scope_id) const = 0;
 
-  sigc::signal<void(ScopeDataList const&)> scopes_changed;
+    nux::SimpleSignal<void(ScopeDataList const &)> scopes_changed;
 };
 
-class Scopes : public sigc::trackable, boost::noncopyable
+class Scopes, boost::noncopyable
 {
-public:
-  typedef std::shared_ptr<Scopes> Ptr;
-  typedef std::vector<Scope::Ptr> ScopeList;
- 
-  Scopes(ScopesReader::Ptr scope_reader);
-  virtual ~Scopes();
+    public:
+    typedef std::shared_ptr<Scopes> Ptr;
+    typedef std::vector<Scope::Ptr> ScopeList;
 
-  virtual void LoadScopes();
+    Scopes(ScopesReader::Ptr scope_reader);
+    virtual ~Scopes();
 
-  /**
-   * Get the currently loaded Scopess. This is necessary as some of the consumers
-   * of this object employ a lazy-loading technique to reduce the overhead of
-   * starting Unity. Therefore, the Scopes may already have been loaded by the time
-   * the objects have been initiated (and so just connecting to the signals is not
-   * enough)
-   */
-  virtual ScopeList const& GetScopes() const;
-  virtual Scope::Ptr GetScope(std::string const& scope_id, int* position = nullptr) const;
-  virtual Scope::Ptr GetScopeAtIndex(std::size_t index) const;
-  virtual Scope::Ptr GetScopeForShortcut(std::string const& scope_shortcut) const;
+    virtual void LoadScopes();
 
-  nux::ROProperty<std::size_t> count;
+    /**
+     * Get the currently loaded Scopess. This is necessary as some of the consumers
+     * of this object employ a lazy-loading technique to reduce the overhead of
+     * starting Unity. Therefore, the Scopes may already have been loaded by the time
+     * the objects have been initiated (and so just connecting to the signals is not
+     * enough)
+     */
+    virtual ScopeList const &GetScopes() const;
+    virtual Scope::Ptr GetScope(std::string const &scope_id, int *position = nullptr) const;
+    virtual Scope::Ptr GetScopeAtIndex(std::size_t index) const;
+    virtual Scope::Ptr GetScopeForShortcut(std::string const &scope_shortcut) const;
 
-  sigc::signal<void(Scope::Ptr const&(int))> scope_added;
-  sigc::signal<void(Scope::Ptr const&)> scope_removed;
+    nux::Property<std::size_t> count;
 
-  sigc::signal<void(ScopeList const&)> scopes_reordered;
+    nux::SimpleSignal<void(Scope::Ptr const &(int))> scope_added;
+    nux::SimpleSignal<void(Scope::Ptr const &)> scope_removed;
 
-  virtual void AppendScope(std::string const& scope_id);
-  virtual void InsertScope(std::string const& scope_id, unsigned index);
-  virtual void RemoveScope(std::string const& scope_id);
+    nux::SimpleSignal<void(ScopeList const &)> scopes_reordered;
 
-protected:
-  virtual Scope::Ptr CreateScope(ScopeData::Ptr const& scope_data);
+    virtual void AppendScope(std::string const &scope_id);
+    virtual void InsertScope(std::string const &scope_id, unsigned index);
+    virtual void RemoveScope(std::string const &scope_id);
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    protected:
+    virtual Scope::Ptr CreateScope(ScopeData::Ptr const &scope_data);
 
-  friend class TestScope;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
+
+    friend class TestScope;
 };
 
 } // namespace dash

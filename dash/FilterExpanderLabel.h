@@ -53,7 +53,7 @@ class FilterExpanderLabel : public nux::View, public debug::Introspectable
 {
 
     public:
-    FilterExpanderLabel(std::string const &label, NUX_FILE_LINE_PROTO);
+    FilterExpanderLabel(std::string const &label);
 
     void SetRightHandView(nux::View *view);
     void SetLabel(std::string const &label);

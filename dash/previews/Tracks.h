@@ -23,13 +23,12 @@
 #ifndef TRACKS_H
 #define TRACKS_H
 
-
 #include "../Nux/ScrollView.h"
-#include <UnityCore/Tracks.h>
-#include <UnityCore/ConnectionManager.h>
-#include "unity-shared/OverlayScrollView.h"
-#include "unity-shared/Introspectable.h"
 #include "Track.h"
+#include "unity-shared/Introspectable.h"
+#include "unity-shared/OverlayScrollView.h"
+
+#include <UnityCore/Tracks.h>
 
 namespace nux
 {
@@ -47,34 +46,33 @@ namespace previews
 
 class Tracks : public debug::Introspectable, public dash::ScrollView
 {
-public:
-  typedef std::shared_ptr<Tracks> Ptr;
-  
+    public:
+    typedef std::shared_ptr<Tracks> Ptr;
 
-  Tracks(dash::Tracks::Ptr tracks, NUX_FILE_LINE_PROTO);
+    Tracks(dash::Tracks::Ptr tracks);
 
-protected:
-  virtual bool AcceptKeyNavFocus() { return false; }
+    protected:
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-  void SetupViews();
+    void SetupViews();
 
-  void OnTrackUpdated(dash::Track const& track);
-  void OnTrackAdded(dash::Track const& track);
-  void OnTrackRemoved(dash::Track const&track);
+    void OnTrackUpdated(dash::Track const &track);
+    void OnTrackAdded(dash::Track const &track);
+    void OnTrackRemoved(dash::Track const &track);
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-protected:
-  dash::Tracks::Ptr tracks_;
+    protected:
+    dash::Tracks::Ptr tracks_;
 
-  nux::VLayout* layout_;
-  std::map<std::string, previews::Track::Ptr> m_tracks;
-  connection::Manager sig_conn_;
+    nux::VLayout *layout_;
+    std::map<std::string, previews::Track::Ptr> m_tracks;
+    connection::Manager sig_conn_;
 
-private:
-  void UpdateScale(double scale);
+    private:
+    void UpdateScale(double scale);
 };
 
 }

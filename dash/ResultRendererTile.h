@@ -34,10 +34,10 @@ namespace dash
 {
   struct TextureContainer
   {
-    typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
-    BaseTexturePtr text;
-    BaseTexturePtr icon;
-    BaseTexturePtr prelight;
+    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
+    std::shared_ptr<BaseTexture> text;
+    std::shared_ptr<BaseTexture> icon;
+    std::shared_ptr<BaseTexture> prelight;
     glib::Object<GdkPixbuf> drag_icon;
 
     int slot_handle;

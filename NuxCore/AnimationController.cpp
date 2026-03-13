@@ -1,9 +1,8 @@
 
 
-
 #include "AnimationController.h"
+#include "../NuxCore/NuxCore.h"
 #include "Animation.h"
-#include "NuxCore.h"
 
 #include <algorithm>
 #include <sigc++/functors/mem_fun.h>
@@ -104,10 +103,14 @@ struct na::AnimationController::Impl {
 };
 
 na::AnimationController::AnimationController(na::TickSource &tick_source) : pimpl(new Impl)
-{ tick_source.tick.connect([this](auto const([this](auto const&... args) { na::AnimationController::OnTick(args...); })... args) { na::AnimationController::OnTick(args...); }); }
+{
+    tick_source.tick.connect([this](auto const&...args) {
+        na::AnimationController::OnTick(args...);
+    })... args)
+    { na::AnimationController::OnTick(args...); });
+}
 
 na::AnimationController::~AnimationController() { delete pimpl; }
-
 
 void na::AnimationController::OnTick(long long tick) { pimpl->Tick(tick); }
 

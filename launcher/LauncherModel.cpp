@@ -112,9 +112,7 @@ namespace unity::launcher
         Sort();
 
         icon_added.emit(icon);
-        icon->on_icon_removed_connection
-            = icon->remove.connect(([this](auto const&... args) { LauncherModel::OnIconRemove(args...); }));
-    }
+   }
 
     void LauncherModel::RemoveIcon(AbstractLauncherIcon::Ptr const& icon)
     {

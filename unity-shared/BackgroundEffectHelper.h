@@ -20,85 +20,76 @@
 #ifndef BACKGROUND_EFFECT_HELPER_H
 #define BACKGROUND_EFFECT_HELPER_H
 
-#include "config.h"
-
-
 #include "../NuxGraphics/GLThread.h"
-#include <UnityCore/ConnectionManager.h>
 
 namespace unity
 {
 
-enum BlurType
+enum BlurType { BLUR_NONE, BLUR_STATIC, BLUR_ACTIVE };
+
+class BackgroundEffectHelper
 {
-  BLUR_NONE,
-  BLUR_STATIC,
-  BLUR_ACTIVE
-};
+    public:
+    BackgroundEffectHelper();
+    BackgroundEffectHelper(nux::View *);
+    ~BackgroundEffectHelper();
 
-class BackgroundEffectHelper : public sigc::trackable
-{
-public:
-  BackgroundEffectHelper();
-  BackgroundEffectHelper(nux::View*);
-  ~BackgroundEffectHelper();
+    nux::Property<nux::View *> owner;
+    nux::Property<bool> enabled;
 
-  nux::Property<nux::View*> owner;
-  nux::Property<bool> enabled;
+    std::shared_ptr<nux::IOpenGLBaseTexture> GetBlurRegion(bool force_update = false);
+    std::shared_ptr<nux::IOpenGLBaseTexture> GetRegion(bool force_update = false);
+    // We could add more functions here to get different types of effects based on the background
+    // texture std::shared_ptr<nux::IOpenGLBaseTexture> GetPixelatedRegion(nux::Rect rect, int
+    // pixel_size, bool update);
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> GetBlurRegion(bool force_update = false);
-  std::shared_ptr<nux::IOpenGLBaseTexture> GetRegion(bool force_update = false);
-  // We could add more functions here to get different types of effects based on the background texture
-  // std::shared_ptr<nux::IOpenGLBaseTexture> GetPixelatedRegion(nux::Rect rect, int pixel_size, bool update);
+    typedef std::function<nux::Geometry()> GeometryGetterFunc;
+    void SetGeometryGetter(GeometryGetterFunc const &);
 
-  typedef std::function<nux::Geometry()> GeometryGetterFunc;
-  void SetGeometryGetter(GeometryGetterFunc const&);
+    void DirtyCache();
 
-  void DirtyCache();
+    static void ProcessDamage(nux::Geometry const &geo);
+    static bool HasDirtyHelpers();
+    static bool HasEnabledHelpers();
+    static std::vector<nux::Geometry> const &GetBlurGeometries();
 
-  static void ProcessDamage(nux::Geometry const& geo);
-  static bool HasDirtyHelpers();
-  static bool HasEnabledHelpers();
-  static std::vector<nux::Geometry> const& GetBlurGeometries();
+    static nux::Property<unity::BlurType> blur_type;
+    static nux::Geometry monitor_rect_;
 
-  static nux::Property<unity::BlurType> blur_type;
-  static nux::Geometry monitor_rect_;
+    static nux::SimpleSignal<void(nux::Geometry const &)> blur_region_needs_update_;
 
-  static sigc::signal<void(nux::Geometry const&)> blur_region_needs_update_;
+    protected:
+    static void Register(BackgroundEffectHelper *self);
+    static void Unregister(BackgroundEffectHelper *self);
 
-protected:
-  static void Register   (BackgroundEffectHelper* self);
-  static void Unregister (BackgroundEffectHelper* self);
+    private:
+    static float GetBlurSigma();
+    static int GetBlurRadius();
+    static void UpdateBlurGeometries();
 
-private:
-  static float GetBlurSigma();
-  static int GetBlurRadius();
-  static void UpdateBlurGeometries();
+    void LoadTextures();
+    void OnEnabledChanged(bool value);
+    void OnOwnerChanged(nux::View *);
+    void SetupOwner(nux::View *);
+    bool UpdateOwnerGeometry();
 
-  void LoadTextures();
-  void OnEnabledChanged(bool value);
-  void OnOwnerChanged(nux::View*);
-  void SetupOwner(nux::View*);
-  bool UpdateOwnerGeometry();
+    std::shared_ptr<nux::IOpenGLBaseTexture> noise_texture_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> blur_texture_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> resize_tmp_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> noisy_tmp_;
+    nux::FxStructure blur_fx_struct_;
+    nux::FxStructure noise_fx_struct_;
+    nux::Geometry blur_geometry_;
+    nux::Geometry requested_blur_geometry_;
+    GeometryGetterFunc geo_getter_func_;
+    connection::Manager connections_;
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> noise_texture_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> blur_texture_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> resize_tmp_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> noisy_tmp_;
-  nux::FxStructure blur_fx_struct_;
-  nux::FxStructure noise_fx_struct_;
-  nux::Geometry blur_geometry_;
-  nux::Geometry requested_blur_geometry_;
-  GeometryGetterFunc geo_getter_func_;
-  connection::Manager connections_;
+    bool cache_dirty;
 
-  bool cache_dirty;
-
-  static std::list<BackgroundEffectHelper*> registered_list_;
-  static std::vector<nux::Geometry> blur_geometries_;
+    static std::list<BackgroundEffectHelper *> registered_list_;
+    static std::vector<nux::Geometry> blur_geometries_;
 };
 
 }
 
 #endif
-

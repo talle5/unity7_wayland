@@ -22,7 +22,6 @@
 #ifndef UNITYSHELL_FILTERBASICBUTTON_H
 #define UNITYSHELL_FILTERBASICBUTTON_H
 
-
 #include "../Nux/CairoWrapper.h"
 #include "../Nux/ToggleButton.h"
 
@@ -33,40 +32,40 @@ namespace dash
 
 class FilterBasicButton : public nux::ToggleButton
 {
-  
-public:
-  FilterBasicButton(nux::TextureArea* image, NUX_FILE_LINE_PROTO);
-  FilterBasicButton(std::string const& label, NUX_FILE_LINE_PROTO);
-  FilterBasicButton(std::string const& label, nux::TextureArea* image, NUX_FILE_LINE_PROTO);
-  FilterBasicButton(NUX_FILE_LINE_PROTO);
 
-  nux::Property<double> scale;
+    public:
+    FilterBasicButton(nux::TextureArea *image);
+    FilterBasicButton(std::string const &label);
+    FilterBasicButton(std::string const &label, nux::TextureArea *image);
+    FilterBasicButton(NUX_FILE_LINE_PROTO);
 
-  std::string const& GetLabel() const;
+    nux::Property<double> scale;
 
-protected:
-  virtual long ComputeContentSize();
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
+    std::string const &GetLabel() const;
 
-  void InitTheme();
-  void SetClearBeforeDraw(bool clear_before_draw);
-  void RedrawTheme(nux::Geometry const& geom, cairo_t* cr, nux::ButtonVisualState faked_state);
-  void RedrawFocusOverlay(nux::Geometry const& geom, cairo_t* cr);
+    protected:
+    virtual long ComputeContentSize();
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
+    void InitTheme();
+    void SetClearBeforeDraw(bool clear_before_draw);
+    void RedrawTheme(nux::Geometry const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
+    void RedrawFocusOverlay(nux::Geometry const &geom, cairo_t *cr);
 
-  NuxCairoPtr prelight_;
-  NuxCairoPtr active_;
-  NuxCairoPtr normal_;
-  NuxCairoPtr focus_;
+    typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
 
-  nux::Geometry cached_geometry_;
+    NuxCairoPtr prelight_;
+    NuxCairoPtr active_;
+    NuxCairoPtr normal_;
+    NuxCairoPtr focus_;
 
-private:
-  void UpdateScale(double);
+    nux::Geometry cached_geometry_;
 
-  std::string label_;
-  bool clear_before_draw_;
+    private:
+    void UpdateScale(double);
+
+    std::string label_;
+    bool clear_before_draw_;
 };
 
 } // namespace dash

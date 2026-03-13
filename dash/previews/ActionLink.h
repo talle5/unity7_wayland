@@ -23,12 +23,10 @@
 #ifndef ACTIONLINK_H
 #define ACTIONLINK_H
 
-
-#include "../Nux/CairoWrapper.h"
 #include "../Nux/AbstractButton.h"
+#include "../Nux/CairoWrapper.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
-
 
 namespace unity
 {
@@ -39,59 +37,60 @@ namespace dash
 
 class ActionLink : public nux::AbstractButton, public debug::Introspectable
 {
-public:
-  ActionLink(std::string const& action_hint, std::string const& label, NUX_FILE_LINE_PROTO);
+    public:
+    ActionLink(std::string const &action_hint, std::string const &label);
 
-  sigc::signal<void(ActionLink*(std::string const&))> activate;
+    nux::SimpleSignal<void(ActionLink *(std::string const &))> activate;
 
-  nux::RWProperty<StaticCairoText::AlignState> text_aligment;
-  nux::RWProperty<StaticCairoText::UnderlineState> underline_state;
-  nux::RWProperty<std::string> font_hint;
-  nux::Property<double> scale;
+    nux::Property<StaticCairoText::AlignState> text_aligment;
+    nux::Property<StaticCairoText::UnderlineState> underline_state;
+    nux::Property<std::string> font_hint;
+    nux::Property<double> scale;
 
-  void Activate() {}
-  void Deactivate() {}
+    void Activate() {}
+    void Deactivate() {}
 
-  virtual bool AcceptKeyNavFocus() const { return true; }
+    virtual bool AcceptKeyNavFocus() const { return true; }
 
-  std::string GetLabel() const;
-  std::string GetExtraText() const;
+    std::string GetLabel() const;
+    std::string GetExtraText() const;
 
-protected:
-  std::shared_ptr<StaticCairoText> static_text_;
+    protected:
+    std::shared_ptr<StaticCairoText> static_text_;
 
-  int GetLinkAlpha(nux::ButtonVisualState state, bool keyboardFocus);
+    int GetLinkAlpha(nux::ButtonVisualState state, bool keyboardFocus);
 
-  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) {}
-  void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) {}
+    void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
-  void Init();
+    void Init();
 
-  void BuildLayout(std::string const& label);
+    void BuildLayout(std::string const &label);
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  // this methods/vars could be private but are protected to make testing
-  //  easier
-  bool set_aligment(StaticCairoText::AlignState aligment);
-  StaticCairoText::AlignState get_aligment();
+    // this methods/vars could be private but are protected to make testing
+    //  easier
+    bool set_aligment(StaticCairoText::AlignState aligment);
+    StaticCairoText::AlignState get_aligment();
 
-  bool set_underline(StaticCairoText::UnderlineState underline);
-  StaticCairoText::UnderlineState get_underline();
+    bool set_underline(StaticCairoText::UnderlineState underline);
+    StaticCairoText::UnderlineState get_underline();
 
-  bool set_font_hint(std::string font_hint);
-  std::string get_font_hint();
+    bool set_font_hint(std::string font_hint);
+    std::string get_font_hint();
 
-  std::string action_hint_;
-  std::string font_hint_;
-  StaticCairoText::AlignState aligment_;
-  StaticCairoText::UnderlineState underline_;
-private:
-  typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
-  void UpdateScale(double scale);
+    std::string action_hint_;
+    std::string font_hint_;
+    StaticCairoText::AlignState aligment_;
+    StaticCairoText::UnderlineState underline_;
+
+    private:
+    typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
+    void UpdateScale(double scale);
 };
 
 } // namespace dash

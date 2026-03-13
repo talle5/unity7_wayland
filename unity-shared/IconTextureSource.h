@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2011 Canonical Ltd
  *
@@ -21,70 +20,67 @@
 #ifndef ICONTEXTURESOURCE_H
 #define ICONTEXTURESOURCE_H
 
-// #include "CairoBaseWindow.h"
+//
 #include "NuxCore/color/Color.h"
 #include "NuxGraphics/IOpenGLTexture.h"
+#include <vector>
+#include "NuxCore/Math/Point.h"
+#include "NuxCore/Math/Vector.h"
 
 namespace unity::ui
 {
-
-  class IconTextureSource
-  {
-
-  public:
-    typedef std::shared_ptr<IconTextureSource> Ptr;
-
-    enum TransformIndex
+    class IconTextureSource
     {
-      TRANSFORM_TILE = 0,
-      TRANSFORM_IMAGE,
-      TRANSFORM_HIT_AREA,
-      TRANSFORM_GLOW,
-      TRANSFORM_EMBLEM,
-      TRANSFORM_SIZE
+    public:
+        enum TransformIndex
+        {
+            TRANSFORM_TILE = 0,
+            TRANSFORM_IMAGE,
+            TRANSFORM_HIT_AREA,
+            TRANSFORM_GLOW,
+            TRANSFORM_EMBLEM,
+            TRANSFORM_SIZE
+        };
+
+        IconTextureSource();
+        virtual ~IconTextureSource() = default;
+
+        std::vector<nux::Vec4<float>>& GetTransform(TransformIndex index, int monitor);
+
+        nux::Point3 const& LastRenderCenter(int monitor) const;
+        nux::Point3 const& LastLogicalCenter(int monitor) const;
+        nux::Vec3<float> const& LastRotation(int monitor) const;
+        void RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical);
+        void RememberRotation(int monitor, nux::Vec3<float> const& rotation);
+
+        void RememberSkip(int monitor, bool skip);
+        bool WasSkipping(int monitor) const;
+
+        void RememberEmblem(int monitor, bool has_emblem);
+        bool HadEmblem(int monitor) const;
+
+        void RememberCount(int monitor, unsigned count);
+        unsigned LastCount(int monitor) const;
+
+        virtual nux::RGBA BackgroundColor() const = 0;
+        virtual nux::RGBA GlowColor() = 0;
+        virtual nux::IOpenGLBaseTexture* TextureForSize(int size) = 0;
+
+        virtual unsigned Count() const;
+        virtual nux::IOpenGLBaseTexture* CountTexture(double scale);
+        virtual nux::IOpenGLBaseTexture* Emblem() const;
+
+    private:
+        void ResetLastCount();
+
+        std::vector<bool> skip_;
+        std::vector<bool> had_emblem_;
+        std::vector<unsigned> last_count_;
+        std::vector<nux::Point3> last_render_center_;
+        std::vector<nux::Point3> last_logical_center_;
+        std::vector<nux::Vec3<float>> last_rotation_;
+        std::vector<std::vector<std::vector<nux::Vec4<float>>>> transformations_;
     };
-
-    IconTextureSource();
-    virtual ~IconTextureSource() = default;
-
-    std::vector<nux::Vec4<float>> & GetTransform(TransformIndex index, int monitor);
-
-    nux::Point3 const& LastRenderCenter(int monitor) const;
-    nux::Point3 const& LastLogicalCenter(int monitor) const;
-    nux::Vec3<float> const& LastRotation(int monitor) const;
-    void RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical);
-    void RememberRotation(int monitor, nux::Vec3<float> const& rotation);
-
-    void RememberSkip(int monitor, bool skip);
-    bool WasSkipping(int monitor) const;
-
-    void RememberEmblem(int monitor, bool has_emblem);
-    bool HadEmblem(int monitor) const;
-
-    void RememberCount(int monitor, unsigned count);
-    unsigned LastCount(int monitor) const;
-
-    virtual nux::RGBA BackgroundColor() const = 0;
-    virtual nux::RGBA GlowColor() = 0;
-    virtual nux::IOpenGLBaseTexture* TextureForSize(int size) = 0;
-
-    virtual unsigned Count() const;
-    virtual nux::IOpenGLBaseTexture* CountTexture(double scale);
-    virtual nux::IOpenGLBaseTexture* Emblem() const;
-
-  private:
-    void ResetLastCount();
-
-    std::vector<bool> skip_;
-    std::vector<bool> had_emblem_;
-    std::vector<unsigned> last_count_;
-    std::vector<nux::Point3> last_render_center_;
-    std::vector<nux::Point3> last_logical_center_;
-    std::vector<nux::Vec3<float>> last_rotation_;
-    std::vector<std::vector<std::vector<nux::Vec4<float>>>> transformations_;
-  };
-
 }
 
 #endif // LAUNCHERICON_H
-

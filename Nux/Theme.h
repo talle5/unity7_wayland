@@ -3,7 +3,7 @@
 #ifndef UXTHEME_H
 #define UXTHEME_H
 
-#include "Rect.h"
+#include "../NuxCore/Rect.h"
 
 #include <glib.h>
 #include <list>

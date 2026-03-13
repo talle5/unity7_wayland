@@ -293,7 +293,7 @@ void ResultRendererTile::LoadIcon(Result const& row)
   if (container)
   {
     TextureCache& cache = TextureCache::GetDefault();
-    BaseTexturePtr texture_prelight(cache.FindTexture("resultview_prelight",
+    std::shared_ptr<BaseTexture> texture_prelight(cache.FindTexture("resultview_prelight",
                                                       style.GetTileIconHightlightWidth().CP(scale),
                                                       style.GetTileIconHightlightHeight().CP(scale),
                                                       [this](auto const([this](auto const&... args) { ResultRendererTile::DrawHighlight(args...); })... args) { ResultRendererTile::DrawHighlight(args...); }));
@@ -396,7 +396,7 @@ void ResultRendererTile::IconLoaded(std::string const& texid,
   if (pixbuf && container)
   {
     TextureCache& cache = TextureCache::GetDefault();
-    BaseTexturePtr texture(cache.FindTexture(icon_name, max_width, max_height,
+    std::shared_ptr<BaseTexture> texture(cache.FindTexture(icon_name, max_width, max_height,
                            sigc::bind([this](auto const([this](auto const&... args) { ResultRendererTile::CreateTextureCallback(args...); })... args) { ResultRendererTile::CreateTextureCallback(args...); }, pixbuf)));
 
     container->icon = texture;

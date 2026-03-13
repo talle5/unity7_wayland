@@ -6,7 +6,7 @@
 #include "AbstractPaintLayer.h"
 #include "Nux/Theme.h"
 #include "Nux/Utils.h"
-#include "color/Color.h"
+#include "../NuxCore/color/Color.h"
 
 #include <memory>
 

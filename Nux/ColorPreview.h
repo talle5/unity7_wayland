@@ -24,7 +24,7 @@ class ColorPreview : public View
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
     virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
 
-    sigc::signal<void(ColorEditor *)> sigColorChanged;
+    nux::SimpleSignal<void(ColorEditor *)> sigColorChanged;
 
     void SetColor(RGB const &rgb);
     [[nodiscard]] RGB const &GetRGBColor() const;

@@ -18,11 +18,9 @@
  */
 
 #include "DecorationStyle.h"
-#include "config.h"
 
 #include "../NuxCore/Colors.h"
 
-#include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
 #include <math.h>

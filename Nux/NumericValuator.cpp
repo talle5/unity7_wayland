@@ -1,9 +1,9 @@
 
 
 #include "NumericValuator.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
 #include "EditTextBox.h"
-#include "GraphicsEngine.h"
 #include "HLayout.h"
 
 #include "Painter.h"
@@ -17,7 +17,7 @@ namespace nux
 const int BTN_WIDTH  = 14;
 const int BTN_HEIGHT = 14;
 
-NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0) 
+NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0)
 {
     InitializeLayout();
     InitializeWidgets();
@@ -48,7 +48,7 @@ void NumericValuator::InitializeWidgets()
 
 void NumericValuator::InitializeLayout() { hlayout = new HLayout(); }
 
-void NumericValuator::Draw(GraphicsEngine &graphics_engine, bool )
+void NumericValuator::Draw(GraphicsEngine &graphics_engine, bool)
 {
     GeometryPositioning gp(eHALeft, eVACenter);
     Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
@@ -123,10 +123,6 @@ void NumericValuator::ImplementValidateEntry()
             m_EditLine->SetText(std::to_string((long double)m_fValue));
         }
     }
-
-
-
-
 }
 
 }

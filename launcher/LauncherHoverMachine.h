@@ -25,41 +25,39 @@
 namespace unity
 {
 
-class LauncherHoverMachine : public sigc::trackable
+class LauncherHoverMachine
 {
-public:
+    public:
+    typedef enum {
+        DEFAULT             = 0,
+        LAUNCHER_HIDDEN     = 1 << 0,
+        MOUSE_OVER_LAUNCHER = 1 << 1,
+        MOUSE_OVER_BFB      = 1 << 2,
+        QUICKLIST_OPEN      = 1 << 3,
+        KEY_NAV_ACTIVE      = 1 << 4,
+        LAUNCHER_IN_ACTION  = 1 << 5,
+        PLACES_VISIBLE      = 1 << 6,
+    } HoverQuirk;
 
-  typedef enum
-  {
-    DEFAULT                = 0,
-    LAUNCHER_HIDDEN        = 1 << 0,
-    MOUSE_OVER_LAUNCHER    = 1 << 1,
-    MOUSE_OVER_BFB         = 1 << 2,
-    QUICKLIST_OPEN         = 1 << 3,
-    KEY_NAV_ACTIVE         = 1 << 4,
-    LAUNCHER_IN_ACTION     = 1 << 5,
-    PLACES_VISIBLE         = 1 << 6,
-  } HoverQuirk;
+    LauncherHoverMachine();
 
-  LauncherHoverMachine();
+    void SetQuirk(HoverQuirk quirk, bool active);
+    bool GetQuirk(HoverQuirk quirk, bool allow_partial = true);
 
-  void SetQuirk(HoverQuirk quirk, bool active);
-  bool GetQuirk(HoverQuirk quirk, bool allow_partial = true);
+    nux::SimpleSignal<void(bool)> should_hover_changed;
 
-  sigc::signal<void(bool)> should_hover_changed;
+    std::string DebugHoverQuirks();
 
-  std::string DebugHoverQuirks();
+    private:
+    void EnsureHoverState();
+    void SetShouldHover(bool value);
+    bool EmitShouldHoverChanged();
 
-private:
-  void EnsureHoverState();
-  void SetShouldHover(bool value);
-  bool EmitShouldHoverChanged();
+    bool _should_hover;
+    bool _latest_emit_should_hover;
+    HoverQuirk _quirks;
 
-  bool       _should_hover;
-  bool       _latest_emit_should_hover;
-  HoverQuirk _quirks;
-
-  glib::Source::UniquePtr _hover_changed_emit_idle;
+    glib::Source::UniquePtr _hover_changed_emit_idle;
 };
 
 } // unity namespace

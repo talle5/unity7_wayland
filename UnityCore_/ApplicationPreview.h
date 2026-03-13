@@ -34,22 +34,22 @@ namespace dash
 
 class ApplicationPreview : public Preview
 {
-public:
-  typedef std::shared_ptr<ApplicationPreview> Ptr;
-  
-  ApplicationPreview(unity::glib::Object<GObject> const& proto_obj);
-  ~ApplicationPreview();
+    public:
+    typedef std::shared_ptr<ApplicationPreview> Ptr;
 
-  nux::RWProperty<std::string> last_update;
-  nux::RWProperty<std::string> copyright;
-  nux::RWProperty<std::string> license;
-  nux::RWProperty<glib::Object<GIcon>> app_icon;
-  nux::RWProperty<float> rating;
-  nux::RWProperty<unsigned int> num_ratings;
+    ApplicationPreview(unity::glib::Object<GObject> const &proto_obj);
+    ~ApplicationPreview();
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    nux::Property<std::string> last_update;
+    nux::Property<std::string> copyright;
+    nux::Property<std::string> license;
+    nux::Property<glib::Object<GIcon> > app_icon;
+    nux::Property<float> rating;
+    nux::Property<unsigned int> num_ratings;
+
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

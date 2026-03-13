@@ -22,123 +22,117 @@
 #ifndef QUICKLISTMENUITEM_H
 #define QUICKLISTMENUITEM_H
 
-
 #include "../Nux/View.h"
-
 
 #include <UnityCore/GLibWrapper.h>
 
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
+#include "NuxGraphics/IOpenGLTexture.h"
 #include "unity-shared/Introspectable.h"
 
 namespace unity
 {
 
-enum class QuicklistMenuItemType
-{
-  UNKNOWN = 0,
-  LABEL,
-  SEPARATOR,
-  CHECK,
-  RADIO
-};
+enum class QuicklistMenuItemType { UNKNOWN = 0, LABEL, SEPARATOR, CHECK, RADIO };
 
 class QuicklistMenuItem : public nux::View, public debug::Introspectable
 {
-  
-public:
-  typedef std::shared_ptr<QuicklistMenuItem> Ptr;
 
-  QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_PROTO);
-  virtual ~QuicklistMenuItem();
+    public:
+    typedef std::shared_ptr<QuicklistMenuItem> Ptr;
 
-  QuicklistMenuItemType GetItemType() const;
-  virtual std::string GetLabel() const;
-  virtual std::string GetPlainTextLabel() const;
-  virtual bool GetEnabled() const;
-  virtual bool GetActive() const;
-  virtual bool GetVisible() const;
-  virtual bool GetSelectable() const;
+    QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<DbusmenuMenuitem> const &item);
+    virtual ~QuicklistMenuItem();
 
-  void EnableLabelMarkup(bool enabled);
-  bool IsMarkupEnabled() const;
-  void EnableLabelMarkupAccel(bool enabled);
-  bool IsMarkupAccelEnabled() const;
+    QuicklistMenuItemType GetItemType() const;
+    virtual std::string GetLabel() const;
+    virtual std::string GetPlainTextLabel() const;
+    virtual bool GetEnabled() const;
+    virtual bool GetActive() const;
+    virtual bool GetVisible() const;
+    virtual bool GetSelectable() const;
 
-  void SetMaxLabelWidth(int max_width);
-  int GetMaxLabelWidth() const;
+    void EnableLabelMarkup(bool enabled);
+    bool IsMarkupEnabled() const;
+    void EnableLabelMarkupAccel(bool enabled);
+    bool IsMarkupAccelEnabled() const;
 
-  virtual void SetScale(double);
-  double GetScale() const;
+    void SetMaxLabelWidth(int max_width);
+    int GetMaxLabelWidth() const;
 
-  bool IsOverlayQuicklist() const;
+    virtual void SetScale(double);
+    double GetScale() const;
 
-  void Activate() const;
+    bool IsOverlayQuicklist() const;
 
-  void Select(bool select = true);
-  bool IsSelected() const;
+    void Activate() const;
 
-  nux::Size const& GetTextExtents() const;
-  void UpdateTexture();
-  unsigned GetCairoSurfaceWidth() const;
+    void Select(bool select = true);
+    bool IsSelected() const;
 
-  sigc::signal<void(QuicklistMenuItem*)> sigTextChanged;
-  sigc::signal<void(QuicklistMenuItem*)> sigColorChanged;
-  sigc::signal<void(QuicklistMenuItem*)> sigMouseEnter;
-  sigc::signal<void(QuicklistMenuItem*)> sigMouseLeave;
-  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseReleased;
-  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseClick;
-  sigc::signal<void(QuicklistMenuItem*(int(int)))> sigMouseDrag;
+    nux::Size const &GetTextExtents() const;
+    void UpdateTexture();
+    unsigned GetCairoSurfaceWidth() const;
 
-  static const char* MARKUP_ENABLED_PROPERTY;
-  static const char* MARKUP_ACCEL_DISABLED_PROPERTY;
-  static const char* MAXIMUM_LABEL_WIDTH_PROPERTY;
-  static const char* OVERLAY_MENU_ITEM_PROPERTY;
-  static const char* QUIT_ACTION_PROPERTY;
+    nux::SimpleSignal<void(QuicklistMenuItem *)> sigTextChanged;
+    nux::SimpleSignal<void(QuicklistMenuItem *)> sigColorChanged;
+    nux::SimpleSignal<void(QuicklistMenuItem *)> sigMouseEnter;
+    nux::SimpleSignal<void(QuicklistMenuItem *)> sigMouseLeave;
+    nux::SimpleSignal<void(QuicklistMenuItem *, int, int)> sigMouseReleased;
+    nux::SimpleSignal<void(QuicklistMenuItem *, int, int)> sigMouseClick;
+    nux::SimpleSignal<void(QuicklistMenuItem *, int, int)> sigMouseDrag;
 
-protected:
-  // Introspection
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    static const char *MARKUP_ENABLED_PROPERTY;
+    static const char *MARKUP_ACCEL_DISABLED_PROPERTY;
+    static const char *MAXIMUM_LABEL_WIDTH_PROPERTY;
+    static const char *OVERLAY_MENU_ITEM_PROPERTY;
+    static const char *QUIT_ACTION_PROPERTY;
 
-  static const int ITEM_INDENT_ABS = 16;
-  static const int ITEM_CORNER_RADIUS_ABS = 3;
-  static const int ITEM_MARGIN = 4;
+    protected:
+    // Introspection
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  void InitializeText();
+    static const int ITEM_INDENT_ABS        = 16;
+    static const int ITEM_CORNER_RADIUS_ABS = 3;
+    static const int ITEM_MARGIN            = 4;
 
-  virtual std::string GetDefaultText() const;
-  std::string GetText() const;
+    void InitializeText();
 
-  static double Align(double val);
+    virtual std::string GetDefaultText() const;
+    std::string GetText() const;
 
-  void RecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
+    static double Align(double val);
 
-  void PreLayoutManagement();
-  long PostLayoutManagement(long layoutResult);
+    void RecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
 
-  virtual void UpdateTexture(nux::CairoGraphics&, double width, double height) = 0;
-  void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  void DrawText(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color);
-  void DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const& color);
+    void PreLayoutManagement();
+    long PostLayoutManagement(long layoutResult);
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> _normalTexture[2];
-  std::shared_ptr<nux::IOpenGLBaseTexture> _prelightTexture[2];
-  QuicklistMenuItemType _item_type;
-  glib::Object<DbusmenuMenuitem> _menu_item;
-  mutable unsigned long _activate_timestamp;
-  bool _prelight;
-  int _pre_layout_width;
-  int _pre_layout_height;
-  double _scale;
-  nux::Size _text_extents;
-  std::string _text;
+    // virtual void UpdateTexture(nux::CairoGraphics&, double width, double height) = 0;
+    // void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
+    // void DrawText(nux::CairoGraphics& cairo, double width, double height, nux::RGBA const&
+    // color); void DrawPrelight(nux::CairoGraphics& cairo, double width, double height, nux::RGBA
+    // const& color);
+
+    std::shared_ptr<nux::IOpenGLBaseTexture> _normalTexture[2];
+    std::shared_ptr<nux::IOpenGLBaseTexture> _prelightTexture[2];
+    QuicklistMenuItemType _item_type;
+    glib::Object<DbusmenuMenuitem> _menu_item;
+    mutable unsigned long _activate_timestamp;
+    bool _prelight;
+    int _pre_layout_width;
+    int _pre_layout_height;
+    double _scale;
+    nux::Size _text_extents;
+    std::string _text;
 };
 
 } // NAMESPACE

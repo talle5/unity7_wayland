@@ -21,7 +21,7 @@
 #ifndef UNITYSHARED_STANDALONE_WINDOW_MANAGER_H
 #define UNITYSHARED_STANDALONE_WINDOW_MANAGER_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include "unity-shared/WindowManager.h"
 #include <list>
 
@@ -47,7 +47,7 @@ struct StandaloneWindow : sigc::trackable {
     nux::Property<bool> active;
     nux::Property<bool> mapped;
     nux::Property<bool> visible;
-    nux::RWProperty<bool> maximized;
+    nux::Property<bool> maximized;
     nux::Property<bool> v_maximized;
     nux::Property<bool> h_maximized;
     nux::Property<bool> fullscreen;
@@ -60,8 +60,8 @@ struct StandaloneWindow : sigc::trackable {
     nux::Property<bool> minimizable;
     nux::Property<bool> maximizable;
 
-    sigc::signal<void()> resized;
-    sigc::signal<void()> moved;
+    nux::SimpleSignal<void()> resized;
+    nux::SimpleSignal<void()> moved;
 };
 
 class StandaloneWindowManager : public WindowManager

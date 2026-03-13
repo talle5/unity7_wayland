@@ -21,99 +21,96 @@
 
 #include <memory>
 
-#include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibDBusServer.h>
 #include <UnityCore/GLibSignal.h>
 
 #include "../NuxCore/Animation.h"
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-
 
 #include "DashView.h"
 #include "unity-shared/Introspectable.h"
-#include "unity-shared/UBusWrapper.h"
 #include "unity-shared/ResizingBaseWindow.h"
+#include "unity-shared/UBusWrapper.h"
 
 namespace unity
 {
 namespace dash
 {
 
-class Controller : public unity::debug::Introspectable, public sigc::trackable
+class Controller : public unity::debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<Controller> Ptr;
-  typedef std::function<ResizingBaseWindow*()> WindowCreator;
+    public:
+    typedef std::shared_ptr<Controller> Ptr;
+    typedef std::function<ResizingBaseWindow *()> WindowCreator;
 
-  Controller(WindowCreator const& create_window = nullptr);
+    Controller(WindowCreator const &create_window = nullptr);
 
-  nux::BaseWindow* window() const;
+    nux::BaseWindow *window() const;
 
-  bool CheckShortcutActivation(const char* key_string);
-  std::vector<char> GetAllShortcuts();
+    bool CheckShortcutActivation(const char *key_string);
+    std::vector<char> GetAllShortcuts();
 
-  nux::Property<bool> use_primary;
+    nux::Property<bool> use_primary;
 
-  sigc::signal<void()> on_realize;
+    nux::SimpleSignal<void()> on_realize;
 
-  void HideDash();
-  void QuicklyHideDash();
-  bool ShowDash();
+    void HideDash();
+    void QuicklyHideDash();
+    bool ShowDash();
 
-  void ReFocusKeyInput();
+    void ReFocusKeyInput();
 
-  bool IsVisible() const;
-  bool IsCommandLensOpen() const;
-  nux::Geometry GetInputWindowGeometry();
-  std::shared_ptr<DashView> const& Dash() const;
+    bool IsVisible() const;
+    bool IsCommandLensOpen() const;
+    nux::Geometry GetInputWindowGeometry();
+    std::shared_ptr<DashView> const &Dash() const;
 
-  int Monitor() const;
+    int Monitor() const;
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  void EnsureDash();
-  void SetupWindow();
-  void SetupDashView();
-  void RegisterUBusInterests();
+    private:
+    void EnsureDash();
+    void SetupWindow();
+    void SetupDashView();
+    void RegisterUBusInterests();
 
-  nux::Geometry GetIdealWindowGeometry();
-  int GetIdealMonitor();
-  void OnMonitorChanged(int primary, std::vector<nux::Geometry> const&);
-  void UpdateDashPosition();
-  void Relayout();
+    nux::Geometry GetIdealWindowGeometry();
+    int GetIdealMonitor();
+    void OnMonitorChanged(int primary, std::vector<nux::Geometry> const &);
+    void UpdateDashPosition();
+    void Relayout();
 
-  void OnMouseDownOutsideWindow(int x, int y, unsigned long bflags, unsigned long kflags);
-  void OnExternalShowDash(GVariant* variant);
-  void OnExternalHideDash(GVariant* variant);
-  void OnActivateRequest(GVariant* variant);
+    void OnMouseDownOutsideWindow(int x, int y, unsigned long bflags, unsigned long kflags);
+    void OnExternalShowDash(GVariant *variant);
+    void OnExternalHideDash(GVariant *variant);
+    void OnActivateRequest(GVariant *variant);
 
-  void FocusWindow();
+    void FocusWindow();
 
-  void StartShowHideTimeline();
-  void OnViewShowHideFrame(double progress);
+    void StartShowHideTimeline();
+    void OnViewShowHideFrame(double progress);
 
-  static void OnWindowConfigure(int width, int height, nux::Geometry& geo, void* data);
+    static void OnWindowConfigure(int width, int height, nux::Geometry &geo, void *data);
 
-private:
-  WindowCreator create_window_;
-  std::shared_ptr<ResizingBaseWindow> window_;
-  std::shared_ptr<DashView> view_;
-  int monitor_;
-  bool visible_;
+    private:
+    WindowCreator create_window_;
+    std::shared_ptr<ResizingBaseWindow> window_;
+    std::shared_ptr<DashView> view_;
+    int monitor_;
+    bool visible_;
 
-  connection::Wrapper screen_ungrabbed_slot_;
-  connection::Wrapper form_factor_changed_;
-  glib::DBusServer dbus_server_;
-  glib::TimeoutSeconds ensure_timeout_;
-  glib::Source::UniquePtr grab_wait_;
-  nux::animation::AnimateValue<double> timeline_animator_;
-  UBusManager ubus_manager_;
+    connection::Wrapper screen_ungrabbed_slot_;
+    connection::Wrapper form_factor_changed_;
+    glib::DBusServer dbus_server_;
+    glib::TimeoutSeconds ensure_timeout_;
+    glib::Source::UniquePtr grab_wait_;
+    nux::animation::AnimateValue<double> timeline_animator_;
+    UBusManager ubus_manager_;
 };
-
 
 }
 }

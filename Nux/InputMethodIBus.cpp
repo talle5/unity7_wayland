@@ -1,7 +1,7 @@
 
 
-#include "Events.h"
-#include "NuxCore.h"
+#include "../NuxCore/NuxCore.h"
+#include "../NuxGraphics/Events.h"
 #include "NuxCore/Logger.h"
 
 #include "Rect.h"
@@ -28,7 +28,7 @@ IBusBus *IBusIMEContext::bus_ = nullptr;
 
 IBusIMEContext::IBusIMEContext(TextEntry *text_entry)
     : text_entry_(text_entry), context_(nullptr), cancellable_(g_cancellable_new())
-      
+
 {
 
     if (!G_OBJECT(bus_)) {
@@ -38,7 +38,6 @@ IBusIMEContext::IBusIMEContext(TextEntry *text_entry)
     } else {
         g_object_ref(bus_);
     }
-
 
     g_signal_connect(bus_, "connected", G_CALLBACK(OnConnected_), this);
     g_signal_connect(bus_, "disconnected", G_CALLBACK(OnDisconnected_), this);
@@ -89,8 +88,6 @@ bool IBusIMEContext::FilterKeyEvent(const KeyEvent &event)
 {
     guint keyval = event.key_sym();
 
-
-
     if (context_) {
         guint modifiers = 0;
 
@@ -119,10 +116,7 @@ bool IBusIMEContext::FilterKeyEvent(const KeyEvent &event)
     return false;
 }
 
-void IBusIMEContext::SetSurrounding(const std::wstring & , int )
-{
-
-}
+void IBusIMEContext::SetSurrounding(const std::wstring &, int) {}
 
 void IBusIMEContext::CreateContext()
 {
@@ -136,7 +130,6 @@ void IBusIMEContext::CreateContext()
 
     g_cancellable_reset(cancellable_);
     text_entry_->ime_active_ = false;
-
 
     g_signal_connect(context_, "commit-text", G_CALLBACK(OnCommitText_), this);
     g_signal_connect(context_, "update-preedit-text", G_CALLBACK(OnUpdatePreeditText_), this);
@@ -187,9 +180,7 @@ void IBusIMEContext::UpdateCursorLocation()
     nux::Rect strong, weak;
     text_entry_->GetCursorRects(&strong, &weak);
 
-
     nux::Geometry geo = text_entry_->GetAbsoluteGeometry();
-
 
     nux::Geometry window_geo = nux::GraphicsEngine::GetPtr().GetWindowGeometry();
 
@@ -197,7 +188,7 @@ void IBusIMEContext::UpdateCursorLocation()
                                            geo.y + window_geo.y, 0, geo.height);
 }
 
-void IBusIMEContext::OnConnected(IBusBus * )
+void IBusIMEContext::OnConnected(IBusBus *)
 {
     LOG_DEBUG(logger) << "Connected";
 
@@ -207,7 +198,7 @@ void IBusIMEContext::OnConnected(IBusBus * )
     }
 }
 
-void IBusIMEContext::OnDisconnected(IBusBus * )
+void IBusIMEContext::OnDisconnected(IBusBus *)
 {
     LOG_DEBUG(logger) << "Disconnected";
 
@@ -215,8 +206,7 @@ void IBusIMEContext::OnDisconnected(IBusBus * )
     DestroyContext();
 }
 
-void IBusIMEContext::OnConfigChanged(IBusConfig * , gchar *section, gchar *name,
-                                     GVariant * )
+void IBusIMEContext::OnConfigChanged(IBusConfig *, gchar *section, gchar *name, GVariant *)
 {
     if (g_strcmp0(section, "general/hotkey") == 0) {
         if (g_strcmp0(name, "trigger") == 0)
@@ -224,7 +214,7 @@ void IBusIMEContext::OnConfigChanged(IBusConfig * , gchar *section, gchar *name,
     }
 }
 
-void IBusIMEContext::OnCommitText(IBusInputContext * , IBusText *text)
+void IBusIMEContext::OnCommitText(IBusInputContext *, IBusText *text)
 {
     LOG_DEBUG(logger) << "Text committed " << text->text;
 
@@ -242,8 +232,7 @@ void IBusIMEContext::OnCommitText(IBusInputContext * , IBusText *text)
     }
 }
 
-void IBusIMEContext::OnUpdatePreeditText(IBusInputContext * , IBusText *text,
-                                         guint , bool visible)
+void IBusIMEContext::OnUpdatePreeditText(IBusInputContext *, IBusText *text, guint, bool visible)
 {
     LOG_DEBUG(logger) << "Preedit Update";
     nuxAssert(IBUS_IS_(text));
@@ -301,10 +290,9 @@ void IBusIMEContext::OnUpdatePreeditText(IBusInputContext * , IBusText *text,
     }
 }
 
-void IBusIMEContext::OnShowPreeditText(IBusInputContext * )
-{ LOG_DEBUG(logger) << "Show preedit"; }
+void IBusIMEContext::OnShowPreeditText(IBusInputContext *) { LOG_DEBUG(logger) << "Show preedit"; }
 
-void IBusIMEContext::OnHidePreeditText(IBusInputContext * )
+void IBusIMEContext::OnHidePreeditText(IBusInputContext *)
 {
     LOG_DEBUG(logger) << "Hide preedit";
 
@@ -312,7 +300,7 @@ void IBusIMEContext::OnHidePreeditText(IBusInputContext * )
     text_entry_->QueueRefresh(true, true);
 }
 
-void IBusIMEContext::OnEnable(IBusInputContext * )
+void IBusIMEContext::OnEnable(IBusInputContext *)
 {
     LOG_DEBUG(logger) << "On enable";
 
@@ -321,7 +309,7 @@ void IBusIMEContext::OnEnable(IBusInputContext * )
     UpdateCursorLocation();
 }
 
-void IBusIMEContext::OnDisable(IBusInputContext * )
+void IBusIMEContext::OnDisable(IBusInputContext *)
 {
     LOG_DEBUG(logger) << "On disable";
     text_entry_->ime_active_ = false;
@@ -329,7 +317,7 @@ void IBusIMEContext::OnDisable(IBusInputContext * )
     text_entry_->QueueRefresh(true, true);
 }
 
-void IBusIMEContext::OnDestroy(IBusInputContext * )
+void IBusIMEContext::OnDestroy(IBusInputContext *)
 {
     LOG_DEBUG(logger) << "On Destroy";
 
@@ -431,7 +419,6 @@ std::vector<Event> IBusIMEContext::ParseIBusHotkeys(const gchar **keybindings)
                     case XK_Scroll_Lock:
                         ev.key_modifiers |= KEY_MODIFIER_SCROLLLOCK;
                         break;
-
                     }
                 }
                 if (!is_modifier && key)

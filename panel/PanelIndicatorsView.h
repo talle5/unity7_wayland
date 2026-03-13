@@ -21,8 +21,8 @@
 #ifndef PANEL_INDICATORS_VIEW_H
 #define PANEL_INDICATORS_VIEW_H
 
-#include "../Nux/View.h"
 #include "../Nux/Layout.h"
+#include "../Nux/View.h"
 
 #include <UnityCore/Indicators.h>
 
@@ -36,78 +36,77 @@ namespace panel
 
 class PanelIndicatorsView : public nux::View, public unity::debug::Introspectable
 {
-  
-public:
-  PanelIndicatorsView();
 
-  void AddIndicator(indicator::Indicator::Ptr const& indicator);
-  void RemoveIndicator(indicator::Indicator::Ptr const& indicator);
+    public:
+    PanelIndicatorsView();
 
-  enum IndicatorEntryPosition {
-    AUTO = -1,
-    START = nux::NUX_LAYOUT_BEGIN,
-    END = nux::NUX_LAYOUT_END,
-  };
+    void AddIndicator(indicator::Indicator::Ptr const &indicator);
+    void RemoveIndicator(indicator::Indicator::Ptr const &indicator);
 
-  typedef PanelIndicatorEntryView::IndicatorEntryType IndicatorEntryType;
+    enum IndicatorEntryPosition {
+        AUTO  = -1,
+        START = nux::NUX_LAYOUT_BEGIN,
+        END   = nux::NUX_LAYOUT_END,
+    };
 
-  PanelIndicatorEntryView* AddEntry(indicator::Entry::Ptr const& entry,
-                                    int padding = 5,
-                                    IndicatorEntryPosition pos = AUTO,
-                                    IndicatorEntryType type = IndicatorEntryType::INDICATOR);
-  void RemoveEntry(indicator::Entry::Ptr const&);
+    typedef PanelIndicatorEntryView::IndicatorEntryType IndicatorEntryType;
 
-  PanelIndicatorEntryView* ActivateEntryAt(int x, int y, int button = 1);
-  PanelIndicatorEntryView* ActivateEntry(indicator::Entry::Ptr const&, int button = 1);
-  PanelIndicatorEntryView* ActivateEntry(std::string const& entry_id, int button = 1);
-  bool ActivateIfSensitive();
+    PanelIndicatorEntryView *AddEntry(indicator::Entry::Ptr const &entry, int padding = 5,
+                                      IndicatorEntryPosition pos = AUTO,
+                                      IndicatorEntryType type    = IndicatorEntryType::INDICATOR);
+    void RemoveEntry(indicator::Entry::Ptr const &);
 
-  virtual void OverlayShown();
-  virtual void OverlayHidden();
+    PanelIndicatorEntryView *ActivateEntryAt(int x, int y, int button = 1);
+    PanelIndicatorEntryView *ActivateEntry(indicator::Entry::Ptr const &, int button = 1);
+    PanelIndicatorEntryView *ActivateEntry(std::string const &entry_id, int button = 1);
+    bool ActivateIfSensitive();
 
-  void SetMaximumEntriesWidth(int max_width);
-  void GetGeometryForSync(indicator::EntryLocationMap& locations);
+    virtual void OverlayShown();
+    virtual void OverlayHidden();
 
-  void EnableDropdownMenu(bool, indicator::Indicators::Ptr const& i = nullptr);
+    void SetMaximumEntriesWidth(int max_width);
+    void GetGeometryForSync(indicator::EntryLocationMap &locations);
 
-  virtual void SetMonitor(int monitor);
+    void EnableDropdownMenu(bool, indicator::Indicators::Ptr const &i = nullptr);
 
-  nux::Property<double> opacity;
+    virtual void SetMonitor(int monitor);
 
-  sigc::signal<void()> on_indicator_updated;
-  sigc::signal<void(PanelIndicatorEntryView*)> entry_added;
-  sigc::signal<void(PanelIndicatorEntryView*)> entry_removed;
+    nux::Property<double> opacity;
 
-protected:
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    nux::SimpleSignal<void()> on_indicator_updated;
+    nux::SimpleSignal<void(PanelIndicatorEntryView *)> entry_added;
+    nux::SimpleSignal<void(PanelIndicatorEntryView *)> entry_removed;
 
-  typedef std::vector<indicator::Indicator::Ptr> Indicators;
-  Indicators const& GetIndicators() const;
+    protected:
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  void ClearEntries();
+    typedef std::vector<indicator::Indicator::Ptr> Indicators;
+    Indicators const &GetIndicators() const;
 
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+    void ClearEntries();
 
-  virtual void OnEntryAdded(indicator::Entry::Ptr const&);
-  virtual void OnEntryRefreshed(PanelIndicatorEntryView* view);
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  void AddEntryView(PanelIndicatorEntryView* view, IndicatorEntryPosition pos = AUTO);
-  void RemoveEntryView(PanelIndicatorEntryView* view);
+    virtual void OnEntryAdded(indicator::Entry::Ptr const &);
+    virtual void OnEntryRefreshed(PanelIndicatorEntryView *view);
 
-  nux::HLayout* layout_;
-  std::unordered_map<indicator::Entry::Ptr, PanelIndicatorEntryView*> entries_;
+    void AddEntryView(PanelIndicatorEntryView *view, IndicatorEntryPosition pos = AUTO);
+    void RemoveEntryView(PanelIndicatorEntryView *view);
 
-  int monitor_;
-  bool overlay_showing_;
+    nux::HLayout *layout_;
+    std::unordered_map<indicator::Entry::Ptr, PanelIndicatorEntryView *> entries_;
 
-private:
-  bool SetOpacity(double& target, double const& new_value);
+    int monitor_;
+    bool overlay_showing_;
 
-  Indicators indicators_;
-  PanelIndicatorEntryDropdownView::Ptr dropdown_;
-  std::unordered_map<indicator::Indicator::Ptr, connection::Manager> indicators_connections_;
+    private:
+    bool SetOpacity(double &target, double const &new_value);
+
+    Indicators indicators_;
+    PanelIndicatorEntryDropdownView::Ptr dropdown_;
+    std::unordered_map<indicator::Indicator::Ptr, connection::Manager> indicators_connections_;
 };
 
 } // panel namespace

@@ -1,10 +1,10 @@
 
 
 #include "RadioButton.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
 #include "AbstractCheckedButton.h"
 #include "AbstractPaintLayer.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
-#include "GraphicsEngine.h"
 
 #include "Painter.h"
 #include "RadioButtonGroup.h"
@@ -34,7 +34,7 @@ RadioButton::~RadioButton()
     }
 }
 
-void RadioButton::Draw(GraphicsEngine &graphics_engine, bool )
+void RadioButton::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -62,8 +62,7 @@ void RadioButton::Draw(GraphicsEngine &graphics_engine, bool )
     graphics_engine.PopClippingRectangle();
 }
 
-void RadioButton::RecvClick(int , int , unsigned long ,
-                            unsigned long )
+void RadioButton::RecvClick(int, int, unsigned long, unsigned long)
 {
     if (radio_button_group_.IsValid()) {
         block_changed_signal_ = true;
@@ -90,7 +89,6 @@ void RadioButton::Activate()
 void RadioButton::Deactivate()
 {
     if (radio_button_group_.IsValid()) {
-
 
         return;
     }

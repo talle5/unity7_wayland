@@ -20,10 +20,10 @@
 #ifndef UNITY_MODEL_H
 #define UNITY_MODEL_H
 
+#include "../NuxCore/ModernSignals.h"
 #include <boost/noncopyable.hpp>
 #include <dee.h>
 #include <memory>
-#include "../NuxCore/Property.h"
 #include <sigc++/trackable.h>
 
 #include "GLibSignal.h"
@@ -35,70 +35,63 @@ namespace unity
 namespace dash
 {
 
-enum ModelType
-{
-  REMOTE,
-  REMOTE_SHARED,
-  LOCAL,
-  UNATTACHED
-};
+enum ModelType { REMOTE, REMOTE_SHARED, LOCAL, UNATTACHED };
 
 /* This template class encapsulates the basics of talking to a DeeSharedModel,
  * however it is a template as you can choose your own RowAdaptor (see
  * ResultsRowAdaptor.h for an example) which then presents the data in the rows
  * in a instance-specific way.
  */
-template<class RowAdaptor>
-class Model : public sigc::trackable, boost::noncopyable
+template <class RowAdaptor> class Model, boost::noncopyable
 {
-public:
-  typedef std::shared_ptr<Model> Ptr;
+    public:
+    typedef std::shared_ptr<Model> Ptr;
 
-  Model (ModelType model_type = ModelType::REMOTE_SHARED);
-  virtual ~Model();
+    Model(ModelType model_type = ModelType::REMOTE_SHARED);
+    virtual ~Model();
 
-  virtual const RowAdaptor RowAtIndex(std::size_t index) const;
-  DeeModelTag* GetTag() const;
+    virtual const RowAdaptor RowAtIndex(std::size_t index) const;
+    DeeModelTag *GetTag() const;
 
-  nux::Property<std::string> swarm_name;
+    nux::Property<std::string> swarm_name;
 
-  nux::ROProperty<std::size_t> count;
-  nux::ROProperty<uint64_t> seqnum;
-  nux::ROProperty<glib::Object<DeeModel>> model;
+    nux::Property<std::size_t> count;
+    nux::Property<uint64_t> seqnum;
+    nux::Property<glib::Object<DeeModel> > model;
 
-  sigc::signal<void(RowAdaptor&)> row_added;
-  sigc::signal<void(RowAdaptor&)> row_changed;
-  sigc::signal<void(RowAdaptor&)> row_removed;
+    nux::SimpleSignal<void(RowAdaptor &)> row_added;
+    nux::SimpleSignal<void(RowAdaptor &)> row_changed;
+    nux::SimpleSignal<void(RowAdaptor &)> row_removed;
 
-  sigc::signal<void(uint64_t(uint64_t))> begin_transaction;
-  sigc::signal<void(uint64_t(uint64_t))> end_transaction;
+    nux::SimpleSignal<void(uint64_t(uint64_t))> begin_transaction;
+    nux::SimpleSignal<void(uint64_t(uint64_t))> end_transaction;
 
-  typedef std::function<DeeModelTag*(glib::Object<DeeModel> const& model)> GetDeeTagFunc;
+    typedef std::function<DeeModelTag *(glib::Object<DeeModel> const &model)> GetDeeTagFunc;
 
-  void SetModel(glib::Object<DeeModel> const& model);
-  void SetModel(glib::Object<DeeModel> const& model, GetDeeTagFunc const& func);
+    void SetModel(glib::Object<DeeModel> const &model);
+    void SetModel(glib::Object<DeeModel> const &model, GetDeeTagFunc const &func);
 
-private:
-  void Init();
-  void OnRowAdded(DeeModel* model, DeeModelIter* iter);
-  void OnRowChanged(DeeModel* model, DeeModelIter* iter);
-  void OnRowRemoved(DeeModel* model, DeeModelIter* iter);
-  void OnTransactionBegin(DeeModel* model, guint64 begin_seq, guint64 end_seq);
-  void OnTransactionEnd(DeeModel* model, guint64 begin_seq, guint64 end_seq);
-  void OnSwarmNameChanged(std::string const& swarm_name);
-  std::size_t get_count() const;
-  uint64_t get_seqnum() const;
-  glib::Object<DeeModel> get_model() const;
+    private:
+    void Init();
+    void OnRowAdded(DeeModel * model, DeeModelIter * iter);
+    void OnRowChanged(DeeModel * model, DeeModelIter * iter);
+    void OnRowRemoved(DeeModel * model, DeeModelIter * iter);
+    void OnTransactionBegin(DeeModel * model, unsigned long begin_seq, unsigned long end_seq);
+    void OnTransactionEnd(DeeModel * model, unsigned long begin_seq, unsigned long end_seq);
+    void OnSwarmNameChanged(std::string const &swarm_name);
+    std::size_t get_count() const;
+    uint64_t get_seqnum() const;
+    glib::Object<DeeModel> get_model() const;
 
-private:
-  glib::Object<DeeModel> model_;
-  glib::SignalManager sig_manager_;
-  DeeModelTag* renderer_tag_;
-  ModelType model_type_;
+    private:
+    glib::Object<DeeModel> model_;
+    glib::SignalManager sig_manager_;
+    DeeModelTag *renderer_tag_;
+    ModelType model_type_;
 
-  RowAdaptor cached_adaptor1_;
-  RowAdaptor cached_adaptor2_;
-  RowAdaptor cached_adaptor3_;
+    RowAdaptor cached_adaptor1_;
+    RowAdaptor cached_adaptor2_;
+    RowAdaptor cached_adaptor3_;
 };
 
 } // namespace dash

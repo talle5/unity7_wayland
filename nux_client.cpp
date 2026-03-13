@@ -1,4 +1,6 @@
 #include "NuxGraphics/GraphicsEngine.h"
+#include "launcher/Launcher.h"
+#include "launcher/LauncherController.h"
 #include "launcher/LauncherIcon.h"
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
@@ -7,6 +9,7 @@
 #include <memory>
 #include <wayland-client.h>
 #include <wayland-egl.h>
+#include <glib.h>
 
 extern "C" {
 #define namespace protocol_namespace
@@ -81,10 +84,10 @@ class UnityShell
     int height_;
     bool configured_ = false;
 
-    std::shared_ptr<unity::launcher::LauncherController> controller
-        = std::make_shared<unity::launcher::LauncherController>();
-        
-    nux::Area *launcher_view = controller->GetLauncher().get();
+    std::shared_ptr<unity::launcher::Launcher> launcher
+        = std::make_shared<unity::launcher::Launcher>();
+
+    nux::Area *launcher_view = launcher.get();
 
     bool InitWayland()
     {
@@ -200,7 +203,7 @@ class UnityShell
 
         // Simulação do render loop do Nux
         // engine.ComputeLayoutNow(root_view_);
-        engine.RenderCompositor(nullptr); // nullptr por agora (root_view)
+        engine.RenderCompositor(launcher_view); // nullptr por agora (root_view)
 
         eglSwapBuffers(egl_display_, egl_surface_);
     }

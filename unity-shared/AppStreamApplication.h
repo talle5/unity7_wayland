@@ -51,7 +51,7 @@ class Application : public desktop::Application
     private:
     std::string appstream_id_;
     std::string title_;
-    glib::Object<_GdkPixbuf> icon_pixbuf_;
+    glib::Object<GdkPixbuf> icon_pixbuf_;
     WindowList window_list_;
 };
 

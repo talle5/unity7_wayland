@@ -22,7 +22,6 @@
 
 #include <functional>
 
-
 #include "../Nux/BaseWindow.h"
 #include "../NuxGraphics/GraphicsEngine.h"
 #include <UnityCore/GLibSource.h>
@@ -36,43 +35,45 @@ namespace launcher
 
 class LauncherDragWindow : public nux::BaseWindow
 {
-  
-public:
-  typedef std::shared_ptr<LauncherDragWindow> Ptr;
-  typedef std::function<void(nux::GraphicsEngine&, std::shared_ptr<nux::IOpenGLBaseTexture> const&)> DeferredIconRenderer;
 
-  LauncherDragWindow(unsigned size, DeferredIconRenderer const&);
-  virtual ~LauncherDragWindow();
+    public:
+    typedef std::shared_ptr<LauncherDragWindow> Ptr;
+    typedef std::function<void(nux::GraphicsEngine &,
+                               std::shared_ptr<nux::IOpenGLBaseTexture> const &)>
+        DeferredIconRenderer;
 
-  void SetAnimationTarget(int x, int y);
-  void StartQuickAnimation();
-  void StartSlowAnimation();
+    LauncherDragWindow(unsigned size, DeferredIconRenderer const &);
+    virtual ~LauncherDragWindow();
 
-  bool Animating() const;
-  bool Cancelled() const;
+    void SetAnimationTarget(int x, int y);
+    void StartQuickAnimation();
+    void StartSlowAnimation();
 
-  sigc::signal<void()> anim_completed;
-  sigc::signal<void()> drag_cancel_request;
+    bool Animating() const;
+    bool Cancelled() const;
 
-protected:
-  void DrawContent(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  bool InspectKeyEvent(unsigned int event_type, unsigned int keysym, const char* character);
-  bool AcceptKeyNavFocus();
-  virtual bool DrawContentOnNuxLayer() const;
+    nux::SimpleSignal<void()> anim_completed;
+    nux::SimpleSignal<void()> drag_cancel_request;
 
-private:
-  void StartAnimation();
-  bool OnAnimationTimeout();
-  void CancelDrag();
+    protected:
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    bool InspectKeyEvent(unsigned int event_type, unsigned int keysym, const char *character);
+    bool AcceptKeyNavFocus();
+    virtual bool DrawContentOnNuxLayer() const;
 
-  bool icon_rendered_;
-  DeferredIconRenderer renderer_func_;
+    private:
+    void StartAnimation();
+    bool OnAnimationTimeout();
+    void CancelDrag();
 
-  float animation_speed_;
-  bool cancelled_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> texture_;
-  nux::Point2 animation_target_;
-  glib::Source::UniquePtr animation_timer_;
+    bool icon_rendered_;
+    DeferredIconRenderer renderer_func_;
+
+    float animation_speed_;
+    bool cancelled_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_;
+    nux::Point2 animation_target_;
+    glib::Source::UniquePtr animation_timer_;
 };
 
 } // namespace launcher

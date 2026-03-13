@@ -3,35 +3,31 @@
 #ifndef NUXCORE_ASYNC_FILE_WRITER_H
 #define NUXCORE_ASYNC_FILE_WRITER_H
 
-#include <string>
 #include <sigc++/sigc++.h>
+#include <string>
 
 namespace nux
 {
 
-
 class AsyncFileWriter
 {
-public:
-  AsyncFileWriter(std::string const& filename);
+    public:
+    AsyncFileWriter(std::string const &filename);
 
+    ~AsyncFileWriter();
 
-  ~AsyncFileWriter();
+    void Write(std::string const &data);
 
+    void Close();
 
-  void Write(std::string const& data);
+    [[nodiscard]] bool IsClosing() const;
 
+    nux::SimpleSignal<void()> opened;
+    nux::SimpleSignal<void()> closed;
 
-  void Close();
-
-  [[nodiscard]] bool IsClosing() const;
-
-  sigc::signal<void()> opened;
-  sigc::signal<void()> closed;
-
-private:
-  class Impl;
-  Impl* pimpl;
+    private:
+    class Impl;
+    Impl *pimpl;
 };
 
 }

@@ -22,9 +22,8 @@
 
 #include "DashStyleInterface.h"
 
-
-#include "../Nux/View.h"
 #include "../Nux/AbstractButton.h"
+#include "../Nux/View.h"
 
 #include <cairo.h>
 
@@ -37,240 +36,190 @@ namespace unity
 {
 namespace dash
 {
-typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
-enum class StockIcon {
-  CHECKMARK,
-  CROSS,
-  GRID_VIEW,
-  FLOW_VIEW,
-  STAR
-};
+enum class StockIcon { CHECKMARK, CROSS, GRID_VIEW, FLOW_VIEW, STAR };
 
-enum class Alignment {
-  LEFT,
-  CENTER,
-  RIGHT
-};
+enum class Alignment { LEFT, CENTER, RIGHT };
 
-enum class Orientation {
-  UP,
-  DOWN,
-  LEFT,
-  RIGHT
-};
+enum class Orientation { UP, DOWN, LEFT, RIGHT };
 
-enum class BlendMode {
-  NORMAL,
-  MULTIPLY,
-  SCREEN
-};
+enum class BlendMode { NORMAL, MULTIPLY, SCREEN };
 
-enum class FontWeight {
-  LIGHT,
-  REGULAR,
-  BOLD
-};
+enum class FontWeight { LIGHT, REGULAR, BOLD };
 
-enum class Segment {
-  LEFT,
-  MIDDLE,
-  RIGHT
-};
+enum class Segment { LEFT, MIDDLE, RIGHT };
 
-enum class Arrow {
-  LEFT,
-  RIGHT,
-  BOTH,
-  NONE
-};
+enum class Arrow { LEFT, RIGHT, BOTH, NONE };
 
 class Style : public StyleInterface
 {
-public:
-  Style ();
-  ~Style ();
+    public:
+    Style();
+    ~Style();
 
-  static Style& Instance();
+    static Style &Instance();
 
-  virtual bool LockScreenButton(cairo_t* cr, std::string const& label,
-                                int font_px_size);
+    virtual bool LockScreenButton(cairo_t *cr, std::string const &label, int font_px_size);
 
-  virtual bool Button(cairo_t* cr, nux::ButtonVisualState state,
-                      std::string const& label, int font_px_size=-1,
-                      Alignment alignment = Alignment::CENTER,
-                      bool zeromargin=false);
+    virtual bool Button(cairo_t *cr, nux::ButtonVisualState state, std::string const &label,
+                        int font_px_size = -1, Alignment alignment = Alignment::CENTER,
+                        bool zeromargin = false);
 
-  virtual bool SquareButton(cairo_t* cr, nux::ButtonVisualState state,
-                            std::string const& label, bool curve_bottom,
-                            int font_px_size=-1,
-                            Alignment alignment = Alignment::CENTER,
-                            bool zeromargin=false);
+    virtual bool SquareButton(cairo_t *cr, nux::ButtonVisualState state, std::string const &label,
+                              bool curve_bottom, int font_px_size = -1,
+                              Alignment alignment = Alignment::CENTER, bool zeromargin = false);
 
-  virtual nux::AbstractPaintLayer* FocusOverlay(int width, int height);
+    virtual nux::AbstractPaintLayer *FocusOverlay(int width, int height);
 
-  virtual bool ButtonFocusOverlay(cairo_t* cr, float alpha = 0.50f);
+    virtual bool ButtonFocusOverlay(cairo_t *cr, float alpha = 0.50f);
 
-  virtual bool MultiRangeSegment(cairo_t*    cr,
-                                 nux::ButtonVisualState  state,
-                                 std::string const& label,
-                                 int font_px_size,
-                                 Arrow       arrow,
-                                 Segment     segment);
+    virtual bool MultiRangeSegment(cairo_t *cr, nux::ButtonVisualState state,
+                                   std::string const &label, int font_px_size, Arrow arrow,
+                                   Segment segment);
 
-  virtual bool MultiRangeFocusOverlay(cairo_t* cr,
-                                      Arrow arrow,
-                                      Segment segment);
+    virtual bool MultiRangeFocusOverlay(cairo_t *cr, Arrow arrow, Segment segment);
 
-  virtual bool TrackViewNumber(cairo_t*    cr,
-                               nux::ButtonVisualState  state,
-                               std::string const& trackNumber);
+    virtual bool TrackViewNumber(cairo_t *cr, nux::ButtonVisualState state,
+                                 std::string const &trackNumber);
 
-  virtual bool TrackViewPlay(cairo_t*   cr,
-                             nux::ButtonVisualState state);
+    virtual bool TrackViewPlay(cairo_t *cr, nux::ButtonVisualState state);
 
-  virtual bool TrackViewPause(cairo_t*   cr,
-                              nux::ButtonVisualState state);
+    virtual bool TrackViewPause(cairo_t *cr, nux::ButtonVisualState state);
 
-  virtual bool TrackViewProgress(cairo_t* cr);
+    virtual bool TrackViewProgress(cairo_t *cr);
 
-  virtual bool SeparatorVert(cairo_t* cr);
+    virtual bool SeparatorVert(cairo_t *cr);
 
-  virtual bool SeparatorHoriz(cairo_t* cr);
+    virtual bool SeparatorHoriz(cairo_t *cr);
 
-  RawPixel GetButtonGarnishSize() const;
+    RawPixel GetButtonGarnishSize() const;
 
-  RawPixel GetSeparatorGarnishSize() const;
+    RawPixel GetSeparatorGarnishSize() const;
 
-  void Blur(cairo_t* cr, int size);
+    void Blur(cairo_t *cr, int size);
 
-  void RoundedRect(cairo_t* cr,
-                   double   aspect,
-                   double   x,
-                   double   y,
-                   double   cornerRadius,
-                   double   width,
-                   double   height);
+    void RoundedRect(cairo_t *cr, double aspect, double x, double y, double cornerRadius,
+                     double width, double height);
 
-  nux::RGBA const& GetTextColor() const;
+    nux::RGBA const &GetTextColor() const;
 
-  RawPixel GetTileGIconSize() const;
-  RawPixel GetTileImageSize() const;
-  RawPixel GetTileWidth() const;
-  RawPixel GetTileHeight() const;
-  RawPixel GetTileIconHightlightHeight() const;
-  RawPixel GetTileIconHightlightWidth() const;
+    RawPixel GetTileGIconSize() const;
+    RawPixel GetTileImageSize() const;
+    RawPixel GetTileWidth() const;
+    RawPixel GetTileHeight() const;
+    RawPixel GetTileIconHightlightHeight() const;
+    RawPixel GetTileIconHightlightWidth() const;
 
-  RawPixel GetHomeTileIconSize() const;
-  RawPixel GetHomeTileWidth() const;
-  RawPixel GetHomeTileHeight() const;
+    RawPixel GetHomeTileIconSize() const;
+    RawPixel GetHomeTileWidth() const;
+    RawPixel GetHomeTileHeight() const;
 
-  RawPixel GetTextLineHeight() const;
+    RawPixel GetTextLineHeight() const;
 
-  BaseTexturePtr const& GetCategoryBackground() const;
-  BaseTexturePtr const& GetCategoryBackgroundNoFilters() const;
+    std::shared_ptr<BaseTexture> const &GetCategoryBackground() const;
+    std::shared_ptr<BaseTexture> const &GetCategoryBackgroundNoFilters() const;
 
-  BaseTexturePtr GetDashHorizontalTile(double scale) const;
-  BaseTexturePtr GetDashHorizontalTileMask(double scale) const;
-  BaseTexturePtr GetDashRightTile(double scale) const;
-  BaseTexturePtr GetDashRightTileMask(double scale) const;
-  BaseTexturePtr GetDashTopLeftTile(double scale) const;
-  BaseTexturePtr GetDashLeftTile(double scale) const;
-  BaseTexturePtr GetDashTopTile(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashHorizontalTile(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashHorizontalTileMask(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashRightTile(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashRightTileMask(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashTopLeftTile(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashLeftTile(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashTopTile(double scale) const;
 
-  BaseTexturePtr GetDashCorner(double scale) const;
-  BaseTexturePtr GetDashCornerMask(double scale) const;
-  BaseTexturePtr GetDashLeftCorner(double scale) const;
-  BaseTexturePtr GetDashLeftCornerMask(double scale) const;
-  BaseTexturePtr GetDashRightCorner(double scale) const;
-  BaseTexturePtr GetDashRightCornerMask(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashCorner(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashCornerMask(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashLeftCorner(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashLeftCornerMask(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashRightCorner(double scale) const;
+    std::shared_ptr<BaseTexture> GetDashRightCornerMask(double scale) const;
 
-  RawPixel GetDashHorizontalBorderHeight() const;
-  RawPixel GetDashVerticalBorderWidth() const;
+    RawPixel GetDashHorizontalBorderHeight() const;
+    RawPixel GetDashVerticalBorderWidth() const;
 
-  BaseTexturePtr const& GetDashShine() const;
+    std::shared_ptr<BaseTexture> const &GetDashShine() const;
 
-  BaseTexturePtr GetSearchMagnifyIcon(double scale) const;
-  BaseTexturePtr GetSearchCircleIcon(double scale) const;
-  BaseTexturePtr GetSearchCloseIcon(double scale) const;
-  BaseTexturePtr GetSearchSpinIcon(double scale) const;
+    std::shared_ptr<BaseTexture> GetSearchMagnifyIcon(double scale) const;
+    std::shared_ptr<BaseTexture> GetSearchCircleIcon(double scale) const;
+    std::shared_ptr<BaseTexture> GetSearchCloseIcon(double scale) const;
+    std::shared_ptr<BaseTexture> GetSearchSpinIcon(double scale) const;
 
-  BaseTexturePtr GetLockScreenActivator(double scale) const;
+    std::shared_ptr<BaseTexture> GetLockScreenActivator(double scale) const;
 
-  BaseTexturePtr const& GetGroupUnexpandIcon() const;
-  BaseTexturePtr const& GetGroupExpandIcon() const;
+    std::shared_ptr<BaseTexture> const &GetGroupUnexpandIcon() const;
+    std::shared_ptr<BaseTexture> const &GetGroupExpandIcon() const;
 
-  BaseTexturePtr const& GetStarDeselectedIcon() const;
-  BaseTexturePtr const& GetStarSelectedIcon() const;
-  BaseTexturePtr const& GetStarHighlightIcon() const;
+    std::shared_ptr<BaseTexture> const &GetStarDeselectedIcon() const;
+    std::shared_ptr<BaseTexture> const &GetStarSelectedIcon() const;
+    std::shared_ptr<BaseTexture> const &GetStarHighlightIcon() const;
 
-  BaseTexturePtr const& GetInformationTexture() const;
+    std::shared_ptr<BaseTexture> const &GetInformationTexture() const;
 
-  BaseTexturePtr const& GetRefineTextureCorner() const;
-  BaseTexturePtr const& GetRefineTextureDash() const;
+    std::shared_ptr<BaseTexture> const &GetRefineTextureCorner() const;
+    std::shared_ptr<BaseTexture> const &GetRefineTextureDash() const;
 
-  // Returns the width of the separator between the dash and the launcher.
-  RawPixel GetVSeparatorSize() const;
+    // Returns the width of the separator between the dash and the launcher.
+    RawPixel GetVSeparatorSize() const;
 
-  // Returns the height of the separator between the dash and the top panel.
-  RawPixel GetHSeparatorSize() const;
+    // Returns the height of the separator between the dash and the top panel.
+    RawPixel GetHSeparatorSize() const;
 
-  // Practically it is the space between the top border of the dash and the searchbar.
-  RawPixel GetDashViewTopPadding() const;
+    // Practically it is the space between the top border of the dash and the searchbar.
+    RawPixel GetDashViewTopPadding() const;
 
+    // Search bar
+    RawPixel GetSearchBarLeftPadding() const;
+    RawPixel GetSearchBarRightPadding() const;
+    RawPixel GetSearchBarHeight() const;
 
-  // Search bar
-  RawPixel GetSearchBarLeftPadding() const;
-  RawPixel GetSearchBarRightPadding() const;
-  RawPixel GetSearchBarHeight() const;
+    // Filter bar
+    RawPixel GetFilterResultsHighlightRightPadding() const;
+    RawPixel GetFilterResultsHighlightLeftPadding() const;
+    RawPixel GetFilterBarTopPadding() const;
+    RawPixel GetFilterHighlightPadding() const;
+    RawPixel GetSpaceBetweenFilterWidgets() const;
+    RawPixel GetAllButtonHeight() const;
+    RawPixel GetFilterBarLeftPadding() const;
+    RawPixel GetFilterBarRightPadding() const;
+    RawPixel GetFilterBarWidth() const;
+    RawPixel GetFilterButtonHeight() const;
+    RawPixel GetFilterViewRightPadding() const;
 
-  // Filter bar
-  RawPixel GetFilterResultsHighlightRightPadding() const;
-  RawPixel GetFilterResultsHighlightLeftPadding() const;
-  RawPixel GetFilterBarTopPadding() const;
-  RawPixel GetFilterHighlightPadding() const;
-  RawPixel GetSpaceBetweenFilterWidgets() const;
-  RawPixel GetAllButtonHeight() const;
-  RawPixel GetFilterBarLeftPadding() const;
-  RawPixel GetFilterBarRightPadding() const;
-  RawPixel GetFilterBarWidth() const;
-  RawPixel GetFilterButtonHeight() const;
-  RawPixel GetFilterViewRightPadding() const;
+    RawPixel GetSpaceBetweenScopeAndFilters() const;
 
-  RawPixel GetSpaceBetweenScopeAndFilters() const;
+    // Scrollbars
+    RawPixel GetOverlayScrollbarSize() const;
+    RawPixel GetScrollbarSize() const;
+    RawPixel GetScrollbarButtonsSize() const;
 
-  // Scrollbars
-  RawPixel GetOverlayScrollbarSize() const;
-  RawPixel GetScrollbarSize() const;
-  RawPixel GetScrollbarButtonsSize() const;
+    RawPixel GetOverlayScrollbarCornerRadius() const;
+    RawPixel GetScrollbarCornerRadius() const;
 
-  RawPixel GetOverlayScrollbarCornerRadius() const;
-  RawPixel GetScrollbarCornerRadius() const;
+    nux::RGBA GetOverlayScrollbarColor() const;
+    nux::RGBA GetScrollbarColor() const;
+    nux::RGBA GetScrollbarTrackColor() const;
 
-  nux::RGBA GetOverlayScrollbarColor() const;
-  nux::RGBA GetScrollbarColor() const;
-  nux::RGBA GetScrollbarTrackColor() const;
+    // Places Group
+    RawPixel GetCategoryIconSize() const;
+    RawPixel GetCategoryHighlightHeight() const;
+    RawPixel GetPlacesGroupTopSpace() const;
+    RawPixel GetPlacesGroupResultTopPadding() const;
+    RawPixel GetPlacesGroupResultLeftPadding() const;
+    RawPixel GetCategoryHeaderLeftPadding() const;
+    RawPixel GetCategorySeparatorLeftPadding() const;
+    RawPixel GetCategorySeparatorRightPadding() const;
 
-  // Places Group
-  RawPixel GetCategoryIconSize() const;
-  RawPixel GetCategoryHighlightHeight() const;
-  RawPixel GetPlacesGroupTopSpace() const;
-  RawPixel GetPlacesGroupResultTopPadding() const;
-  RawPixel GetPlacesGroupResultLeftPadding() const;
-  RawPixel GetCategoryHeaderLeftPadding() const;
-  RawPixel GetCategorySeparatorLeftPadding() const;
-  RawPixel GetCategorySeparatorRightPadding() const;
+    nux::SimpleSignal<void()> changed;
+    nux::SimpleSignal<void()> textures_changed;
 
-  sigc::signal<void()> changed;
-  sigc::signal<void()> textures_changed;
+    nux::Property<int> columns_number;
+    nux::Property<bool> always_maximised;
+    nux::Property<bool> preview_mode;
 
-  nux::Property<int> columns_number;
-  nux::Property<bool> always_maximised;
-  nux::Property<bool> preview_mode;
-
-private:
-  class Impl;
-  Impl* pimpl;
+    private:
+    class Impl;
+    Impl *pimpl;
 };
 
 }

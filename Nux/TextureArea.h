@@ -8,7 +8,6 @@
 namespace nux
 {
 
-
 class TextureArea : public View
 {
 
@@ -16,30 +15,23 @@ class TextureArea : public View
     TextureArea();
     ~TextureArea() override;
 
-
     void SetTexture(IOpenGLBaseTexture *texture);
 
-
     void SetColor(const RGB &color);
-
 
     void SetPaintLayer(AbstractPaintLayer *layer);
 
     void LoadImageFile(const std::string &filename);
 
-
     [[nodiscard]] AbstractPaintLayer *GetPaintLayer() const;
-
-
 
     void Set2DRotation(float angle);
 
     [[nodiscard]] Matrix4 Get2DRotation() const;
 
-    sigc::signal<void(int(int))> sigMouseDown;
+    nux::SimpleSignal<void(int(int))> sigMouseDown;
 
-    sigc::signal<void(int(int))> sigMouseDrag;
-
+    nux::SimpleSignal<void(int(int))> sigMouseDrag;
 
     protected:
     void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
@@ -57,7 +49,6 @@ class TextureArea : public View
     AbstractPaintLayer *paint_layer_;
 
     Matrix4 rotation_2d_;
-
 };
 
 using Image = TextureArea;

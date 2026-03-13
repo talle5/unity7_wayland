@@ -31,7 +31,7 @@ namespace unity
 namespace launcher
 {
 
-class LauncherModel : public unity::debug::Introspectable, public sigc::trackable
+class LauncherModel : public unity::debug::Introspectable
 {
     public:
     typedef std::shared_ptr<LauncherModel> Ptr;
@@ -84,11 +84,11 @@ class LauncherModel : public unity::debug::Introspectable, public sigc::trackabl
     reverse_iterator shelf_rbegin();
     reverse_iterator shelf_rend();
 
-    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
-    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
-    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> selection_changed;
-    sigc::signal<void()> order_changed;
-    sigc::signal<void()> saved;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> selection_changed;
+    nux::SimpleSignal<void()> order_changed;
+    nux::SimpleSignal<void()> saved;
 
     protected:
     // Introspectable methods

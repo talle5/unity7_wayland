@@ -1,5 +1,5 @@
 #include "Layout.h"
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "View.h"
 
 namespace nux

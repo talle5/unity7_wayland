@@ -6,227 +6,185 @@
 #include "ActionItem.h"
 #include "FloatingWindow.h"
 
-namespace nux {
+namespace nux
+{
 class StaticText;
 class MenuPage;
 class VLayout;
 class MenuBar;
 
-class MenuItem : public View {
+class MenuItem : public View
+{
 
-public:
-  MenuItem(const char *label, int UserValue,
-           );
-  ~MenuItem() override;
+    public:
+    MenuItem(const char *label, int UserValue, );
+    ~MenuItem() override;
 
-  void DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &textcolor,
-                      bool is_highlighted, bool isFirstItem, bool isLastItem,
-                      bool draw_icone);
+    void DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &textcolor, bool is_highlighted,
+                        bool isFirstItem, bool isLastItem, bool draw_icone);
 
+    [[nodiscard]] ActionItem *GetActionItem() const;
 
-  [[nodiscard]] ActionItem *GetActionItem() const;
+    int GetTextWidth();
+    int GetTextHeight();
 
+    StaticText *GetStaticText() { return _pango_static_text; }
 
-  int GetTextWidth();
-  int GetTextHeight();
+    private:
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &, bool) override {};
 
-  StaticText *GetStaticText() { return _pango_static_text; }
+    void SetChildMenu(MenuPage *menu);
+    [[nodiscard]] MenuPage *GetChildMenu() const;
+    void SetActionItem(ActionItem *menu);
 
-private:
-  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-  void DrawContent(GraphicsEngine & ,
-                           bool ) override {};
-
-  void SetChildMenu(MenuPage *menu);
-  [[nodiscard]] MenuPage *GetChildMenu() const;
-  void SetActionItem(ActionItem *menu);
-
-  MenuPage *_child_menu;
-  ActionItem *_action_item;
-  StaticText *_pango_static_text;
-  friend class MenuPage;
+    MenuPage *_child_menu;
+    ActionItem *_action_item;
+    StaticText *_pango_static_text;
+    friend class MenuPage;
 };
 
-class MenuSeparator : public View {
+class MenuSeparator : public View
+{
 
-public:
-  MenuSeparator(
-      );
-  ~MenuSeparator() override;
+    public:
+    MenuSeparator();
+    ~MenuSeparator() override;
 
-  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-  void DrawContent(GraphicsEngine & ,
-                           bool ) override {};
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &, bool) override {};
 
-private:
-  friend class MenuPage;
+    private:
+    friend class MenuPage;
 };
 
-class MenuPage : public View {
+class MenuPage : public View
+{
 
-public:
-  MenuPage(const char *title = "",
-           );
-  ~MenuPage() override;
+    public:
+    MenuPage(const char *title = "", );
+    ~MenuPage() override;
 
+    [[nodiscard]] const char *GetName() const;
 
-  [[nodiscard]] const char *GetName() const;
+    ActionItem *AddAction(const char *label = nullptr, int UserValue = 0);
 
-  ActionItem *AddAction(const char *label = nullptr, int UserValue = 0);
+    void AddSeparator();
+    MenuPage *AddMenu(const char *label);
+    ActionItem *AddSubMenu(const char *label, MenuPage *menu);
 
-  void AddSeparator();
-  MenuPage *AddMenu(const char *label);
-  ActionItem *AddSubMenu(const char *label, MenuPage *menu);
+    void RemoveItem(ActionItem *item);
+    void RemoveAllItem();
 
-  void RemoveItem(ActionItem *item);
-  void RemoveAllItem();
+    [[nodiscard]] bool CanClose() const;
 
-  [[nodiscard]] bool CanClose() const;
+    void EmitMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void EmitMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void EmitMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void EmitMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
-  void EmitMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
-                     unsigned long key_flags);
-  void EmitMouseUp(int x, int y, unsigned long button_flags,
-                   unsigned long key_flags);
-  void EmitMouseDown(int x, int y, unsigned long button_flags,
-                     unsigned long key_flags);
-  void EmitMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
-                     unsigned long key_flags);
-  void RecvMouseLeave(int x, int y, unsigned long button_flags,
-                      unsigned long key_flags);
+    void StartMenu(int MenuXPosition, int MenuYPosition, int x = 0, int y = 0,
+                   bool OverrideCurrentMenuChain = true);
 
+    void StopMenu(int x = 0, int y = 0);
 
+    void SetFontName(char *font_name);
 
+    void SetOnClosureContinueEventCycle(bool on_closure_continue_with_event);
 
-  void StartMenu(int MenuXPosition, int MenuYPosition, int x = 0, int y = 0,
-                 bool OverrideCurrentMenuChain = true);
+    [[nodiscard]] bool OnClosureContinueEventCycle() const;
 
+    public:
+    void StopActionSubMenu();
+    void ExecuteActionItem(MenuItem *menuItem);
 
+    void NotifyActionTriggeredToParent(MenuPage *, MenuItem *menuItem);
+    void NotifyTerminateMenuCascade();
+    void NotifyMouseDownOutsideMenuCascade(int x, int y);
 
-  void StopMenu(int x = 0, int y = 0);
+    void SetParentMenu(MenuPage *);
+    MenuPage *GetParentMenu();
 
-  void SetFontName(char *font_name);
+    void setShowItemIcon(bool b) { m_show_item_icon = b; }
+    bool ShowItemIcon() { return m_show_item_icon; }
+    bool TestMouseDown();
+    bool TestMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags,
+                     bool &hit_inside_a_menu);
 
+    void Terminate(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
+    nux::SimpleSignal<void(int)> sigItemSelected;
 
+    nux::SimpleSignal<void(MenuPage *(ActionItem *))> sigActionTriggered;
 
-  void SetOnClosureContinueEventCycle(bool on_closure_continue_with_event);
+    nux::SimpleSignal<void()> sigTerminateMenuCascade;
 
+    nux::SimpleSignal<void(MenuPage *(int(int)))> sigMouseDownOutsideMenuCascade;
 
+    nux::SimpleSignal<void(MenuPage *)> sigOpeningMenu;
+    nux::SimpleSignal<void(MenuPage *)> sigClosingMenu;
 
+    void SetActive(bool b)
+    {
+        m_IsActive = b;
 
-  [[nodiscard]] bool OnClosureContinueEventCycle() const;
+        if (b)
+            CaptureMouseDownAnyWhereElse(true);
+        else
+            CaptureMouseDownAnyWhereElse(false);
+    }
 
-public:
-  void StopActionSubMenu();
-  void ExecuteActionItem(MenuItem *menuItem);
+    [[nodiscard]] bool IsActive() const { return m_IsActive; }
 
-  void NotifyActionTriggeredToParent(MenuPage *, MenuItem *menuItem);
-  void NotifyTerminateMenuCascade();
-  void NotifyMouseDownOutsideMenuCascade(int x, int y);
+    [[nodiscard]] int GetNumItem() const { return m_numItem; }
+    [[nodiscard]] ActionItem *GetActionItem(int i) const;
 
-  void SetParentMenu(MenuPage *);
-  MenuPage *GetParentMenu();
+    int GetActionItemIndex(ActionItem *action) const;
 
-  void setShowItemIcon(bool b) { m_show_item_icon = b; }
-  bool ShowItemIcon() { return m_show_item_icon; }
-  bool TestMouseDown();
-  bool TestMouseUp(int x, int y, unsigned long button_flags,
-                   unsigned long key_flags, bool &hit_inside_a_menu);
+    [[nodiscard]] virtual Geometry GetAbsoluteGeometry() const;
 
+    [[nodiscard]] virtual Geometry GetRootGeometry() const;
 
-  void Terminate(int x, int y, unsigned long button_flags,
-                 unsigned long key_flags);
+    protected:
+    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                     NuxEventType event_type);
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
+    private:
+    bool on_closure_continue_with_event_;
+    int m_numItem;
+    int m_HighlightedItem;
+    bool m_IsActive;
+    VLayout *_vlayout;
+    bool m_NextMouseUpMeanStop;
+    MenuItem *m_SubMenuAction;
+    std::string m_Name;
 
-  sigc::signal<void(int)> sigItemSelected;
+    bool m_Action_Triggered;
+    MenuPage *m_Parent;
 
+    bool m_MouseEventProcessed;
 
-  sigc::signal<void(MenuPage *(ActionItem *))> sigActionTriggered;
+    int m_item_width;
+    int m_item_height;
+    bool m_show_item_icon;
+    std::vector<MenuItem *> m_MenuItemVector;
+    std::vector<MenuSeparator *> m_MenuSeparatorVector;
+    BaseWindow *m_MenuWindow;
 
+    bool m_IsTopOfMenuChain;
 
+    char *_font_name;
 
-  sigc::signal<void()> sigTerminateMenuCascade;
+    public:
+    long ComputeContentSize() override;
+    virtual void SetGeometry(const Geometry &geo);
 
-
-
-  sigc::signal<void(MenuPage *(int(int)))> sigMouseDownOutsideMenuCascade;
-
-  sigc::signal<void(MenuPage *)> sigOpeningMenu;
-  sigc::signal<void(MenuPage *)> sigClosingMenu;
-
-  void SetActive(bool b) {
-    m_IsActive = b;
-
-    if (b)
-       CaptureMouseDownAnyWhereElse(true);
-    else
-       CaptureMouseDownAnyWhereElse(false);
-  }
-
-  [[nodiscard]] bool IsActive() const { return m_IsActive; }
-
-
-  [[nodiscard]] int GetNumItem() const { return m_numItem; }
-  [[nodiscard]] ActionItem *GetActionItem(int i) const;
-
-
-  int GetActionItemIndex(ActionItem *action) const;
-
-
-
-
-  [[nodiscard]] virtual Geometry GetAbsoluteGeometry() const;
-
-
-
-
-  [[nodiscard]] virtual Geometry GetRootGeometry() const;
-
-protected:
-  virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                   NuxEventType event_type);
-  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-  void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
-
-private:
-  bool on_closure_continue_with_event_;
-  int m_numItem;
-  int m_HighlightedItem;
-  bool m_IsActive;
-  VLayout *_vlayout;
-  bool m_NextMouseUpMeanStop;
-  MenuItem *m_SubMenuAction;
-  std::string m_Name;
-
-  bool m_Action_Triggered;
-  MenuPage *m_Parent;
-
-
-  bool m_MouseEventProcessed;
-
-  int m_item_width;
-  int m_item_height;
-  bool m_show_item_icon;
-  std::vector<MenuItem *> m_MenuItemVector;
-  std::vector<MenuSeparator *> m_MenuSeparatorVector;
-  BaseWindow *m_MenuWindow;
-
-
-
-  bool m_IsTopOfMenuChain;
-
-  char *_font_name;
-
-public:
-
-
-
-
-  long ComputeContentSize() override;
-  virtual void SetGeometry(const Geometry &geo);
-
-  friend class MenuBar;
-
+    friend class MenuBar;
 };
 
 }

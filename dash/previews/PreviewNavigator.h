@@ -23,11 +23,9 @@
 #ifndef PREVIEWNAVIGATOR_H
 #define PREVIEWNAVIGATOR_H
 
-
 #include "../Nux/View.h"
-#include "unity-shared/PreviewStyle.h"
 #include "unity-shared/Introspectable.h"
-
+#include "unity-shared/PreviewStyle.h"
 
 namespace unity
 {
@@ -38,50 +36,46 @@ namespace dash
 namespace previews
 {
 
-class PreviewNavigator :  public debug::Introspectable,
-                          public nux::View
+class PreviewNavigator : public debug::Introspectable, public nux::View
 {
-  
-public:
-  typedef std::shared_ptr<PreviewNavigator> Ptr;
-  PreviewNavigator(Orientation direction, NUX_FILE_LINE_PROTO);
 
-  void SetEnabled(bool enabled);
+    public:
+    typedef std::shared_ptr<PreviewNavigator> Ptr;
+    PreviewNavigator(Orientation direction);
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    void SetEnabled(bool enabled);
 
-  sigc::signal<void()> activated;
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    nux::SimpleSignal<void()> activated;
 
-  nux::Property<double> scale;
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-private:
-  virtual void Draw(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw);
+    nux::Property<double> scale;
 
-  virtual void TexRecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  virtual void TexRecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    private:
+    virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
 
-  void UpdateTexture();
+    virtual void TexRecvMouseEnter(int x, int y, unsigned long button_flags,
+                                   unsigned long key_flags);
+    virtual void TexRecvMouseLeave(int x, int y, unsigned long button_flags,
+                                   unsigned long key_flags);
 
-  void SetupViews();
-  void UpdateScale(double scale);
+    void UpdateTexture();
 
-private:
-  const Orientation direction_;
-  nux::Layout* layout_;
-  IconTexture* texture_;
+    void SetupViews();
+    void UpdateScale(double scale);
 
-  enum class VisualState
-  {
-    NORMAL,
-    ACTIVE
-  };
-  VisualState visual_state_;
+    private:
+    const Orientation direction_;
+    nux::Layout *layout_;
+    IconTexture *texture_;
 
+    enum class VisualState { NORMAL, ACTIVE };
+    VisualState visual_state_;
 };
 
 } // namespace previews

@@ -20,7 +20,6 @@
 #ifndef CAIRO_BASEWINDOW_H
 #define CAIRO_BASEWINDOW_H
 
-
 #include "../Nux/BaseWindow.h"
 #include "../NuxCore/Animation.h"
 #include "unity-shared/EMConverter.h"
@@ -29,34 +28,33 @@ namespace unity
 {
 class CairoBaseWindow : public nux::BaseWindow
 {
-  
-public:
-  CairoBaseWindow(int monitor = 0);
 
-  virtual void Show();
-  virtual void Hide();
-  void PromptHide();
+    public:
+    CairoBaseWindow(int monitor = 0);
 
-  void RedrawBlur();
-  bool HasBlurredBackground() const;
+    virtual void Show();
+    virtual void Hide();
+    void PromptHide();
 
-  sigc::signal<void()> hidden;
+    void RedrawBlur();
+    bool HasBlurredBackground() const;
 
-protected:
-  void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
+    nux::SimpleSignal<void()> hidden;
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> texture_bg_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> texture_mask_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> texture_outline_;
-  EMConverter::Ptr cv_;
+    protected:
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
 
-private:
-  bool use_blurred_background_;
-  bool compute_blur_bkg_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
-  nux::animation::AnimateValue<double> fade_animator_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_bg_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_mask_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_outline_;
+    EMConverter::Ptr cv_;
+
+    private:
+    bool use_blurred_background_;
+    bool compute_blur_bkg_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
+    nux::animation::AnimateValue<double> fade_animator_;
 };
 }
 
 #endif // CAIRO_BASEWINDOW_H
-

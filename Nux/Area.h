@@ -4,9 +4,10 @@
 #define BASEOBJECT_H
 
 #include "../NuxCore/Math/Matrix4.h"
-#include "NuxGraphics/Events.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
+#include "NuxCore/ModernSignals.h"
+#include "NuxGraphics/Events.h"
 #include <list>
 #include <string>
 
@@ -164,11 +165,11 @@ class Area
 
     bool GetInputEventSensitivity() const;
 
-    sigc::signal<void(Area *)> ChildFocusChanged;
+    nux::SimpleSignal<void(Area *)> ChildFocusChanged;
 
-    sigc::signal<void(Area *(bool(KeyNavDirection)))> key_nav_focus_change;
+    nux::SimpleSignal<void(Area *, bool, KeyNavDirection)> key_nav_focus_change;
 
-    sigc::signal<void(Area *)> key_nav_focus_activate;
+    nux::SimpleSignal<void(Area *)> key_nav_focus_activate;
 
     virtual unsigned int GetScaleFactor();
 
@@ -212,15 +213,15 @@ class Area
 
     int GetRootHeight() const;
 
-    sigc::signal<void(int(int(int(int))))> OnResize;
-    sigc::signal<void(Area *(bool))> OnVisibleChanged;
-    sigc::signal<void(Area *(bool))> OnSensitiveChanged;
+    nux::SimpleSignal<void(int, int, int, int)> OnResize;
+    nux::SimpleSignal<void(Area *, bool)> OnVisibleChanged;
+    nux::SimpleSignal<void(Area *, bool)> OnSensitiveChanged;
 
-    sigc::signal<void(Area *(Geometry &))> geometry_changed;
+    nux::SimpleSignal<void(Area *, Geometry &)> geometry_changed;
 
-    sigc::signal<void(Area *(int(int)))> size_changed;
+    nux::SimpleSignal<void(Area *, int, int)> size_changed;
 
-    sigc::signal<void(Area *(int(int)))> position_changed;
+    nux::SimpleSignal<void(Area *, int, int)> position_changed;
 
     virtual bool SetParentObject(Area *parent);
 

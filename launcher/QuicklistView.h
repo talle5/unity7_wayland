@@ -28,11 +28,10 @@
 
 #include "../NuxGraphics/GraphicsEngine.h"
 
-#include <pango/pango.h>
-#include <pango/pangocairo.h>
-
 #include "CairoBaseWindow.h"
 #include "QuicklistMenuItem.h"
+#include <pango/pango.h>
+#include <pango/pangocairo.h>
 
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/RawPixel.h"
@@ -86,7 +85,7 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
 
     // Required for a11y
     QuicklistMenuItem *GetSelectedMenuItem();
-    sigc::signal<void()> selection_change;
+    nux::SimpleSignal<void()> selection_change;
 
     protected:
     void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
@@ -114,7 +113,7 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     void RecvKeyPressed(unsigned long eventType, /*event type*/
                         unsigned long keysym,    /*event keysym*/
                         unsigned long state,     /*event state*/
-                        const TCHAR *character,  /*character*/
+                        const char *character,   /*character*/
                         unsigned short keyCount);
 
     void RecvStartFocus();

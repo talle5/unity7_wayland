@@ -20,8 +20,8 @@
 #ifndef UNITY_THEME_SETTINGS
 #define UNITY_THEME_SETTINGS
 
+#include "../NuxCore/ModernSignals.h"
 #include <memory>
-#include "../NuxCore/Property.h"
 
 struct _GtkIconTheme;
 
@@ -32,27 +32,29 @@ namespace theme
 
 class Settings
 {
-public:
-  typedef std::shared_ptr<Settings> Ptr;
+    public:
+    typedef std::shared_ptr<Settings> Ptr;
 
-  static Settings::Ptr const& Get();
-  ~Settings();
+    static Settings::Ptr const &Get();
+    ~Settings();
 
-  nux::Property<std::string> theme;
-  nux::Property<std::string> font;
+    nux::Property<std::string> theme;
+    nux::Property<std::string> font;
 
-  std::string ThemedFilePath(std::string const& basename, std::vector<std::string> const& extra_folders = {}, std::vector<std::string> const& extra_extensions = {}) const;
-  _GtkIconTheme* UnityIconTheme() const;
+    std::string ThemedFilePath(std::string const &basename,
+                               std::vector<std::string> const &extra_folders    = {},
+                               std::vector<std::string> const &extra_extensions = {}) const;
+    _GtkIconTheme *UnityIconTheme() const;
 
-  sigc::signal<void()> icons_changed;
+    // nux::SimpleSignal<void()> icons_changed;
 
-private:
-  Settings();
-  Settings(Settings const&) = delete;
-  Settings& operator=(Settings const&) = delete;
+    private:
+    Settings();
+    Settings(Settings const &)            = delete;
+    Settings &operator=(Settings const &) = delete;
 
-  struct Impl;
-  std::unique_ptr<Impl> impl_;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 } // theme namespace

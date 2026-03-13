@@ -20,11 +20,8 @@
  *
  */
 
-
-
 #ifndef RESULTRENDERER_H
 #define RESULTRENDERER_H
-
 
 #include <UnityCore/Result.h>
 
@@ -35,46 +32,39 @@ namespace dash
 
 class ResultRenderer
 {
-public:
-  
+    public:
+    enum ResultRendererState {
+        RESULT_RENDERER_NORMAL,
+        RESULT_RENDERER_ACTIVE,
+        RESULT_RENDERER_PRELIGHT,
+        RESULT_RENDERER_SELECTED,
+        RESULT_RENDERER_INSENSITIVE
+    };
 
-  enum ResultRendererState
-  {
-    RESULT_RENDERER_NORMAL,
-    RESULT_RENDERER_ACTIVE,
-    RESULT_RENDERER_PRELIGHT,
-    RESULT_RENDERER_SELECTED,
-    RESULT_RENDERER_INSENSITIVE
-  };
+    ResultRenderer(NUX_FILE_LINE_PROTO);
+    virtual ~ResultRenderer() {}
 
-  ResultRenderer(NUX_FILE_LINE_PROTO);
-  virtual ~ResultRenderer() {}
+    virtual void Render(nux::GraphicsEngine &GfxContext, Result &row, ResultRendererState state,
+                        nux::Geometry const &geometry, int x_offset, int y_offset,
+                        nux::RGBA const &color, float saturate);
 
-  virtual void Render(nux::GraphicsEngine& GfxContext,
-                      Result& row,
-                      ResultRendererState state,
-                      nux::Geometry const& geometry,
-                      int x_offset, int y_offset,
-                      nux::RGBA const& color,
-                      float saturate);
+    // this is just to start preloading images and text that the renderer might
+    // need - can be ignored
+    virtual void Preload(Result const &row);
 
-  // this is just to start preloading images and text that the renderer might
-  // need - can be ignored
-  virtual void Preload(Result const& row);
+    // unload any previous grabbed images
+    virtual void Unload(Result const &row);
 
-  // unload any previous grabbed images
-  virtual void Unload(Result const& row);
+    virtual void ReloadResult(Result const &row) {}
 
-  virtual void ReloadResult(Result const& row) {}
+    // get a image to drag
+    virtual nux::NBitmapData *GetDndImage(Result const &row) const;
 
-  // get a image to drag
-  virtual nux::NBitmapData* GetDndImage(Result const& row) const;
+    nux::Property<int> width;
+    nux::Property<int> height;
+    nux::Property<double> scale;
 
-  nux::Property<int> width;
-  nux::Property<int> height;
-  nux::Property<double> scale;
-
-  sigc::signal<void()> NeedsRedraw;
+    nux::SimpleSignal<void()> NeedsRedraw;
 };
 
 }

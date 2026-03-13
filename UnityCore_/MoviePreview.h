@@ -34,19 +34,19 @@ namespace dash
 
 class MoviePreview : public Preview
 {
-public:
-  typedef std::shared_ptr<MoviePreview> Ptr;
-  
-  MoviePreview(unity::glib::Object<GObject> const& proto_obj);
-  ~MoviePreview();
+    public:
+    typedef std::shared_ptr<MoviePreview> Ptr;
 
-  nux::RWProperty<std::string> year;
-  nux::RWProperty<float> rating;
-  nux::RWProperty<unsigned int> num_ratings;
+    MoviePreview(unity::glib::Object<GObject> const &proto_obj);
+    ~MoviePreview();
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    nux::Property<std::string> year;
+    nux::Property<float> rating;
+    nux::Property<unsigned int> num_ratings;
+
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

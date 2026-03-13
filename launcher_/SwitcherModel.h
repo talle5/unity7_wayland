@@ -47,7 +47,7 @@ namespace switcher
  * property.  Different iteration calls need to be made by client code depending
  * on the state of that property.
  */
-class SwitcherModel : public debug::Introspectable, public sigc::trackable
+class SwitcherModel : public debug::Introspectable
 {
 
     public:
@@ -104,8 +104,8 @@ class SwitcherModel : public debug::Introspectable, public sigc::trackable
     void Select(launcher::AbstractLauncherIcon::Ptr const &selection);
     void Select(unsigned int index);
 
-    sigc::signal<void(launcher::AbstractLauncherIcon::Ptr const &)> selection_changed;
-    sigc::signal<void()> updated;
+    nux::SimpleSignal<void(launcher::AbstractLauncherIcon::Ptr const &)> selection_changed;
+    nux::SimpleSignal<void()> updated;
 
     protected:
     // Introspectable methods

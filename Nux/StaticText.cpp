@@ -1,11 +1,9 @@
 
 
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "Area.h"
-#include "GraphicsEngine.h"
 #include "IOpenGLTexture.h"
 #include "ImageSurface.h"
-
-
 
 #include "Rect.h"
 
@@ -28,16 +26,9 @@
 namespace nux
 {
 
+float ConvertPointSizeToDIP(float points) { return points; }
 
-
-float ConvertPointSizeToDIP(float points)
-{
-    return points;
-
-}
-
-StaticText::StaticText(const std::string &text)
-    : View(),  text_color_(0)
+StaticText::StaticText(const std::string &text) : View(), text_color_(0)
 {
     padding_x_             = 0;
     padding_y_             = 0;
@@ -51,9 +42,6 @@ StaticText::StaticText(const std::string &text)
     nux::GraphicsEngine::GetPtr().GetDirect2DFactory()->GetDesktopDpi(&dpi_scale_x, &dpi_scale_y);
     dpi_scale_x /= 96.0f;
     dpi_scale_y /= 96.0f;
-
-
-
 
     font_size_ = 12;
     font_name_ = "Tahoma";
@@ -108,7 +96,6 @@ long StaticText::ComputeContentSize()
 
     Size sz = GetTextSizeNoClip();
 
-
     SetBaseHeight(sz.height);
 
     if ((sz.width >= GetMinimumWidth()) && (sz.width <= GetMaximumWidth())) {
@@ -122,12 +109,10 @@ long StaticText::ComputeContentSize()
         View::ApplyMinWidth();
     }
 
-
     int width  = GetBaseWidth();
     int height = GetBaseHeight();
 
     if (sz.width > width) {
-
 
         SetClipping(width);
     } else {
@@ -173,13 +158,11 @@ void StaticText::SetClipping(int clipping)
 
 int StaticText::GetClipping() const { return clip_to_width_; }
 
-void StaticText::Draw(GraphicsEngine &graphics_engine, bool )
+void StaticText::Draw(GraphicsEngine &graphics_engine, bool)
 {
     if (update_text_rendering_) {
         UpdateTextRendering();
     }
-
-
 
     if (!dw_texture_.IsValid())
         return;
@@ -188,7 +171,6 @@ void StaticText::Draw(GraphicsEngine &graphics_engine, bool )
     graphics_engine.PushClippingRectangle(base);
 
     nux::GetPainter().PaintBackground(graphics_engine, base);
-
 
     unsigned int alpha = 0, src = 0, dest = 0;
     graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -199,13 +181,9 @@ void StaticText::Draw(GraphicsEngine &graphics_engine, bool )
     texxform.SetWrap(TEXWRAP_CLAMP, TEXWRAP_CLAMP);
     texxform.SetTexCoordType(TexCoordXForm::OFFSET_COORD);
 
-
     int y = base.y + (base.height - dw_texture_->GetHeight()) / 2;
 
     int x = base.x;
-
-
-
 
     if (dw_texture_->GetWidth() < base.width) {
         if (text_alignment_ == ALIGN_CENTER) {
@@ -238,12 +216,10 @@ void StaticText::SetFontSize(int font_size)
     pango_font_name_ = std::string(os.str());
 #endif
 
-
     no_clip_size_.width  = 0;
     no_clip_size_.height = 0;
 
     Size sz = GetTextSizeNoClip();
-
 
     SetBaseSize(sz.width, sz.height);
 }
@@ -261,13 +237,10 @@ void StaticText::SetText(const std::string &text)
 
     text_ = text;
 
-
     no_clip_size_.width  = 0;
     no_clip_size_.height = 0;
 
-
     Size sz = GetTextSizeNoClip();
-
 
     SetBaseSize(sz.width, sz.height);
 
@@ -292,13 +265,10 @@ void StaticText::SetFontName(const std::string &font_name)
     os << font_name_ << " " << font_size_;
     pango_font_name_ = std::string(os.str());
 
-
     no_clip_size_.width  = 0;
     no_clip_size_.height = 0;
 
-
     Size sz = GetTextSizeNoClip();
-
 
     SetBaseSize(sz.width, sz.height);
 }
@@ -355,12 +325,10 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
     IDWriteTextFormat *pTextFormat = nullptr;
 
     hr = pDWriteFactory->CreateTextFormat(
-        ANSICHAR_TO_UNICHAR(font_name_.c_str()),
-        nullptr,
+        ANSICHAR_TO_UNICHAR(font_name_.c_str()), nullptr,
 
         DWRITE_FONT_WEIGHT_REGULAR, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
         ConvertPointSizeToDIP(font_size_), L"en-us", &pTextFormat);
-
 
     if (SUCCEEDED(hr)) {
         hr = pTextFormat->SetTextAlignment(DWRITE__ALIGNMENT_LEADING);
@@ -375,15 +343,10 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
     }
 
     IDWriteTextLayout *pTextLayout_;
-    hr = pDWriteFactory->CreateTextLayout(
-        TCHAR_TO_UNICHAR(text_.c_str()),
-        text_.length(),
-        pTextFormat,
+    hr = pDWriteFactory->CreateTextLayout(TCHAR_TO_UNICHAR(text_.c_str()), text_.length(),
+                                          pTextFormat,
 
-        1,
-        1,
-        &pTextLayout_
-    );
+                                          1, 1, &pTextLayout_);
 
     DWRITE__METRICS metrics;
     pTextLayout_->GetMetrics(&metrics);
@@ -439,12 +402,10 @@ void StaticText::RasterizeText(RGB color)
     IDWriteTextFormat *pTextFormat = nullptr;
 
     hr = pDWriteFactory->CreateTextFormat(
-        ANSICHAR_TO_UNICHAR(font_name_.c_str()),
-        nullptr,
+        ANSICHAR_TO_UNICHAR(font_name_.c_str()), nullptr,
 
         DWRITE_FONT_WEIGHT_REGULAR, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
         ConvertPointSizeToDIP(font_size_), L"en-us", &pTextFormat);
-
 
     if (SUCCEEDED(hr)) {
         hr = pTextFormat->SetTextAlignment(DWRITE__ALIGNMENT_LEADING);
@@ -461,14 +422,9 @@ void StaticText::RasterizeText(RGB color)
     IDWriteTextLayout *pTextLayout_ = nullptr;
 
     hr = pDWriteFactory->CreateTextLayout(
-        TCHAR_TO_UNICHAR(text_.c_str()),
-        text_.length(),
-        pTextFormat,
+        TCHAR_TO_UNICHAR(text_.c_str()), text_.length(), pTextFormat,
 
-        text_width_ / dpi_scale_x,
-        text_height_ / dpi_scale_y,
-        &pTextLayout_
-    );
+        text_width_ / dpi_scale_x, text_height_ / dpi_scale_y, &pTextLayout_);
 
     IDWriteInlineObject *inlineObject = nullptr;
     if (SUCCEEDED(hr)) {
@@ -484,8 +440,6 @@ void StaticText::RasterizeText(RGB color)
                                        &pWICBitmap);
     }
 
-
-
     if (SUCCEEDED(hr)) {
         D2D1_RENDER_TARGET_PROPERTIES renderTargetProperties;
 
@@ -497,16 +451,12 @@ void StaticText::RasterizeText(RGB color)
         renderTargetProperties.usage                 = D2D1_RENDER_TARGET_USAGE_NONE;
         renderTargetProperties.minLevel              = D2D1_FEATURE_LEVEL_DEFAULT;
 
-        hr = pD2DFactory->CreateWicBitmapRenderTarget(
-            pWICBitmap,
-            renderTargetProperties,
-            &pRT);
+        hr = pD2DFactory->CreateWicBitmapRenderTarget(pWICBitmap, renderTargetProperties, &pRT);
     }
 
     ID2D1SolidColorBrush *pBrush;
     hr = pRT->CreateSolidColorBrush(
         D2D1::ColorF(D2D1::ColorF(color.r, color.g, color.b, color.alpha)), &pBrush);
-
 
     CustomTextRenderer *pTextRenderer_
         = new (std::nothrow) CustomTextRenderer(pD2DFactory, pRT, pBrush, nullptr);
@@ -522,10 +472,7 @@ void StaticText::RasterizeText(RGB color)
 
             pRT->Clear(D2D1::ColorF(D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.0f)));
 
-
-            hr = pTextLayout_->Draw(nullptr,
-                                    pTextRenderer_,
-                                    origin.x, origin.y);
+            hr = pTextLayout_->Draw(nullptr, pTextRenderer_, origin.x, origin.y);
 
             hr = pRT->EndDraw();
         }
@@ -536,7 +483,6 @@ void StaticText::RasterizeText(RGB color)
             pRT->SetTransform(D2D1::IdentityMatrix());
 
             pRT->Clear(D2D1::ColorF(D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.0f)));
-
 
             pRT->DrawTextLayout(origin, pTextLayout_, pBrush);
 
@@ -616,12 +562,9 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
     PangoRectangle logical_rect     = {0, 0, 0, 0};
     int dpi                         = 96;
 
-
     pango_surface = cairo_image_surface_create(CAIRO_FORMAT_A1, 1, 1);
 
-
     cairo_ctx = cairo_create(pango_surface);
-
 
     pango_layout = pango_cairo_create_layout(cairo_ctx);
     {
@@ -630,16 +573,13 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
         pango_layout_set_markup(pango_layout, text_.c_str(), -1);
     }
 
-
     font_desc = pango_font_description_from_string(pango_font_name_.c_str());
     {
         pango_font_description_set_weight(font_desc, PANGO_WEIGHT_NORMAL);
         pango_layout_set_font_description(pango_layout, font_desc);
     }
 
-
     pango_ctx = pango_layout_get_context(pango_layout);
-
 
     CairoFontOptions font_options;
     {
@@ -651,7 +591,6 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
 
         pango_cairo_context_set_font_options(pango_ctx, font_options);
     }
-
 
     pango_cairo_context_set_resolution(pango_ctx, dpi);
 
@@ -676,7 +615,6 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
         text_height = text_height_;
     }
 
-
     pango_font_description_free(font_desc);
     g_object_unref(pango_layout);
     cairo_destroy(cairo_ctx);
@@ -685,7 +623,7 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
     return Size(text_width, text_height);
 }
 
-void StaticText::RasterizeText(void *cairo_context, RGB )
+void StaticText::RasterizeText(void *cairo_context, RGB)
 {
     auto *cairo_ctx = static_cast<cairo_t *>(cairo_context);
 
@@ -694,19 +632,15 @@ void StaticText::RasterizeText(void *cairo_context, RGB )
     PangoContext *pango_ctx         = nullptr;
     int dpi                         = 96;
 
-
     pango_layout = pango_cairo_create_layout(cairo_ctx);
     {
         pango_layout_set_wrap(pango_layout, PANGO_WRAP_WORD_CHAR);
         pango_layout_set_ellipsize(pango_layout, PANGO_ELLIPSIZE_END);
         pango_layout_set_markup(pango_layout, text_.c_str(), -1);
 
-
-
         pango_layout_set_width(pango_layout,
                                (clip_to_width_ ? clip_to_width_ : text_width_) * PANGO_SCALE);
     }
-
 
     font_desc = pango_font_description_from_string(pango_font_name_.c_str());
     {
@@ -714,9 +648,7 @@ void StaticText::RasterizeText(void *cairo_context, RGB )
         pango_layout_set_font_description(pango_layout, font_desc);
     }
 
-
     pango_ctx = pango_layout_get_context(pango_layout);
-
 
     CairoFontOptions font_options;
     {
@@ -737,7 +669,6 @@ void StaticText::RasterizeText(void *cairo_context, RGB )
 
     cairo_move_to(cairo_ctx, padding_x_, padding_y_);
     pango_cairo_show_layout(cairo_ctx, pango_layout);
-
 
     pango_font_description_free(font_desc);
     g_object_unref(pango_layout);
@@ -765,12 +696,10 @@ void StaticText::UpdateTextRendering()
 
     NBitmapData *bitmap = cairo_graphics_->GetBitmap();
 
-
-
-
     IOpenGLBaseTexture *rasterized_text_texture = nullptr;
 
-    rasterized_text_texture = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+    rasterized_text_texture
+        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
     rasterized_text_texture->Update(bitmap);
     dw_texture_ = rasterized_text_texture->GetDeviceTexture();
 

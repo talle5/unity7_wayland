@@ -1,10 +1,6 @@
 #ifndef ENTRY_H
 #define ENTRY_H
 
-
-
-
-
 #include "cairo/cairo.h"
 #include "pango/pango.h"
 #include "pango/pangocairo.h"
@@ -19,9 +15,7 @@ class CairoFont
     public:
     enum Style { STYLE_NORMAL, STYLE_ITALIC };
 
-
     enum Weight { WEIGHT_NORMAL, WEIGHT_BOLD };
-
 
     CairoFont(const std::string &family,
 
@@ -93,9 +87,9 @@ class TextEntry : public View
 
 
 
-    sigc::signal<void(TextEntry *)> text_changed;
-    sigc::signal<void()> activated;
-    sigc::signal<void(int)> cursor_moved;
+    nux::SimpleSignal<void(TextEntry *)> text_changed;
+    nux::SimpleSignal<void()> activated;
+    nux::SimpleSignal<void(int)> cursor_moved;
 
     void SetText(const char *text);
     [[nodiscard]] std::string const &GetText() const;

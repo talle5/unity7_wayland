@@ -1,8 +1,8 @@
 
 
 #include "KeyboardHandler.h"
-#include "Events.h"
-#include "NuxCore.h"
+#include "../NuxCore/NuxCore.h"
+#include "../NuxGraphics/Events.h"
 #include "NuxCore/Win32Dialogs/NWin32Clipboard.h"
 #include "NuxGraphics/GraphicsEngine.h"
 #include "Rect.h"
@@ -42,12 +42,11 @@ void BaseKeyboardHandler::DeleteSelectionText()
     PlaceCaret(nFirst);
     m_selection_start = m_caret;
 
-
     for (int i = nFirst; i < nLast; ++i)
         m_textline.erase(nFirst, 1);
 }
 
-void BaseKeyboardHandler::InsertChar(unsigned int ) {}
+void BaseKeyboardHandler::InsertChar(unsigned int) {}
 
 void BaseKeyboardHandler::ClearText()
 {
@@ -110,7 +109,7 @@ void BaseKeyboardHandler::MouseDown(int x, int y)
     m_entering_focus         = false;
 }
 
-void BaseKeyboardHandler::MouseUp(int , int )
+void BaseKeyboardHandler::MouseUp(int, int)
 {
     m_mouse_drag     = false;
     m_entering_focus = false;
@@ -127,7 +126,7 @@ void BaseKeyboardHandler::MouseDrag(int x, int y)
 
 void BaseKeyboardHandler::EnterFocus() { m_entering_focus = true; }
 
-void BaseKeyboardHandler::ResolveCaretPosition(int x, int )
+void BaseKeyboardHandler::ResolveCaretPosition(int x, int)
 {
     if (m_entering_focus)
         return;
@@ -135,9 +134,9 @@ void BaseKeyboardHandler::ResolveCaretPosition(int x, int )
     if (m_textline.length() == 0)
         return;
 
-    auto StrLength = (unsigned int)m_textline.length();
-    int total              = m_text_positionx;
-    unsigned int nCP       = StrLength;
+    auto StrLength   = (unsigned int)m_textline.length();
+    int total        = m_text_positionx;
+    unsigned int nCP = StrLength;
 
     for (unsigned int i = 0; i < StrLength; i++) {
         unsigned int cw0 = GetFont()->GetCharWidth(m_textline[i]);
@@ -170,7 +169,7 @@ void BaseKeyboardHandler::ResolveCaretPosition(int x, int )
     }
 }
 
-void BaseKeyboardHandler::CaretAutoScroll(int x, int , Geometry geo)
+void BaseKeyboardHandler::CaretAutoScroll(int x, int, Geometry geo)
 {
     if (m_entering_focus)
         return;
@@ -180,7 +179,6 @@ void BaseKeyboardHandler::CaretAutoScroll(int x, int , Geometry geo)
 
     int StrLength = (int)m_textline.length();
 
-
     if (x < geo.x) {
         if (m_mouse_inside_text_area) {
             while (
@@ -188,7 +186,6 @@ void BaseKeyboardHandler::CaretAutoScroll(int x, int , Geometry geo)
                 && (GetFont()->GetCharStringWidth(m_textline.c_str(), m_caret) + m_text_positionx
                     > 0)) {
                 --m_caret;
-
             }
 
             m_mouse_inside_text_area = false;
@@ -205,7 +202,6 @@ void BaseKeyboardHandler::CaretAutoScroll(int x, int , Geometry geo)
                 && (GetFont()->GetCharStringWidth(m_textline.c_str(), m_caret) + m_text_positionx
                     < geo.GetWidth())) {
                 ++m_caret;
-
             }
 
             m_mouse_inside_text_area = false;
@@ -220,12 +216,9 @@ void BaseKeyboardHandler::CaretAutoScroll(int x, int , Geometry geo)
     AdjustCursorAndTextPosition();
 }
 
-long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
-                                     unsigned long keysym ,
-                                     unsigned long state ,
-                                     char character , const Geometry & )
+long BaseKeyboardHandler::ProcessKey(unsigned long eventType, unsigned long keysym,
+                                     unsigned long state, char character, const Geometry &)
 {
-
 
     if (eventType != NUX_KEYDOWN)
         return 0;
@@ -243,24 +236,15 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         switch (m_KeyType) {
         case eDecimalNumber: {
 
-
-
-
-
-
-
             if ((key >= ('0') && key <= ('9')) || (key == ('.')) || (key == ('-'))
                 || (key == ('+'))) {
                 if (m_caret != m_selection_start) {
                     DeleteSelectionText();
                 }
 
-
                 if ((key == ('-')) || (key == ('+'))) {
                     if ((m_caret == 0) && (m_textline[0] != char('+'))
                         && (m_textline[0] != char('-'))) {
-
-
 
                         if (!m_insert_mode && m_caret < (int)m_textline.length()) {
                             m_textline[m_caret] = key;
@@ -276,8 +260,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
                         }
                     }
                 } else {
-
-
 
                     if (!m_insert_mode && m_caret < (int)m_textline.length()) {
                         m_textline[m_caret] = key;
@@ -298,16 +280,12 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         }
         case eIntegerNumber: {
 
-            if ((key >= ('0') && key <= ('9')) || (key == ('-'))
-                || (key == ('+'))) {
+            if ((key >= ('0') && key <= ('9')) || (key == ('-')) || (key == ('+'))) {
                 if (m_caret != m_selection_start) {
                     DeleteSelectionText();
                 }
 
-
                 if ((key == ('-')) || (key == ('+'))) {
-
-
 
                     if (!m_insert_mode && (m_caret < (int)m_textline.length())) {
                         m_textline[m_caret] = key;
@@ -322,8 +300,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
                         }
                     }
                 } else {
-
-
 
                     if (!m_insert_mode && (m_caret < (int)m_textline.length())) {
                         m_textline[m_caret] = key;
@@ -345,16 +321,12 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
 
         case eHexadecimalNumber: {
             if ((key >= ('0') && key <= ('9')) || (key >= ('a') && key <= ('f'))
-                || (key >= ('A') && key <= ('F')) || (key == ('-'))
-                || (key == ('+')))
+                || (key >= ('A') && key <= ('F')) || (key == ('-')) || (key == ('+')))
 
             {
                 if (m_caret != m_selection_start) {
                     DeleteSelectionText();
                 }
-
-
-
 
                 if (!m_insert_mode && (m_caret < (int)m_textline.length())) {
                     m_textline[m_caret] = key;
@@ -380,9 +352,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
                     DeleteSelectionText();
                 }
 
-
-
-
                 if (!m_insert_mode && (m_caret < (int)m_textline.length())) {
                     m_textline[m_caret] = key;
                     PlaceCaret(m_caret + 1);
@@ -407,9 +376,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
                     DeleteSelectionText();
                 }
 
-
-
-
                 if (!m_insert_mode && (m_caret < (int)m_textline.length())) {
                     m_textline[m_caret] = key;
                     PlaceCaret(m_caret + 1);
@@ -429,11 +395,9 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         }
     }
 
-
     if ((virtual_code == NUX_VK_C) && (state & NUX_STATE_CTRL)) {
         std::string s = GetSelectedText();
     }
-
 
     if ((virtual_code == NUX_VK_V) && (state & NUX_STATE_CTRL)) {
         std::string s      = "Paste not implemented yet";
@@ -486,14 +450,12 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         } else {
             if (state & NUX_STATE_CTRL) {
 
-
                 m_caret = PrevWordPosition(m_caret);
                 PlaceCaret(m_caret);
             } else if (m_caret > 0)
                 PlaceCaret(m_caret - 1);
 
             if ((state & NUX_STATE_SHIFT) == 0) {
-
 
                 m_selection_start = m_caret;
             }
@@ -505,14 +467,12 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         } else {
             if (state & NUX_STATE_CTRL) {
 
-
                 m_caret = NextWordPosition(m_caret);
                 PlaceCaret(m_caret);
             } else if (m_caret < (int)m_textline.length())
                 PlaceCaret(m_caret + 1);
 
             if ((state & NUX_STATE_SHIFT) == 0) {
-
 
                 m_selection_start = m_caret;
             }
@@ -521,7 +481,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
         if ((state & NUX_STATE_SHIFT) == 0) {
             PlaceCaret(0);
 
-
             m_selection_start = m_caret;
         } else {
             PlaceCaret(0);
@@ -529,7 +488,6 @@ long BaseKeyboardHandler::ProcessKey(unsigned long eventType ,
     } else if (virtual_code == NUX_VK_END) {
         if ((state & NUX_STATE_SHIFT) == 0) {
             PlaceCaret((unsigned int)m_textline.length());
-
 
             m_selection_start = m_caret;
         } else {
@@ -572,15 +530,6 @@ void BaseKeyboardHandler::AdjustCursorAndTextPosition()
         temp0 = m_textline.substr(0, m_caret - 1);
     else
         temp0 = "";
-
-
-
-
-
-
-
-
-
 
     std::string temp1 = m_textline.substr(0, m_caret);
     std::string temp2 = m_textline.substr(0, m_caret + 1);
@@ -646,7 +595,7 @@ void BaseKeyboardHandler::MoveCursorAtStart()
 }
 void BaseKeyboardHandler::MoveCursorAtEnd()
 {
-    auto StrLength     = (unsigned int)m_textline.length();
+    auto StrLength             = (unsigned int)m_textline.length();
     m_previous_cursor_position = m_caret;
     m_caret                    = StrLength;
 }
@@ -659,7 +608,6 @@ BaseKeyboardHandler::eKeyEntryType BaseKeyboardHandler::GetKeyEntryType() { retu
 void BaseKeyboardHandler::SetText(const char *str)
 {
     m_textline = str;
-
 
     MoveCursorAtStart();
     m_selection_start = Min<int>(m_selection_start, (int)StringLength(str));

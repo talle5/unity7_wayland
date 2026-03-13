@@ -17,58 +17,50 @@
  * Authored by: Nick Dedekind <nick.dedekind@canonical.com>
  */
 
-
 #ifndef PREVIEW_PLAYER_H
 #define PREVIEW_PLAYER_H
 
-#include "GLibWrapper.h"
 #include "GLibSignal.h"
+#include "GLibWrapper.h"
 #include <memory>
-#include <sigc++/signal.h>
 
 namespace unity
 {
 
-enum class PlayerState
-{
-  STOPPED,
-  PLAYING,
-  PAUSED
-};
-
+enum class PlayerState { STOPPED, PLAYING, PAUSED };
 
 class PlayerInterface
 {
-public:
-  typedef std::shared_ptr<PlayerInterface> Ptr;
-  virtual ~PlayerInterface() {}
+    public:
+    typedef std::shared_ptr<PlayerInterface> Ptr;
+    virtual ~PlayerInterface() {}
 
-  typedef std::function<void(glib::Error const&)> Callback;
+    typedef std::function<void(glib::Error const &)> Callback;
 
-  virtual void Play(std::string const& uri, Callback const& callback = nullptr) = 0;
-  virtual void Pause(Callback const& callback = nullptr) = 0;
-  virtual void Resume(Callback const& callback = nullptr) = 0;
-  virtual void Stop(Callback const& callback = nullptr) = 0;
+    virtual void Play(std::string const &uri, Callback const &callback = nullptr) = 0;
+    virtual void Pause(Callback const &callback = nullptr)                        = 0;
+    virtual void Resume(Callback const &callback = nullptr)                       = 0;
+    virtual void Stop(Callback const &callback = nullptr)                         = 0;
 
-  sigc::signal<void(std::string const&(PlayerState(double)))> updated;
+    nux::SimpleSignal<void(std::string const &(PlayerState(double)))> updated;
 };
 
 class PreviewPlayerImpl;
 
 class PreviewPlayer : public PlayerInterface
 {
-public:
-  PreviewPlayer();
-  ~PreviewPlayer();
+    public:
+    PreviewPlayer();
+    ~PreviewPlayer();
 
-  virtual void Play(std::string const& uri, Callback const& callback = nullptr);
-  virtual void Pause(Callback const& callback = nullptr);
-  virtual void Resume(Callback const& callback = nullptr);
-  virtual void Stop(Callback const& callback = nullptr);
+    virtual void Play(std::string const &uri, Callback const &callback = nullptr);
+    virtual void Pause(Callback const &callback = nullptr);
+    virtual void Resume(Callback const &callback = nullptr);
+    virtual void Stop(Callback const &callback = nullptr);
 
-private:
-  std::weak_ptr<PreviewPlayerImpl> pimpl;
-  glib::Signal<void, gpointer, const gchar*, guint32, double> progress_signal_;
+    private:
+    std::weak_ptr<PreviewPlayerImpl> pimpl;
+    glib::Signal<void, gpointer, const gchar *, guint32, double> progress_signal_;
 };
 
 } // namespace unity

@@ -23,7 +23,6 @@
 #ifndef UNITYSHELL_FILTERGENREWIDGET_H
 #define UNITYSHELL_FILTERGENREWIDGET_H
 
-
 #include "../Nux/GridHLayout.h"
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
@@ -43,28 +42,28 @@ class FilterGenreButton;
 
 class FilterGenre : public FilterExpanderLabel
 {
-  
-public:
-  FilterGenre(int columns, NUX_FILE_LINE_PROTO);
 
-  void SetFilter(Filter::Ptr const& filter);
-  std::string GetFilterType();
+    public:
+    FilterGenre(int columns);
 
-protected:
-  void InitTheme();
+    void SetFilter(Filter::Ptr const &filter);
+    std::string GetFilterType();
 
-  void ClearRedirectedRenderChildArea();
+    protected:
+    void InitTheme();
 
-private:
-  void OnOptionAdded(FilterOption::Ptr const& new_filter);
-  void OnOptionRemoved(FilterOption::Ptr const& removed_filter);
-  void UpdateSize(int columns);
+    void ClearRedirectedRenderChildArea();
 
-  nux::GridHLayout* genre_layout_;
-  FilterAllButton* all_button_;
+    private:
+    void OnOptionAdded(FilterOption::Ptr const &new_filter);
+    void OnOptionRemoved(FilterOption::Ptr const &removed_filter);
+    void UpdateSize(int columns);
 
-  std::vector<FilterGenreButton*> buttons_;
-  CheckOptionFilter::Ptr filter_;
+    nux::GridHLayout *genre_layout_;
+    FilterAllButton *all_button_;
+
+    std::vector<FilterGenreButton *> buttons_;
+    CheckOptionFilter::Ptr filter_;
 };
 
 } // namespace dash

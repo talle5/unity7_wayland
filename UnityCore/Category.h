@@ -20,7 +20,7 @@
 #ifndef UNITY_CATEGORY_H
 #define UNITY_CATEGORY_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 #include "ModelRowAdaptor.h"
 
@@ -32,23 +32,23 @@ namespace dash
 /* This class represents a DeeModelIter for a CategoriesModel  */
 class Category : public RowAdaptorBase
 {
-public:
-  Category(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag);
+    public:
+    Category(DeeModel *model, DeeModelIter *iter, DeeModelTag *tag);
 
-  Category(Category const& other);
-  Category& operator=(Category const& other);
-  
-  nux::ROProperty<std::string> id;
-  nux::ROProperty<std::string> name;
-  nux::ROProperty<std::string> icon_hint;
-  nux::ROProperty<std::string> renderer_name;
-  nux::ROProperty<std::size_t> index;
+    Category(Category const &other);
+    Category &operator=(Category const &other);
 
-  std::string GetContentType() const;
+    nux::Property<std::string> id;
+    nux::Property<std::string> name;
+    nux::Property<std::string> icon_hint;
+    nux::Property<std::string> renderer_name;
+    nux::Property<std::size_t> index;
 
-private:
-  void SetupGetters();
-  std::size_t get_index() const;
+    std::string GetContentType() const;
+
+    private:
+    void SetupGetters();
+    std::size_t get_index() const;
 };
 
 }

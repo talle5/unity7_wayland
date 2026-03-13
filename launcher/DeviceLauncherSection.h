@@ -24,8 +24,8 @@
 #include <memory>
 
 #include "AbstractVolumeMonitorWrapper.h"
-#include "DevicesSettings.h"
 #include "DeviceNotificationDisplay.h"
+#include "DevicesSettings.h"
 #include "VolumeLauncherIcon.h"
 #include "unity-shared/FileManager.h"
 
@@ -34,32 +34,32 @@ namespace unity
 namespace launcher
 {
 
-class DeviceLauncherSection : public sigc::trackable
+class DeviceLauncherSection
 {
-public:
-  typedef std::shared_ptr<DeviceLauncherSection> Ptr;
+    public:
+    typedef std::shared_ptr<DeviceLauncherSection> Ptr;
 
-  DeviceLauncherSection(AbstractVolumeMonitorWrapper::Ptr const& volume_monitor = nullptr,
-                        DevicesSettings::Ptr const& devices_settings = nullptr,
-                        DeviceNotificationDisplay::Ptr const& notifications = nullptr);
+    DeviceLauncherSection(AbstractVolumeMonitorWrapper::Ptr const &volume_monitor = nullptr,
+                          DevicesSettings::Ptr const &devices_settings            = nullptr,
+                          DeviceNotificationDisplay::Ptr const &notifications     = nullptr);
 
-  virtual ~DeviceLauncherSection() = default;
+    virtual ~DeviceLauncherSection() = default;
 
-  std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
+    std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
 
-  sigc::signal<void(AbstractLauncherIcon::Ptr const&)> icon_added;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
 
-private:
-  void PopulateEntries();
-  void OnVolumeAdded(glib::Object<GVolume> const& volume);
-  void OnVolumeRemoved(glib::Object<GVolume> const& volume);
-  void TryToCreateAndAddIcon(glib::Object<GVolume> volume);
+    private:
+    void PopulateEntries();
+    void OnVolumeAdded(glib::Object<GVolume> const &volume);
+    void OnVolumeRemoved(glib::Object<GVolume> const &volume);
+    void TryToCreateAndAddIcon(glib::Object<GVolume> volume);
 
-  std::map<GVolume*, VolumeLauncherIcon::Ptr> map_;
-  AbstractVolumeMonitorWrapper::Ptr monitor_;
-  DevicesSettings::Ptr devices_settings_;
-  FileManager::Ptr file_manager_;
-  DeviceNotificationDisplay::Ptr device_notification_display_;
+    std::map<GVolume *, VolumeLauncherIcon::Ptr> map_;
+    AbstractVolumeMonitorWrapper::Ptr monitor_;
+    DevicesSettings::Ptr devices_settings_;
+    FileManager::Ptr file_manager_;
+    DeviceNotificationDisplay::Ptr device_notification_display_;
 };
 
 }

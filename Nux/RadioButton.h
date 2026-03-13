@@ -12,26 +12,17 @@ class InputArea;
 class StaticText;
 class RadioButtonGroup;
 
-
-
 class RadioButton : public AbstractCheckedButton
 {
     public:
     RadioButton(const std::string &str, bool state = false);
     ~RadioButton() override;
 
+    nux::SimpleSignal<void(RadioButton *)> click;
 
-    sigc::signal<void(RadioButton *)> click;
-
-
-
-    sigc::signal<void(RadioButton *)> state_change;
-
-
+    nux::SimpleSignal<void(RadioButton *)> state_change;
 
     void Activate() override;
-
-
 
     void Deactivate() override;
 
@@ -44,7 +35,6 @@ class RadioButton : public AbstractCheckedButton
     void SetRadioButtonGroup(RadioButtonGroup *radio_button_group);
     std::weak_ptr<RadioButtonGroup> GetRadioButtonGroup();
 
-
     void SetStatePrivate(bool state);
 
     void SetStatePrivate(bool state, bool emit_signal);
@@ -52,11 +42,7 @@ class RadioButton : public AbstractCheckedButton
     int radio_group_index_;
 
     private:
-
-
     void SetMinimumHeight(int h) override {};
-
-
 
     void SetMaximumHeight(int h) override {};
 

@@ -32,7 +32,7 @@ class MockableBaseWindow : public nux::BaseWindow
     public:
     typedef std::shared_ptr<MockableBaseWindow> Ptr;
 
-    MockableBaseWindow(char const *window_name = "", NUX_FILE_LINE_PROTO)
+    MockableBaseWindow(char const *window_name = "")
         : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION), struts_enabled_(false)
     {
     }

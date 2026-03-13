@@ -25,7 +25,7 @@
 #include <core/core.h>
 #include <scale/scale.h>
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 #include "XWindowManager.h"
 
@@ -55,24 +55,24 @@ class MultiActionList
     std::unordered_map<std::string, CompAction *> actions_;
 };
 
-class PluginAdapter : public sigc::trackable, public XWindowManager
+class PluginAdapter, public XWindowManager
 {
     public:
     // You shouldn't get the PluginAdapter if you really want a WindowManager.
     // The PluginAdapter::Default should really only be called from within unityshell plugin.
     static PluginAdapter &Default();
-    static PluginAdapter &Initialize(CompScreen *screen);
+    static PluginAdapter &Initialize(CompScreen * screen);
 
     nux::Property<bool> bias_active_to_viewport;
 
     ~PluginAdapter();
 
-    void SetScaleAction(MultiActionList &scale);
-    void SetExpoAction(MultiActionList &expo);
+    void SetScaleAction(MultiActionList & scale);
+    void SetExpoAction(MultiActionList & expo);
 
-    void SetShowHandlesAction(CompAction *action) { _grab_show_action = action; }
-    void SetHideHandlesAction(CompAction *action) { _grab_hide_action = action; }
-    void SetToggleHandlesAction(CompAction *action) { _grab_toggle_action = action; }
+    void SetShowHandlesAction(CompAction * action) { _grab_show_action = action; }
+    void SetHideHandlesAction(CompAction * action) { _grab_hide_action = action; }
+    void SetToggleHandlesAction(CompAction * action) { _grab_toggle_action = action; }
 
     void OnWindowClosed(CompWindow *);
     void OnScreenGrabbed();
@@ -94,14 +94,14 @@ class PluginAdapter : public sigc::trackable, public XWindowManager
 
     bool IsAnyWindowMoving() const override;
 
-    void ShowGrabHandles(CompWindow *window, bool use_timer);
-    void HideGrabHandles(CompWindow *window);
-    void ToggleGrabHandles(CompWindow *window);
+    void ShowGrabHandles(CompWindow * window, bool use_timer);
+    void HideGrabHandles(CompWindow * window);
+    void ToggleGrabHandles(CompWindow * window);
 
-    void Notify(CompWindow *window, CompWindowNotify notify);
-    void NotifyMoved(CompWindow *window, int x, int y);
-    void NotifyResized(CompWindow *window, int x, int y, int w, int h);
-    void NotifyStateChange(CompWindow *window, unsigned int state, unsigned int last_state);
+    void Notify(CompWindow * window, CompWindowNotify notify);
+    void NotifyMoved(CompWindow * window, int x, int y);
+    void NotifyResized(CompWindow * window, int x, int y, int w, int h);
+    void NotifyStateChange(CompWindow * window, unsigned int state, unsigned int last_state);
     void NotifyCompizEvent(const char *plugin, const char *event, CompOption::Vector &option);
 
     unsigned long GetActiveWindow() const;
@@ -159,7 +159,7 @@ class PluginAdapter : public sigc::trackable, public XWindowManager
 
     uint64_t GetWindowActiveNumber(unsigned long window_id) const;
 
-    bool MaximizeIfBigEnough(CompWindow *window) const;
+    bool MaximizeIfBigEnough(CompWindow * window) const;
 
     int GetWindowMonitor(unsigned long window_id) const;
     nux::Geometry GetWindowGeometry(unsigned long window_id) const;
@@ -189,10 +189,10 @@ class PluginAdapter : public sigc::trackable, public XWindowManager
 
     unsigned long GetCachedCursor(unsigned int) const;
 
-    static bool IsNuxWindow(CompWindow *value);
+    static bool IsNuxWindow(CompWindow * value);
 
     protected:
-    PluginAdapter(CompScreen *screen);
+    PluginAdapter(CompScreen * screen);
     void AddProperties(debug::IntrospectionData &);
 
     private:

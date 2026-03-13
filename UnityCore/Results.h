@@ -23,8 +23,8 @@
 #include <memory>
 
 #include "Model.h"
-#include "Result.h"
 #include "ModelIterator.h"
+#include "Result.h"
 
 namespace unity
 {
@@ -35,18 +35,18 @@ typedef ModelIterator<Result> ResultIterator;
 
 class Results : public Model<Result>
 {
-public:
-  typedef std::shared_ptr<Results> Ptr;
+    public:
+    typedef std::shared_ptr<Results> Ptr;
 
-  Results();
-  Results(ModelType model_type);
+    Results();
+    Results(ModelType model_type);
 
-  ResultIterator begin();
-  ResultIterator end();
+    ResultIterator begin();
+    ResultIterator end();
 
-  sigc::signal<void(Result const&)> result_added;
-  sigc::signal<void(Result const&)> result_changed;
-  sigc::signal<void(Result const&)> result_removed;
+    nux::SimpleSignal<void(Result const &)> result_added;
+    nux::SimpleSignal<void(Result const &)> result_changed;
+    nux::SimpleSignal<void(Result const &)> result_removed;
 };
 
 }

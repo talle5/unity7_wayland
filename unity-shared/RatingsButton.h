@@ -24,7 +24,6 @@
 
 #include <memory>
 
-
 #include "../Nux/ToggleButton.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/RawPixel.h"
@@ -34,45 +33,46 @@ namespace unity
 
 class RatingsButton : public unity::debug::Introspectable, public nux::ToggleButton
 {
-public:
-  RatingsButton(int star_size, int star_gap, NUX_FILE_LINE_PROTO);
+    public:
+    RatingsButton(int star_size, int star_gap);
 
-  nux::Property<double> scale;
+    nux::Property<double> scale;
 
-  void SetEditable(bool editable);
-  virtual void SetRating(float rating);
-  virtual float GetRating() const;
+    void SetEditable(bool editable);
+    virtual void SetRating(float rating);
+    virtual float GetRating() const;
 
-protected:
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
+    protected:
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  // Key-nav
-  virtual bool AcceptKeyNavFocus();
-  virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char* character);
+    // Key-nav
+    virtual bool AcceptKeyNavFocus();
+    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character);
 
-  // Introspectable methods
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    // Introspectable methods
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-private:
-  void OnKeyDown(unsigned long event_type, unsigned long event_keysym,
-                 unsigned long event_state, const TCHAR* character,
-                 unsigned short key_repeat_count);
+    private:
+    void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state,
+                   const char *character, unsigned short key_repeat_count);
 
-  void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void UpdateRatingToMouse(int x);
+    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void UpdateRatingToMouse(int x);
 
-protected:
-  RawPixel star_size_;
-  RawPixel star_gap_;
-  bool editable_;
-  float rating_;
-  int focused_star_;
+    protected:
+    RawPixel star_size_;
+    RawPixel star_gap_;
+    bool editable_;
+    float rating_;
+    int focused_star_;
 };
 
 } // namespace unity
 
 #endif // UNITYSHELL_RATINGSBUTTONWIDGET_H
-

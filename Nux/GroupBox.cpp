@@ -3,7 +3,7 @@
 #include "GroupBox.h"
 #include "Area.h"
 )
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "Layout.h"
 
 #include "Rect.h"
@@ -12,7 +12,7 @@
 namespace nux
 {
 
-    GroupBox::GroupBox(const char * ) : View() 
+    GroupBox::GroupBox(const char *) : View()
     {
         m_CaptionArea.SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
         m_CaptionArea.SetBaseSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
@@ -24,7 +24,7 @@ namespace nux
 
     GroupBox::~GroupBox() = default;
 
-    void GroupBox::Draw(GraphicsEngine & graphics_engine, bool )
+    void GroupBox::Draw(GraphicsEngine & graphics_engine, bool)
     {
         graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -65,11 +65,6 @@ namespace nux
         m_layout = layout;
 
         return true;
-
-
-
-
-
     }
 
     void GroupBox::PreLayoutManagement()
@@ -83,11 +78,8 @@ namespace nux
         }
     }
 
-    long GroupBox::PostLayoutManagement(long )
+    long GroupBox::PostLayoutManagement(long)
     {
-
-
-
 
         long ret         = 0;
         Geometry old_geo = Area::GetGeometry();

@@ -3,7 +3,7 @@
 #include "StaticTextBox.h"
 #include "AbstractPaintLayer.h"
 )
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
 #include "Rect.h"
 #include <string>
@@ -21,20 +21,16 @@ namespace nux
 
         SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
-
-
-
         SetText(Caption);
 
         SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
-
 
         m_Background = 0;
     }
 
     StaticTextBox::~StaticTextBox() { delete m_Background; }
 
-    void StaticTextBox::Draw(GraphicsEngine & graphics_engine, bool )
+    void StaticTextBox::Draw(GraphicsEngine & graphics_engine, bool)
     {
         Geometry base = GetGeometry();
         {
@@ -55,9 +51,7 @@ namespace nux
         }
     }
 
-    void StaticTextBox::DrawContent(GraphicsEngine & , bool )
-    {
-    }
+    void StaticTextBox::DrawContent(GraphicsEngine &, bool) {}
 
     void StaticTextBox::SetText(const char *Caption)
     {
@@ -88,7 +82,7 @@ namespace nux
         if (m_Text.size() == 0)
             return;
 
-        SetMinimumWidth( GetFont()->GetStringWidth(m_Text));
+        SetMinimumWidth(GetFont()->GetStringWidth(m_Text));
     }
 
     void StaticTextBox::SetFont(std::shared_ptr<FontTexture> Font)

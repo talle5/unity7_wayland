@@ -26,7 +26,6 @@
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 
-#include "CairoBaseWindow.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/RawPixel.h"
 #include "unity-shared/StaticCairoText.h"
@@ -39,7 +38,7 @@ class Tooltip : public CairoBaseWindow, public debug::Introspectable
     public:
     Tooltip(int monitor = 0);
 
-    nux::RWProperty<std::string> text;
+    nux::Property<std::string> text;
 
     void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
     void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);

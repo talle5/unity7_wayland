@@ -21,39 +21,38 @@
 #ifndef UNITYSHELL_FILEMANAGER_H
 #define UNITYSHELL_FILEMANAGER_H
 
+#include "ApplicationManager.h"
 #include <memory>
-#include <vector>
-#include <string>
-#include <vector>
 #include <set>
 #include <sigc++/sigc++.h>
-#include "ApplicationManager.h"
-
+#include <string>
+#include <vector>
 
 namespace unity
 {
 
-class FileManager : public sigc::trackable
+class FileManager
 {
-public:
-  typedef std::shared_ptr<FileManager> Ptr;
+    public:
+    typedef std::shared_ptr<FileManager> Ptr;
 
-  FileManager() = default;
-  virtual ~FileManager() = default;
+    FileManager()          = default;
+    virtual ~FileManager() = default;
 
-  virtual void Open(std::string const& uri, uint64_t timestamp = 0) = 0;
-  virtual void OpenTrash(uint64_t timestamp) = 0;
-  virtual void CopyFiles(std::set<std::string> const& uris, std::string const& dest, uint64_t timestamp = 0) = 0;
-  virtual bool TrashFile(std::string const& uri) = 0;
-  virtual void EmptyTrash(uint64_t timestamp = 0) = 0;
-  virtual WindowList WindowsForLocation(std::string const& location) const = 0;
-  virtual std::string LocationForWindow(ApplicationWindowPtr const&) const = 0;
+    virtual void Open(std::string const &uri, uint64_t timestamp = 0)         = 0;
+    virtual void OpenTrash(uint64_t timestamp)                                = 0;
+    virtual void CopyFiles(std::set<std::string> const &uris, std::string const &dest,
+                           uint64_t timestamp = 0)                            = 0;
+    virtual bool TrashFile(std::string const &uri)                            = 0;
+    virtual void EmptyTrash(uint64_t timestamp = 0)                           = 0;
+    virtual WindowList WindowsForLocation(std::string const &location) const  = 0;
+    virtual std::string LocationForWindow(ApplicationWindowPtr const &) const = 0;
 
-  sigc::signal<void()> locations_changed;
+    nux::SimpleSignal<void()> locations_changed;
 
-private:
-  FileManager(FileManager const&) = delete;
-  FileManager& operator=(FileManager const&) = delete;
+    private:
+    FileManager(FileManager const &)            = delete;
+    FileManager &operator=(FileManager const &) = delete;
 };
 
 } // namespace unity

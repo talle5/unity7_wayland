@@ -18,9 +18,8 @@
  */
 
 #include "DesktopLauncherIcon.h"
-#include "unity-shared/WindowManager.h"
 #include "FavoriteStore.h"
-#include "config.h"
+#include "unity-shared/WindowManager.h"
 
 #include <glib/gi18n-lib.h>
 
@@ -30,57 +29,47 @@ namespace launcher
 {
 
 DesktopLauncherIcon::DesktopLauncherIcon()
-  : SimpleLauncherIcon(IconType::DESKTOP)
-  , show_in_switcher_(true)
+    : SimpleLauncherIcon(IconType::DESKTOP), show_in_switcher_(true)
 {
-  WindowManager::Default().show_desktop_changed.connect([this](auto const([this](auto const&... args) { DesktopLauncherIcon::UpdateTooltipText(args...); })... args) { DesktopLauncherIcon::UpdateTooltipText(args...); });
+    WindowManager::Default().show_desktop_changed.connect(
+        [this](auto const&...args) {
+        DesktopLauncherIcon::UpdateTooltipText(args...);
+        })... args)
+    { DesktopLauncherIcon::UpdateTooltipText(args...); });
 
-  UpdateTooltipText();
-  icon_name = "desktop";
-  SetQuirk(Quirk::VISIBLE, true);
-  SetShortcut('d');
+    UpdateTooltipText();
+    icon_name = "desktop";
+    SetQuirk(Quirk::VISIBLE, true);
+    SetShortcut('d');
 }
 
 void DesktopLauncherIcon::ActivateLauncherIcon(ActionArg arg)
 {
-  SimpleLauncherIcon::ActivateLauncherIcon(arg);
-  WindowManager::Default().ShowDesktop();
-  UpdateTooltipText();
+    SimpleLauncherIcon::ActivateLauncherIcon(arg);
+    WindowManager::Default().ShowDesktop();
+    UpdateTooltipText();
 }
 
 void DesktopLauncherIcon::UpdateTooltipText()
 {
-  auto const& wm = WindowManager::Default();
-  if (wm.InShowDesktop())
-    tooltip_text = _("Restore Windows");
-  else
-    tooltip_text = _("Show Desktop");
+    auto const &wm = WindowManager::Default();
+    if (wm.InShowDesktop())
+        tooltip_text = _("Restore Windows");
+    else
+        tooltip_text = _("Show Desktop");
 }
 
-std::string DesktopLauncherIcon::GetName() const
-{
-  return "DesktopLauncherIcon";
-}
+std::string DesktopLauncherIcon::GetName() const { return "DesktopLauncherIcon"; }
 
 std::string DesktopLauncherIcon::GetRemoteUri() const
-{
-  return FavoriteStore::URI_PREFIX_UNITY + "desktop-icon";
-}
+{ return FavoriteStore::URI_PREFIX_UNITY + "desktop-icon"; }
 
 void DesktopLauncherIcon::SetShowInSwitcher(bool show_in_switcher)
-{
-  show_in_switcher_ = show_in_switcher;
-}
+{ show_in_switcher_ = show_in_switcher; }
 
-bool DesktopLauncherIcon::ShowInSwitcher(bool current)
-{
-  return show_in_switcher_;
-}
+bool DesktopLauncherIcon::ShowInSwitcher(bool current) { return show_in_switcher_; }
 
-uint64_t DesktopLauncherIcon::SwitcherPriority()
-{
-  return std::numeric_limits<uint64_t>::max();
-}
+uint64_t DesktopLauncherIcon::SwitcherPriority() { return std::numeric_limits<uint64_t>::max(); }
 
 } // namespace launcher
 } // namespace unity

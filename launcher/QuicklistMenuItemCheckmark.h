@@ -29,14 +29,14 @@ namespace unity
 
 class QuicklistMenuItemCheckmark : public QuicklistMenuItem
 {
-public:
-  QuicklistMenuItemCheckmark(glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_PROTO);
+    public:
+    QuicklistMenuItemCheckmark(glib::Object<DbusmenuMenuitem> const &item);
 
-protected:
-  std::string GetName() const;
+    protected:
+    std::string GetName() const;
 
-  virtual std::string GetDefaultText() const;
-  virtual void UpdateTexture(nux::CairoGraphics&, double width, double height);
+    virtual std::string GetDefaultText() const;
+    virtual void UpdateTexture(nux::CairoGraphics &, double width, double height);
 };
 
 } // NAMESPACE

@@ -20,7 +20,7 @@
 #ifndef UNITY_MISC_UTILS_H
 #define UNITY_MISC_UTILS_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 namespace unity
 {
@@ -28,86 +28,89 @@ namespace utils
 {
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::ROProperty<TYPE>& local_property, nux::Property<TYPE>& remote_property)
+sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
+                                   nux::Property<TYPE> &remote_property)
 {
-  local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-  auto change_connection = remote_property.changed.connect([&local_property, &remote_property](TYPE const& value) { local_property.EmitChanged(value); });
-  return change_connection;
+    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
+    auto change_connection
+        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
+              local_property.EmitChanged(value);
+          });
+    return change_connection;
 }
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::ROProperty<TYPE>& local_property, nux::ROProperty<TYPE>& remote_property)
+sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
+                                   nux::Property<TYPE> &remote_property)
 {
-  local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-  auto change_connection = remote_property.changed.connect([&local_property, &remote_property](TYPE const& value) { local_property.EmitChanged(value); });
-  return change_connection;
+    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
+    auto change_connection
+        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
+              local_property.EmitChanged(value);
+          });
+    return change_connection;
 }
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::RWProperty<TYPE>& local_property, nux::Property<TYPE>& remote_property)
-{  
-  auto change_connection = std::make_shared<sigc::connection>();
-  *change_connection = remote_property.changed.connect([&local_property, &remote_property](TYPE const& value)
-  {
-    local_property.EmitChanged(value);
-  });
+sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
+                                   nux::Property<TYPE> &remote_property)
+{
+    auto change_connection = std::make_shared<sigc::connection>();
+    *change_connection
+        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
+              local_property.EmitChanged(value);
+          });
 
-  local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-  local_property.SetSetterFunction([&remote_property, &local_property, change_connection](TYPE const& value)
-  {
-    TYPE old_value = remote_property.Get();
+    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
+    local_property.SetSetterFunction(
+        [&remote_property, &local_property, change_connection](TYPE const &value) {
+            TYPE old_value = remote_property.Get();
 
-    // block so we doing get a loop.
-    bool blocked = change_connection->block(true);
-    bool ret = remote_property.Set(value) != old_value;
-    change_connection->block(blocked);
-    return ret;
-  });
-  return *change_connection;
+            // block so we doing get a loop.
+            bool blocked = change_connection->block(true);
+            bool ret     = remote_property.Set(value) != old_value;
+            change_connection->block(blocked);
+            return ret;
+        });
+    return *change_connection;
 }
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::RWProperty<TYPE>& local_property, nux::RWProperty<TYPE>& remote_property)
-{  
-  auto change_connection = std::make_shared<sigc::connection>();
-  *change_connection = remote_property.changed.connect([&local_property, &remote_property](TYPE const& value)
-  {
-    local_property.EmitChanged(value);
-  });
+sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
+                                   nux::Property<TYPE> &remote_property)
+{
+    auto change_connection = std::make_shared<sigc::connection>();
+    *change_connection
+        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
+              local_property.EmitChanged(value);
+          });
 
-  local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-  local_property.SetSetterFunction([&remote_property, &local_property, change_connection](TYPE const& value)
-  {
-    TYPE old_value = remote_property.Get();
+    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
+    local_property.SetSetterFunction(
+        [&remote_property, &local_property, change_connection](TYPE const &value) {
+            TYPE old_value = remote_property.Get();
 
-    // block so we doing get a loop.
-    bool blocked = change_connection->block(true);
-    bool ret = remote_property.Set(value) != old_value;
-    change_connection->block(blocked);
-    return ret;
-  });
-  return *change_connection;
+            // block so we doing get a loop.
+            bool blocked = change_connection->block(true);
+            bool ret     = remote_property.Set(value) != old_value;
+            change_connection->block(blocked);
+            return ret;
+        });
+    return *change_connection;
 }
 
-template <class TYPE>
-class AutoResettingVariable
+template <class TYPE> class AutoResettingVariable
 {
-public:
-  AutoResettingVariable(TYPE*const variable, TYPE const& new_value)
-  : variable_(variable)
-  , original_value_(*variable)
-  {
-    *variable_ = new_value;
-  }
+    public:
+    AutoResettingVariable(TYPE *const variable, TYPE const &new_value)
+        : variable_(variable), original_value_(*variable)
+    { *variable_ = new_value; }
 
-  ~AutoResettingVariable()
-  {
-    *variable_ = original_value_;
-  }
+    ~AutoResettingVariable() { *variable_ = original_value_; }
 
-private:
-  TYPE*const variable_;
-  TYPE original_value_;
+    private:
+    TYPE *const variable_;
+    TYPE original_value_;
 };
 
 }

@@ -18,8 +18,7 @@ include_directories (.. ../services ../UnityCore ${UNITY_SRC} ${CMAKE_BINARY_DIR
 # Headers & Sources
 #
 set (LAUNCHER_SOURCES
-     AbstractLauncherIcon.cpp
-     ApplicationLauncherIcon.cpp
+        ApplicationLauncherIcon.cpp
      BFBLauncherIcon.cpp
      CairoBaseWindow.cpp
      Decaymulator.cpp
@@ -52,8 +51,7 @@ set (LAUNCHER_SOURCES
      QuicklistMenuItemRadio.cpp
      QuicklistMenuItemSeparator.cpp
      QuicklistView.cpp
-     SimpleLauncherIcon.cpp
-     SingleMonitorLauncherIcon.cpp
+        SingleMonitorLauncherIcon.cpp
      SoftwareCenterLauncherIcon.cpp
      SpacerLauncherIcon.cpp
      StorageLauncherIcon.cpp

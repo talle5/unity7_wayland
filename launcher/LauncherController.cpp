@@ -19,7 +19,6 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include "config.h"
 #include <boost/algorithm/string.hpp>
 #include <glib/gi18n-lib.h>
 
@@ -113,11 +112,20 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
 
     UScreen *uscreen = UScreen::GetDefault();
     EnsureLaunchers(uscreen->GetPrimaryMonitor(), uscreen->GetMonitors());
-    uscreen->changed.connect([this](auto const([this](auto const&... args) { Controller::Impl::EnsureLaunchers(args...); })... args) { Controller::Impl::EnsureLaunchers(args...); });
+    uscreen->changed.connect([this](auto const&...args) {
+        Controller::Impl::EnsureLaunchers(args...);
+    })... args)
+    { Controller::Impl::EnsureLaunchers(args...); });
     SetupIcons();
 
-    remote_model_.entry_added.connect([this](auto const([this](auto const&... args) { Impl::OnLauncherEntryRemoteAdded(args...); })... args) { Impl::OnLauncherEntryRemoteAdded(args...); });
-    remote_model_.entry_removed.connect([this](auto const([this](auto const&... args) { Impl::OnLauncherEntryRemoteRemoved(args...); })... args) { Impl::OnLauncherEntryRemoteRemoved(args...); });
+    remote_model_.entry_added.connect([this](auto const&...args) {
+        Impl::OnLauncherEntryRemoteAdded(args...);
+    })... args)
+    { Impl::OnLauncherEntryRemoteAdded(args...); });
+    remote_model_.entry_removed.connect([this](auto const&...args) {
+        Impl::OnLauncherEntryRemoteRemoved(args...);
+    })... args)
+    { Impl::OnLauncherEntryRemoteRemoved(args...); });
 
     auto hide_mode = parent_->options()->hide_mode();
     bfb_icon_->SetHideMode(hide_mode);
@@ -144,7 +152,10 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
     });
 
     WindowManager &wm = WindowManager::Default();
-    wm.window_focus_changed.connect([this](auto const([this](auto const&... args) { Controller::Impl::OnWindowFocusChanged(args...); })... args) { Controller::Impl::OnWindowFocusChanged(args...); });
+    wm.window_focus_changed.connect([this](auto const&...args) {
+        Controller::Impl::OnWindowFocusChanged(args...);
+    })... args)
+    { Controller::Impl::OnWindowFocusChanged(args...); });
     wm.viewport_layout_changed.connect(
         sigc::track_obj([this](int w, int h) { UpdateNumWorkspaces(w * h); }, *this));
     wm.average_color.changed.connect(sigc::track_obj(
@@ -175,13 +186,25 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
 
     parent_->AddChild(model_.get());
 
-    xdnd_manager_->dnd_started.connect([this](auto const([this](auto const&... args) { Impl::OnDndStarted(args...); })... args) { Impl::OnDndStarted(args...); });
-    xdnd_manager_->dnd_finished.connect([this](auto const([this](auto const&... args) { Impl::OnDndFinished(args...); })... args) { Impl::OnDndFinished(args...); });
-    xdnd_manager_->monitor_changed.connect([this](auto const([this](auto const&... args) { Impl::OnDndMonitorChanged(args...); })... args) { Impl::OnDndMonitorChanged(args...); });
+    xdnd_manager_->dnd_started.connect([this](auto const&...args) {
+        Impl::OnDndStarted(args...);
+    })... args)
+    { Impl::OnDndStarted(args...); });
+    xdnd_manager_->dnd_finished.connect([this](auto const&...args) {
+        Impl::OnDndFinished(args...);
+    })... args)
+    { Impl::OnDndFinished(args...); });
+    xdnd_manager_->monitor_changed.connect([this](auto const&...args) {
+        Impl::OnDndMonitorChanged(args...);
+    })... args)
+    { Impl::OnDndMonitorChanged(args...); });
 
     dbus_server_.AddObjects(DBUS_INTROSPECTION, DBUS_PATH);
     for (auto const &obj : dbus_server_.GetObjects())
-        obj->SetMethodsCallsHandler([this](auto const([this](auto const&... args) { Impl::OnDBusMethodCall(args...); })... args) { Impl::OnDBusMethodCall(args...); });
+        obj->SetMethodsCallsHandler([this](auto const&...args) {
+            Impl::OnDBusMethodCall(args...);
+        })... args)
+        { Impl::OnDBusMethodCall(args...); });
 }
 
 Controller::Impl::~Impl()
@@ -304,8 +327,14 @@ Launcher *Controller::Impl::CreateLauncher()
     launcher_window->InputWindowEnableStruts(parent_->options()->hide_mode == LAUNCHER_HIDE_NEVER);
     launcher_window->SetEnterFocusInputArea(launcher);
 
-    launcher->add_request.connect([this](auto const([this](auto const&... args) { Impl::OnLauncherAddRequest(args...); })... args) { Impl::OnLauncherAddRequest(args...); });
-    launcher->remove_request.connect([this](auto const([this](auto const&... args) { Impl::OnLauncherRemoveRequest(args...); })... args) { Impl::OnLauncherRemoveRequest(args...); });
+    launcher->add_request.connect([this](auto const&...args) {
+        Impl::OnLauncherAddRequest(args...);
+    })... args)
+    { Impl::OnLauncherAddRequest(args...); });
+    launcher->remove_request.connect([this](auto const&...args) {
+        Impl::OnLauncherRemoveRequest(args...);
+    })... args)
+    { Impl::OnLauncherRemoveRequest(args...); });
 
     parent_->AddChild(launcher);
 
@@ -676,7 +705,9 @@ void Controller::Impl::RegisterIcon(AbstractLauncherIcon::Ptr const &icon, int p
     model_->AddIcon(icon);
 
     if (icon->GetIconType() == AbstractLauncherIcon::IconType::APPLICATION) {
-        icon->visibility_changed.connect(sigc::hide([this](auto const([this](auto const&... args) { Impl::SortAndUpdate(args...); })... args) { Impl::SortAndUpdate(args...); }));
+        icon->visibility_changed.connect(
+            sigc::hide([this](auto const &...args) { Impl::SortAndUpdate(args...); })... args)
+        { Impl::SortAndUpdate(args...); }));
         SortAndUpdate();
     }
 
@@ -913,22 +944,44 @@ void Controller::Impl::SetupIcons()
     }
 
     ApplicationManager::Default().application_started.connect(
-        [this](auto const([this](auto const&... args) { Impl::OnApplicationStarted(args...); })... args) { Impl::OnApplicationStarted(args...); });
+        [this](auto const&...args) {
+        Impl::OnApplicationStarted(args...);
+        })... args)
+    { Impl::OnApplicationStarted(args...); });
 
-    device_section_->icon_added.connect([this](auto const([this](auto const&... args) { Impl::OnDeviceIconAdded(args...); })... args) { Impl::OnDeviceIconAdded(args...); });
-    favorite_store.favorite_added.connect(
-        [this](auto const([this](auto const&... args) { Impl::OnFavoriteStoreFavoriteAdded(args...); })... args) { Impl::OnFavoriteStoreFavoriteAdded(args...); });
-    favorite_store.favorite_removed.connect(
-        [this](auto const([this](auto const&... args) { Impl::OnFavoriteStoreFavoriteRemoved(args...); })... args) { Impl::OnFavoriteStoreFavoriteRemoved(args...); });
-    favorite_store.reordered.connect([this](auto const([this](auto const&... args) { Impl::ResetIconPriorities(args...); })... args) { Impl::ResetIconPriorities(args...); });
+    device_section_->icon_added.connect([this](auto const&...args) {
+        Impl::OnDeviceIconAdded(args...);
+    })... args)
+    { Impl::OnDeviceIconAdded(args...); });
+    favorite_store.favorite_added.connect([this](auto const&...args) {
+        Impl::OnFavoriteStoreFavoriteAdded(args...);
+    })... args)
+    { Impl::OnFavoriteStoreFavoriteAdded(args...); });
+    favorite_store.favorite_removed.connect([this](auto const&...args) {
+        Impl::OnFavoriteStoreFavoriteRemoved(args...);
+    })... args)
+    { Impl::OnFavoriteStoreFavoriteRemoved(args...); });
+    favorite_store.reordered.connect([this](auto const&...args) {
+        Impl::ResetIconPriorities(args...);
+    })... args)
+    { Impl::ResetIconPriorities(args...); });
 
     model_->icon_added.connect(
         sigc::mem_fun(&parent_->icon_added, &decltype(parent_->icon_added)::emit));
     model_->icon_removed.connect(
         sigc::mem_fun(&parent_->icon_removed, &decltype(parent_->icon_removed)::emit));
-    model_->order_changed.connect([this](auto const([this](auto const&... args) { Impl::SortAndUpdate(args...); })... args) { Impl::SortAndUpdate(args...); });
-    model_->icon_removed.connect([this](auto const([this](auto const&... args) { Impl::OnIconRemoved(args...); })... args) { Impl::OnIconRemoved(args...); });
-    model_->saved.connect([this](auto const([this](auto const&... args) { Impl::SaveIconsOrder(args...); })... args) { Impl::SaveIconsOrder(args...); });
+    model_->order_changed.connect([this](auto const&...args) {
+        Impl::SortAndUpdate(args...);
+    })... args)
+    { Impl::SortAndUpdate(args...); });
+    model_->icon_removed.connect([this](auto const&...args) {
+        Impl::OnIconRemoved(args...);
+    })... args)
+    { Impl::OnIconRemoved(args...); });
+    model_->saved.connect([this](auto const&...args) {
+        Impl::SaveIconsOrder(args...);
+    })... args)
+    { Impl::SaveIconsOrder(args...); });
 }
 
 void Controller::Impl::SendHomeActivationRequest()
@@ -956,7 +1009,7 @@ std::vector<char> Controller::GetAllShortcuts() const
 {
     std::vector<char> shortcuts;
     for (auto icon : *(pimpl->model_)) {
-        // TODO: find out why the icons use guint64 for shortcuts.
+        // TODO: find out why the icons use unsigned long for shortcuts.
         char shortcut = icon->GetShortcut();
         if (shortcut)
             shortcuts.push_back(shortcut);

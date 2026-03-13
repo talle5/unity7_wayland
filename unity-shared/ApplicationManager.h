@@ -23,12 +23,11 @@
 #include <memory>
 #include <vector>
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include <UnityCore/GLibWrapper.h>
-#include <sigc++/signal.h>
 #include <unity-shared/WindowManager.h>
 
-struct _GdkPixbuf;
+struct GdkPixbuf;
 
 namespace unity
 {
@@ -84,17 +83,17 @@ class ApplicationWindow
 
     virtual bool operator!=(ApplicationWindow const &other) const { return !(operator==(other)); }
 
-    nux::ROProperty<int> monitor;
+    nux::Property<int> monitor;
 
-    nux::ROProperty<std::string> title;
-    nux::ROProperty<std::string> icon;
+    nux::Property<std::string> title;
+    nux::Property<std::string> icon;
 
-    nux::ROProperty<bool> visible;
-    nux::ROProperty<bool> active;
-    nux::ROProperty<bool> urgent;
-    nux::ROProperty<bool> maximized;
+    nux::Property<bool> visible;
+    nux::Property<bool> active;
+    nux::Property<bool> urgent;
+    nux::Property<bool> maximized;
 
-    sigc::signal<void()> closed;
+    nux::SimpleSignal<void()> closed;
 };
 
 class Application
@@ -128,26 +127,26 @@ class Application
 
     virtual bool operator!=(Application const &other) const { return !(operator==(other)); }
 
-    nux::ROProperty<std::string> desktop_file;
-    nux::ROProperty<std::string> title;
-    nux::ROProperty<std::string> icon;
-    nux::ROProperty<glib::Object<_GdkPixbuf> > icon_pixbuf;
+    nux::Property<std::string> desktop_file;
+    nux::Property<std::string> title;
+    nux::Property<std::string> icon;
+    nux::Property<glib::Object<GdkPixbuf> > icon_pixbuf;
 
     // Considering using a property for the "unity-seen" quark
-    nux::RWProperty<bool> seen;
-    nux::RWProperty<bool> sticky;
+    nux::Property<bool> seen;
+    nux::Property<bool> sticky;
 
-    nux::ROProperty<bool> visible;
-    nux::ROProperty<bool> active;
-    nux::ROProperty<bool> running;
-    nux::ROProperty<bool> urgent;
-    nux::ROProperty<bool> starting;
+    nux::Property<bool> visible;
+    nux::Property<bool> active;
+    nux::Property<bool> running;
+    nux::Property<bool> urgent;
+    nux::Property<bool> starting;
 
-    sigc::signal<void()> closed;
+    nux::SimpleSignal<void()> closed;
 
-    sigc::signal<void(ApplicationWindowPtr const &)> window_opened;
-    sigc::signal<void(ApplicationWindowPtr const &)> window_moved;
-    sigc::signal<void(ApplicationWindowPtr const &)> window_closed;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_opened;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_moved;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_closed;
 };
 
 class ApplicationSubject
@@ -155,15 +154,15 @@ class ApplicationSubject
     public:
     virtual ~ApplicationSubject() = default;
 
-    nux::RWProperty<std::string> uri;
-    nux::RWProperty<std::string> origin;
-    nux::RWProperty<std::string> text;
-    nux::RWProperty<std::string> storage;
-    nux::RWProperty<std::string> current_uri;
-    nux::RWProperty<std::string> current_origin;
-    nux::RWProperty<std::string> mimetype;
-    nux::RWProperty<std::string> interpretation;
-    nux::RWProperty<std::string> manifestation;
+    nux::Property<std::string> uri;
+    nux::Property<std::string> origin;
+    nux::Property<std::string> text;
+    nux::Property<std::string> storage;
+    nux::Property<std::string> current_uri;
+    nux::Property<std::string> current_origin;
+    nux::Property<std::string> mimetype;
+    nux::Property<std::string> interpretation;
+    nux::Property<std::string> manifestation;
 
     bool operator==(ApplicationSubject const &other) const
     {
@@ -194,12 +193,12 @@ class ApplicationManager
     virtual ApplicationWindowPtr GetWindowForId(unsigned long xid) const                       = 0;
     virtual void FocusWindowGroup(WindowList const &, bool show_on_visible, int monitor) const = 0;
 
-    sigc::signal<void(ApplicationPtr const &)> application_started;
-    sigc::signal<void(ApplicationPtr const &)> application_stopped;
-    sigc::signal<void(ApplicationPtr const &)> active_application_changed;
-    sigc::signal<void(ApplicationWindowPtr const &)> window_opened;
-    sigc::signal<void(ApplicationWindowPtr const &)> window_closed;
-    sigc::signal<void(ApplicationWindowPtr const &)> active_window_changed;
+    nux::SimpleSignal<void(ApplicationPtr const &)> application_started;
+    nux::SimpleSignal<void(ApplicationPtr const &)> application_stopped;
+    nux::SimpleSignal<void(ApplicationPtr const &)> active_application_changed;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_opened;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_closed;
+    nux::SimpleSignal<void(ApplicationWindowPtr const &)> active_window_changed;
 };
 
 bool operator==(ApplicationPtr const &, ApplicationPtr const &);

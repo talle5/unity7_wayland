@@ -20,14 +20,13 @@
 #ifndef ABSTRACTLAUNCHERICON_H
 #define ABSTRACTLAUNCHERICON_H
 
-#include "../NuxCore/Property.h"
-#include "DndData.h"
+#include "../NuxCore/ModernSignals.h"
 #include "LauncherEntryRemote.h"
 #include "Nux/View.h"
 #include "unity-shared/IconTextureSource.h"
 #include "unity-shared/Introspectable.h"
-#include <UnityCore/ConnectionManager.h>
 #include <unity-shared/ApplicationManager.h>
+#include <vector>
 
 namespace unity::launcher
 {
@@ -58,11 +57,16 @@ namespace unity::launcher
         int monitor;
     };
 
+    struct DbusmenuMenuitem
+    {
+    };
+
     class AbstractLauncherIcon : public ui::IconTextureSource, public debug::Introspectable
     {
     public:
-        typedef std::shared_ptr<AbstractLauncherIcon> Ptr;
-        typedef std::vector<nux::Vec4<float>> TransformVector;
+        using Ptr = std::shared_ptr<AbstractLauncherIcon>;
+        using MenuItemsVector = std::vector<unity::glib::Object<DbusmenuMenuitem>>;
+        using TransformVector = std::vector<nux::Vec4<float>>;
 
         enum class IconType
         {
@@ -104,11 +108,11 @@ namespace unity::launcher
 
         enum class ScrollDirection { UP, DOWN };
 
-        virtual ~AbstractLauncherIcon() = default;
+        ~AbstractLauncherIcon() override = default;
 
-        static nux::Property<unsigned> icon_size;
-        static nux::Property<bool> scroll_inactive_icons;
-        static nux::Property<bool> minimize_window_on_click;
+        inline static nux::Property<unsigned> icon_size = 48;
+        inline static nux::Property<bool> scroll_inactive_icons = true;
+        inline static nux::Property<bool> minimize_window_on_click = false;
         nux::Property<std::string> tooltip_text;
         nux::Property<bool> tooltip_enabled;
         nux::Property<Position> position;
@@ -118,9 +122,9 @@ namespace unity::launcher
         virtual void HideTooltip() = 0;
         virtual void PromptHideTooltip() = 0;
 
-        virtual void SetShortcut(guint64 shortcut) = 0;
+        virtual void SetShortcut(unsigned long shortcut) = 0;
 
-        virtual guint64 GetShortcut() = 0;
+        virtual unsigned long GetShortcut() = 0;
 
         virtual void SetSortPriority(int priority) = 0;
 
@@ -183,10 +187,6 @@ namespace unity::launcher
 
         virtual std::string RemoteUri() const = 0;
 
-        virtual bool ShouldHighlightOnDrag(DndData const& dnd_data) = 0;
-
-        virtual void AcceptDrop(DndData const& dnd_data) = 0;
-
         virtual void SendDndEnter() = 0;
 
         virtual void SendDndLeave() = 0;
@@ -214,23 +214,21 @@ namespace unity::launcher
 
         virtual void PerformScroll(ScrollDirection direction, unsigned long timestamp) = 0;
 
-        sigc::signal<void(int (int (unsigned long)))> mouse_down;
-        sigc::signal<void(int (int (unsigned long)))> mouse_up;
-        sigc::signal<void(int (int (unsigned long)))> mouse_click;
-        sigc::signal<void(int)> mouse_enter;
-        sigc::signal<void(int)> mouse_leave;
+        nux::SimpleSignal<void(int (int (unsigned long)))> mouse_down;
+        nux::SimpleSignal<void(int (int (unsigned long)))> mouse_up;
+        nux::SimpleSignal<void(int (int (unsigned long)))> mouse_click;
+        nux::SimpleSignal<void(int)> mouse_enter;
+        nux::SimpleSignal<void(int)> mouse_leave;
 
-        sigc::signal<void(AbstractLauncherIcon::Ptr const&(int))> needs_redraw;
-        sigc::signal<void(AbstractLauncherIcon::Ptr const&)> remove;
-        sigc::signal<void(nux::View&)>tooltip_visible;
-        sigc::signal<void(int)> visibility_changed;
-        sigc::signal<void(int)> windows_changed;
-        sigc::signal<void(Quirk (int))> quirks_changed;
-        sigc::signal<void()> position_saved;
-        sigc::signal<void()> position_forgot;
-        sigc::signal<void(std::string const&)> uri_changed;
-
-        connection::Wrapper on_icon_removed_connection;
+        nux::SimpleSignal<void(Ptr const&(int))> needs_redraw;
+        nux::SimpleSignal<void(Ptr const&)> remove;
+        nux::SimpleSignal<void(nux::View&)> tooltip_visible;
+        nux::SimpleSignal<void(int)> visibility_changed;
+        nux::SimpleSignal<void(int)> windows_changed;
+        nux::SimpleSignal<void(Quirk (int))> quirks_changed;
+        nux::SimpleSignal<void()> position_saved;
+        nux::SimpleSignal<void()> position_forgot;
+        nux::SimpleSignal<void(std::string const&)> uri_changed;
     };
 }
 

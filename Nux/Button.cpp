@@ -1,10 +1,10 @@
 
 
 #include "Button.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "AbstractButton.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
-#include "GraphicsEngine.h"
 #include "LinearLayout.h"
 #include "Rect.h"
 
@@ -15,8 +15,8 @@
 #include "WidgetMetrics.h"
 
 #include <GL/gl.h>
-#include <string>
 #include <epoxy/gl_generated.h>
+#include <string>
 
 namespace nux
 {
@@ -67,7 +67,6 @@ void Button::Initialize(const std::string &str, TextureArea *image)
     right_clip_  = clip;
     top_clip_    = clip;
     bottom_clip_ = clip;
-
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -145,8 +144,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
         if (image) {
             image_ = new TextureArea();
 
-
-
             AbstractPaintLayer *temp = image->GetPaintLayer();
             image_->SetPaintLayer(temp);
             delete temp;
@@ -207,7 +204,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
             layout->AddView(image_, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
             layout->SetVerticalInternalMargin(space_between_items_);
         }
-
 
         nuxAssert(image_->GetReferenceCount() == 2);
         nuxAssert(static_text_->GetReferenceCount() == 2);
@@ -275,7 +271,7 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
     ComputeContentSize();
 }
 
-void Button::Draw(GraphicsEngine &graphics_engine, bool )
+void Button::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
 
@@ -353,8 +349,7 @@ void Button::Deactivate()
     state_change.emit(this);
 }
 
-void Button::RecvClick(int , int , unsigned long ,
-                       unsigned long )
+void Button::RecvClick(int, int, unsigned long, unsigned long)
 {
     if (persistent_active_state_) {
         active_ = !active_;

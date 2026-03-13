@@ -2,9 +2,9 @@
 #define BASEWINDOW_H
 
 #include "../NuxCore/Math/Point.h"
+#include "../NuxCore/ModernSignals.h"
 #include "../NuxGraphics/Events.h"
 #include "PaintLayer.h"
-#include "Property.h"
 #include "View.h"
 #include <memory>
 
@@ -76,9 +76,9 @@ class BaseWindow : public View
 
     void *GetBackupTextureData(int &width, int &height, int &format);
 
-    sigc::signal<void(BaseWindow *)> sigVisible;
+    nux::SimpleSignal<void(BaseWindow *)> sigVisible;
 
-    sigc::signal<void(BaseWindow *)> sigHidden;
+    nux::SimpleSignal<void(BaseWindow *)> sigHidden;
 
     std::string GetWindowName() { return _name; }
 

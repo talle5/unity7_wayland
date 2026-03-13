@@ -28,21 +28,21 @@ namespace unity
 
 class QuicklistMenuItemSeparator : public QuicklistMenuItem
 {
-public:
-  QuicklistMenuItemSeparator(glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_PROTO);
+    public:
+    QuicklistMenuItemSeparator(glib::Object<DbusmenuMenuitem> const &item);
 
-  virtual bool GetSelectable();
+    virtual bool GetSelectable();
 
-protected:
-  void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  std::string GetName() const;
+    protected:
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    std::string GetName() const;
 
-  virtual void SetScale(double);
-  virtual void UpdateTexture(nux::CairoGraphics&, double width, double height);
+    virtual void SetScale(double);
+    virtual void UpdateTexture(nux::CairoGraphics &, double width, double height);
 
-private:
-  nux::RGBA _color;
-  nux::RGBA _premultiplied_color;
+    private:
+    nux::RGBA _color;
+    nux::RGBA _premultiplied_color;
 };
 
 }

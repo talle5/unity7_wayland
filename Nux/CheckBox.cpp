@@ -1,10 +1,10 @@
 
 
 #include "CheckBox.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
 #include "AbstractCheckedButton.h"
 #include "AbstractPaintLayer.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
-#include "GraphicsEngine.h"
 
 #include "Painter.h"
 #include "Rect.h"
@@ -18,7 +18,7 @@ CheckBox::CheckBox(const std::string &str, bool state) : AbstractCheckedButton(s
 
 CheckBox::~CheckBox() = default;
 
-void CheckBox::Draw(GraphicsEngine &graphics_engine, bool )
+void CheckBox::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -46,8 +46,7 @@ void CheckBox::Draw(GraphicsEngine &graphics_engine, bool )
     graphics_engine.PopClippingRectangle();
 }
 
-void CheckBox::RecvClick(int , int , unsigned long ,
-                         unsigned long )
+void CheckBox::RecvClick(int, int, unsigned long, unsigned long)
 {
     active_ = !active_;
 

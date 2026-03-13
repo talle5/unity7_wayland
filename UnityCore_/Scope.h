@@ -22,91 +22,93 @@
 #include <boost/noncopyable.hpp>
 #include <sigc++/trackable.h>
 
-#include "ScopeProxyInterface.h"
 #include "Preview.h"
 #include "Result.h"
+#include "ScopeProxyInterface.h"
 
 namespace unity
 {
 namespace dash
 {
 
-#define G_SCOPE_ERROR g_scope_error_quark ()
+#define G_SCOPE_ERROR g_scope_error_quark()
 
-typedef enum
-{
-  G_SCOPE_ERROR_NO_ACTIVATION_HANDLER  = (1 << 0),
-  G_SCOPE_ERROR_INVALID_PREVIEW        = (1 << 1)
+typedef enum {
+    G_SCOPE_ERROR_NO_ACTIVATION_HANDLER = (1 << 0),
+    G_SCOPE_ERROR_INVALID_PREVIEW       = (1 << 1)
 } GScopeError;
 
-GQuark
-g_scope_error_quark (void);
+GQuark g_scope_error_quark(void);
 
-class Scope : public sigc::trackable, boost::noncopyable
+class Scope, boost::noncopyable
 {
-public:
-  typedef std::shared_ptr<Scope> Ptr;
+    public:
+    typedef std::shared_ptr<Scope> Ptr;
 
-  Scope(ScopeData::Ptr const& scope_data);
-  virtual ~Scope();
+    Scope(ScopeData::Ptr const &scope_data);
+    virtual ~Scope();
 
-  // Must call this function after construction.
-  virtual void Init();
+    // Must call this function after construction.
+    virtual void Init();
 
-  void Connect();
+    void Connect();
 
-  nux::ROProperty<std::string> id;
-  nux::ROProperty<bool> connected;
+    nux::Property<std::string> id;
+    nux::Property<bool> connected;
 
-  nux::ROProperty<bool> visible;
-  nux::ROProperty<bool> results_dirty;
-  nux::ROProperty<bool> is_master;
-  nux::ROProperty<std::string> search_hint;
-  nux::RWProperty<ScopeViewType> view_type;
-  nux::RWProperty<std::string> form_factor;
+    nux::Property<bool> visible;
+    nux::Property<bool> results_dirty;
+    nux::Property<bool> is_master;
+    nux::Property<std::string> search_hint;
+    nux::Property<ScopeViewType> view_type;
+    nux::Property<std::string> form_factor;
 
-  nux::ROProperty<Results::Ptr> results;
-  nux::ROProperty<Filters::Ptr> filters;
-  nux::ROProperty<Categories::Ptr> categories;
-  nux::ROProperty<std::vector<unsigned int>> category_order;
+    nux::Property<Results::Ptr> results;
+    nux::Property<Filters::Ptr> filters;
+    nux::Property<Categories::Ptr> categories;
+    nux::Property<std::vector<unsigned int> > category_order;
 
-  nux::ROProperty<std::string> name;
-  nux::ROProperty<std::string> description;
-  nux::ROProperty<std::string> icon_hint;
-  nux::ROProperty<std::string> category_icon_hint;
-  nux::ROProperty<std::vector<std::string>> keywords;
-  nux::ROProperty<std::string> type;
-  nux::ROProperty<std::string> query_pattern;
-  nux::ROProperty<std::string> shortcut;
+    nux::Property<std::string> name;
+    nux::Property<std::string> description;
+    nux::Property<std::string> icon_hint;
+    nux::Property<std::string> category_icon_hint;
+    nux::Property<std::vector<std::string> > keywords;
+    nux::Property<std::string> type;
+    nux::Property<std::string> query_pattern;
+    nux::Property<std::string> shortcut;
 
-  virtual void Search(std::string const& search_hint, SearchCallback const& callback = nullptr, GCancellable* cancellable = nullptr);
-  virtual void Search(std::string const& search_hint, glib::HintsMap const&, SearchCallback const& callback = nullptr, GCancellable* cancellable = nullptr);
+    virtual void Search(std::string const &search_hint, SearchCallback const &callback = nullptr,
+                        GCancellable *cancellable = nullptr);
+    virtual void Search(std::string const &search_hint, glib::HintsMap const &,
+                        SearchCallback const &callback = nullptr,
+                        GCancellable *cancellable      = nullptr);
 
-  virtual void Activate(LocalResult const& result, ActivateCallback const& callback = nullptr, GCancellable* cancellable = nullptr);
+    virtual void Activate(LocalResult const &result, ActivateCallback const &callback = nullptr,
+                          GCancellable *cancellable = nullptr);
 
-  typedef std::function<void(LocalResult const&, Preview::Ptr const&, glib::Error const&)> PreviewCallback;
-  virtual void Preview(LocalResult const& result, PreviewCallback const& callback = nullptr, GCancellable* cancellable = nullptr);
+    typedef std::function<void(LocalResult const &, Preview::Ptr const &, glib::Error const &)>
+        PreviewCallback;
+    virtual void Preview(LocalResult const &result, PreviewCallback const &callback = nullptr,
+                         GCancellable *cancellable = nullptr);
 
-  virtual void ActivatePreviewAction(Preview::ActionPtr const& action,
-                                     LocalResult const& result,
-                                     glib::HintsMap const& hints,
-                                     ActivateCallback const& callback = nullptr,
-                                     GCancellable* cancellable = nullptr);
+    virtual void ActivatePreviewAction(
+        Preview::ActionPtr const &action, LocalResult const &result, glib::HintsMap const &hints,
+        ActivateCallback const &callback = nullptr, GCancellable *cancellable = nullptr);
 
-  virtual Results::Ptr GetResultsForCategory(unsigned category) const;
+    virtual Results::Ptr GetResultsForCategory(unsigned category) const;
 
+    nux::SimpleSignal<void(LocalResult const &(ScopeHandledType(glib::HintsMap const &)))>
+        activated;
+    nux::SimpleSignal<void(LocalResult const &(Preview::Ptr const &))> preview_ready;
 
-  sigc::signal<void(LocalResult const&(ScopeHandledType(glib::HintsMap const&)))> activated;
-  sigc::signal<void(LocalResult const&(Preview::Ptr const&))> preview_ready;
+    protected:
+    virtual ScopeProxyInterface::Ptr CreateProxyInterface() const;
 
-protected:
-  virtual ScopeProxyInterface::Ptr CreateProxyInterface() const;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
-
-  friend class TestScope;
+    friend class TestScope;
 };
 
 } // namespace dash

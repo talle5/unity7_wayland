@@ -22,8 +22,8 @@ class AnimatedTextureArea : public View
     void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                        unsigned long key_flags);
 
-    sigc::signal<void(int(int))> sigMouseDown;
-    sigc::signal<void(int(int))> sigMouseDrag;
+    nux::SimpleSignal<void(int(int))> sigMouseDown;
+    nux::SimpleSignal<void(int(int))> sigMouseDrag;
 
     void StartAnimation();
     void StopAnimation();

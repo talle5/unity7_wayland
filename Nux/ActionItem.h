@@ -38,7 +38,7 @@ class ActionItem
     void SetIcon(const IOpenGLBaseTexture *icon);
     const IOpenGLBaseTexture *GetIcon();
 
-    sigc::signal<void()> sigAction;
+    nux::SimpleSignal<void()> sigAction;
 
     private:
 

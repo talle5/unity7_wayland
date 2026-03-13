@@ -5,47 +5,34 @@
 
 #include "AbstractCheckedButton.h"
 
-namespace nux {
+namespace nux
+{
 class HLayout;
 class InputArea;
 class StaticText;
 
+class CheckBox : public AbstractCheckedButton
+{
+    public:
+    CheckBox(const std::string &str, bool state = false, );
+    ~CheckBox() override;
 
+    nux::SimpleSignal<void(CheckBox *)> click;
 
-class CheckBox : public AbstractCheckedButton {
-public:
-  CheckBox(const std::string &str, bool state = false,
-           );
-  ~CheckBox() override;
+    nux::SimpleSignal<void(CheckBox *)> state_change;
 
+    void Activate() override;
 
-  sigc::signal<void(CheckBox *)> click;
+    void Deactivate() override;
 
+    protected:
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags) override;
 
+    private:
+    void SetMinimumHeight(int h) override {};
 
-  sigc::signal<void(CheckBox *)> state_change;
-
-
-
-  void Activate() override;
-
-
-
-  void Deactivate() override;
-
-protected:
-  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-  void RecvClick(int x, int y, unsigned long button_flags,
-                         unsigned long key_flags) override;
-
-private:
-
-
-  void SetMinimumHeight(int h) override {};
-
-
-
-  void SetMaximumHeight(int h) override {};
+    void SetMaximumHeight(int h) override {};
 };
 
 }

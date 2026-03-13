@@ -34,41 +34,37 @@ namespace dash
 
 class SocialPreview : public Preview
 {
-public:
-  struct Comment
-  {
-    std::string id;
-    std::string display_name;
-    std::string content;
-    std::string time;
+    public:
+    struct Comment {
+        std::string id;
+        std::string display_name;
+        std::string content;
+        std::string time;
 
-    Comment() {};
-    Comment(const gchar* id_, const gchar* display_name_,
-             const gchar* content_, const gchar* time_)
-      : id(id_ != NULL ? id_ : "")
-      , display_name(display_name_ != NULL ? display_name_ : "")
-      , content(content_ != NULL ? content_ : "")
-      , time(time_ != NULL ? time_ : "") {};
-  };
+        Comment() {};
+        Comment(const gchar *id_, const gchar *display_name_, const gchar *content_,
+                const gchar *time_)
+            : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),
+              content(content_ != NULL ? content_ : ""), time(time_ != NULL ? time_ : "") {};
+    };
 
-  typedef std::shared_ptr<SocialPreview> Ptr;
-  typedef std::shared_ptr<Comment> CommentPtr;
-  typedef std::vector<CommentPtr> CommentPtrList;
-  
-  SocialPreview(unity::glib::Object<GObject> const& proto_obj);
-  ~SocialPreview();
+    typedef std::shared_ptr<SocialPreview> Ptr;
+    typedef std::shared_ptr<Comment> CommentPtr;
+    typedef std::vector<CommentPtr> CommentPtrList;
 
-  nux::RWProperty<std::string> sender;
-  nux::RWProperty<std::string> title;
-  nux::RWProperty<std::string> content;
-  nux::RWProperty<glib::Object<GIcon>> avatar;
+    SocialPreview(unity::glib::Object<GObject> const &proto_obj);
+    ~SocialPreview();
 
-  CommentPtrList GetComments() const;
+    nux::Property<std::string> sender;
+    nux::Property<std::string> title;
+    nux::Property<std::string> content;
+    nux::Property<glib::Object<GIcon> > avatar;
 
+    CommentPtrList GetComments() const;
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

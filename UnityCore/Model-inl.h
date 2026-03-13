@@ -20,233 +20,222 @@
 #ifndef UNITY_MODEL_INL_H
 #define UNITY_MODEL_INL_H
 
-
-
 namespace unity
 {
 namespace dash
 {
 
-template<class RowAdaptor>
-Model<RowAdaptor>::Model (ModelType model_type)
-  : model_type_(model_type)
-  , cached_adaptor1_(nullptr, nullptr, nullptr)
-  , cached_adaptor2_(nullptr, nullptr, nullptr)
-  , cached_adaptor3_(nullptr, nullptr, nullptr)
+template <class RowAdaptor>
+Model<RowAdaptor>::Model(ModelType model_type)
+    : model_type_(model_type), cached_adaptor1_(nullptr, nullptr, nullptr),
+      cached_adaptor2_(nullptr, nullptr, nullptr), cached_adaptor3_(nullptr, nullptr, nullptr)
 {
-  Init();
+    Init();
 
-  if (model_type == ModelType::LOCAL)
-    swarm_name = ":local";
+    if (model_type == ModelType::LOCAL)
+        swarm_name = ":local";
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::Init ()
+template <class RowAdaptor> void Model<RowAdaptor>::Init()
 {
-  swarm_name.changed.connect([this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnSwarmNameChanged(args...); })... args) { Model<RowAdaptor>::OnSwarmNameChanged(args...); });
-  count.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_count, this));
-  seqnum.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_seqnum, this));
-  model.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_model, this));
+    swarm_name.changed.connect([this](auto const&...args) {
+        Model<RowAdaptor>::OnSwarmNameChanged(args...);
+    })... args)
+    { Model<RowAdaptor>::OnSwarmNameChanged(args...); });
+    count.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_count, this));
+    seqnum.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_seqnum, this));
+    model.SetGetterFunction(std::bind(&Model<RowAdaptor>::get_model, this));
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnSwarmNameChanged(std::string const& swarm_name)
+template <class RowAdaptor>
+void Model<RowAdaptor>::OnSwarmNameChanged(std::string const &swarm_name)
 {
-  static nux::logging::Logger local_logger("unity.dash.model");
-  LOG_DEBUG(local_logger) << "New swarm name: " << swarm_name;
+    static nux::logging::Logger local_logger("unity.dash.model");
+    LOG_DEBUG(local_logger) << "New swarm name: " << swarm_name;
 
-  glib::Object<DeeModel> new_model;
+    glib::Object<DeeModel> new_model;
 
-  switch(model_type_)
-  {
+    switch (model_type_) {
     case ModelType::LOCAL:
-      new_model = dee_sequence_model_new();
-      break;
+        new_model = dee_sequence_model_new();
+        break;
 
     case ModelType::REMOTE:
     case ModelType::REMOTE_SHARED:
-      new_model = dee_shared_model_new(swarm_name.c_str());
-      break;
+        new_model = dee_shared_model_new(swarm_name.c_str());
+        break;
 
     case ModelType::UNATTACHED:
-      break;
+        break;
 
     default:
-      LOG_ERROR(local_logger) <<  "Unexpected ModelType " << model_type_;
-      break;
-  }
+        LOG_ERROR(local_logger) << "Unexpected ModelType " << model_type_;
+        break;
+    }
 
-  SetModel(new_model);
+    SetModel(new_model);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const& new_model)
+template <class RowAdaptor>
+void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const &new_model)
 {
-  GetDeeTagFunc func = [](glib::Object<DeeModel> const& model) {
-    return dee_model_register_tag(model, NULL); 
-  };
-  SetModel(new_model, func);
+    GetDeeTagFunc func
+        = [](glib::Object<DeeModel> const &model) { return dee_model_register_tag(model, NULL); };
+    SetModel(new_model, func);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const& new_model, GetDeeTagFunc const& get_dee_tag_func)
+template <class RowAdaptor>
+void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const &new_model,
+                                 GetDeeTagFunc const &get_dee_tag_func)
 {
-  typedef glib::Signal<void, DeeModel*, guint64, guint64> TransactionSignalType;
-  typedef glib::Signal<void, DeeModel*, DeeModelIter*> RowSignalType;
+    typedef glib::Signal<void, DeeModel *, unsigned long, unsigned long> TransactionSignalType;
+    typedef glib::Signal<void, DeeModel *, DeeModelIter *> RowSignalType;
 
-  // Check if it's the same as the current model.
-  if (new_model == model_)
-    return;
+    // Check if it's the same as the current model.
+    if (new_model == model_)
+        return;
 
-  // Let the views clean up properly
-  if (model_)
-  {
-    dee_model_clear(model_);
-    sig_manager_.Disconnect(model_);
-    model_.Release();
-  }
-  model_ = new_model;
+    // Let the views clean up properly
+    if (model_) {
+        dee_model_clear(model_);
+        sig_manager_.Disconnect(model_);
+        model_.Release();
+    }
+    model_ = new_model;
 
-  if (!model_)
-    return;
+    if (!model_)
+        return;
 
-  switch(model_type_)
-  {
+    switch (model_type_) {
     case ModelType::REMOTE_SHARED:
-      sig_manager_.Add(new TransactionSignalType(model_,
-                                                 "begin-transaction",
-                                                 [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnTransactionBegin(args...); })... args) { Model<RowAdaptor>::OnTransactionBegin(args...); }));
+        sig_manager_.Add(
+            new TransactionSignalType(model_, "begin-transaction", [this](auto const &...args) {
+                Model<RowAdaptor>::OnTransactionBegin(args...);
+            })... args)
+        { Model<RowAdaptor>::OnTransactionBegin(args...); }));
 
-      sig_manager_.Add(new TransactionSignalType(model_,
-                                                 "end-transaction",
-                                                 [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnTransactionEnd(args...); })... args) { Model<RowAdaptor>::OnTransactionEnd(args...); }));
-      break;
+        sig_manager_.Add(
+            new TransactionSignalType(model_, "end-transaction", [this](auto const &...args) {
+                Model<RowAdaptor>::OnTransactionEnd(args...);
+            })... args)
+        { Model<RowAdaptor>::OnTransactionEnd(args...); }));
+        break;
 
     case ModelType::REMOTE:
     case ModelType::LOCAL:
     case ModelType::UNATTACHED:
     default:
-      break;
-  }
+        break;
+    }
 
-  renderer_tag_ = get_dee_tag_func(model_);
+    renderer_tag_ = get_dee_tag_func(model_);
 
-  sig_manager_.Add(new RowSignalType(model_,
-                                     "row-added",
-                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowAdded(args...); })... args) { Model<RowAdaptor>::OnRowAdded(args...); }));
+    sig_manager_.Add(new RowSignalType(model_, "row-added", [this](auto const &...args) {
+        Model<RowAdaptor>::OnRowAdded(args...);
+    })... args)
+    { Model<RowAdaptor>::OnRowAdded(args...); }));
 
-  sig_manager_.Add(new RowSignalType(model_,
-                                     "row-changed",
-                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowChanged(args...); })... args) { Model<RowAdaptor>::OnRowChanged(args...); }));
+    sig_manager_.Add(new RowSignalType(model_, "row-changed", [this](auto const &...args) {
+        Model<RowAdaptor>::OnRowChanged(args...);
+    })... args)
+    { Model<RowAdaptor>::OnRowChanged(args...); }));
 
-  sig_manager_.Add(new RowSignalType(model_,
-                                     "row-removed",
-                                     [this](auto const([this](auto const&... args) { Model<RowAdaptor>::OnRowRemoved(args...); })... args) { Model<RowAdaptor>::OnRowRemoved(args...); }));
+    sig_manager_.Add(new RowSignalType(model_, "row-removed", [this](auto const &...args) {
+        Model<RowAdaptor>::OnRowRemoved(args...);
+    })... args)
+    { Model<RowAdaptor>::OnRowRemoved(args...); }));
 
-  model.EmitChanged(model_);
+    model.EmitChanged(model_);
 
-  // if the model wasn't empty emit row-added signals for all the rows
-  DeeModelIter* iter = dee_model_get_first_iter(model_);
-  DeeModelIter* end_iter = dee_model_get_last_iter(model_);
-  while (iter != end_iter)
-  {
-    OnRowAdded(model_, iter);
-    iter = dee_model_next(model_, iter);
-  }
+    // if the model wasn't empty emit row-added signals for all the rows
+    DeeModelIter *iter     = dee_model_get_first_iter(model_);
+    DeeModelIter *end_iter = dee_model_get_last_iter(model_);
+    while (iter != end_iter) {
+        OnRowAdded(model_, iter);
+        iter = dee_model_next(model_, iter);
+    }
 }
 
-template<class RowAdaptor>
-Model<RowAdaptor>::~Model()
-{}
+template <class RowAdaptor> Model<RowAdaptor>::~Model() {}
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnRowAdded(DeeModel* model, DeeModelIter* iter)
+template <class RowAdaptor> void Model<RowAdaptor>::OnRowAdded(DeeModel *model, DeeModelIter *iter)
 {
-  // careful here - adding rows to the model inside the callback
-  // will invalidate the cached_adaptor!
-  // This needs to be used as a listener only!
-  cached_adaptor1_.SetTarget(model, iter, renderer_tag_);
-  row_added.emit(cached_adaptor1_);
+    // careful here - adding rows to the model inside the callback
+    // will invalidate the cached_adaptor!
+    // This needs to be used as a listener only!
+    cached_adaptor1_.SetTarget(model, iter, renderer_tag_);
+    row_added.emit(cached_adaptor1_);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnRowChanged(DeeModel* model, DeeModelIter* iter)
+template <class RowAdaptor>
+void Model<RowAdaptor>::OnRowChanged(DeeModel *model, DeeModelIter *iter)
 {
-  // careful here - changing rows inside the callback will invalidate
-  // the cached_adaptor!
-  // This needs to be used as a listener only!
-  cached_adaptor2_.SetTarget(model, iter, renderer_tag_);
-  row_changed.emit(cached_adaptor2_);
+    // careful here - changing rows inside the callback will invalidate
+    // the cached_adaptor!
+    // This needs to be used as a listener only!
+    cached_adaptor2_.SetTarget(model, iter, renderer_tag_);
+    row_changed.emit(cached_adaptor2_);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnRowRemoved(DeeModel* model, DeeModelIter* iter)
+template <class RowAdaptor>
+void Model<RowAdaptor>::OnRowRemoved(DeeModel *model, DeeModelIter *iter)
 {
-  // careful here - removing rows from the model inside the callback
-  // will invalidate the cached_adaptor!
-  // This needs to be used as a listener only!
-  cached_adaptor3_.SetTarget(model, iter, renderer_tag_);
-  row_removed.emit(cached_adaptor3_);
+    // careful here - removing rows from the model inside the callback
+    // will invalidate the cached_adaptor!
+    // This needs to be used as a listener only!
+    cached_adaptor3_.SetTarget(model, iter, renderer_tag_);
+    row_removed.emit(cached_adaptor3_);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnTransactionBegin(DeeModel* model, guint64 begin_seqnum64, guint64 end_seqnum64)
+template <class RowAdaptor>
+void Model<RowAdaptor>::OnTransactionBegin(DeeModel *model, unsigned long begin_seqnum64,
+                                           unsigned long end_seqnum64)
 {
-  uint64_t begin_seqnum, end_seqnum;
+    uint64_t begin_seqnum, end_seqnum;
 
-  begin_seqnum = static_cast<uint64_t> (begin_seqnum64);
-  end_seqnum = static_cast<uint64_t> (end_seqnum64);
-  begin_transaction.emit(begin_seqnum, end_seqnum);
+    begin_seqnum = static_cast<uint64_t>(begin_seqnum64);
+    end_seqnum   = static_cast<uint64_t>(end_seqnum64);
+    begin_transaction.emit(begin_seqnum, end_seqnum);
 }
 
-template<class RowAdaptor>
-void Model<RowAdaptor>::OnTransactionEnd(DeeModel* model, guint64 begin_seqnum64, guint64 end_seqnum64)
+template <class RowAdaptor>
+void Model<RowAdaptor>::OnTransactionEnd(DeeModel *model, unsigned long begin_seqnum64,
+                                         unsigned long end_seqnum64)
 {
-  uint64_t begin_seqnum, end_seqnum;
+    uint64_t begin_seqnum, end_seqnum;
 
-  begin_seqnum = static_cast<uint64_t> (begin_seqnum64);
-  end_seqnum = static_cast<uint64_t> (end_seqnum64);
-  end_transaction.emit(begin_seqnum, end_seqnum);
+    begin_seqnum = static_cast<uint64_t>(begin_seqnum64);
+    end_seqnum   = static_cast<uint64_t>(end_seqnum64);
+    end_transaction.emit(begin_seqnum, end_seqnum);
 }
 
-template<class RowAdaptor>
-const RowAdaptor Model<RowAdaptor>::RowAtIndex(std::size_t index) const
+template <class RowAdaptor> const RowAdaptor Model<RowAdaptor>::RowAtIndex(std::size_t index) const
 {
-  RowAdaptor it(model_,
-                dee_model_get_iter_at_row(model_, index),
-                renderer_tag_);
-  return it;
+    RowAdaptor it(model_, dee_model_get_iter_at_row(model_, index), renderer_tag_);
+    return it;
 }
 
-template<class RowAdaptor>
-DeeModelTag* Model<RowAdaptor>::GetTag() const
+template <class RowAdaptor> DeeModelTag *Model<RowAdaptor>::GetTag() const
+{ return renderer_tag_; }
+
+template <class RowAdaptor> std::size_t Model<RowAdaptor>::get_count() const
 {
-  return renderer_tag_;
+    if (model_)
+        return dee_model_get_n_rows(model_);
+    else
+        return 0;
 }
 
-template<class RowAdaptor>
-std::size_t Model<RowAdaptor>::get_count() const
+template <class RowAdaptor> uint64_t Model<RowAdaptor>::get_seqnum() const
 {
-  if (model_)
-    return dee_model_get_n_rows(model_);
-  else
-    return 0;
+    if (model_ && DEE_IS_SERIALIZABLE_MODEL((DeeModel *)model_))
+        return dee_serializable_model_get_seqnum(model_);
+    else
+        return 0;
 }
 
-template<class RowAdaptor>
-uint64_t Model<RowAdaptor>::get_seqnum() const
-{
-  if (model_ && DEE_IS_SERIALIZABLE_MODEL ((DeeModel*) model_))
-    return dee_serializable_model_get_seqnum(model_);
-  else
-    return 0;
-}
-
-template<class RowAdaptor>
-glib::Object<DeeModel> Model<RowAdaptor>::get_model() const
-{
-  return model_;
-}
+template <class RowAdaptor> glib::Object<DeeModel> Model<RowAdaptor>::get_model() const
+{ return model_; }
 
 }
 }

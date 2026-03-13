@@ -20,7 +20,7 @@
 #ifndef UNITY_DECAYMULATOR_H
 #define UNITY_DECAYMULATOR_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include <UnityCore/GLibSource.h>
 
 namespace unity
@@ -30,17 +30,17 @@ namespace ui
 
 class Decaymulator
 {
-public:
-  Decaymulator();
+    public:
+    Decaymulator();
 
-  nux::Property<int> rate_of_decay;
-  nux::Property<int> value;
+    nux::Property<int> rate_of_decay;
+    nux::Property<int> value;
 
-private:
-  void OnValueChanged(int value);
-  bool OnDecayTimeout();
+    private:
+    void OnValueChanged(int value);
+    bool OnDecayTimeout();
 
-  glib::Source::UniquePtr decay_timer_;
+    glib::Source::UniquePtr decay_timer_;
 };
 
 }

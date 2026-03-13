@@ -28,16 +28,16 @@ namespace unity
 
 class QuicklistMenuItemRadio : public QuicklistMenuItem
 {
-public:
-  QuicklistMenuItemRadio(glib::Object<DbusmenuMenuitem> const& item, NUX_FILE_LINE_PROTO);
+    public:
+    QuicklistMenuItemRadio(glib::Object<DbusmenuMenuitem> const &item);
 
-protected:
-  std::string GetName() const;
+    protected:
+    std::string GetName() const;
 
-  virtual std::string GetDefaultText() const;
-  virtual void UpdateTexture(nux::CairoGraphics&, double width, double height);
+    virtual std::string GetDefaultText() const;
+    virtual void UpdateTexture(nux::CairoGraphics &, double width, double height);
 };
 
-} //NAMESPACE
+} // NAMESPACE
 
 #endif // QUICKLISTMENUITEMRADIO_H

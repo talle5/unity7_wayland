@@ -24,18 +24,18 @@
 namespace unity
 {
 
-class FontSettings : public sigc::trackable
+class FontSettings
 {
-public:
-  FontSettings();
+    public:
+    FontSettings();
 
-private:
-  void Refresh();
+    private:
+    void Refresh();
 
-private:
-  gtk::Setting<std::string> hintstyle_;
-  gtk::Setting<std::string> rgba_;
-  gtk::Setting<int> antialias_;
+    private:
+    gtk::Setting<std::string> hintstyle_;
+    gtk::Setting<std::string> rgba_;
+    gtk::Setting<int> antialias_;
 };
 
 }

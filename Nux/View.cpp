@@ -2,12 +2,10 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxGraphics/Events.h"
 #include "Area.h"
-#include "Events.h"
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
-#include "NuxCore.h"
-#include "Rect.h"
+#include "../NuxCore/Rect.h"
 
 namespace nux
 {
@@ -136,8 +134,8 @@ bool View::SetLayout(Layout *layout)
     view_layout_ = layout;
     LayoutAdded.emit(this, view_layout_);
 
-    view_layout_->queue_draw.connect([this](auto const([this](auto const&... args) { View::ChildViewQueuedDraw(args...); })... args) { View::ChildViewQueuedDraw(args...); });
-    view_layout_->child_queue_draw.connect([this](auto const([this](auto const&... args) { View::ChildViewQueuedDraw(args...); })... args) { View::ChildViewQueuedDraw(args...); });
+    view_layout_->queue_draw.connect([this](auto const&... args) { View::ChildViewQueuedDraw(args...); });
+    view_layout_->child_queue_draw.connect([this](auto const&... args) { View::ChildViewQueuedDraw(args...); });
     return true;
 }
 

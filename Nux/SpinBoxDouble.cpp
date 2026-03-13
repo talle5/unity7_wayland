@@ -1,7 +1,7 @@
 
 
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
-#include "GraphicsEngine.h"
 
 #include "HLayout.h"
 #include "PaintLayer.h"
@@ -42,8 +42,6 @@ void SpinBoxDouble::InitializeWidgets()
     m_SpinnerDownBtn->SetMinimumSize(15, 10);
     m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, 15, 10));
 
-
-
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
     m_hlayout->AddView(m_EditLine, 1);
@@ -61,7 +59,7 @@ void SpinBoxDouble::InitializeLayout()
     m_vlayout = new VLayout();
 }
 
-void SpinBoxDouble::Draw(GraphicsEngine &graphics_engine, bool )
+void SpinBoxDouble::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
     GetPainter().PaintBackground(graphics_engine, base);
@@ -111,9 +109,6 @@ void SpinBoxDouble::DrawContent(GraphicsEngine &graphics_engine, bool force_draw
 void SpinBoxDouble::SetValue(double value)
 {
     m_Value = m_DoubleValidator.GetClampedValue(value);
-
-
-
 
     m_EditLine->SetText(std::to_string((long double)m_Value));
     sigValueChanged.emit(this);
@@ -186,24 +181,7 @@ void SpinBoxDouble::ImplementValidateEntry()
         m_EditLine->SetText(std::to_string((long double)m_Value));
         sigValueChanged.emit(this);
         sigValue.emit(m_Value);
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
-
-
-
 }
 
 }

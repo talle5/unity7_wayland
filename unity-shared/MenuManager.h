@@ -20,68 +20,70 @@
 #ifndef __UNITY_INDICATOR_MANAGER__
 #define __UNITY_INDICATOR_MANAGER__
 
-#include "../NuxCore/Property.h"
-#include <UnityCore/Indicators.h>
-#include <UnityCore/AppmenuIndicator.h>
+#include "../NuxCore/ModernSignals.h"
 #include "KeyGrabber.h"
+#include <UnityCore/AppmenuIndicator.h>
+#include <UnityCore/Indicators.h>
 
 namespace unity
 {
 namespace menu
 {
 
-struct any_true
-{
-  typedef bool result_type;
-  template <class IT> result_type operator()(IT it, IT end)
-  {
-    for (; it != end; ++it) if (*it) return true;
-    return false;
-  }
+struct any_true {
+    typedef bool result_type;
+    template <class IT> result_type operator()(IT it, IT end)
+    {
+        for (; it != end; ++it)
+            if (*it)
+                return true;
+        return false;
+    }
 };
 
-class Manager : public sigc::trackable
+class Manager
 {
-public:
-  typedef std::shared_ptr<Manager> Ptr;
+    public:
+    typedef std::shared_ptr<Manager> Ptr;
 
-  nux::Property<bool> show_menus;
-  nux::Property<bool> menu_open;
+    nux::Property<bool> show_menus;
+    nux::Property<bool> menu_open;
 
-  nux::Property<bool> integrated_menus;
-  nux::Property<unsigned> show_menus_wait;
-  nux::Property<bool> always_show_menus;
+    nux::Property<bool> integrated_menus;
+    nux::Property<unsigned> show_menus_wait;
+    nux::Property<bool> always_show_menus;
 
-  nux::Property<unsigned> fadein;
-  nux::Property<unsigned> fadeout;
-  nux::Property<unsigned> discovery;
-  nux::Property<unsigned> discovery_fadein;
-  nux::Property<unsigned> discovery_fadeout;
+    nux::Property<unsigned> fadein;
+    nux::Property<unsigned> fadeout;
+    nux::Property<unsigned> discovery;
+    nux::Property<unsigned> discovery_fadein;
+    nux::Property<unsigned> discovery_fadeout;
 
-  Manager(indicator::Indicators::Ptr const&, key::Grabber::Ptr const&);
-  virtual ~Manager();
+    Manager(indicator::Indicators::Ptr const &, key::Grabber::Ptr const &);
+    virtual ~Manager();
 
-  bool HasAppMenu() const;
-  indicator::Indicators::Ptr const& Indicators() const;
-  indicator::AppmenuIndicator::Ptr const& AppMenu() const;
+    bool HasAppMenu() const;
+    indicator::Indicators::Ptr const &Indicators() const;
+    indicator::AppmenuIndicator::Ptr const &AppMenu() const;
 
-  key::Grabber::Ptr const& KeyGrabber() const;
+    key::Grabber::Ptr const &KeyGrabber() const;
 
-  typedef sigc::slot<void, int /*x*/, int /*y*/, double /*speed*/> PositionTracker;
-  bool RegisterTracker(std::string const& menubar, PositionTracker const&);
-  bool UnregisterTracker(std::string const& menubar, PositionTracker const& = PositionTracker());
+    typedef sigc::slot<void, int /*x*/, int /*y*/, double /*speed*/> PositionTracker;
+    bool RegisterTracker(std::string const &menubar, PositionTracker const &);
+    bool UnregisterTracker(std::string const &menubar,
+                           PositionTracker const & = PositionTracker());
 
-  sigc::signal<void()> appmenu_added;
-  sigc::signal<void()> appmenu_removed;
-  sigc::signal<bool>::accumulated<any_true> open_first;
-  sigc::signal<bool(std::string const&)>::accumulated<any_true> key_activate_entry;
+    nux::SimpleSignal<void()> appmenu_added;
+    nux::SimpleSignal<void()> appmenu_removed;
+    nux::SimpleSignal<bool>::accumulated<any_true> open_first;
+    nux::SimpleSignal<bool(std::string const &)>::accumulated<any_true> key_activate_entry;
 
-private:
-  Manager(Manager const&) = delete;
-  Manager& operator=(Manager const&) = delete;
+    private:
+    Manager(Manager const &)            = delete;
+    Manager &operator=(Manager const &) = delete;
 
-  struct Impl;
-  std::unique_ptr<Impl> impl_;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 } // menu namespace

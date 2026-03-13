@@ -29,34 +29,33 @@ namespace dash
 
 class CheckOptionFilter : public Filter
 {
-public:
-  typedef std::shared_ptr<CheckOptionFilter> Ptr;
+    public:
+    typedef std::shared_ptr<CheckOptionFilter> Ptr;
 
-  typedef std::vector<FilterOption::Ptr> CheckOptions;
+    typedef std::vector<FilterOption::Ptr> CheckOptions;
 
-  CheckOptionFilter(DeeModel* model, DeeModelIter* iter);
+    CheckOptionFilter(DeeModel *model, DeeModelIter *iter);
 
-  void Clear();
+    void Clear();
 
-  nux::ROProperty<CheckOptions> options;
-  nux::ROProperty<bool> show_all_button;
+    nux::Property<CheckOptions> options;
+    nux::Property<bool> show_all_button;
 
-  sigc::signal<void(FilterOption::Ptr)> option_added;
-  sigc::signal<void(FilterOption::Ptr)> option_removed;
+    nux::SimpleSignal<void(FilterOption::Ptr)> option_added;
+    nux::SimpleSignal<void(FilterOption::Ptr)> option_removed;
 
-protected:
-  void Update(Filter::Hints& hints);
+    protected:
+    void Update(Filter::Hints &hints);
 
-private:
-  void UpdateState();
-  CheckOptions const& get_options() const;
-  bool get_show_all_button() const;
-  void OptionChanged(bool is_active, std::string const& id);
+    private:
+    void UpdateState();
+    CheckOptions const &get_options() const;
+    bool get_show_all_button() const;
+    void OptionChanged(bool is_active, std::string const &id);
 
-private:
-  CheckOptions options_;
-  bool show_all_button_;
-
+    private:
+    CheckOptions options_;
+    bool show_all_button_;
 };
 
 }

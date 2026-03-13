@@ -20,12 +20,11 @@
 #ifndef TEXTINPUT_H
 #define TEXTINPUT_H
 
-
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
 
-#include "Introspectable.h"
 #include "IMTextEntry.h"
+#include "Introspectable.h"
 #include "RawPixel.h"
 #include "SearchBarSpinner.h"
 
@@ -45,94 +44,94 @@ class SearchBarSpinner;
 
 class TextInput : public unity::debug::Introspectable, public nux::View
 {
-  
 
-public:
-  typedef std::shared_ptr<TextInput> Ptr;
-  TextInput(NUX_FILE_LINE_PROTO);
+    public:
+    typedef std::shared_ptr<TextInput> Ptr;
+    TextInput(NUX_FILE_LINE_PROTO);
 
-  void SetSpinnerVisible(bool visible);
-  void SetSpinnerState(SpinnerState spinner_state);
+    void SetSpinnerVisible(bool visible);
+    void SetSpinnerState(SpinnerState spinner_state);
 
-  void EnableCapsLockWarning() const;
+    void EnableCapsLockWarning() const;
 
-  IMTextEntry* text_entry() const;
+    IMTextEntry *text_entry() const;
 
-  nux::Property<std::string> activator_icon;
-  nux::Property<RawPixel> activator_icon_size;
-  nux::Property<nux::RGBA> background_color;
-  nux::Property<nux::RGBA> border_color;
-  nux::Property<int> border_radius;
-  nux::RWProperty<std::string> input_string;
-  nux::Property<std::string> input_hint;
-  nux::Property<std::string> hint_font_name;
-  nux::Property<int> hint_font_size;
-  nux::Property<nux::RGBA> hint_color;
-  nux::ROProperty<bool> im_active;
-  nux::ROProperty<bool> im_preedit;
-  nux::Property<bool> show_activator;
-  nux::Property<bool> show_lock_warnings;
-  nux::Property<double> scale;
+    nux::Property<std::string> activator_icon;
+    nux::Property<RawPixel> activator_icon_size;
+    nux::Property<nux::RGBA> background_color;
+    nux::Property<nux::RGBA> border_color;
+    nux::Property<int> border_radius;
+    nux::Property<std::string> input_string;
+    nux::Property<std::string> input_hint;
+    nux::Property<std::string> hint_font_name;
+    nux::Property<int> hint_font_size;
+    nux::Property<nux::RGBA> hint_color;
+    nux::Property<bool> im_active;
+    nux::Property<bool> im_preedit;
+    nux::Property<bool> show_activator;
+    nux::Property<bool> show_lock_warnings;
+    nux::Property<double> scale;
 
-private:
-  void UpdateFont();
-  void UpdateHintFont();
-  void UpdateHintColor();
-  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
-  void UpdateBackground(bool force);
-  void UpdateScale(double);
-  void UpdateSize();
-  void UpdateTextures();
+    private:
+    void UpdateFont();
+    void UpdateHintFont();
+    void UpdateHintColor();
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void UpdateBackground(bool force);
+    void UpdateScale(double);
+    void UpdateSize();
+    void UpdateTextures();
 
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  bool AcceptKeyNavFocus();
-  bool ShouldBeHighlighted();
-  void CheckLocks();
-  void OnLockStateChanged(bool);
+    bool AcceptKeyNavFocus();
+    bool ShouldBeHighlighted();
+    void CheckLocks();
+    void OnLockStateChanged(bool);
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> LoadActivatorIcon(std::string const& icon_file, int icon_size);
-  std::shared_ptr<nux::IOpenGLBaseTexture> LoadWarningIcon(int icon_size);
-  void LoadWarningTooltip();
+    std::shared_ptr<nux::IOpenGLBaseTexture> LoadActivatorIcon(std::string const &icon_file,
+                                                               int icon_size);
+    std::shared_ptr<nux::IOpenGLBaseTexture> LoadWarningIcon(int icon_size);
+    void LoadWarningTooltip();
 
-  void PaintWarningTooltip(nux::GraphicsEngine& graphics_engine);
+    void PaintWarningTooltip(nux::GraphicsEngine &graphics_engine);
 
-protected:
-  void OnInputHintChanged();
-  void OnMouseButtonDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void OnEndKeyFocus();
+    protected:
+    void OnInputHintChanged();
+    void OnMouseButtonDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void OnEndKeyFocus();
 
-  // getters & setters
+    // getters & setters
 
-  std::string get_input_string() const;
-  bool set_input_string(std::string const& string);
-  bool get_im_active() const;
-  bool get_im_preedit() const;
+    std::string get_input_string() const;
+    bool set_input_string(std::string const &string);
+    bool get_im_active() const;
+    bool get_im_preedit() const;
 
-  // instance vars
-  StaticCairoText* hint_;
-  IMTextEntry* pango_entry_;
+    // instance vars
+    StaticCairoText *hint_;
+    IMTextEntry *pango_entry_;
 
-private:
-  std::unique_ptr<nux::AbstractPaintLayer> bg_layer_;
-  std::unique_ptr<nux::AbstractPaintLayer> highlight_layer_;
-  nux::HLayout* layout_;
-  nux::HLayout* hint_layout_;
-  nux::LayeredLayout* layered_layout_;
-  SearchBarSpinner* spinner_;
+    private:
+    std::unique_ptr<nux::AbstractPaintLayer> bg_layer_;
+    std::unique_ptr<nux::AbstractPaintLayer> highlight_layer_;
+    nux::HLayout *layout_;
+    nux::HLayout *hint_layout_;
+    nux::LayeredLayout *layered_layout_;
+    SearchBarSpinner *spinner_;
 
-  nux::Property<bool> caps_lock_on;
-  int last_width_;
-  int last_height_;
+    nux::Property<bool> caps_lock_on;
+    int last_width_;
+    int last_height_;
 
-  IconTexture* warning_;
-  IconTexture* activator_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> warning_tooltip_;
+    IconTexture *warning_;
+    IconTexture *activator_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> warning_tooltip_;
 
-  glib::Source::UniquePtr tooltip_timeout_;
-  glib::SignalManager sig_manager_;
+    glib::Source::UniquePtr tooltip_timeout_;
+    glib::SignalManager sig_manager_;
 };
 
 }

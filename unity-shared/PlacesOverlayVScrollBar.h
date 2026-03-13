@@ -21,10 +21,9 @@
 #ifndef PLACES_OVERLAY_VSCROLLBAR_H
 #define PLACES_OVERLAY_VSCROLLBAR_H
 
-
 #include "../Nux/InputAreaProximity.h"
 #include "../NuxCore/Animation.h"
-#include <UnityCore/ConnectionManager.h>
+
 #include <memory>
 
 #include "unity-shared/PlacesVScrollBar.h"
@@ -34,32 +33,31 @@ namespace unity
 namespace dash
 {
 
-enum class ScrollDir : unsigned int
-{
-  UP,
-  DOWN,
+enum class ScrollDir : unsigned int {
+    UP,
+    DOWN,
 };
 
-class PlacesOverlayVScrollBar: public PlacesVScrollBar
+class PlacesOverlayVScrollBar : public PlacesVScrollBar
 {
-public:
-  PlacesOverlayVScrollBar(NUX_FILE_LINE_PROTO);
-  virtual ~PlacesOverlayVScrollBar() {}
+    public:
+    PlacesOverlayVScrollBar(NUX_FILE_LINE_PROTO);
+    virtual ~PlacesOverlayVScrollBar() {}
 
-  void PerformPageNavigation(ScrollDir);
+    void PerformPageNavigation(ScrollDir);
 
-private:
-  void UpdateScrollbarSize();
-  void StartScrollAnimation(ScrollDir, int stop, unsigned duration);
+    private:
+    void UpdateScrollbarSize();
+    void StartScrollAnimation(ScrollDir, int stop, unsigned duration);
 
-  class ProximityArea;
-  std::shared_ptr<ProximityArea> area_prox_;
+    class ProximityArea;
+    std::shared_ptr<ProximityArea> area_prox_;
 
-  nux::animation::AnimateValue<int> animation_;
-  connection::Wrapper tweening_connection_;
-  int delta_update_;
+    nux::animation::AnimateValue<int> animation_;
+    connection::Wrapper tweening_connection_;
+    int delta_update_;
 
-  friend class MockScrollBar;
+    friend class MockScrollBar;
 };
 
 } // namespace dash

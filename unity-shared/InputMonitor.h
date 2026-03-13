@@ -20,44 +20,43 @@
 #ifndef __UNITY_INPUT_MONITOR__
 #define __UNITY_INPUT_MONITOR__
 
-#include <sigc++/slot.h>
 #include <memory>
+#include <sigc++/slot.h>
 
 namespace unity
 {
 namespace input
 {
-enum class Events : unsigned
-{
-  NONE = 0,
-  POINTER = (1 << 0),
-  KEYS = (1 << 1),
-  BARRIER = (1 << 2),
-  INPUT = POINTER | KEYS,
-  ALL = POINTER | KEYS | BARRIER
+enum class Events : unsigned {
+    NONE    = 0,
+    POINTER = (1 << 0),
+    KEYS    = (1 << 1),
+    BARRIER = (1 << 2),
+    INPUT   = POINTER | KEYS,
+    ALL     = POINTER | KEYS | BARRIER
 };
 
-class Monitor : public sigc::trackable
+class Monitor
 {
-public:
-  typedef sigc::slot<void, XEvent const&> EventCallback;
+    public:
+    typedef sigc::slot<void, XEvent const &> EventCallback;
 
-  static Monitor& Get();
+    static Monitor &Get();
 
-  Monitor();
-  ~Monitor();
+    Monitor();
+    ~Monitor();
 
-  bool RegisterClient(Events, EventCallback const&);
-  bool UnregisterClient(EventCallback const&);
+    bool RegisterClient(Events, EventCallback const &);
+    bool UnregisterClient(EventCallback const &);
 
-  Events RegisteredEvents(EventCallback const&) const;
+    Events RegisteredEvents(EventCallback const &) const;
 
-private:
-  Monitor(Monitor const&) = delete;
-  Monitor& operator=(Monitor const&) = delete;
+    private:
+    Monitor(Monitor const &)            = delete;
+    Monitor &operator=(Monitor const &) = delete;
 
-  struct Impl;
-  std::unique_ptr<Impl> impl_;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 } // input namespace

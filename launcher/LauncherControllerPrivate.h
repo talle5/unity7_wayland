@@ -23,128 +23,132 @@
 #ifndef LAUNCHER_CONTROLLER_PRIVATE_H
 #define LAUNCHER_CONTROLLER_PRIVATE_H
 
-
 #include <UnityCore/GLibDBusServer.h>
 
 #include "AbstractLauncherIcon.h"
+#include "BFBLauncherIcon.h"
 #include "DeviceLauncherSection.h"
-#include "LauncherController.h"
+#include "HudLauncherIcon.h"
 #include "Launcher.h"
+#include "LauncherController.h"
 #include "LauncherEntryRemote.h"
 #include "LauncherEntryRemoteModel.h"
 #include "LauncherModel.h"
-#include "BFBLauncherIcon.h"
-#include "HudLauncherIcon.h"
 #include "SoftwareCenterLauncherIcon.h"
-#include "unity-shared/UBusWrapper.h"
 #include "XdndManager.h"
+#include "unity-shared/UBusWrapper.h"
 
 namespace unity
 {
 namespace launcher
 {
 
-class Controller::Impl : public sigc::trackable
+class Controller::Impl
 {
-public:
-  Impl(Controller* parent, XdndManager::Ptr const& xdnd_manager, ui::EdgeBarrierController::Ptr const& edge_barriers);
-  ~Impl();
+    public:
+    Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
+         ui::EdgeBarrierController::Ptr const &edge_barriers);
+    ~Impl();
 
-  void UpdateNumWorkspaces(int workspaces);
+    void UpdateNumWorkspaces(int workspaces);
 
-  Launcher* CreateLauncher();
+    Launcher *CreateLauncher();
 
-  void SaveIconsOrder();
-  void SortAndUpdate();
+    void SaveIconsOrder();
+    void SortAndUpdate();
 
-  std::shared_ptr<Launcher> CurrentLauncher();
+    std::shared_ptr<Launcher> CurrentLauncher();
 
-  template<typename IconType>
-  int GetLastIconPriority(std::string const& favorite_uri = "", bool sticky = false);
-  void AddFavoriteKeepingOldPosition(FavoriteList& icons, std::string const& icon_uri) const;
+    template <typename IconType>
+    int GetLastIconPriority(std::string const &favorite_uri = "", bool sticky = false);
+    void AddFavoriteKeepingOldPosition(FavoriteList &icons, std::string const &icon_uri) const;
 
-  void OnIconRemoved(AbstractLauncherIcon::Ptr const& icon);
-  void OnDeviceIconAdded(AbstractLauncherIcon::Ptr const& icon);
+    void OnIconRemoved(AbstractLauncherIcon::Ptr const &icon);
+    void OnDeviceIconAdded(AbstractLauncherIcon::Ptr const &icon);
 
-  void OnLauncherAddRequest(std::string const& icon_uri, AbstractLauncherIcon::Ptr const& before);
-  void OnLauncherAddRequestSpecial(std::string const& appstream_app_id, std::string const& aptdaemon_trans_id);
-  void OnLauncherUpdateIconStickyState(std::string const& desktop_file, bool sticky);
-  void OnLauncherRemoveRequest(AbstractLauncherIcon::Ptr const& icon);
+    void OnLauncherAddRequest(std::string const &icon_uri,
+                              AbstractLauncherIcon::Ptr const &before);
+    void OnLauncherAddRequestSpecial(std::string const &appstream_app_id,
+                                     std::string const &aptdaemon_trans_id);
+    void OnLauncherUpdateIconStickyState(std::string const &desktop_file, bool sticky);
+    void OnLauncherRemoveRequest(AbstractLauncherIcon::Ptr const &icon);
 
-  void OnLauncherEntryRemoteAdded(LauncherEntryRemote::Ptr const& entry);
-  void OnLauncherEntryRemoteRemoved(LauncherEntryRemote::Ptr const& entry);
+    void OnLauncherEntryRemoteAdded(LauncherEntryRemote::Ptr const &entry);
+    void OnLauncherEntryRemoteRemoved(LauncherEntryRemote::Ptr const &entry);
 
-  void OnFavoriteStoreFavoriteAdded(std::string const& entry, std::string const& pos, bool before);
-  void OnFavoriteStoreFavoriteRemoved(std::string const& entry);
-  void ResetIconPriorities();
+    void OnFavoriteStoreFavoriteAdded(std::string const &entry, std::string const &pos,
+                                      bool before);
+    void OnFavoriteStoreFavoriteRemoved(std::string const &entry);
+    void ResetIconPriorities();
 
-  void SendHomeActivationRequest();
+    void SendHomeActivationRequest();
 
-  int MonitorWithMouse();
+    int MonitorWithMouse();
 
-  void RegisterIcon(AbstractLauncherIcon::Ptr const& icon, int priority = std::numeric_limits<int>::min());
+    void RegisterIcon(AbstractLauncherIcon::Ptr const &icon,
+                      int priority = std::numeric_limits<int>::min());
 
-  ApplicationLauncherIcon* CreateAppLauncherIcon(ApplicationPtr const&);
-  AbstractLauncherIcon::Ptr CreateFavoriteIcon(std::string const& icon_uri, bool emit_signal = false);
-  AbstractLauncherIcon::Ptr GetIconByUri(std::string const& icon_uri);
-  SoftwareCenterLauncherIcon::Ptr CreateSCLauncherIcon(std::string const& appstream_app_id, std::string const& aptdaemon_trans_id);
+    ApplicationLauncherIcon *CreateAppLauncherIcon(ApplicationPtr const &);
+    AbstractLauncherIcon::Ptr CreateFavoriteIcon(std::string const &icon_uri,
+                                                 bool emit_signal = false);
+    AbstractLauncherIcon::Ptr GetIconByUri(std::string const &icon_uri);
+    SoftwareCenterLauncherIcon::Ptr CreateSCLauncherIcon(std::string const &appstream_app_id,
+                                                         std::string const &aptdaemon_trans_id);
 
-  void SetupIcons();
-  void MigrateFavorites();
-  void AddRunningApps();
-  void AddDevices();
+    void SetupIcons();
+    void MigrateFavorites();
+    void AddRunningApps();
+    void AddDevices();
 
-  void EnsureLaunchers(int primary, std::vector<nux::Geometry> const& monitors);
+    void EnsureLaunchers(int primary, std::vector<nux::Geometry> const &monitors);
 
-  void OnWindowFocusChanged (guint32 xid);
+    void OnWindowFocusChanged(guint32 xid);
 
-  void OnApplicationStarted(ApplicationPtr const& app);
+    void OnApplicationStarted(ApplicationPtr const &app);
 
-  void ReceiveMouseDownOutsideArea(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void ReceiveMouseDownOutsideArea(int x, int y, unsigned long button_flags,
+                                     unsigned long key_flags);
 
-  void ReceiveLauncherKeyPress(unsigned long eventType,
-                               unsigned long keysym,
-                               unsigned long state,
-                               const char* character,
-                               unsigned short keyCount);
+    void ReceiveLauncherKeyPress(unsigned long eventType, unsigned long keysym,
+                                 unsigned long state, const char *character,
+                                 unsigned short keyCount);
 
-  void OpenQuicklist();
+    void OpenQuicklist();
 
-  void OnDndStarted(std::string const& data, int monitor);
-  void OnDndFinished();
-  void OnDndMonitorChanged(std::string const& data, int old_monitor, int new_monitor);
-  GVariant* OnDBusMethodCall(std::string const& method, GVariant *parameters);
+    void OnDndStarted(std::string const &data, int monitor);
+    void OnDndFinished();
+    void OnDndMonitorChanged(std::string const &data, int old_monitor, int new_monitor);
+    GVariant *OnDBusMethodCall(std::string const &method, GVariant *parameters);
 
-  Controller* parent_;
-  LauncherModel::Ptr model_;
-  std::shared_ptr<Launcher> launcher_;
-  std::shared_ptr<Launcher> keyboard_launcher_;
-  XdndManager::Ptr xdnd_manager_;
-  DeviceLauncherSection::Ptr device_section_;
-  LauncherEntryRemoteModel remote_model_;
-  BFBLauncherIcon* bfb_icon_;
-  HudLauncherIcon* hud_icon_;
-  AbstractLauncherIcon::Ptr expo_icon_;
-  AbstractLauncherIcon::Ptr desktop_icon_;
+    Controller *parent_;
+    LauncherModel::Ptr model_;
+    std::shared_ptr<Launcher> launcher_;
+    std::shared_ptr<Launcher> keyboard_launcher_;
+    XdndManager::Ptr xdnd_manager_;
+    DeviceLauncherSection::Ptr device_section_;
+    LauncherEntryRemoteModel remote_model_;
+    BFBLauncherIcon *bfb_icon_;
+    HudLauncherIcon *hud_icon_;
+    AbstractLauncherIcon::Ptr expo_icon_;
+    AbstractLauncherIcon::Ptr desktop_icon_;
 
+    LauncherList launchers;
 
-  LauncherList launchers;
+    unsigned sort_priority_;
+    bool launcher_open;
+    bool launcher_keynav;
+    bool launcher_grabbed;
+    int reactivate_index;
+    bool keynav_restore_window_;
+    int launcher_key_press_time_;
 
-  unsigned sort_priority_;
-  bool launcher_open;
-  bool launcher_keynav;
-  bool launcher_grabbed;
-  int reactivate_index;
-  bool keynav_restore_window_;
-  int launcher_key_press_time_;
+    glib::DBusServer dbus_server_;
+    glib::SourceManager sources_;
+    UBusManager ubus;
 
-  glib::DBusServer dbus_server_;
-  glib::SourceManager sources_;
-  UBusManager ubus;
-
-  connection::Wrapper launcher_key_press_connection_;
-  connection::Wrapper launcher_event_outside_connection_;
-  connection::Wrapper launcher_key_nav_terminate_;
+    connection::Wrapper launcher_key_press_connection_;
+    connection::Wrapper launcher_event_outside_connection_;
+    connection::Wrapper launcher_key_nav_terminate_;
 };
 
 } // launcher namespace

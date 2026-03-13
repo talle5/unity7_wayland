@@ -24,7 +24,6 @@
 #include <pango/pango.h>
 #include <string>
 
-
 #include "../Nux/View.h"
 
 #include "unity-shared/Introspectable.h"
@@ -35,101 +34,96 @@ class Validator;
 
 class StaticCairoText : public nux::View, public unity::debug::Introspectable
 {
-  NUX_DECLARE_OBJECT_TYPE (StaticCairoText, nux::View);
-public:
-  enum EllipsizeState
-  {
-    NUX_ELLIPSIZE_END,
-    NUX_ELLIPSIZE_START,
-    NUX_ELLIPSIZE_MIDDLE,
-    NUX_ELLIPSIZE_NONE,
-  };
 
-  enum AlignState
-  {
-    NUX_ALIGN_LEFT,
-    NUX_ALIGN_CENTRE,
-    NUX_ALIGN_RIGHT,
-    NUX_ALIGN_TOP = NUX_ALIGN_LEFT,
-    NUX_ALIGN_BOTTOM = NUX_ALIGN_RIGHT
-  };
+    public:
+    enum EllipsizeState {
+        NUX_ELLIPSIZE_END,
+        NUX_ELLIPSIZE_START,
+        NUX_ELLIPSIZE_MIDDLE,
+        NUX_ELLIPSIZE_NONE,
+    };
 
-  enum UnderlineState
-  {
-    NUX_UNDERLINE_NONE,
-    NUX_UNDERLINE_SINGLE,
-    NUX_UNDERLINE_DOUBLE,
-    NUX_UNDERLINE_LOW
-  };
+    enum AlignState {
+        NUX_ALIGN_LEFT,
+        NUX_ALIGN_CENTRE,
+        NUX_ALIGN_RIGHT,
+        NUX_ALIGN_TOP    = NUX_ALIGN_LEFT,
+        NUX_ALIGN_BOTTOM = NUX_ALIGN_RIGHT
+    };
 
-  StaticCairoText(std::string const& text, NUX_FILE_LINE_PROTO);
-  StaticCairoText(std::string const& text, bool escape_text, NUX_FILE_LINE_PROTO);
-  ~StaticCairoText();
+    enum UnderlineState {
+        NUX_UNDERLINE_NONE,
+        NUX_UNDERLINE_SINGLE,
+        NUX_UNDERLINE_DOUBLE,
+        NUX_UNDERLINE_LOW
+    };
 
-  void PreLayoutManagement();
+    StaticCairoText(std::string const &text);
+    StaticCairoText(std::string const &text, bool escape_text);
+    ~StaticCairoText();
 
-  long PostLayoutManagement(long layoutResult);
+    void PreLayoutManagement();
 
-  void Draw(nux::GraphicsEngine& gfxContext,
-            bool             forceDraw);
+    long PostLayoutManagement(long layoutResult);
 
-  void DrawContent(nux::GraphicsEngine& gfxContext,
-                   bool             forceDraw);
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
 
-  // public API
-  void SetText(std::string const& text, bool escape_text = false);
-  void SetTextAlpha(unsigned int alpha);
-  void SetTextColor(nux::RGBA const& textColor);
-  void SetTextEllipsize(EllipsizeState state);
-  void SetTextAlignment(AlignState state);
-  void SetTextVerticalAlignment(AlignState state);
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
 
-  void SetFont(std::string const& font);
-  void SetFontSize(int);
-  void SetFontWeight(PangoWeight);
-  std::string GetFont();
+    // public API
+    void SetText(std::string const &text, bool escape_text = false);
+    void SetTextAlpha(unsigned int alpha);
+    void SetTextColor(nux::RGBA const &textColor);
+    void SetTextEllipsize(EllipsizeState state);
+    void SetTextAlignment(AlignState state);
+    void SetTextVerticalAlignment(AlignState state);
 
-  void SetUnderline(UnderlineState underline);
-  void SetLines(int maximum_lines);
-  void SetLineSpacing(float line_spacing);
+    void SetFont(std::string const &font);
+    void SetFontSize(int);
+    void SetFontWeight(PangoWeight);
+    std::string GetFont();
 
-  std::string GetText() const;
-  nux::RGBA GetTextColor() const;
+    void SetUnderline(UnderlineState underline);
+    void SetLines(int maximum_lines);
+    void SetLineSpacing(float line_spacing);
 
-  int GetLineCount() const;
-  int GetBaseline() const;
+    std::string GetText() const;
+    nux::RGBA GetTextColor() const;
 
-  void GetTextExtents(int& width, int& height) const;
-  nux::Size GetTextExtents() const;
+    int GetLineCount() const;
+    int GetBaseline() const;
 
-  void SetScale(double);
-  double GetScale() const;
+    void GetTextExtents(int &width, int &height) const;
+    nux::Size GetTextExtents() const;
 
-  sigc::signal<void(StaticCairoText*)> sigTextChanged;
-  sigc::signal<void(StaticCairoText*)> sigTextColorChanged;
-  sigc::signal<void(StaticCairoText*)> sigFontChanged;
+    void SetScale(double);
+    double GetScale() const;
 
-  void SetAcceptKeyNavFocus(bool accept);
+    nux::SimpleSignal<void(StaticCairoText *)> sigTextChanged;
+    nux::SimpleSignal<void(StaticCairoText *)> sigTextColorChanged;
+    nux::SimpleSignal<void(StaticCairoText *)> sigFontChanged;
 
-  void SetMaximumSize(int w, int h);
-  void SetMaximumWidth(int w);
+    void SetAcceptKeyNavFocus(bool accept);
 
-  static std::string GetEscapedText(std::string const& text);
+    void SetMaximumSize(int w, int h);
+    void SetMaximumWidth(int w);
 
-protected:
-  // Key navigation
-  virtual bool AcceptKeyNavFocus();
+    static std::string GetEscapedText(std::string const &text);
 
-  std::vector<unsigned> GetTextureStartIndices();
-  std::vector<unsigned> GetTextureEndIndices();
+    protected:
+    // Key navigation
+    virtual bool AcceptKeyNavFocus();
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    std::vector<unsigned> GetTextureStartIndices();
+    std::vector<unsigned> GetTextureEndIndices();
 
-private:
-  struct Impl;
-  Impl* pimpl;
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
+
+    private:
+    struct Impl;
+    Impl *pimpl;
 };
 }
 

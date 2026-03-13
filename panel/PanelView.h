@@ -109,11 +109,11 @@ class PanelView : public unity::debug::Introspectable,
     PanelIndicatorsView *indicators_;
     PaintLayerPtr bg_layer_;
     PaintLayerPtr bg_darken_layer_;
-    BaseTexturePtr panel_sheen_;
+    std::shared_ptr<BaseTexture> panel_sheen_;
 
-    BaseTexturePtr bg_refine_tex_;
+    std::shared_ptr<BaseTexture> bg_refine_tex_;
     std::unique_ptr<nux::AbstractPaintLayer> bg_refine_layer_;
-    BaseTexturePtr bg_refine_single_column_tex_;
+    std::shared_ptr<BaseTexture> bg_refine_single_column_tex_;
     std::unique_ptr<nux::AbstractPaintLayer> bg_refine_single_column_layer_;
 
     bool is_dirty_;

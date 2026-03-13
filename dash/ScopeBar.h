@@ -29,10 +29,10 @@
 #include "../Nux/View.h"
 #include <UnityCore/Scope.h>
 
+#include "ScopeBarIcon.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/UBusWrapper.h"
-#include "ScopeBarIcon.h"
 
 namespace nux
 {
@@ -51,45 +51,45 @@ namespace dash
 
 class ScopeBar : public nux::View, public unity::debug::Introspectable
 {
-  
-  typedef std::vector<ScopeBarIcon*> ScopeIcons;
 
-public:
-  ScopeBar();
+    typedef std::vector<ScopeBarIcon *> ScopeIcons;
 
-  nux::Property<double> scale;
+    public:
+    ScopeBar();
 
-  void AddScope(Scope::Ptr const& scope);
-  void Activate(std::string id);
-  void ActivateNext();
-  void ActivatePrevious();
+    nux::Property<double> scale;
 
-  std::string GetActiveScopeId() const;
+    void AddScope(Scope::Ptr const &scope);
+    void Activate(std::string id);
+    void ActivateNext();
+    void ActivatePrevious();
 
-  sigc::signal<void(std::string const&)> scope_activated;
+    std::string GetActiveScopeId() const;
 
-private:
-  void SetupBackground();
-  void SetupLayout();
+    nux::SimpleSignal<void(std::string const &)> scope_activated;
 
-  void Draw(nux::GraphicsEngine& gfx_context, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw);
+    private:
+    void SetupBackground();
+    void SetupLayout();
 
-  void SetActive(ScopeBarIcon* icon);
-  void UpdateScale(double scale);
+    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw);
 
-  bool AcceptKeyNavFocus();
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    void SetActive(ScopeBarIcon *icon);
+    void UpdateScale(double scale);
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    bool AcceptKeyNavFocus();
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  ScopeIcons icons_;
+    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
 
-  nux::HLayout* layout_;
-  LayerPtr bg_layer_;
+    ScopeIcons icons_;
 
-  friend class TestScopeBar;
+    nux::HLayout *layout_;
+    LayerPtr bg_layer_;
+
+    friend class TestScopeBar;
 };
 
 } // namespace dash

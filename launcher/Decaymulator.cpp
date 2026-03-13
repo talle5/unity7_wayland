@@ -19,19 +19,18 @@
 
 #include "Decaymulator.h"
 
-namespace unity {
-namespace ui {
+namespace unity::ui {
 
 Decaymulator::Decaymulator()
 {
-  value.changed.connect([this](auto const([this](auto const&... args) { Decaymulator::OnValueChanged(args...); })... args) { Decaymulator::OnValueChanged(args...); });
+  value.changed.connect([this](auto const&... args) { Decaymulator::OnValueChanged(args...); });
 }
 
 void Decaymulator::OnValueChanged(int value)
 {
   if (!decay_timer_ && value > 0)
   {
-    decay_timer_.reset(new glib::Timeout(10, [this](auto const([this](auto const&... args) { Decaymulator::OnDecayTimeout(args...); })... args) { Decaymulator::OnDecayTimeout(args...); }));
+    decay_timer_.reset(new glib::Timeout(10, [this](auto const&... args) { Decaymulator::OnDecayTimeout(args...); }));
   }
 }
 
@@ -50,5 +49,4 @@ bool Decaymulator::OnDecayTimeout()
   return true;
 }
 
-}
 }

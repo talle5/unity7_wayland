@@ -20,12 +20,12 @@
 #ifndef UNITY_FILTERS_H
 #define UNITY_FILTERS_H
 
-#include <memory>
 #include <map>
+#include <memory>
 
+#include "Filter.h"
 #include "Model.h"
 #include "ModelIterator.h"
-#include "Filter.h"
 
 namespace unity
 {
@@ -34,57 +34,56 @@ namespace dash
 
 class FilterAdaptor : public RowAdaptorBase
 {
-public:
-  FilterAdaptor(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag);
-  FilterAdaptor(FilterAdaptor const&);
+    public:
+    FilterAdaptor(DeeModel *model, DeeModelIter *iter, DeeModelTag *tag);
+    FilterAdaptor(FilterAdaptor const &);
 
-  nux::ROProperty<std::string> renderer_name;
+    nux::Property<std::string> renderer_name;
 
-  std::string get_id() const;
-  std::string get_name() const;
-  std::string get_icon_hint() const;
-  std::string get_renderer_name() const;
-  bool get_visible() const;
-  bool get_collapsed() const;
-  bool get_filtering() const;
+    std::string get_id() const;
+    std::string get_name() const;
+    std::string get_icon_hint() const;
+    std::string get_renderer_name() const;
+    bool get_visible() const;
+    bool get_collapsed() const;
+    bool get_filtering() const;
 
-  Filter::Ptr create_filter() const;
+    Filter::Ptr create_filter() const;
 
-  void MergeState(glib::HintsMap const& hints);
+    void MergeState(glib::HintsMap const &hints);
 };
 
 typedef ModelIterator<FilterAdaptor> FilterAdaptorIterator;
 
 class Filters : public Model<FilterAdaptor>
 {
-public:
-  typedef std::shared_ptr<Filters> Ptr;
-  typedef std::map<std::string, Filter::Ptr> FilterMap;
+    public:
+    typedef std::shared_ptr<Filters> Ptr;
+    typedef std::map<std::string, Filter::Ptr> FilterMap;
 
-  Filters();
-  Filters(ModelType model_type);
-  ~Filters();
+    Filters();
+    Filters(ModelType model_type);
+    ~Filters();
 
-  Filter::Ptr FilterAtIndex(std::size_t index);
+    Filter::Ptr FilterAtIndex(std::size_t index);
 
-  sigc::signal<void(Filter::Ptr)> filter_added;
-  sigc::signal<void(Filter::Ptr)> filter_changed;
-  sigc::signal<void(Filter::Ptr)> filter_removed;
+    nux::SimpleSignal<void(Filter::Ptr)> filter_added;
+    nux::SimpleSignal<void(Filter::Ptr)> filter_changed;
+    nux::SimpleSignal<void(Filter::Ptr)> filter_removed;
 
-  bool ApplyStateChanges(glib::Variant const& filter_rows);
+    bool ApplyStateChanges(glib::Variant const &filter_rows);
 
-  FilterAdaptorIterator begin() const;
-  FilterAdaptorIterator end() const;
+    FilterAdaptorIterator begin() const;
+    FilterAdaptorIterator end() const;
 
-  /* There will be added/changed/removed signals here when we have that working */
-private:
-  void OnRowAdded(FilterAdaptor& filter);
-  void OnRowChanged(FilterAdaptor& filter);
-  void OnRowRemoved(FilterAdaptor& filter);
+    /* There will be added/changed/removed signals here when we have that working */
+    private:
+    void OnRowAdded(FilterAdaptor &filter);
+    void OnRowChanged(FilterAdaptor &filter);
+    void OnRowRemoved(FilterAdaptor &filter);
 
-  FilterMap filter_map_;
+    FilterMap filter_map_;
 };
-
 
 }
 }

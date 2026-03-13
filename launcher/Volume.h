@@ -21,7 +21,7 @@
 #define UNITYSHELL_VOLUME_H
 
 #include <memory>
-#include <sigc++/signal.h>
+
 #include <sigc++/trackable.h>
 #include <string>
 
@@ -30,41 +30,41 @@ namespace unity
 namespace launcher
 {
 
-class Volume : public sigc::trackable
+class Volume
 {
-public:
-  typedef std::shared_ptr<Volume> Ptr;
+    public:
+    typedef std::shared_ptr<Volume> Ptr;
 
-  Volume() = default;
-  virtual ~Volume() = default;
+    Volume()          = default;
+    virtual ~Volume() = default;
 
-  virtual bool CanBeEjected() const = 0;
-  virtual bool CanBeFormatted() const = 0;
-  virtual bool CanBeRemoved() const = 0;
-  virtual bool CanBeStopped() const = 0;
-  virtual std::string GetName() const = 0;
-  virtual std::string GetIconName() const = 0;
-  virtual std::string GetIdentifier() const = 0;
-  virtual std::string GetUnixDevicePath() const = 0;
-  virtual std::string GetUri() const = 0;
-  virtual bool HasSiblings() const = 0;
-  virtual bool IsMounted() const = 0;
+    virtual bool CanBeEjected() const             = 0;
+    virtual bool CanBeFormatted() const           = 0;
+    virtual bool CanBeRemoved() const             = 0;
+    virtual bool CanBeStopped() const             = 0;
+    virtual std::string GetName() const           = 0;
+    virtual std::string GetIconName() const       = 0;
+    virtual std::string GetIdentifier() const     = 0;
+    virtual std::string GetUnixDevicePath() const = 0;
+    virtual std::string GetUri() const            = 0;
+    virtual bool HasSiblings() const              = 0;
+    virtual bool IsMounted() const                = 0;
 
-  virtual void Eject() = 0;
-  virtual void Mount() = 0;
-  virtual void StopDrive() = 0;
-  virtual void Unmount() = 0;
+    virtual void Eject()     = 0;
+    virtual void Mount()     = 0;
+    virtual void StopDrive() = 0;
+    virtual void Unmount()   = 0;
 
-  sigc::signal<void()> changed;
-  sigc::signal<void()> removed;
-  sigc::signal<void()> mounted;
-  sigc::signal<void()> unmounted;
-  sigc::signal<void()> ejected;
-  sigc::signal<void()> stopped;
+    nux::SimpleSignal<void()> changed;
+    nux::SimpleSignal<void()> removed;
+    nux::SimpleSignal<void()> mounted;
+    nux::SimpleSignal<void()> unmounted;
+    nux::SimpleSignal<void()> ejected;
+    nux::SimpleSignal<void()> stopped;
 
-private:
-  Volume(Volume const&) = delete;
-  Volume& operator=(Volume const&) = delete;
+    private:
+    Volume(Volume const &)            = delete;
+    Volume &operator=(Volume const &) = delete;
 };
 
 }

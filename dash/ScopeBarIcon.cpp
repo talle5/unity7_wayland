@@ -16,10 +16,8 @@
  * Authored by: Neil Jagdish Patel <neil.patel@canonical.com>
  */
 
-#include "unity-shared/DashStyle.h"
 #include "ScopeBarIcon.h"
-
-#include "config.h"
+#include "unity-shared/DashStyle.h"
 
 namespace unity
 {
@@ -35,104 +33,95 @@ double const DEFAULT_SCALE          = 1.0;
 
 }
 
-
-
 ScopeBarIcon::ScopeBarIcon(std::string id_, std::string icon_hint, std::string name_)
-  : IconTexture(icon_hint, TEXTURE_SIZE)
-  , id(id_)
-  , name(name_)
-  , active(false)
-  , scale(DEFAULT_SCALE)
-  , inactive_opacity_(0.4f)
+    : IconTexture(icon_hint, TEXTURE_SIZE), id(id_), name(name_), active(false),
+      scale(DEFAULT_SCALE), inactive_opacity_(0.4f)
 {
-  SetMinMaxSize(FOCUS_OVERLAY_WIDTH.CP(scale()), FOCUS_OVERLAY_HEIGHT.CP(scale()));
+    SetMinMaxSize(FOCUS_OVERLAY_WIDTH.CP(scale()), FOCUS_OVERLAY_HEIGHT.CP(scale()));
 
-  focus_layer_.reset(Style::Instance().FocusOverlay(FOCUS_OVERLAY_WIDTH.CP(scale()), FOCUS_OVERLAY_HEIGHT.CP(scale())));
+    focus_layer_.reset(Style::Instance().FocusOverlay(FOCUS_OVERLAY_WIDTH.CP(scale()),
+                                                      FOCUS_OVERLAY_HEIGHT.CP(scale())));
 
-  SetOpacity(inactive_opacity_);
+    SetOpacity(inactive_opacity_);
 
-  SetAcceptKeyNavFocus(true);
-  SetAcceptKeyNavFocusOnMouseDown(false);
-  SetAcceptKeyNavFocusOnMouseEnter(true);
+    SetAcceptKeyNavFocus(true);
+    SetAcceptKeyNavFocusOnMouseDown(false);
+    SetAcceptKeyNavFocusOnMouseEnter(true);
 
-  active.changed.connect([this](auto const([this](auto const&... args) { ScopeBarIcon::OnActiveChanged(args...); })... args) { ScopeBarIcon::OnActiveChanged(args...); });
-  scale.changed.connect([this](auto const([this](auto const&... args) { ScopeBarIcon::UpdateScale(args...); })... args) { ScopeBarIcon::UpdateScale(args...); });
-  key_nav_focus_change.connect([this](nux::Area*, bool, nux::KeyNavDirection){ QueueDraw(); });
+    active.changed.connect([this](auto const&...args) {
+        ScopeBarIcon::OnActiveChanged(args...);
+    })... args)
+    { ScopeBarIcon::OnActiveChanged(args...); });
+    scale.changed.connect([this](auto const&...args) {
+        ScopeBarIcon::UpdateScale(args...);
+    })... args)
+    { ScopeBarIcon::UpdateScale(args...); });
+    key_nav_focus_change.connect([this](nux::Area *, bool, nux::KeyNavDirection) { QueueDraw(); });
 }
 
 void ScopeBarIcon::UpdateScale(double scale)
 {
-  int overlay_width  = FOCUS_OVERLAY_WIDTH.CP(scale);
-  int overlay_height = FOCUS_OVERLAY_HEIGHT.CP(scale);
+    int overlay_width  = FOCUS_OVERLAY_WIDTH.CP(scale);
+    int overlay_height = FOCUS_OVERLAY_HEIGHT.CP(scale);
 
-  SetMinMaxSize(overlay_width, overlay_height);
-  focus_layer_.reset(Style::Instance().FocusOverlay(overlay_width, overlay_height));
+    SetMinMaxSize(overlay_width, overlay_height);
+    focus_layer_.reset(Style::Instance().FocusOverlay(overlay_width, overlay_height));
 
-  SetSize(TEXTURE_SIZE.CP(scale));
-  ReLoadIcon();
-  QueueDraw();
+    SetSize(TEXTURE_SIZE.CP(scale));
+    ReLoadIcon();
+    QueueDraw();
 }
 
-void ScopeBarIcon::Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
+void ScopeBarIcon::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
 {
-  nux::Geometry const& geo = GetGeometry();
+    nux::Geometry const &geo = GetGeometry();
 
-  graphics_engine.PushClippingRectangle(geo);
+    graphics_engine.PushClippingRectangle(geo);
 
-  if (HasKeyFocus() && focus_layer_)
-  {
-    nux::Geometry geo(GetGeometry());
-    nux::AbstractPaintLayer* layer = focus_layer_.get();
+    if (HasKeyFocus() && focus_layer_) {
+        nux::Geometry geo(GetGeometry());
+        nux::AbstractPaintLayer *layer = focus_layer_.get();
 
-    layer->SetGeometry(geo);
-    layer->Renderlayer(graphics_engine);
-  }
+        layer->SetGeometry(geo);
+        layer->Renderlayer(graphics_engine);
+    }
 
-  if (texture())
-  {
-    unsigned int current_alpha_blend;
-    unsigned int current_src_blend_factor;
-    unsigned int current_dest_blend_factor;
-    graphics_engine.GetRenderStates().GetBlend(current_alpha_blend, current_src_blend_factor, current_dest_blend_factor);
-    graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    if (texture()) {
+        unsigned int current_alpha_blend;
+        unsigned int current_src_blend_factor;
+        unsigned int current_dest_blend_factor;
+        graphics_engine.GetRenderStates().GetBlend(current_alpha_blend, current_src_blend_factor,
+                                                   current_dest_blend_factor);
+        graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    float opacity = active ? 1.0f : inactive_opacity_;
-    int width = 0, height = 0;
-    GetTextureSize(&width, &height);
+        float opacity = active ? 1.0f : inactive_opacity_;
+        int width = 0, height = 0;
+        GetTextureSize(&width, &height);
 
-    nux::TexCoordXForm texxform;
-    texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-    texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
+        nux::TexCoordXForm texxform;
+        texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
+        texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
 
-    graphics_engine.QRP_1Tex(geo.x + ((geo.width - width) / 2),
-                         geo.y + ((geo.height - height) / 2),
-                         width,
-                         height,
-                         texture()->GetDeviceTexture(),
-                         texxform,
-                         nux::color::White * opacity);
+        graphics_engine.QRP_1Tex(
+            geo.x + ((geo.width - width) / 2), geo.y + ((geo.height - height) / 2), width, height,
+            texture()->GetDeviceTexture(), texxform, nux::color::White * opacity);
 
-    graphics_engine.GetRenderStates().SetBlend(current_alpha_blend, current_src_blend_factor, current_dest_blend_factor);
-  }
+        graphics_engine.GetRenderStates().SetBlend(current_alpha_blend, current_src_blend_factor,
+                                                   current_dest_blend_factor);
+    }
 
-  graphics_engine.PopClippingRectangle();
+    graphics_engine.PopClippingRectangle();
 }
 
-void ScopeBarIcon::OnActiveChanged(bool is_active)
-{
-  QueueDraw();
-}
+void ScopeBarIcon::OnActiveChanged(bool is_active) { QueueDraw(); }
 
 // Introspectable
-std::string ScopeBarIcon::GetName() const
-{
-  return "ScopeBarIcon";
-}
+std::string ScopeBarIcon::GetName() const { return "ScopeBarIcon"; }
 
-void ScopeBarIcon::AddProperties(debug::IntrospectionData& wrapper)
+void ScopeBarIcon::AddProperties(debug::IntrospectionData &wrapper)
 {
-  wrapper.add(GetAbsoluteGeometry());
-  wrapper.add("name", id);
+    wrapper.add(GetAbsoluteGeometry());
+    wrapper.add("name", id);
 }
 
 }

@@ -17,89 +17,91 @@
  * Authored by: Gordon Allott <gord.allott@canonical.com>
  */
 
-
 #ifndef OVERLAYRENDERER_H
 #define OVERLAYRENDERER_H
 
 #include <memory>
-
 
 #include "../Nux/View.h"
 
 namespace unity
 {
 
-enum class OverlayOwner
-{
-  Dash = 0,
-  Hud
-};
+enum class OverlayOwner { Dash = 0, Hud };
 
 class OverlayRendererImpl;
 class OverlayRenderer
 {
-public:
-  // We only ever want one OverlayRenderer per view, so if you must take a pointer, take this unique one that will die 
-  // when it goes out of scope
-  typedef std::unique_ptr<OverlayRenderer> Ptr;
+    public:
+    // We only ever want one OverlayRenderer per view, so if you must take a pointer, take this
+    // unique one that will die when it goes out of scope
+    typedef std::unique_ptr<OverlayRenderer> Ptr;
 
-  nux::Property<int> x_offset;
-  nux::Property<int> y_offset;
-  nux::Property<double> scale;
-  nux::Property<OverlayOwner> owner_type;
-  
-  OverlayRenderer();
-  ~OverlayRenderer();
-  
-  /*
-   * Call when we are about to show, gets the blur ready for rendering
-   */
-  void AboutToShow();
-  
-  /*
-   * Call when the interface is hiding, saves on resources
-   */
-  void AboutToHide();
+    nux::Property<int> x_offset;
+    nux::Property<int> y_offset;
+    nux::Property<double> scale;
+    nux::Property<OverlayOwner> owner_type;
 
-  /*
-   * Disables the blur, if you need it disabled. can not re-enable it.
-   */
-  void DisableBlur();
-  
-  /*
-   * Needed internally, should be called with yourself as the owner as soon as possible
-   */
-  void SetOwner(nux::View *owner);
+    OverlayRenderer();
+    ~OverlayRenderer();
 
-  /*
-   * Call this whenever the interface size changes: it should be called before the drawing loop happens.
-   */
-  void UpdateBlurBackgroundSize(nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, bool force_edges=false);
+    /*
+     * Call when we are about to show, gets the blur ready for rendering
+     */
+    void AboutToShow();
 
-  /*
-   * Draws the entire stack of visuals using direct rendering, use in the Draw() call, not DrawContent()
-   * 
-   * content_geo: the geometry of the content we are renderering, should be smaller than geo
-   * absolute_geo: your views GetAbsoluteGeometry()
-   * geo: your views GetGeometry()
-   */
-  void DrawFull(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geo, bool force_edges=false);
-  
-  /*
-   * Draws just the stack that is overlay behind the inner_geometry using push/pop layers, call in DrawContent() before drawing your content
-   */
-  void DrawInner(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geo);
-  
-  /* 
-   * Call after calling DrawInner and drawing your own content
-   */
-  void DrawInnerCleanup(nux::GraphicsEngine& gfx_context, nux::Geometry const& content_geo, nux::Geometry const& absolute_geo, nux::Geometry const& geo);
-  
-  sigc::signal<void()> need_redraw;
+    /*
+     * Call when the interface is hiding, saves on resources
+     */
+    void AboutToHide();
 
-private:
-  friend class OverlayRendererImpl;
-  OverlayRendererImpl *pimpl_;
+    /*
+     * Disables the blur, if you need it disabled. can not re-enable it.
+     */
+    void DisableBlur();
+
+    /*
+     * Needed internally, should be called with yourself as the owner as soon as possible
+     */
+    void SetOwner(nux::View *owner);
+
+    /*
+     * Call this whenever the interface size changes: it should be called before the drawing loop
+     * happens.
+     */
+    void UpdateBlurBackgroundSize(nux::Geometry const &content_geo,
+                                  nux::Geometry const &absolute_geo, bool force_edges = false);
+
+    /*
+     * Draws the entire stack of visuals using direct rendering, use in the Draw() call, not
+     * DrawContent()
+     *
+     * content_geo: the geometry of the content we are renderering, should be smaller than geo
+     * absolute_geo: your views GetAbsoluteGeometry()
+     * geo: your views GetGeometry()
+     */
+    void DrawFull(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
+                  nux::Geometry const &absolute_geo, nux::Geometry const &geo,
+                  bool force_edges = false);
+
+    /*
+     * Draws just the stack that is overlay behind the inner_geometry using push/pop layers, call
+     * in DrawContent() before drawing your content
+     */
+    void DrawInner(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
+                   nux::Geometry const &absolute_geo, nux::Geometry const &geo);
+
+    /*
+     * Call after calling DrawInner and drawing your own content
+     */
+    void DrawInnerCleanup(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
+                          nux::Geometry const &absolute_geo, nux::Geometry const &geo);
+
+    nux::SimpleSignal<void()> need_redraw;
+
+    private:
+    friend class OverlayRendererImpl;
+    OverlayRendererImpl *pimpl_;
 };
 
 }

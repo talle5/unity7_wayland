@@ -20,7 +20,7 @@
 #ifndef UNITY_DECORATION_STYLE
 #define UNITY_DECORATION_STYLE
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include "../NuxCore/Rect.h"
 #include <cairo/cairo.h>
 
@@ -92,8 +92,8 @@ class Style
     static Style::Ptr const &Get();
     ~Style();
 
-    nux::ROProperty<std::string> theme;
-    nux::ROProperty<std::string> font;
+    nux::Property<std::string> theme;
+    nux::Property<std::string> font;
     nux::Property<std::string> title_font;
     nux::Property<unsigned> grab_wait;
     nux::Property<double> font_scale;

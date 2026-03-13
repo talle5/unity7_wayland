@@ -32,20 +32,20 @@ namespace dash
 
 class Tracks : public Model<Track>
 {
-public:
-  typedef std::shared_ptr<Tracks> Ptr;
+    public:
+    typedef std::shared_ptr<Tracks> Ptr;
 
-  Tracks();
-  Tracks(ModelType model_type);
+    Tracks();
+    Tracks(ModelType model_type);
 
-  sigc::signal<void(Track const&)> track_added;
-  sigc::signal<void(Track const&)> track_changed;
-  sigc::signal<void(Track const&)> track_removed;
+    nux::SimpleSignal<void(Track const &)> track_added;
+    nux::SimpleSignal<void(Track const &)> track_changed;
+    nux::SimpleSignal<void(Track const &)> track_removed;
 
-private:
-  void OnRowAdded(Track& result);
-  void OnRowChanged(Track& result);
-  void OnRowRemoved(Track& result);
+    private:
+    void OnRowAdded(Track &result);
+    void OnRowChanged(Track &result);
+    void OnRowRemoved(Track &result);
 };
 
 }

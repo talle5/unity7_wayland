@@ -69,7 +69,7 @@ public:
   IconTextureSource* icon;
   nux::Point3   render_center;
   nux::Point3   logical_center;
-  nux::Vec3  rotation;
+  nux::Vec3<float>  rotation;
   nux::RGBA    colorify;
   float         alpha;
   float         saturation;

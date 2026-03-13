@@ -23,16 +23,15 @@
 #include "DeltaTracker.h"
 #include "SwitcherModel.h"
 #include "unity-shared/AbstractIconRenderer.h"
-#include "unity-shared/StaticCairoText.h"
-#include "unity-shared/LayoutSystem.h"
 #include "unity-shared/BackgroundEffectHelper.h"
 #include "unity-shared/Introspectable.h"
+#include "unity-shared/LayoutSystem.h"
+#include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UnityWindowView.h"
 
 #include "../Nux/View.h"
 #include "../NuxCore/Animation.h"
-#include "../NuxCore/Property.h"
-
+#include "../NuxCore/ModernSignals.h"
 
 namespace unity
 {
@@ -45,135 +44,140 @@ namespace switcher
 
 class SwitcherView : public ui::UnityWindowView
 {
-  
-public:
-  typedef std::shared_ptr<SwitcherView> Ptr;
 
-  SwitcherView(ui::AbstractIconRenderer::Ptr const&);
+    public:
+    typedef std::shared_ptr<SwitcherView> Ptr;
 
-  ui::LayoutWindow::Vector const& ExternalTargets() const;
+    SwitcherView(ui::AbstractIconRenderer::Ptr const &);
 
-  void SetModel(SwitcherModel::Ptr model);
-  SwitcherModel::Ptr GetModel();
+    ui::LayoutWindow::Vector const &ExternalTargets() const;
 
-  nux::Property<bool> render_boxes;
-  nux::Property<int> border_size;
-  nux::Property<int> flat_spacing;
-  nux::Property<int> icon_size;
-  nux::Property<int> minimum_spacing;
-  nux::Property<int> tile_size;
-  nux::Property<int> vertical_size;
-  nux::Property<int> text_size;
-  nux::Property<int> animation_length;
+    void SetModel(SwitcherModel::Ptr model);
+    SwitcherModel::Ptr GetModel();
 
-  void SkipAnimation();
+    nux::Property<bool> render_boxes;
+    nux::Property<int> border_size;
+    nux::Property<int> flat_spacing;
+    nux::Property<int> icon_size;
+    nux::Property<int> minimum_spacing;
+    nux::Property<int> tile_size;
+    nux::Property<int> vertical_size;
+    nux::Property<int> text_size;
+    nux::Property<int> animation_length;
 
-  // Returns the index of the icon at the given position, in window coordinates.
-  // If there's no icon there, -1 is returned.
-  int IconIndexAt(int x, int y) const;
-  int DetailIconIdexAt(int x, int y) const;
+    void SkipAnimation();
 
-  /* void; int icon_index */
-  sigc::signal<void(int)> switcher_mouse_move;
+    // Returns the index of the icon at the given position, in window coordinates.
+    // If there's no icon there, -1 is returned.
+    int IconIndexAt(int x, int y) const;
+    int DetailIconIdexAt(int x, int y) const;
 
-  /* void; */
-  sigc::signal<void()> switcher_next;
-  sigc::signal<void()> switcher_prev;
-  sigc::signal<void()> switcher_start_detail;
-  sigc::signal<void()> switcher_stop_detail;
-  sigc::signal<void()> switcher_close_current;
+    /* void; int icon_index */
+    nux::SimpleSignal<void(int)> switcher_mouse_move;
 
-  /* void; bool visible */
-  sigc::signal<void(bool)> hide_request;
+    /* void; */
+    nux::SimpleSignal<void()> switcher_next;
+    nux::SimpleSignal<void()> switcher_prev;
+    nux::SimpleSignal<void()> switcher_start_detail;
+    nux::SimpleSignal<void()> switcher_stop_detail;
+    nux::SimpleSignal<void()> switcher_close_current;
 
-protected:
-  // Introspectable methods
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
-  IntrospectableList GetIntrospectableChildren();
+    /* void; bool visible */
+    nux::SimpleSignal<void(bool)> hide_request;
 
-  void PreDraw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  void DrawOverlay(nux::GraphicsEngine& GfxContext, bool force_draw, nux::Geometry const& clip);
+    protected:
+    // Introspectable methods
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
+    IntrospectableList GetIntrospectableChildren();
 
-  nux::Geometry GetBackgroundGeometry();
-  nux::Geometry GetBlurredBackgroundGeometry();
+    void PreDraw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw, nux::Geometry const &clip);
 
-  ui::RenderArg InterpolateRenderArgs(ui::RenderArg const& start, ui::RenderArg const& end, float progress);
-  nux::Geometry InterpolateBackground(nux::Geometry const& start, nux::Geometry const& end, float progress);
+    nux::Geometry GetBackgroundGeometry();
+    nux::Geometry GetBlurredBackgroundGeometry();
 
-  bool RenderArgsFlat(nux::Geometry& background_geo, int selection, float progress);
+    ui::RenderArg InterpolateRenderArgs(ui::RenderArg const &start, ui::RenderArg const &end,
+                                        float progress);
+    nux::Geometry InterpolateBackground(nux::Geometry const &start, nux::Geometry const &end,
+                                        float progress);
 
-  ui::RenderArg CreateBaseArgForIcon(launcher::AbstractLauncherIcon::Ptr const& icon);
+    bool RenderArgsFlat(nux::Geometry &background_geo, int selection, float progress);
 
-  virtual void PreLayoutManagement();
-  virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char* character);
-  virtual nux::Area* FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code, unsigned long special_keys_state);
+    ui::RenderArg CreateBaseArgForIcon(launcher::AbstractLauncherIcon::Ptr const &icon);
 
-private:
-  void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void HandleDetailMouseMove(int x, int y);
-  void HandleMouseMove(int x, int y);
+    virtual void PreLayoutManagement();
+    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character);
+    virtual nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
+                                        unsigned long special_keys_state);
 
-  void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void HandleDetailMouseDown(int x, int y, int button);
-  void HandleMouseDown(int x, int y, int button);
+    private:
+    void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                       unsigned long key_flags);
+    void HandleDetailMouseMove(int x, int y);
+    void HandleMouseMove(int x, int y);
 
-  void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void HandleDetailMouseUp(int x, int y, int button);
-  void HandleMouseUp(int x, int y, int button);
+    void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void HandleDetailMouseDown(int x, int y, int button);
+    void HandleMouseDown(int x, int y, int button);
 
-  void RecvMouseWheel(int x, int y, int wheel_delta, unsigned long button_flags, unsigned long key_flags);
-  void HandleDetailMouseWheel(int wheel_delta);
-  void HandleMouseWheel(int wheel_delta);
+    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void HandleDetailMouseUp(int x, int y, int button);
+    void HandleMouseUp(int x, int y, int button);
 
-  void OnSelectionChanged(launcher::AbstractLauncherIcon::Ptr const& selection);
-  void OnDetailSelectionChanged (bool detail);
-  void OnDetailSelectionIndexChanged (unsigned int index);
+    void RecvMouseWheel(int x, int y, int wheel_delta, unsigned long button_flags,
+                        unsigned long key_flags);
+    void HandleDetailMouseWheel(int wheel_delta);
+    void HandleMouseWheel(int wheel_delta);
 
-  void OnIconSizeChanged(int size);
-  void OnTileSizeChanged(int size);
-  void OnScaleChanged(double scale);
+    void OnSelectionChanged(launcher::AbstractLauncherIcon::Ptr const &selection);
+    void OnDetailSelectionChanged(bool detail);
+    void OnDetailSelectionIndexChanged(unsigned int index);
 
-  nux::Geometry UpdateRenderTargets(float progress);
-  void ResizeRenderTargets(nux::Geometry const& layout_geo, float progress);
-  void OffsetRenderTargets(int x, int y);
+    void OnIconSizeChanged(int size);
+    void OnTileSizeChanged(int size);
+    void OnScaleChanged(double scale);
 
-  nux::Size SpreadSize();
+    nux::Geometry UpdateRenderTargets(float progress);
+    void ResizeRenderTargets(nux::Geometry const &layout_geo, float progress);
+    void OffsetRenderTargets(int x, int y);
 
-  void StartAnimation();
-  void SaveLast();
+    nux::Size SpreadSize();
 
-  bool CheckMouseInsideBackground(int x, int y) const;
-  void MouseHandlingBackToNormal();
+    void StartAnimation();
+    void SaveLast();
 
-  SwitcherModel::Ptr model_;
-  ui::LayoutSystem layout_system_;
-  ui::AbstractIconRenderer::Ptr icon_renderer_;
-  std::shared_ptr<StaticCairoText> text_view_;
-  nux::animation::AnimateValue<double> animation_;
+    bool CheckMouseInsideBackground(int x, int y) const;
+    void MouseHandlingBackToNormal();
 
-  int last_icon_selected_;
-  int last_detail_icon_selected_;
-  uint64_t last_mouse_scroll_time_;
-  bool check_mouse_first_time_;
-  KeySym key_right_to_tab_;
+    SwitcherModel::Ptr model_;
+    ui::LayoutSystem layout_system_;
+    ui::AbstractIconRenderer::Ptr icon_renderer_;
+    std::shared_ptr<StaticCairoText> text_view_;
+    nux::animation::AnimateValue<double> animation_;
 
-  DeltaTracker delta_tracker_;
+    int last_icon_selected_;
+    int last_detail_icon_selected_;
+    uint64_t last_mouse_scroll_time_;
+    bool check_mouse_first_time_;
+    KeySym key_right_to_tab_;
 
-  std::list<ui::RenderArg> last_args_;
-  std::list<ui::RenderArg> saved_args_;
+    DeltaTracker delta_tracker_;
 
-  nux::Geometry last_background_;
-  nux::Geometry saved_background_;
-  nux::Geometry blur_geometry_;
+    std::list<ui::RenderArg> last_args_;
+    std::list<ui::RenderArg> saved_args_;
 
-  ui::LayoutWindow::Vector render_targets_;
+    nux::Geometry last_background_;
+    nux::Geometry saved_background_;
+    nux::Geometry blur_geometry_;
 
-  friend class TestSwitcherView;
+    ui::LayoutWindow::Vector render_targets_;
+
+    friend class TestSwitcherView;
 };
 
 }
 }
 
 #endif // SWITCHERVIEW_H
-

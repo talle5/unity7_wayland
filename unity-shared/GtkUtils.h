@@ -23,48 +23,42 @@
 #include <gtkmm-4.0/gtkmm.h>
 #include <sigc++/sigc++.h>
 
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/GLibSignal.h>
+#include <UnityCore/GLibWrapper.h>
 
 namespace unity
 {
 namespace gtk
 {
 
-template <typename TYPE>
-inline TYPE GetSettingValue(std::string const& name)
+template <typename TYPE> inline TYPE GetSettingValue(std::string const &name)
 {
-  TYPE value;
-  g_object_get(gtk_settings_get_default(), name.c_str(), &value, nullptr);
-  return value;
+    TYPE value;
+    g_object_get(gtk_settings_get_default(), name.c_str(), &value, nullptr);
+    return value;
 }
 
-template <>
-inline std::string GetSettingValue(std::string const& name)
+template <> inline std::string GetSettingValue(std::string const &name)
+{ return glib::String(gtk::GetSettingValue<gchar *>(name)).Str(); }
+
+template <typename TYPE> class Setting
 {
-  return glib::String(gtk::GetSettingValue<gchar*>(name)).Str();
-}
+    public:
+    Setting(std::string const &name) : name_(name)
+    {
+        connection_.Connect(
+            gtk_settings_get_default(), "notify::" + name_,
+            [this](GtkSettings *, GParamSpec *) { changed.emit(GetSettingValue<TYPE>(name_)); });
+    }
 
-template <typename TYPE>
-class Setting
-{
-public:
-  Setting(std::string const& name)
-    : name_(name)
-  {
-    connection_.Connect(gtk_settings_get_default(), "notify::"+name_, [this] (GtkSettings*, GParamSpec*) {
-      changed.emit(GetSettingValue<TYPE>(name_));
-    });
-  }
+    TYPE Value() const { return GetSettingValue<TYPE>(name_); }
+    TYPE operator()() const { return Value(); }
 
-  TYPE Value() const { return GetSettingValue<TYPE>(name_); }
-  TYPE operator()() const { return Value(); }
+    nux::SimpleSignal<void(TYPE const &)> changed;
 
-  sigc::signal<void(TYPE const&)> changed;
-
-private:
-  std::string name_;
-  glib::Signal<void, GtkSettings*, GParamSpec*> connection_;
+    private:
+    std::string name_;
+    glib::Signal<void, GtkSettings *, GParamSpec *> connection_;
 };
 
 } // theme namespace

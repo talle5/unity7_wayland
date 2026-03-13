@@ -25,13 +25,12 @@
 
 
 
-#include "../NuxGraphics/NuxGraphics.h"
-#include "../NuxGraphics/GLTextureResourceManager.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
 namespace unity
 {
 
-typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
 // Create a texture from the CairoGraphics object.
 //
@@ -49,9 +48,9 @@ inline nux::IOpenGLBaseTexture* texture_from_cairo_graphics(nux::CairoGraphics& 
 //
 // Returns a new smart pointer to a texture where that smart pointer is the
 // sole owner of the texture object.
-inline BaseTexturePtr texture_ptr_from_cairo_graphics(nux::CairoGraphics& cg)
+inline std::shared_ptr<BaseTexture> texture_ptr_from_cairo_graphics(nux::CairoGraphics& cg)
 {
-  BaseTexturePtr result(texture_from_cairo_graphics(cg));
+  std::shared_ptr<BaseTexture> result(texture_from_cairo_graphics(cg));
   // Since the ObjectPtr takes a reference, and the texture is initially
   // owned, the reference count now is two.
   nuxAssert(result->GetReferenceCount() == 2);

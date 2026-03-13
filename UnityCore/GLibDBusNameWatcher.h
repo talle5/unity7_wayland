@@ -22,7 +22,6 @@
 
 #include <gio/gio.h>
 #include <memory>
-#include <sigc++/signal.h>
 
 namespace unity
 {
@@ -31,24 +30,26 @@ namespace glib
 
 class DBusNameWatcher
 {
-public:
-  typedef std::shared_ptr<DBusNameWatcher> Ptr;
+    public:
+    typedef std::shared_ptr<DBusNameWatcher> Ptr;
 
-  DBusNameWatcher(std::string const& name, GBusType bus_type = G_BUS_TYPE_SESSION, GBusNameWatcherFlags flags = G_BUS_NAME_WATCHER_FLAGS_NONE);
-  virtual ~DBusNameWatcher();
+    DBusNameWatcher(std::string const &name, GBusType bus_type = G_BUS_TYPE_SESSION,
+                    GBusNameWatcherFlags flags = G_BUS_NAME_WATCHER_FLAGS_NONE);
+    virtual ~DBusNameWatcher();
 
-  sigc::signal<void(std::string const& /* name*/(std::string const& /* name owner*/))> appeared;
-  sigc::signal<void(std::string const& /* name */)> vanished;
+    nux::SimpleSignal<void(std::string const & /* name*/ (std::string const & /* name owner*/))>
+        appeared;
+    nux::SimpleSignal<void(std::string const & /* name */)> vanished;
 
-private:
-  // not copyable class
-  DBusNameWatcher(DBusNameWatcher const&) = delete;
-  DBusNameWatcher& operator=(DBusNameWatcher const&) = delete;
+    private:
+    // not copyable class
+    DBusNameWatcher(DBusNameWatcher const &)            = delete;
+    DBusNameWatcher &operator=(DBusNameWatcher const &) = delete;
 
-  uint32_t watcher_id_;
+    uint32_t watcher_id_;
 };
 
 } // namespace glib
 } // namespace unity
 
-#endif //UNITY_GLIB_DBUS_NAME_WATCHER_H
+#endif // UNITY_GLIB_DBUS_NAME_WATCHER_H

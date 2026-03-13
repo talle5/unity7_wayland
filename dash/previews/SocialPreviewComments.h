@@ -23,13 +23,12 @@
 #ifndef SOCIAL_PREVIEW_COMMENTS_H
 #define SOCIAL_PREVIEW_COMMENTS_H
 
-
 #include "../Nux/CairoWrapper.h"
-#include "../NuxCore/ObjectPtr.h"
-#include "unity-shared/StaticCairoText.h"
-#include "unity-shared/Introspectable.h"
-#include <UnityCore/SocialPreview.h>
+
 #include "PreviewContainer.h"
+#include "unity-shared/Introspectable.h"
+#include "unity-shared/StaticCairoText.h"
+#include <UnityCore/SocialPreview.h>
 
 namespace unity
 {
@@ -40,36 +39,35 @@ namespace previews
 
 class SocialPreviewComments : public nux::View, public unity::debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<SocialPreviewComments> Ptr;
-  
+    public:
+    typedef std::shared_ptr<SocialPreviewComments> Ptr;
 
-  SocialPreviewComments(dash::Preview::Ptr preview_model, NUX_FILE_LINE_PROTO);
+    SocialPreviewComments(dash::Preview::Ptr preview_model);
 
-  nux::Property<double> scale;
+    nux::Property<double> scale;
 
-  sigc::signal<void()> request_close() const { return preview_container_.request_close; }
+    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
-protected:
-  typedef std::shared_ptr<StaticCairoText> StaticCairoTextPtr;
-  typedef std::pair<StaticCairoTextPtr, StaticCairoTextPtr> Comment;
-  std::list<Comment> comments_;
+    protected:
+    typedef std::shared_ptr<StaticCairoText> StaticCairoTextPtr;
+    typedef std::pair<StaticCairoTextPtr, StaticCairoTextPtr> Comment;
+    std::list<Comment> comments_;
 
-  dash::Preview::Ptr preview_model_;
+    dash::Preview::Ptr preview_model_;
 
-  virtual void Draw(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void PreLayoutManagement();
+    virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void PreLayoutManagement();
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-  void SetupViews();
+    void SetupViews();
 
-  virtual std::string GetName() const;
-  virtual void AddProperties(debug::IntrospectionData&);
+    virtual std::string GetName() const;
+    virtual void AddProperties(debug::IntrospectionData &);
 
-private:
-  PreviewContainer preview_container_;
+    private:
+    PreviewContainer preview_container_;
 };
 
 }

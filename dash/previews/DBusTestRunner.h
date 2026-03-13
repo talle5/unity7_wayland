@@ -21,11 +21,10 @@
 #ifndef DBUSTESTRUNNER_H
 #define DBUSTESTRUNNER_H
 
- #include <UnityCore/GLibDBusProxy.h>
+#include <UnityCore/GLibDBusProxy.h>
 
 #include <UnityCore/Preview.h>
 #include <UnityCore/Results.h>
-
 
 namespace unity
 {
@@ -37,40 +36,39 @@ DECLARE_LOGGER(logger, "unity.dash.dbus.testrunner");
 
 class DBusTestRunner
 {
-public:
-  typedef std::map<std::string, unity::glib::Variant> Hints;
+    public:
+    typedef std::map<std::string, unity::glib::Variant> Hints;
 
-  DBusTestRunner(std::string const& dbus_name, std::string const& dbus_path, std::string const& interface_name)
-  : proxy_(nullptr)
-  , connected_(false)
-  , dbus_name_(dbus_name)
-  , dbus_path_(dbus_path)
-  {
-    proxy_ = new glib::DBusProxy(dbus_name, dbus_path, interface_name);
-    proxy_->connected.connect([this](auto const([this](auto const&... args) { DBusTestRunner::OnProxyConnectionChanged(args...); })... args) { DBusTestRunner::OnProxyConnectionChanged(args...); });
-    proxy_->disconnected.connect([this](auto const([this](auto const&... args) { DBusTestRunner::OnProxyDisconnected(args...); })... args) { DBusTestRunner::OnProxyDisconnected(args...); });
-  }
-  virtual ~DBusTestRunner() {}
+    DBusTestRunner(std::string const &dbus_name, std::string const &dbus_path,
+                   std::string const &interface_name)
+        : proxy_(nullptr), connected_(false), dbus_name_(dbus_name), dbus_path_(dbus_path)
+    {
+        proxy_ = new glib::DBusProxy(dbus_name, dbus_path, interface_name);
+        proxy_->connected.connect([this](auto const([this](auto const &...args) {
+            DBusTestRunner::OnProxyConnectionChanged(args...);
+        })... args) { DBusTestRunner::OnProxyConnectionChanged(args...); });
+        proxy_->disconnected.connect([this](auto const([this](auto const &...args) {
+            DBusTestRunner::OnProxyDisconnected(args...);
+        })... args) { DBusTestRunner::OnProxyDisconnected(args...); });
+    }
+    virtual ~DBusTestRunner() {}
 
-  virtual void OnProxyConnectionChanged()
-  {
-    LOG_DEBUG(logger) << "Dbus connection changed. connected=" << (proxy_->IsConnected() ? "true" : "false");
-  }
+    virtual void OnProxyConnectionChanged()
+    {
+        LOG_DEBUG(logger) << "Dbus connection changed. connected="
+                          << (proxy_->IsConnected() ? "true" : "false");
+    }
 
-  virtual void OnProxyDisconnected()
-  {
-    LOG_DEBUG(logger) << "Dbus disconnected";
-  }
+    virtual void OnProxyDisconnected() { LOG_DEBUG(logger) << "Dbus disconnected"; }
 
-  sigc::signal<void(bool)> connected;
+    nux::SimpleSignal<void(bool)> connected;
 
-  glib::DBusProxy* proxy_;
+    glib::DBusProxy *proxy_;
 
-  bool connected_;
-  std::string dbus_name_;
-  std::string dbus_path_;
+    bool connected_;
+    std::string dbus_name_;
+    std::string dbus_path_;
 };
-
 
 } // namespace previews
 } // namespace dash

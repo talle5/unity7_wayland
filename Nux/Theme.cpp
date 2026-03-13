@@ -2,8 +2,8 @@
 
 #include "Theme.h"
 
+#include "../NuxCore/NuxCore.h"
 #include "ImageSurface.h"
-#include "NuxCore.h"
 
 #include "Rect.h"
 #include <cstring>
@@ -103,7 +103,7 @@ UXStyle UXStyleArray[] = {
 
     INT_TO_ENUM_ELEMENT(eWindowCloseButton),
 
-    {.value=eIMAGE_STYLE_NONE, .style=nullptr}
+    {.value = eIMAGE_STYLE_NONE, .style = nullptr}
 };
 
 static UXStyleImageRef GetStyleImageRef(const char *style_name)
@@ -135,9 +135,9 @@ UXTheme::~UXTheme()
     painter_image_list_.clear();
 }
 
-void UXTheme::ParseStartImage(GMarkupParseContext * , const gchar *element_name,
+void UXTheme::ParseStartImage(GMarkupParseContext *, const gchar *element_name,
                               const gchar **attribute_names, const gchar **attribute_values,
-                              gpointer user_data, GError ** )
+                              gpointer user_data, GError **)
 {
     if (strcmp(element_name, "Image") != 0) {
         return;
@@ -146,7 +146,7 @@ void UXTheme::ParseStartImage(GMarkupParseContext * , const gchar *element_name,
     const gchar **name_cursor  = attribute_names;
     const gchar **value_cursor = attribute_values;
 
-    auto *theme       = static_cast<UXTheme *>(user_data);
+    auto *theme  = static_cast<UXTheme *>(user_data);
     auto *pimage = new PainterImage;
 
     while (*name_cursor) {
@@ -182,10 +182,7 @@ void UXTheme::ParseStartImage(GMarkupParseContext * , const gchar *element_name,
     theme->painter_image_list_.push_back(pimage);
 }
 
-void UXTheme::ParseEndImage(GMarkupParseContext * , const gchar * ,
-                            gpointer , GError ** )
-{
-}
+void UXTheme::ParseEndImage(GMarkupParseContext *, const gchar *, gpointer, GError **) {}
 
 void UXTheme::LoadPainterImages()
 {
@@ -196,7 +193,6 @@ void UXTheme::LoadPainterImages()
         nuxCriticalMsg("[GraphicsEngine::LoadPainterImages] Can't find Painter.xml file.");
         return;
     }
-
 
     GMarkupParser parser
         = {UXTheme::ParseStartImage, UXTheme::ParseEndImage, nullptr, nullptr, nullptr};
@@ -220,7 +216,7 @@ const PainterImage *UXTheme::GetImage(UXStyleImageRef style)
     for (it = painter_image_list_.begin(); it != painter_image_list_.end(); it++) {
         if (!(*it)->texture) {
             IOpenGLBaseTexture *device_texture = Load2DTextureFile((*it)->filename.c_str());
-            (*it)->texture              = device_texture;
+            (*it)->texture                     = device_texture;
         }
 
         if ((*it)->style == style) {
@@ -238,7 +234,7 @@ Rect UXTheme::GetImageGeometry(UXStyleImageRef style)
     for (it = painter_image_list_.begin(); it != painter_image_list_.end(); it++) {
         if (!(*it)->texture) {
             IOpenGLBaseTexture *device_texture = Load2DTextureFile((*it)->filename.c_str());
-            (*it)->texture              = device_texture;
+            (*it)->texture                     = device_texture;
         }
 
         if ((*it)->style == style) {
@@ -254,7 +250,8 @@ Rect UXTheme::GetImageGeometry(UXStyleImageRef style)
 
 IOpenGLBaseTexture *UXTheme::Load2DTextureFile(const char *filename)
 {
-    IOpenGLBaseTexture *texture2D  = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+    IOpenGLBaseTexture *texture2D
+        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
     NBitmapData *BitmapData = LoadImageFile(filename);
 
     if (BitmapData) {
@@ -264,7 +261,6 @@ IOpenGLBaseTexture *UXTheme::Load2DTextureFile(const char *filename)
     return texture2D;
 }
 
-IOpenGLBaseTexture *UXTheme::Load2DTextureFileGenerateAlpha(const char * , int ,
-                                                     int , int )
+IOpenGLBaseTexture *UXTheme::Load2DTextureFileGenerateAlpha(const char *, int, int, int)
 { return nullptr; }
 }

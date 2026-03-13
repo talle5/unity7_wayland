@@ -25,10 +25,10 @@
 #include <epoxy/gl_generated.h>
 )
 
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "IOpenGLTexture.h"
 
-#include "NuxCore.h"
+#include "../NuxCore/NuxCore.h"
 #include "NuxGraphics/GLTextureResourceManager.h"
 #include "PaintLayer.h"
 #include "Rect.h"
@@ -185,8 +185,8 @@ namespace nux
                                                          WriteAlphaChannel, alignment);
     }
 
-    void BasePainter::Draw2DTexture(GraphicsEngine & graphics_engine, IOpenGLBaseTexture * texture, int x,
-                                    int y) const
+    void BasePainter::Draw2DTexture(GraphicsEngine & graphics_engine, IOpenGLBaseTexture * texture,
+                                    int x, int y) const
     {
         float tex_w, tex_h;
         tex_w = (float)texture->GetWidth();
@@ -197,9 +197,9 @@ namespace nux
                                  color::White);
     }
 
-    void BasePainter::Draw2DTextureAligned(GraphicsEngine & graphics_engine, IOpenGLBaseTexture * texture,
-                                           const Geometry &g, TextureAlignmentStyle tex_align)
-        const
+    void BasePainter::Draw2DTextureAligned(GraphicsEngine & graphics_engine,
+                                           IOpenGLBaseTexture * texture, const Geometry &g,
+                                           TextureAlignmentStyle tex_align) const
     {
         int x_pos, y_pos;
         int tex_w, tex_h;
@@ -550,9 +550,9 @@ namespace nux
     }
 
     void BasePainter::PaintTextureShape(GraphicsEngine & graphics_engine, const Geometry &geo,
-                                        IOpenGLBaseTexture *texture, int border_left, int border_right,
-                                        int border_top, int border_bottom, bool draw_borders_only,
-                                        bool premultiply) const
+                                        IOpenGLBaseTexture *texture, int border_left,
+                                        int border_right, int border_top, int border_bottom,
+                                        bool draw_borders_only, bool premultiply) const
     {
         int tex_w = texture->GetWidth();
         int tex_h = texture->GetHeight();
@@ -911,9 +911,8 @@ namespace nux
         std::shared_ptr<IOpenGLBaseTexture> texture1, TexCoordXForm texxform1, const RGB &color1,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl
-            = new CompositionLayer(texture0, texxform0, color0, texture1, texxform1, color1,
-                                   layer_blend_mode, WriteAlpha, ROP);
+        auto *cl = new CompositionLayer(texture0, texxform0, color0, texture1, texxform1, color1,
+                                        layer_blend_mode, WriteAlpha, ROP);
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
 
@@ -926,8 +925,8 @@ namespace nux
                                            const RGB &blend_color, LayerBlendMode layer_blend_mode,
                                            bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl = new CompositionLayer(texture0, texxform0, color0, blend_color,
-                                                    layer_blend_mode, WriteAlpha, ROP);
+        auto *cl = new CompositionLayer(texture0, texxform0, color0, blend_color, layer_blend_mode,
+                                        WriteAlpha, ROP);
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
 
@@ -939,8 +938,8 @@ namespace nux
         std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl = new CompositionLayer(base_color, texture0, texxform0, color0,
-                                                    layer_blend_mode, WriteAlpha, ROP);
+        auto *cl = new CompositionLayer(base_color, texture0, texxform0, color0, layer_blend_mode,
+                                        WriteAlpha, ROP);
 
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
@@ -985,8 +984,8 @@ namespace nux
         const RGB &color, bool WriteAlpha, const ROPConfig &ROP, const RGB &blend_color,
         LayerBlendMode layer_blend_mode)
     {
-        auto *tl = new TextureLayer(DeviceTexture, texxform, color, WriteAlpha, ROP,
-                                            blend_color, layer_blend_mode);
+        auto *tl = new TextureLayer(DeviceTexture, texxform, color, WriteAlpha, ROP, blend_color,
+                                    layer_blend_mode);
         tl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         tl->SetGeometry(geo);
         active_paint_layer_stack_.push_front(tl);

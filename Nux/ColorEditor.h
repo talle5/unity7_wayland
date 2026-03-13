@@ -97,7 +97,7 @@ class ColorEditor : public View
     void RecvCheckColorModel0(AbstractButton *button, color::Model color_mode,
                               color::Channel channel);
 
-    sigc::signal<void(ColorEditor *)> sigChange;
+    nux::SimpleSignal<void(ColorEditor *)> sigChange;
 
     protected:
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
@@ -106,19 +106,11 @@ class ColorEditor : public View
     virtual bool AcceptKeyNavFocus();
 
     private:
-
-
     virtual void SetMinimumHeight(int h) {};
-
-
 
     virtual void SetMaximumHeight(int h) {};
 
-
-
     virtual void SetMinimumWidth(int w) {};
-
-
 
     virtual void SetMaximumWidth(int w) {};
 

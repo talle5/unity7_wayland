@@ -28,7 +28,7 @@
 #include "UnityWindowStyle.h"
 #include <sigc++/sigc++.h>
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 namespace unity
 {
@@ -39,7 +39,7 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 {
 
     public:
-    nux::RWProperty<bool> live_background;
+    nux::Property<bool> live_background;
     nux::Property<nux::RGBA> background_color;
     nux::Property<UnityWindowStyle::Ptr> style;
     nux::Property<bool> closable;
@@ -54,7 +54,7 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 
     std::shared_ptr<nux::InputArea> GetBoundingArea();
 
-    sigc::signal<void()> request_close;
+    nux::SimpleSignal<void()> request_close;
 
     protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);

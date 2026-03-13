@@ -29,25 +29,25 @@ namespace dash
 
 class RatingsFilter : public Filter
 {
-public:
-  typedef std::shared_ptr<RatingsFilter> Ptr;
+    public:
+    typedef std::shared_ptr<RatingsFilter> Ptr;
 
-  RatingsFilter(DeeModel* model, DeeModelIter* iter);
+    RatingsFilter(DeeModel *model, DeeModelIter *iter);
 
-  void Clear();
+    void Clear();
 
-  nux::Property<float> rating;
-  nux::ROProperty<bool> show_all_button;
+    nux::Property<float> rating;
+    nux::Property<bool> show_all_button;
 
-protected:
-  void Update(Filter::Hints& hints);
+    protected:
+    void Update(Filter::Hints &hints);
 
-private:
-  void OnRatingChanged(float new_value);
-  void UpdateState(float new_rating);
+    private:
+    void OnRatingChanged(float new_value);
+    void UpdateState(float new_rating);
 
-  bool get_show_all_button() const;
-  bool show_all_button_;
+    bool get_show_all_button() const;
+    bool show_all_button_;
 };
 
 }

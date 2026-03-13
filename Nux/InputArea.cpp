@@ -1,7 +1,7 @@
 #include "InputArea.h"
 #include "Area.h"
 #include "../NuxGraphics/Events.h"
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include <glib.h>
 
 namespace nux

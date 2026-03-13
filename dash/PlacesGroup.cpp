@@ -19,11 +19,10 @@
  *
  */
 
-
 #include "../NuxCore/Math/MathInc.h"
 
 #include "PlacesGroup.h"
-#include "config.h"
+
 #include <UnityCore/GLibWrapper.h>
 #include <glib.h>
 #include <glib/gi18n-lib.h>
@@ -110,7 +109,10 @@ PlacesGroup::PlacesGroup(dash::StyleInterface &style)
 {
     SetAcceptKeyNavFocusOnMouseDown(false);
     SetAcceptKeyNavFocusOnMouseEnter(false);
-    scale.changed.connect([this](auto const([this](auto const&... args) { PlacesGroup::UpdateScale(args...); })... args) { PlacesGroup::UpdateScale(args...); });
+    scale.changed.connect([this](auto const&...args) {
+        PlacesGroup::UpdateScale(args...);
+    })... args)
+    { PlacesGroup::UpdateScale(args...); });
 
     nux::ROPConfig rop;
     rop.Blend    = true;
@@ -177,15 +179,34 @@ PlacesGroup::PlacesGroup(dash::StyleInterface &style)
 
     // don't need to disconnect these signals as they are disconnected when this object destroys
     // the contents
-    _header_view->mouse_click.connect([this](auto const([this](auto const&... args) { PlacesGroup::RecvMouseClick(args...); })... args) { PlacesGroup::RecvMouseClick(args...); });
-    _header_view->key_nav_focus_change.connect(
-        [this](auto const([this](auto const&... args) { PlacesGroup::OnLabelFocusChanged(args...); })... args) { PlacesGroup::OnLabelFocusChanged(args...); });
-    _header_view->key_nav_focus_activate.connect(
-        [this](auto const([this](auto const&... args) { PlacesGroup::OnLabelActivated(args...); })... args) { PlacesGroup::OnLabelActivated(args...); });
-    _icon->mouse_click.connect([this](auto const([this](auto const&... args) { PlacesGroup::RecvMouseClick(args...); })... args) { PlacesGroup::RecvMouseClick(args...); });
-    _name->mouse_click.connect([this](auto const([this](auto const&... args) { PlacesGroup::RecvMouseClick(args...); })... args) { PlacesGroup::RecvMouseClick(args...); });
-    _expand_label->mouse_click.connect([this](auto const([this](auto const&... args) { PlacesGroup::RecvMouseClick(args...); })... args) { PlacesGroup::RecvMouseClick(args...); });
-    _expand_icon->mouse_click.connect([this](auto const([this](auto const&... args) { PlacesGroup::RecvMouseClick(args...); })... args) { PlacesGroup::RecvMouseClick(args...); });
+    _header_view->mouse_click.connect([this](auto const&...args) {
+        PlacesGroup::RecvMouseClick(args...);
+    })... args)
+    { PlacesGroup::RecvMouseClick(args...); });
+    _header_view->key_nav_focus_change.connect([this](auto const&...args) {
+        PlacesGroup::OnLabelFocusChanged(args...);
+    })... args)
+    { PlacesGroup::OnLabelFocusChanged(args...); });
+    _header_view->key_nav_focus_activate.connect([this](auto const&...args) {
+        PlacesGroup::OnLabelActivated(args...);
+    })... args)
+    { PlacesGroup::OnLabelActivated(args...); });
+    _icon->mouse_click.connect([this](auto const&...args) {
+        PlacesGroup::RecvMouseClick(args...);
+    })... args)
+    { PlacesGroup::RecvMouseClick(args...); });
+    _name->mouse_click.connect([this](auto const&...args) {
+        PlacesGroup::RecvMouseClick(args...);
+    })... args)
+    { PlacesGroup::RecvMouseClick(args...); });
+    _expand_label->mouse_click.connect([this](auto const&...args) {
+        PlacesGroup::RecvMouseClick(args...);
+    })... args)
+    { PlacesGroup::RecvMouseClick(args...); });
+    _expand_icon->mouse_click.connect([this](auto const&...args) {
+        PlacesGroup::RecvMouseClick(args...);
+    })... args)
+    { PlacesGroup::RecvMouseClick(args...); });
 
     key_nav_focus_change.connect([this](nux::Area *area, bool has_focus,
                                         nux::KeyNavDirection direction) {
@@ -309,7 +330,10 @@ void PlacesGroup::SetChildView(dash::ResultView *view)
     _group_layout->AddLayout(_child_layout, 1);
 
     UpdateVisibleItems(view->results_per_row());
-    view->results_per_row.changed.connect([this](auto const([this](auto const&... args) { PlacesGroup::UpdateVisibleItems(args...); })... args) { PlacesGroup::UpdateVisibleItems(args...); });
+    view->results_per_row.changed.connect([this](auto const&...args) {
+        PlacesGroup::UpdateVisibleItems(args...);
+    })... args)
+    { PlacesGroup::UpdateVisibleItems(args...); });
 
     QueueDraw();
 }
@@ -386,7 +410,10 @@ void PlacesGroup::Relayout()
         return;
 
     _relayout_idle.reset(new glib::Idle(glib::Source::Priority::HIGH));
-    _relayout_idle->Run([this](auto const([this](auto const&... args) { PlacesGroup::OnIdleRelayout(args...); })... args) { PlacesGroup::OnIdleRelayout(args...); });
+    _relayout_idle->Run([this](auto const&...args) {
+        PlacesGroup::OnIdleRelayout(args...);
+    })... args)
+    { PlacesGroup::OnIdleRelayout(args...); });
 }
 
 bool PlacesGroup::OnIdleRelayout()

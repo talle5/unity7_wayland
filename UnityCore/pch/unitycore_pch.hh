@@ -22,18 +22,17 @@
  * Only system header files can be listed here.
  */
 
-#include <vector>
-#include <list>
 #include <algorithm>
-#include <string>
+#include <functional>
+#include <list>
 #include <map>
 #include <memory>
+#include <string>
 #include <unordered_map>
-#include <functional>
+#include <vector>
 
-
+#include "../NuxCore/ModernSignals.h"
 #include <dee.h>
-#include <glib.h>
 #include <gio/gio.h>
-#include "../NuxCore/Property.h"
+#include <glib.h>
 #include <sigc++/sigc++.h>

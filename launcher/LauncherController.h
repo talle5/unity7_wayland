@@ -25,10 +25,9 @@
 #include <sigc++/sigc++.h>
 #include <vector>
 
-#include "EdgeBarrierController.h"
+// #include "EdgeBarrierController.h"
 #include "LauncherOptions.h"
 #include "SoftwareCenterLauncherIcon.h"
-#include "XdndManager.h"
 
 namespace unity
 {
@@ -40,7 +39,7 @@ class Launcher;
 class LauncherModel;
 class TestLauncherController;
 
-class Controller : public unity::debug::Introspectable, public sigc::trackable
+class Controller : public unity::debug::Introspectable
 {
     public:
     typedef std::shared_ptr<Controller> Ptr;
@@ -49,8 +48,8 @@ class Controller : public unity::debug::Introspectable, public sigc::trackable
     nux::Property<Options::Ptr> options;
     nux::Property<bool> multiple_launchers;
 
-    Controller(XdndManager::Ptr const &xdnd_manager,
-               ui::EdgeBarrierController::Ptr const &edge_barriers);
+    // Controller(XdndManager::Ptr const &xdnd_manager,
+    //            ui::EdgeBarrierController::Ptr const &edge_barriers);
     ~Controller();
 
     Launcher &launcher() const;
@@ -83,8 +82,8 @@ class Controller : public unity::debug::Introspectable, public sigc::trackable
 
     void ClearTooltips();
 
-    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
-    sigc::signal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
+    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
 
     protected:
     // Introspectable methods

@@ -17,10 +17,9 @@
  * Authored by: Andrea Azzarone <andrea.azzarone@canonical.com>
  */
 
-#include "config.h"
+#include <UnityCore/GLibWrapper.h>
 #include <glib/gi18n-lib.h>
 #include <libnotify/notify.h>
-#include <UnityCore/GLibWrapper.h>
 
 #include "DeviceNotificationDisplayImp.h"
 
@@ -34,32 +33,28 @@ namespace launcher
 //
 class DeviceNotificationDisplayImp::Impl
 {
-public:
-  void Show(std::string const& volume_name)
-  {
-    glib::Object<NotifyNotification> notification(notify_notification_new(volume_name.c_str(),
-                                                                         _("The drive has been successfully ejected"),
-                                                                          "notification-device-eject"));
-    notify_notification_set_hint(notification, "x-canonical-private-synchronous", g_variant_new_boolean(TRUE));
-    notify_notification_show(notification, nullptr);
-  }
+    public:
+    void Show(std::string const &volume_name)
+    {
+        glib::Object<NotifyNotification> notification(notify_notification_new(
+            volume_name.c_str(), _("The drive has been successfully ejected"),
+            "notification-device-eject"));
+        notify_notification_set_hint(notification, "x-canonical-private-synchronous",
+                                     g_variant_new_boolean(TRUE));
+        notify_notification_show(notification, nullptr);
+    }
 };
 
 //
 // End private implementation
 //
 
-DeviceNotificationDisplayImp::DeviceNotificationDisplayImp()
-  : pimpl(new Impl)
-{}
+DeviceNotificationDisplayImp::DeviceNotificationDisplayImp() : pimpl(new Impl) {}
 
-DeviceNotificationDisplayImp::~DeviceNotificationDisplayImp()
-{}
+DeviceNotificationDisplayImp::~DeviceNotificationDisplayImp() {}
 
-void DeviceNotificationDisplayImp::Display(std::string const& volume_name)
-{
-  pimpl->Show(volume_name);
-}
+void DeviceNotificationDisplayImp::Display(std::string const &volume_name)
+{ pimpl->Show(volume_name); }
 
 }
 }

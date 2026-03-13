@@ -16,18 +16,11 @@ class InputAreaProximity
 
     virtual void CheckMousePosition(Point2D<float> const &mouse);
 
+    nux::SimpleSignal<void(Point2D < float)> const & > mouse_near;
 
+    nux::SimpleSignal<void(Point2D < float)> const &, Point2D<float> const & > mouse_approaching;
 
-    sigc::signal<void(Point2D<float)> const &> mouse_near;
-
-
-
-
-    sigc::signal<void(Point2D<float)> const &, Point2D<float> const &> mouse_approaching;
-
-
-
-    sigc::signal<void(Point2D<float)> const &> mouse_beyond;
+    nux::SimpleSignal<void(Point2D < float)> const & > mouse_beyond;
 
     protected:
     std::weak_ptr<InputArea> area_;

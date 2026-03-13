@@ -1,6 +1,4 @@
 /home/talles/.local/share/JetBrains/Toolbox/apps/clion-2/bin/cmake/linux/x64/bin/cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -G Ninja -S /home/talles/Documentos/code/c++/unity -B /home/talles/Documentos/code/c++/unity/cmake-build-debug
--- Checking for module 'wayland-client'
---   Found wayland-client, version 1.24.0
--- Configuring done (0.6s)
--- Generating done (0.0s)
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
 -- Build files have been written to: /home/talles/Documentos/code/c++/unity/cmake-build-debug

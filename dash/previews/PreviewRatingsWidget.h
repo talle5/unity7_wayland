@@ -23,7 +23,6 @@
 #ifndef UNITYSHELL_PREVIEWRATINGSWIDGET_H
 #define UNITYSHELL_PREVIEWRATINGSWIDGET_H
 
-
 #include "../Nux/View.h"
 #include "PreviewContainer.h"
 
@@ -42,38 +41,38 @@ namespace previews
 
 class PreviewRatingsWidget : public debug::Introspectable, public nux::View
 {
-  
-public:
-  PreviewRatingsWidget(NUX_FILE_LINE_PROTO);
 
-  void SetRating(float rating);
-  float GetRating() const;
+    public:
+    PreviewRatingsWidget(NUX_FILE_LINE_PROTO);
 
-  void SetReviews(int count);
+    void SetRating(float rating);
+    float GetRating() const;
 
-  nux::Property<double> scale;
+    void SetReviews(int count);
 
-  sigc::signal<void()> request_close() const { return preview_container_.request_close; }
+    nux::Property<double> scale;
 
-protected:
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    protected:
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-  // From debug::Introspectable
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-private:
-  void UpdateScale(double scale);
+    // From debug::Introspectable
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
 
-  RatingsButton* ratings_;
-  StaticCairoText* reviews_;
+    private:
+    void UpdateScale(double scale);
 
-  nux::VLayout* layout_;
+    RatingsButton *ratings_;
+    StaticCairoText *reviews_;
 
-  PreviewContainer preview_container_;
+    nux::VLayout *layout_;
+
+    PreviewContainer preview_container_;
 };
 
 } // namespace previews

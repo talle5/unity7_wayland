@@ -20,10 +20,10 @@
 #ifndef UNITY_FILTER_H
 #define UNITY_FILTER_H
 
+#include "../NuxCore/ModernSignals.h"
 #include <dee.h>
 #include <map>
 #include <memory>
-#include "../NuxCore/Property.h"
 #include <sigc++/sigc++.h>
 
 #include "GLibSignal.h"
@@ -34,86 +34,83 @@ namespace unity
 namespace dash
 {
 
-enum FilterColumn
-{
-  ID = 0,
-  NAME,
-  ICON_HINT,
-  RENDERER_NAME,
-  RENDERER_STATE,
-  VISIBLE,
-  COLLAPSED,
-  FILTERING
+enum FilterColumn {
+    ID = 0,
+    NAME,
+    ICON_HINT,
+    RENDERER_NAME,
+    RENDERER_STATE,
+    VISIBLE,
+    COLLAPSED,
+    FILTERING
 };
 
-class FilterOption : public sigc::trackable
+class FilterOption
 {
-public:
-  typedef std::shared_ptr<FilterOption> Ptr;
+    public:
+    typedef std::shared_ptr<FilterOption> Ptr;
 
-  FilterOption(std::string id_, std::string name_, std::string icon_hint_, bool active_)
-    : id(id_)
-    , name(name_)
-    , icon_hint(icon_hint_)
-    , active(active_)
-  {}
-  nux::Property<std::string> id;
-  nux::Property<std::string> name;
-  nux::Property<std::string> icon_hint;
-  nux::Property<bool> active;
+    FilterOption(std::string id_, std::string name_, std::string icon_hint_, bool active_)
+        : id(id_), name(name_), icon_hint(icon_hint_), active(active_)
+    {
+    }
+    nux::Property<std::string> id;
+    nux::Property<std::string> name;
+    nux::Property<std::string> icon_hint;
+    nux::Property<bool> active;
 };
 
-class Filter : public sigc::trackable
+class Filter
 {
-public:
-  typedef std::shared_ptr<Filter> Ptr;
-  typedef std::map<std::string, unity::glib::Variant> Hints;
+    public:
+    typedef std::shared_ptr<Filter> Ptr;
+    typedef std::map<std::string, unity::glib::Variant> Hints;
 
-  Filter(DeeModel* model, DeeModelIter* iter);
-  virtual ~Filter();
+    Filter(DeeModel *model, DeeModelIter *iter);
+    virtual ~Filter();
 
-  static Filter::Ptr FilterFromIter(DeeModel* model, DeeModelIter* iter);
+    static Filter::Ptr FilterFromIter(DeeModel *model, DeeModelIter *iter);
 
-  virtual void Clear() = 0;
-  bool IsValid() const;
+    virtual void Clear() = 0;
+    bool IsValid() const;
 
-  glib::Variant VariantValue() const;
+    glib::Variant VariantValue() const;
 
-  nux::ROProperty<std::string> id;
-  nux::ROProperty<std::string> name;
-  nux::ROProperty<std::string> icon_hint;
-  nux::ROProperty<std::string> renderer_name;
-  nux::ROProperty<bool> visible;
-  nux::ROProperty<bool> collapsed;
-  nux::ROProperty<bool> filtering;
+    nux::Property<std::string> id;
+    nux::Property<std::string> name;
+    nux::Property<std::string> icon_hint;
+    nux::Property<std::string> renderer_name;
+    nux::Property<bool> visible;
+    nux::Property<bool> collapsed;
+    nux::Property<bool> filtering;
 
-  sigc::signal<void()> removed;
+    nux::SimpleSignal<void()> removed;
 
-protected:
-  virtual void Update(Hints& hints) = 0;
-  void Refresh();
-  void IgnoreChanges(bool ignore);
+    protected:
+    virtual void Update(Hints &hints) = 0;
+    void Refresh();
+    void IgnoreChanges(bool ignore);
 
-private:
-  void SetupGetters();
-  static void OnModelDestroyed(Filter* self, DeeModel* old_location);
-  void OnRowChanged(DeeModel* model, DeeModelIter* iter);
-  void OnRowRemoved(DeeModel* model, DeeModelIter* iter);
-  void HintsToMap(Hints& hints);
+    private:
+    void SetupGetters();
+    static void OnModelDestroyed(Filter *self, DeeModel *old_location);
+    void OnRowChanged(DeeModel *model, DeeModelIter *iter);
+    void OnRowRemoved(DeeModel *model, DeeModelIter *iter);
+    void HintsToMap(Hints &hints);
 
-  std::string get_id() const;
-  std::string get_name() const;
-  std::string get_icon_hint() const;
-  std::string get_renderer_name() const;
-  bool get_visible() const;
-  bool get_collapsed() const;
-  bool get_filtering() const;
+    std::string get_id() const;
+    std::string get_name() const;
+    std::string get_icon_hint() const;
+    std::string get_renderer_name() const;
+    bool get_visible() const;
+    bool get_collapsed() const;
+    bool get_filtering() const;
 
-protected:
-  DeeModel* model_;
-  DeeModelIter* iter_;
-  glib::SignalManager signal_manager_;
-  bool ignore_changes_;
+    protected:
+    DeeModel *model_;
+    DeeModelIter *iter_;
+    glib::SignalManager signal_manager_;
+    bool ignore_changes_;
 };
 
 }

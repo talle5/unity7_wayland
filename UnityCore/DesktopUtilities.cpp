@@ -30,10 +30,10 @@
 
 namespace unity
 {
-namespace
-{
-DECLARE_LOGGER(logger, "unity.desktop.utilities");
-}
+// namespace
+// {
+// DECLARE_LOGGER(logger, "unity.desktop.utilities");
+// }
 
 std::string DesktopUtilities::GetUserHomeDirectory()
 {
@@ -67,7 +67,7 @@ std::string DesktopUtilities::GetUserCacheDirectory()
   if (g_mkdir_with_parents(unity_cache.c_str(), 0700) >= 0)
     return unity_cache;
 
-  LOG_ERROR(logger) << "Impossible to create unity cache folder '"<< unity_cache <<"' !";
+  // LOG_ERROR(logger) << "Impossible to create unity cache folder '"<< unity_cache <<"' !";
   return "";
 }
 
@@ -79,7 +79,7 @@ std::string DesktopUtilities::GetUserConfigDirectory()
   if (g_mkdir_with_parents(unity_config.c_str(), 0700) >= 0)
     return unity_config;
 
-  LOG_ERROR(logger) << "Impossible to create unity config folder '"<< unity_config <<"' !";
+  // LOG_ERROR(logger) << "Impossible to create unity config folder '"<< unity_config <<"' !";
   return "";
 }
 
@@ -91,7 +91,7 @@ std::string DesktopUtilities::GetUserRuntimeDirectory()
   if (g_mkdir_with_parents(unity_runtime.c_str(), 0700) >= 0)
     return unity_runtime;
 
-  LOG_ERROR(logger) << "Impossible to create unity runtime folder '"<< unity_runtime <<"' !";
+  // LOG_ERROR(logger) << "Impossible to create unity runtime folder '"<< unity_runtime <<"' !";
   return "";
 }
 

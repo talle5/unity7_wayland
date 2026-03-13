@@ -1,5 +1,22 @@
 # ninja log v7
-6	2351	1773319364558529634	CMakeFiles/unity_shell.dir/nux_client.cpp.o	23288478fc9b199c
-2352	2477	1773319366905529792	unity_shell	62e9ff940fadc7b6
-2	2709	1773320569625610535	CMakeFiles/unity_shell.dir/nux_client.cpp.o	23288478fc9b199c
+6	11660	1773341805037923514	CMakeFiles/unity_shell.dir/nux_client.cpp.o	cb72c4bbf36b8335
 2709	2876	1773320572332610717	unity_shell	62e9ff940fadc7b6
+6	172	1773323455781804294	CMakeFiles/unity_shell.dir/wlr-layer-shell-unstable-v1-protocol.c.o	82e259b75d0a0a78
+65	10364	1773345713557256639	CMakeFiles/unity_shell.dir/launcher/AbstractLauncherIcon.cpp.o	7fadbd1feb38073e
+172	293	1773323455947804305	CMakeFiles/unity_shell.dir/launcher/DeltaTracker.cpp.o	ffe68473bb5852a7
+65	9228	1773345713556185908	CMakeFiles/unity_shell.dir/launcher/Launcher.cpp.o	b6cf24a11163a1cf
+68	12143	1773345713560172064	CMakeFiles/unity_shell.dir/launcher/BFBLauncherIcon.cpp.o	c04d34942887cc83
+129	12911	1773339837994816894	CMakeFiles/unity_shell.dir/unity-shared/UBusServer.cpp.o	2e38cfcd8f17115e
+4	2914	1773340152211812553	CMakeFiles/unity_shell.dir/Nux/View.cpp.o	38d503c163a0dad2
+9	3067	1773340221195817184	CMakeFiles/unity_shell.dir/Nux/Layout.cpp.o	820756c1af7aef43
+5	3239	1773340321989823951	CMakeFiles/unity_shell.dir/Nux/Area.cpp.o	1c19413baffde191
+8	2376	1773340356085826240	CMakeFiles/unity_shell.dir/Nux/InputArea.cpp.o	5dac599a1197bbfd
+134	7316	1773341039385872112	CMakeFiles/unity_shell.dir/unity-shared/UBusWrapper.cpp.o	46408e8a914c942e
+17	11570	1773341805048923514	CMakeFiles/unity_shell.dir/launcher/LauncherModel.cpp.o	ff01ee358385354c
+128	10863	1773341039381462516	CMakeFiles/unity_shell.dir/launcher/LauncherOptions.cpp.o	6d49f15b3bccea78
+749	3263	1773341178332192057	CMakeFiles/unity_shell.dir/UnityCore/GLibSignal.cpp.o	ebfd5e774a379f6d
+752	3340	1773341178333881441	CMakeFiles/unity_shell.dir/UnityCore/GLibSource.cpp.o	144181953a29e959
+11	6127	1773341497670234140	CMakeFiles/unity_shell.dir/Nux/BaseWindow.cpp.o	2f1661236f0fee75
+13	6881	1773341516538904146	CMakeFiles/unity_shell.dir/Nux/WidgetMetrics.cpp.o	ebd8999b4b13b96f
+10	4641	1773341608749910336	CMakeFiles/unity_shell.dir/UnityCore/DesktopUtilities.cpp.o	6f2901c54aa0a657
+10	3320	1773341672025914584	CMakeFiles/unity_shell.dir/UnityCore/Variant.cpp.o	4241a489eb3dc360

@@ -802,9 +802,9 @@ template <typename T> class Matrix4x4
     void LookAt(const Vec3<T> &eye, const Vec3<T> &at, const Vec3<T> &up)
     {
 
-        Vec3 z_axis = at - eye;
-        Vec3 x_axis = z_axis.CrossProduct(up);
-        Vec3 y_axis = x_axis.CrossProduct(z_axis);
+        Vec3<float> z_axis = at - eye;
+        Vec3<float> x_axis = z_axis.CrossProduct(up);
+        Vec3<float> y_axis = x_axis.CrossProduct(z_axis);
 
         x_axis.Normalize();
         y_axis.Normalize();

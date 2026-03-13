@@ -32,7 +32,7 @@ namespace panel
 {
 class PanelView;
 
-class Controller : public sigc::trackable, public unity::debug::Introspectable
+class Controller, public unity::debug::Introspectable
 {
     public:
     typedef std::shared_ptr<Controller> Ptr;

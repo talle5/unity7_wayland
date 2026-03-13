@@ -23,7 +23,6 @@
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
 
-#include <UnityCore/ConnectionManager.h>
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/Preview.h>
 #include <UnityCore/Scopes.h>
@@ -172,7 +171,7 @@ class DashView : public nux::View, public unity::debug::Introspectable
     OverlayRenderer renderer_;
 
     LocalResult last_activated_result_;
-    guint64 last_activated_timestamp_;
+    unsigned long last_activated_timestamp_;
     bool activate_on_finish_;
     glib::Source::UniquePtr activate_delay_;
     bool visible_;

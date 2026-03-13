@@ -24,7 +24,6 @@
 #include <memory>
 #include <string>
 
-#include <sigc++/signal.h>
 #include <sigc++/trackable.h>
 
 namespace unity
@@ -32,18 +31,18 @@ namespace unity
 namespace launcher
 {
 
-class DevicesSettings, public sigc::trackable
+class DevicesSettings
 {
-public:
-  typedef std::shared_ptr<DevicesSettings> Ptr;
+    public:
+    typedef std::shared_ptr<DevicesSettings> Ptr;
 
-  virtual ~DevicesSettings() {};
+    virtual ~DevicesSettings() {};
 
-  virtual bool IsABlacklistedDevice(std::string const& uuid) const = 0;
-  virtual void TryToBlacklist(std::string const& uuid) = 0;
-  virtual void TryToUnblacklist(std::string const& uuid) = 0;
+    virtual bool IsABlacklistedDevice(std::string const &uuid) const = 0;
+    virtual void TryToBlacklist(std::string const &uuid)             = 0;
+    virtual void TryToUnblacklist(std::string const &uuid)           = 0;
 
-  sigc::signal<void()> changed;
+    nux::SimpleSignal<void()> changed;
 };
 
 }

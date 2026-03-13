@@ -18,114 +18,107 @@
  */
 
 #include "IconTextureSource.h"
-#include "MultiMonitor.h"
+// #include "MultiMonitor.h"
 #include "unity-shared/UnitySettings.h"
+#include "../NuxCore/Math/Vector.h"
 
-namespace unity
+namespace unity::ui
 {
-namespace ui
-{
 
 
-namespace
-{
-  const unsigned RENDERERS_SIZE = monitors::MAX + 1; // +1 for the switcher
-}
+  namespace
+  {
+    constexpr unsigned RENDERERS_SIZE = 1+ 1; // +1 for the switcher
+  }
 
-IconTextureSource::IconTextureSource()
-  : skip_(RENDERERS_SIZE, false)
-  , had_emblem_(RENDERERS_SIZE, false)
-  , last_count_(RENDERERS_SIZE, 0)
-  , last_render_center_(RENDERERS_SIZE)
-  , last_logical_center_(RENDERERS_SIZE)
-  , last_rotation_(RENDERERS_SIZE)
-  , transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(TRANSFORM_SIZE, std::vector<nux::Vec4>(4)))
-{
-  auto reset_count_cb = [this](auto const([this](auto const&... args) { IconTextureSource::ResetLastCount(args...); })... args) { IconTextureSource::ResetLastCount(args...); };
-  Settings::Instance().dpi_changed.connect(reset_count_cb);
-  Settings::Instance().font_scaling.changed.connect(sigc::hide(reset_count_cb));
-}
+  IconTextureSource::IconTextureSource()
+    : skip_(RENDERERS_SIZE, false)
+      , had_emblem_(RENDERERS_SIZE, false)
+      , last_count_(RENDERERS_SIZE, 0)
+      , last_render_center_(RENDERERS_SIZE)
+      , last_logical_center_(RENDERERS_SIZE)
+      , last_rotation_(RENDERERS_SIZE)
+      , transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(TRANSFORM_SIZE, std::vector<nux::Vec4<float>>(4))){}
 
-std::vector<nux::Vec4> & IconTextureSource::GetTransform(TransformIndex index, int monitor)
-{
-  return transformations_[monitor][index];
-}
+  std::vector<nux::Vec4<float>> & IconTextureSource::GetTransform(TransformIndex index, int monitor)
+  {
+    return transformations_[monitor][index];
+  }
 
-void IconTextureSource::RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical)
-{
-  last_render_center_[monitor] = render;
-  last_logical_center_[monitor] = logical;
-}
+  void IconTextureSource::RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical)
+  {
+    last_render_center_[monitor] = render;
+    last_logical_center_[monitor] = logical;
+  }
 
-void IconTextureSource::RememberRotation(int monitor, nux::Vec3 const& rotation)
-{
-  last_rotation_[monitor] = rotation;
-}
+  void IconTextureSource::RememberRotation(int monitor, nux::Vec3<float> const& rotation)
+  {
+    last_rotation_[monitor] = rotation;
+  }
 
-nux::Point3 const& IconTextureSource::LastRenderCenter(int monitor) const
-{
-  return last_render_center_[monitor];
-}
+  nux::Point3 const& IconTextureSource::LastRenderCenter(int monitor) const
+  {
+    return last_render_center_[monitor];
+  }
 
-nux::Point3 const& IconTextureSource::LastLogicalCenter(int monitor) const
-{
-  return last_logical_center_[monitor];
-}
+  nux::Point3 const& IconTextureSource::LastLogicalCenter(int monitor) const
+  {
+    return last_logical_center_[monitor];
+  }
 
-nux::Vec3 const& IconTextureSource::LastRotation(int monitor) const
-{
-  return last_rotation_[monitor];
-}
+  nux::Vec3<float> const& IconTextureSource::LastRotation(int monitor) const
+  {
+    return last_rotation_[monitor];
+  }
 
-void IconTextureSource::RememberSkip(int monitor, bool skip)
-{
-  skip_[monitor] = skip;
-}
+  void IconTextureSource::RememberSkip(int monitor, bool skip)
+  {
+    skip_[monitor] = skip;
+  }
 
-bool IconTextureSource::WasSkipping(int monitor) const
-{
-  return skip_[monitor];
-}
+  bool IconTextureSource::WasSkipping(int monitor) const
+  {
+    return skip_[monitor];
+  }
 
-void IconTextureSource::RememberEmblem(int monitor, bool has_emblem)
-{
-  had_emblem_[monitor] = has_emblem;
-}
+  void IconTextureSource::RememberEmblem(int monitor, bool has_emblem)
+  {
+    had_emblem_[monitor] = has_emblem;
+  }
 
-bool IconTextureSource::HadEmblem(int monitor) const
-{
-  return had_emblem_[monitor];
-}
+  bool IconTextureSource::HadEmblem(int monitor) const
+  {
+    return had_emblem_[monitor];
+  }
 
-void IconTextureSource::RememberCount(int monitor, unsigned count)
-{
-  last_count_[monitor] = count;
-}
+  void IconTextureSource::RememberCount(int monitor, unsigned count)
+  {
+    last_count_[monitor] = count;
+  }
 
-unsigned IconTextureSource::LastCount(int monitor) const
-{
-  return last_count_[monitor];
-}
+  unsigned IconTextureSource::LastCount(int monitor) const
+  {
+    return last_count_[monitor];
+  }
 
-unsigned IconTextureSource::Count() const
-{
-  return 0;
-}
+  unsigned IconTextureSource::Count() const
+  {
+    return 0;
+  }
 
-void IconTextureSource::ResetLastCount()
-{
-  std::fill(last_count_.begin(), last_count_.end(), 0);
-}
+  void IconTextureSource::ResetLastCount()
+  {
+    std::fill(last_count_.begin(), last_count_.end(), 0);
+  }
 
-nux::IOpenGLBaseTexture* IconTextureSource::Emblem() const
-{
-  return nullptr;
-}
+  nux::IOpenGLBaseTexture* IconTextureSource::Emblem() const
+  {
+    return nullptr;
+  }
 
-nux::IOpenGLBaseTexture* IconTextureSource::CountTexture(double scale)
-{
-  return nullptr;
-}
+  nux::IOpenGLBaseTexture* IconTextureSource::CountTexture(double scale)
+  {
+    return nullptr;
+  }
 
-}
 }

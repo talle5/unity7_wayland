@@ -17,7 +17,7 @@ class TickSourceInterface
     virtual void Start() = 0;
     virtual void Stop()  = 0;
 
-    sigc::signal<void(int)> tick;
+    nux::SimpleSignal<void(int)> tick;
 };
 
 class TimerTickSource : public TickSourceInterface
@@ -25,8 +25,12 @@ class TimerTickSource : public TickSourceInterface
     public:
     TimerTickSource()
     {
-        timer_functor_.tick.connect([this](auto const([this](auto const&... args) { TimerTickSource::Tick(args...); })... args) { TimerTickSource::Tick(args...); });
-        timer_functor_.expired.connect([this](auto const([this](auto const&... args) { TimerTickSource::TimerExpired(args...); })... args) { TimerTickSource::TimerExpired(args...); });
+        timer_functor_.tick.connect([this](auto const([this](auto const &...args) {
+            TimerTickSource::Tick(args...);
+        })... args) { TimerTickSource::Tick(args...); });
+        timer_functor_.expired.connect([this](auto const([this](auto const &...args) {
+            TimerTickSource::TimerExpired(args...);
+        })... args) { TimerTickSource::TimerExpired(args...); });
     }
 
     virtual ~TimerTickSource() { Stop(); }

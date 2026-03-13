@@ -29,33 +29,33 @@ namespace dash
 
 class RadioOptionFilter : public Filter
 {
-public:
-  typedef std::shared_ptr<RadioOptionFilter> Ptr;
-  typedef std::vector<FilterOption::Ptr> RadioOptions;
+    public:
+    typedef std::shared_ptr<RadioOptionFilter> Ptr;
+    typedef std::vector<FilterOption::Ptr> RadioOptions;
 
-  RadioOptionFilter(DeeModel* model, DeeModelIter* iter);
+    RadioOptionFilter(DeeModel *model, DeeModelIter *iter);
 
-  void Clear();
+    void Clear();
 
-  nux::ROProperty<RadioOptions> options;
-  nux::ROProperty<bool> show_all_button;
+    nux::Property<RadioOptions> options;
+    nux::Property<bool> show_all_button;
 
-  sigc::signal<void(FilterOption::Ptr)> option_added;
-  sigc::signal<void(FilterOption::Ptr)> option_removed;
+    nux::SimpleSignal<void(FilterOption::Ptr)> option_added;
+    nux::SimpleSignal<void(FilterOption::Ptr)> option_removed;
 
-protected:
-  void Update(Filter::Hints& hints);
+    protected:
+    void Update(Filter::Hints &hints);
 
-private:
-  void UpdateState();
-  RadioOptions const& get_options() const;
-  bool get_show_all_button() const;
-  void OptionChanged(bool is_active, std::string const& id);
+    private:
+    void UpdateState();
+    RadioOptions const &get_options() const;
+    bool get_show_all_button() const;
+    void OptionChanged(bool is_active, std::string const &id);
 
-private:
-  RadioOptions options_;
-  bool show_all_button_;
-  bool ignore_changes_;
+    private:
+    RadioOptions options_;
+    bool show_all_button_;
+    bool ignore_changes_;
 };
 
 }

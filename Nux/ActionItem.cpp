@@ -3,7 +3,7 @@
 #include "ActionItem.h"
 
 #include "Area.h"
-#include "GraphicsEngine.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "InputArea.h"
 #include "Rect.h"
 #include "Theme.h"

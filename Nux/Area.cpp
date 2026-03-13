@@ -1,22 +1,22 @@
 #include "Area.h"
 #include "../NuxCore/Math/Point.h"
+#include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "BaseWindow.h"
-#include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
-#include "NuxCore.h"
 #include "WidgetMetrics.h"
 #include <string>
 
 namespace nux
 {
-const int DEFAULT_WIDGET_WIDTH  = 100;
-const int DEFAULT_WIDGET_HEIGHT = 100;
-const int AREA_MIN_WIDTH        = 1;
-const int AREA_MIN_HEIGHT       = 1;
-const int AREA_MAX_WIDTH        = 9999;
-const int AREA_MAX_HEIGHT       = 9999;
+// const int DEFAULT_WIDGET_WIDTH  = 100;
+// const int DEFAULT_WIDGET_HEIGHT = 100;
+// const int AREA_MIN_WIDTH        = 1;
+// const int AREA_MIN_HEIGHT       = 1;
+// const int AREA_MAX_WIDTH        = 9999;
+// const int AREA_MAX_HEIGHT       = 9999;
 
 Area::Area()
     : redirect_rendering_to_texture_(false), update_backup_texture_(false),

@@ -14,12 +14,11 @@ namespace nux
 
 class TimerHandler;
 
-
-class TimeOutSignal : public sigc::trackable
+class TimeOutSignal
 {
     public:
-    sigc::signal<void(void *)> tick;
-    sigc::signal<void(void *)> expired;
+    nux::SimpleSignal<void(void *)> tick;
+    nux::SimpleSignal<void(void *)> expired;
 };
 using TimerFunctor = TimeOutSignal;
 
@@ -38,8 +37,6 @@ class TimerHandle
 
     [[nodiscard]] bool Activated() const;
 
-
-
     [[nodiscard]] float GetProgress() const;
     [[nodiscard]] float GetProgressDelta() const;
 
@@ -50,7 +47,6 @@ class TimerHandle
     private:
     std::shared_ptr<TimerObject> m_d;
 };
-
 
 class TimerHandler
 {
@@ -70,48 +66,31 @@ class TimerHandler
 
     TimerHandler(WindowThread *window_thread);
 
-
-
     TimerHandle AddOneShotTimer(unsigned int period, TimeOutSignal *timeout_signal, void *Data,
                                 WindowThread *window_thread = nullptr);
-
 
     TimerHandle AddDurationTimer(unsigned int period, int Duration, TimeOutSignal *timeout_signal,
                                  void *Data);
 
-
     TimerHandle AddIterativeTimer(unsigned int period, int NumberOfIteration,
                                   TimeOutSignal *timeout_signal, void *Data);
 
-
-
     bool FindTimerHandle(TimerHandle &handle);
-
-
 
     bool RemoveTimerHandler(TimerHandle &handle);
 
-
-
     bool PauseTimer(TimerHandle &handle);
 
-
-
     bool ResumeTimer(TimerHandle &handle);
-
-
 
     int DelayUntilNextTimerExpires();
 
     int ExecTimerHandler(unsigned int timer_id);
 
-
     void StartEarlyTimerObjects();
 
     private:
-
     TimerHandler(const TimerHandler &);
-
 
     TimerHandler &operator=(const TimerHandler &);
 
@@ -123,7 +102,6 @@ class TimerHandler
 
     std::deque<TimerHandle> timer_handler_queue_;
     std::list<TimerHandle> early_timer_handlers_;
-
 };
 
 }

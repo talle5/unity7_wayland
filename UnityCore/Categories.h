@@ -22,8 +22,8 @@
 
 #include <memory>
 
-#include "Model.h"
 #include "Category.h"
+#include "Model.h"
 
 namespace unity
 {
@@ -32,15 +32,15 @@ namespace dash
 
 class Categories : public Model<Category>
 {
-public:
-  typedef std::shared_ptr<Categories> Ptr;
+    public:
+    typedef std::shared_ptr<Categories> Ptr;
 
-  Categories();
-  Categories(ModelType model_type);
+    Categories();
+    Categories(ModelType model_type);
 
-  sigc::signal<void(Category const&)> category_added;
-  sigc::signal<void(Category const&)> category_changed;
-  sigc::signal<void(Category const&)> category_removed;
+    nux::SimpleSignal<void(Category const &)> category_added;
+    nux::SimpleSignal<void(Category const &)> category_changed;
+    nux::SimpleSignal<void(Category const &)> category_removed;
 };
 
 }

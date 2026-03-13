@@ -20,9 +20,8 @@
 #ifndef UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H
 #define UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H
 
-#include <zeitgeist.h>
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/GLibSignal.h>
+#include <UnityCore/GLibWrapper.h>
 
 #include "ApplicationManager.h"
 
@@ -33,22 +32,23 @@ namespace desktop
 
 class Application : public ::unity::Application
 {
-public:
-  std::string desktop_id() const override;
-  void LogEvent(ApplicationEventType, ApplicationSubjectPtr const&) const override;
+    public:
+    std::string desktop_id() const override;
+    void LogEvent(ApplicationEventType, ApplicationSubjectPtr const &) const override;
 };
 
 class ApplicationSubject : public ::unity::ApplicationSubject
 {
-public:
-  ApplicationSubject();
-  ApplicationSubject(desktop::ApplicationSubject const&);
-  ApplicationSubject(::unity::ApplicationSubject const&);
+    public:
+    ApplicationSubject();
+    ApplicationSubject(desktop::ApplicationSubject const &);
+    ApplicationSubject(::unity::ApplicationSubject const &);
 
-  operator ZeitgeistSubject*() const;
+    // operator ZeitgeistSubject*() const;
 
-private:
-  glib::Object<ZeitgeistSubject> subject_;
+    private:
+    // glib::Object<ZeitgeistSubject> subject_;
+    void *subject_;
 };
 
 } // namespace desktop

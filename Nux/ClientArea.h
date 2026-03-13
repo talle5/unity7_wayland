@@ -38,21 +38,12 @@ class ClientArea : public View
                                unsigned long key_flags);
     virtual void RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
                                unsigned long key_flags);
-    virtual void RecvKeyEvent(unsigned long,
-                              unsigned long,
-                              unsigned long,
-                              const char *,
-                              unsigned short
-    );
+    virtual void RecvKeyEvent(unsigned long, unsigned long, unsigned long, const char *,
+                              unsigned short);
 
-    sigc::signal<void(DrawAreaContext(bool))> sigClientDraw;
+    nux::SimpleSignal<void(DrawAreaContext(bool))> sigClientDraw;
     void SetClientViewport(GraphicsEngine &graphics_engine);
     void Setup2DMode(GraphicsEngine &graphics_engine);
-
-
-
-
-
 
     std::shared_ptr<IOpenGLFrameBufferObject> m_FrameBufferObject;
 

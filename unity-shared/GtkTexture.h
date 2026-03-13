@@ -23,40 +23,40 @@
 #ifndef UNITY_GDK_TEXTURE_H
 #define UNITY_GDK_TEXTURE_H
 
-
-#include "../NuxGraphics/GdkGraphics.h"
-#include "../NuxGraphics/NuxGraphics.h"
 #include "../NuxGraphics/GLTextureResourceManager.h"
+#include "../NuxGraphics/GdkGraphics.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 
 namespace unity
 {
 
-typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
 // Create a texture from the GdkGraphics object.
 //
 // Returns a new BaseTexture that has a ref count of 1.
-inline nux::IOpenGLBaseTexture* texture_from_gdk_graphics(nux::GdkGraphics const& cg)
+inline nux::IOpenGLBaseTexture *texture_from_gdk_graphics(nux::GdkGraphics const &cg)
 {
-  nux::NBitmapData* bitmap = cg.GetBitmap();
-  nux::IOpenGLBaseTexture* tex = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
-  tex->Update(bitmap);
-  delete bitmap;
-  return tex;
+    nux::NBitmapData *bitmap = cg.GetBitmap();
+    nux::IOpenGLBaseTexture *tex
+        = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableTexture();
+    tex->Update(bitmap);
+    delete bitmap;
+    return tex;
 }
 
 // Create a texture from the GdkGraphics object.
 //
 // Returns a new smart pointer to a texture where that smart pointer is the
 // sole owner of the texture object.
-inline BaseTexturePtr texture_ptr_from_gdk_graphics(nux::GdkGraphics const& cg)
+inline std::shared_ptr<BaseTexture> texture_ptr_from_gdk_graphics(nux::GdkGraphics const &cg)
 {
-  BaseTexturePtr result(texture_from_gdk_graphics(cg));
-  // Since the ObjectPtr takes a reference, and the texture is initially
-  // owned, the reference count now is two.
-  nuxAssert(result->GetReferenceCount() == 2);
-  result->UnReference();
-  return result;
+    std::shared_ptr<BaseTexture> result(texture_from_gdk_graphics(cg));
+    // Since the ObjectPtr takes a reference, and the texture is initially
+    // owned, the reference count now is two.
+    nuxAssert(result->GetReferenceCount() == 2);
+    result->UnReference();
+    return result;
 }
 
 }

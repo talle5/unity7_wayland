@@ -1,10 +1,10 @@
 
 
 #include "ToolButton.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "ActionItem.h"
-#include "GraphicsEngine.h"
 
-#include "NuxCore.h"
+#include "../NuxCore/NuxCore.h"
 
 #include "NuxGraphics/GLTextureResourceManager.h"
 #include "Theme.h"
@@ -13,23 +13,39 @@
 namespace nux
 {
 
-ToolButton::ToolButton(const char *BitmapFilename) : View() 
+ToolButton::ToolButton(const char *BitmapFilename) : View()
 {
     m_Texture = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
 
     if (BitmapFilename)
         m_Texture->Update(BitmapFilename);
 
-
     SetBaseString("ToolButton");
 
-
-    mouse_click.connect([this](auto const([this](auto const&... args) { ToolButton::EmitClick(args...); })... args) { ToolButton::EmitClick(args...); });
-    mouse_double_click.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseDoubleClick(args...); })... args) { ToolButton::RecvMouseDoubleClick(args...); });
-    mouse_down.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseDown(args...); })... args) { ToolButton::RecvMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseUp(args...); })... args) { ToolButton::RecvMouseUp(args...); });
-    mouse_enter.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseEnter(args...); })... args) { ToolButton::RecvMouseEnter(args...); });
-    mouse_leave.connect([this](auto const([this](auto const&... args) { ToolButton::RecvMouseLeave(args...); })... args) { ToolButton::RecvMouseLeave(args...); });
+    mouse_click.connect([this](auto const&...args) {
+        ToolButton::EmitClick(args...);
+    })... args)
+    { ToolButton::EmitClick(args...); });
+    mouse_double_click.connect([this](auto const&...args) {
+        ToolButton::RecvMouseDoubleClick(args...);
+    })... args)
+    { ToolButton::RecvMouseDoubleClick(args...); });
+    mouse_down.connect([this](auto const&...args) {
+        ToolButton::RecvMouseDown(args...);
+    })... args)
+    { ToolButton::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const&...args) {
+        ToolButton::RecvMouseUp(args...);
+    })... args)
+    { ToolButton::RecvMouseUp(args...); });
+    mouse_enter.connect([this](auto const&...args) {
+        ToolButton::RecvMouseEnter(args...);
+    })... args)
+    { ToolButton::RecvMouseEnter(args...); });
+    mouse_leave.connect([this](auto const&...args) {
+        ToolButton::RecvMouseLeave(args...);
+    })... args)
+    { ToolButton::RecvMouseLeave(args...); });
 
     SetMinimumSize(28, 28);
     SetGeometry(Geometry(0, 0, 24, 24));
@@ -37,7 +53,7 @@ ToolButton::ToolButton(const char *BitmapFilename) : View()
 
 ToolButton::~ToolButton() = default;
 
-void ToolButton::Draw(GraphicsEngine &graphics_engine, bool )
+void ToolButton::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
 
@@ -59,9 +75,9 @@ void ToolButton::Draw(GraphicsEngine &graphics_engine, bool )
                                           TextureAlignmentStyle(eTACenter, eTACenter));
 }
 
-void ToolButton::DrawContent(GraphicsEngine & , bool ) {}
+void ToolButton::DrawContent(GraphicsEngine &, bool) {}
 
-void ToolButton::SetState(bool ) {}
+void ToolButton::SetState(bool) {}
 
 void ToolButton::SetBitmap(const IOpenGLBaseTexture *Texture)
 {
@@ -73,38 +89,22 @@ void ToolButton::SetBitmap(const IOpenGLBaseTexture *Texture)
         m_Texture->m_Texture = Texture->Clone();
 }
 
-void ToolButton::EmitClick(int , int , unsigned long ,
-                           unsigned long )
+void ToolButton::EmitClick(int, int, unsigned long, unsigned long)
 {
     sigClick.emit();
     if (m_ActionItem)
         m_ActionItem->Trigger();
 }
 
-void ToolButton::RecvMouseDoubleClick(int , int , unsigned long ,
-                                      unsigned long )
-{
-}
+void ToolButton::RecvMouseDoubleClick(int, int, unsigned long, unsigned long) {}
 
-void ToolButton::RecvMouseDown(int , int , unsigned long ,
-                               unsigned long )
-{
-}
+void ToolButton::RecvMouseDown(int, int, unsigned long, unsigned long) {}
 
-void ToolButton::RecvMouseUp(int , int , unsigned long ,
-                             unsigned long )
-{
-}
+void ToolButton::RecvMouseUp(int, int, unsigned long, unsigned long) {}
 
-void ToolButton::RecvMouseEnter(int , int , unsigned long ,
-                                unsigned long )
-{
-}
+void ToolButton::RecvMouseEnter(int, int, unsigned long, unsigned long) {}
 
-void ToolButton::RecvMouseLeave(int , int , unsigned long ,
-                                unsigned long )
-{
-}
+void ToolButton::RecvMouseLeave(int, int, unsigned long, unsigned long) {}
 
 void ToolButton::SetAction(ActionItem *action) { m_ActionItem = action; }
 

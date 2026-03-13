@@ -26,7 +26,7 @@
 #include <functional>
 #include <gio/gio.h>
 #include <memory>
-#include <sigc++/signal.h>
+
 #include <sigc++/trackable.h>
 
 #include "GLibWrapper.h"
@@ -39,58 +39,50 @@ namespace glib
 
 // A light wrapper around GDBusProxy which allows for some nicer signal and async
 // method usage from C++
-class DBusProxy : public sigc::trackable, boost::noncopyable
+class DBusProxy
 {
-public:
-  typedef std::shared_ptr<DBusProxy> Ptr;
-  typedef std::function<void(GVariant*)> ReplyCallback;
-  typedef std::function<void(GVariant*, Error const&)> CallFinishedCallback;
+    public:
+    typedef std::shared_ptr<DBusProxy> Ptr;
+    typedef std::function<void(GVariant *)> ReplyCallback;
+    typedef std::function<void(GVariant *, Error const &)> CallFinishedCallback;
 
-  DBusProxy(std::string const& name,
-            std::string const& object_path,
-            std::string const& interface_name,
-            GBusType bus_type = G_BUS_TYPE_SESSION,
-            GDBusProxyFlags flags = G_DBUS_PROXY_FLAGS_NONE);
-  ~DBusProxy();
+    DBusProxy(std::string const &name, std::string const &object_path,
+              std::string const &interface_name, GBusType bus_type = G_BUS_TYPE_SESSION,
+              GDBusProxyFlags flags = G_DBUS_PROXY_FLAGS_NONE);
+    ~DBusProxy();
 
-  void Call(std::string const& method_name,
-            GVariant* parameters = nullptr,
-            ReplyCallback const& callback = nullptr,
-            GCancellable *cancellable = nullptr,
-            GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE,
-            int timeout_msec = -1);
-  void CallBegin(std::string const& method_name,
-                 GVariant* parameters,
-                 CallFinishedCallback const& callback,
-                 GCancellable *cancellable = nullptr,
-                 GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE,
-                 int timeout_msec = -1);
-  void CallWithUnixFdList(std::string const& method_name,
-                          GVariant* parameters = nullptr,
-                          CallFinishedCallback const& callback = nullptr,
-                          GCancellable *cancellable = nullptr,
-                          GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE,
-                          int timeout_msec = -1);
+    void Call(std::string const &method_name, GVariant *parameters = nullptr,
+              ReplyCallback const &callback = nullptr, GCancellable *cancellable = nullptr,
+              GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE, int timeout_msec = -1);
+    void CallBegin(std::string const &method_name, GVariant *parameters,
+                   CallFinishedCallback const &callback, GCancellable *cancellable = nullptr,
+                   GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE, int timeout_msec = -1);
+    void CallWithUnixFdList(std::string const &method_name, GVariant *parameters = nullptr,
+                            CallFinishedCallback const &callback = nullptr,
+                            GCancellable *cancellable            = nullptr,
+                            GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE, int timeout_msec = -1);
 
-  bool IsConnected() const;
+    bool IsConnected() const;
 
-  Variant GetProperty(std::string const& property_name) const;
-  void GetProperty(std::string const& property_name, ReplyCallback const&, GCancellable *cancellable = nullptr);
-  void SetProperty(std::string const& property_name, GVariant* value, GCancellable *cancellable = nullptr);
+    Variant GetProperty(std::string const &property_name) const;
+    void GetProperty(std::string const &property_name, ReplyCallback const &,
+                     GCancellable *cancellable = nullptr);
+    void SetProperty(std::string const &property_name, GVariant *value,
+                     GCancellable *cancellable = nullptr);
 
-  void Connect(std::string const& signal_name, ReplyCallback const& callback);
-  void DisconnectSignal(std::string const& signal_name = "");
+    void Connect(std::string const &signal_name, ReplyCallback const &callback);
+    void DisconnectSignal(std::string const &signal_name = "");
 
-  void ConnectProperty(std::string const& property_name, ReplyCallback const& callback);
-  void DisconnectProperty(std::string const& property_name = "");
+    void ConnectProperty(std::string const &property_name, ReplyCallback const &callback);
+    void DisconnectProperty(std::string const &property_name = "");
 
-  sigc::signal<void()> connected;
-  sigc::signal<void()> disconnected;
+    nux::SimpleSignal<void()> connected;
+    nux::SimpleSignal<void()> disconnected;
 
-  // Public due to use in some callbacks
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl;
+    // Public due to use in some callbacks
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl;
 };
 
 }

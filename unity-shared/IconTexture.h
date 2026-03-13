@@ -20,7 +20,6 @@
 #ifndef ICON_TEXTURE_H
 #define ICON_TEXTURE_H
 
-
 // FIXME: Nux/View.h needs Nux.h included first.
 #include "../Nux/View.h"
 // FIXME: Nux/TextureArea.h needs View included first.
@@ -36,73 +35,71 @@ namespace unity
 
 class IconTexture : public nux::TextureArea, public unity::debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<nux::IOpenGLBaseTexture> BaseTexturePtr;
+    public:
+    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
-  IconTexture(BaseTexturePtr const& texture);
-  IconTexture(nux::IOpenGLBaseTexture* texture);
+    IconTexture(std::shared_ptr<BaseTexture> const &texture);
+    IconTexture(nux::IOpenGLBaseTexture *texture);
 
-  IconTexture(BaseTexturePtr const& texture, unsigned width, unsigned height);
-  IconTexture(nux::IOpenGLBaseTexture* texture, unsigned width, unsigned height);
+    IconTexture(std::shared_ptr<BaseTexture> const &texture, unsigned width, unsigned height);
+    IconTexture(nux::IOpenGLBaseTexture *texture, unsigned width, unsigned height);
 
-  IconTexture(std::string const& icon_name, unsigned int size, bool defer_icon_loading = false);
-  virtual ~IconTexture();
+    IconTexture(std::string const &icon_name, unsigned int size, bool defer_icon_loading = false);
+    virtual ~IconTexture();
 
-  void SetByIconName(std::string const& icon_name, unsigned int size);
-  void SetByFilePath(std::string const& file_path, unsigned int size);
-  void GetTextureSize(int* width, int* height);
+    void SetByIconName(std::string const &icon_name, unsigned int size);
+    void SetByFilePath(std::string const &file_path, unsigned int size);
+    void GetTextureSize(int *width, int *height);
 
-  void SetSize(unsigned size);
+    void SetSize(unsigned size);
 
-  void LoadIcon();
-  void ReLoadIcon();
+    void LoadIcon();
+    void ReLoadIcon();
 
-  void SetOpacity(float opacity);
+    void SetOpacity(float opacity);
 
-  void SetTexture(BaseTexturePtr const& texture);
-  void SetTexture(nux::IOpenGLBaseTexture* texture);
+    void SetTexture(std::shared_ptr<BaseTexture> const &texture);
+    void SetTexture(nux::IOpenGLBaseTexture *texture);
 
-  void SetAcceptKeyNavFocus(bool accept);
+    void SetAcceptKeyNavFocus(bool accept);
 
-  BaseTexturePtr texture();
+    std::shared_ptr<BaseTexture> texture();
 
-  enum class DrawMode
-  {
-    NORMAL,
-    STRETCH_WITH_ASPECT
-  };
-  void SetDrawMode(DrawMode mode);
+    enum class DrawMode { NORMAL, STRETCH_WITH_ASPECT };
+    void SetDrawMode(DrawMode mode);
 
-  sigc::signal<void(BaseTexturePtr const&)> texture_updated;
+    nux::SimpleSignal<void(std::shared_ptr<BaseTexture> const &)> texture_updated;
 
-protected:
-  // Key navigation
-  virtual bool AcceptKeyNavFocus();
-  bool _accept_key_nav_focus;
+    protected:
+    // Key navigation
+    virtual bool AcceptKeyNavFocus();
+    bool _accept_key_nav_focus;
 
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
-  virtual bool DoCanFocus();
-  glib::Object<GdkPixbuf> _pixbuf_cached;
+    std::string GetName() const;
+    void AddProperties(debug::IntrospectionData &);
+    virtual bool DoCanFocus();
+    glib::Object<GdkPixbuf> _pixbuf_cached;
 
-protected:
-  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
+    protected:
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
 
-private:
-  nux::IOpenGLBaseTexture* CreateTextureCallback(std::string const& texid, int width, int height);
-  void Refresh(glib::Object<GdkPixbuf> const& pixbuf);
-  void IconLoaded(std::string const& icon_name, int max_width, int max_height, glib::Object<GdkPixbuf> const& pixbuf);
+    private:
+    nux::IOpenGLBaseTexture *CreateTextureCallback(std::string const &texid, int width,
+                                                   int height);
+    void Refresh(glib::Object<GdkPixbuf> const &pixbuf);
+    void IconLoaded(std::string const &icon_name, int max_width, int max_height,
+                    glib::Object<GdkPixbuf> const &pixbuf);
 
-  std::string _icon_name;
-  unsigned int _size;
+    std::string _icon_name;
+    unsigned int _size;
 
-  BaseTexturePtr _texture_cached;
-  nux::Size _texture_size;
+    std::shared_ptr<BaseTexture> _texture_cached;
+    nux::Size _texture_size;
 
-  bool _loading;
-  float _opacity;
-  int _handle;
-  DrawMode _draw_mode;
+    bool _loading;
+    float _opacity;
+    int _handle;
+    DrawMode _draw_mode;
 };
 
 }

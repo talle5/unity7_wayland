@@ -20,11 +20,10 @@
 #ifndef UNITYSHELL_PLACES_GROUP_H
 #define UNITYSHELL_PLACES_GROUP_H
 
-
-#include "../Nux/View.h"
-#include "../Nux/VLayout.h"
 #include "../Nux/HLayout.h"
 #include "../Nux/TextureArea.h"
+#include "../Nux/VLayout.h"
+#include "../Nux/View.h"
 
 #include <sigc++/sigc++.h>
 
@@ -53,121 +52,121 @@ class HSeparator;
 
 class PlacesGroup : public nux::View, public debug::Introspectable
 {
-  
-public:
-  typedef std::shared_ptr<PlacesGroup> Ptr;
 
-  PlacesGroup(dash::StyleInterface& style);
+    public:
+    typedef std::shared_ptr<PlacesGroup> Ptr;
 
-  nux::Property<double> scale;
+    PlacesGroup(dash::StyleInterface &style);
 
-  void SetIcon(std::string const& icon);
-  void SetName(std::string const& name);
-  void SetHeaderCountVisible(bool disable);
+    nux::Property<double> scale;
 
-  StaticCairoText* GetLabel();
-  StaticCairoText* GetExpandLabel();
+    void SetIcon(std::string const &icon);
+    void SetName(std::string const &name);
+    void SetHeaderCountVisible(bool disable);
 
-  void SetChildView(dash::ResultView* view);
-  dash::ResultView* GetChildView();
+    StaticCairoText *GetLabel();
+    StaticCairoText *GetExpandLabel();
 
-  void SetChildLayout(nux::Layout* layout);
+    void SetChildView(dash::ResultView *view);
+    dash::ResultView *GetChildView();
 
-  void Relayout();
+    void SetChildLayout(nux::Layout *layout);
 
-  void SetCounts(unsigned n_total_items);
+    void Relayout();
 
-  virtual bool IsExpandable() const;
-  virtual void SetExpanded(bool is_expanded);
-  virtual bool GetExpanded() const;
+    void SetCounts(unsigned n_total_items);
 
-  void PushExpanded();
-  void PopExpanded();
+    virtual bool IsExpandable() const;
+    virtual void SetExpanded(bool is_expanded);
+    virtual bool GetExpanded() const;
 
-  void SetResultsPreviewAnimationValue(float preview_animation);
+    void PushExpanded();
+    void PopExpanded();
 
-  int  GetHeaderHeight() const;
-  bool HeaderIsFocusable() const;
-  nux::View* GetHeaderFocusableView() const;
+    void SetResultsPreviewAnimationValue(float preview_animation);
 
-  void SetFiltersExpanded(bool filters_expanded);
+    int GetHeaderHeight() const;
+    bool HeaderIsFocusable() const;
+    nux::View *GetHeaderFocusableView() const;
 
-  sigc::signal<void(PlacesGroup*)> expanded;
+    void SetFiltersExpanded(bool filters_expanded);
 
-  glib::Variant GetCurrentFocus() const;
-  void SetCurrentFocus(glib::Variant const& variant);
+    nux::SimpleSignal<void(PlacesGroup *)> expanded;
 
-protected:
-  long ComputeContentSize();
+    glib::Variant GetCurrentFocus() const;
+    void SetCurrentFocus(glib::Variant const &variant);
 
-  void Draw(nux::GraphicsEngine& graphics_engine, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw);
+    protected:
+    long ComputeContentSize();
 
-  // Key navigation
-  virtual bool AcceptKeyNavFocus();
+    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw);
 
-  // Introspection
-  virtual std::string GetName() const;
-  virtual void AddProperties(debug::IntrospectionData&);
+    // Key navigation
+    virtual bool AcceptKeyNavFocus();
 
-private:
-  void Refresh();
+    // Introspection
+    virtual std::string GetName() const;
+    virtual void AddProperties(debug::IntrospectionData &);
 
-  bool HeaderHasKeyFocus() const;
-  bool ShouldBeHighlighted() const;
+    private:
+    void Refresh();
 
-  void DrawSeparatorChanged(bool draw);
-  void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void OnLabelActivated(nux::Area* label);
-  void OnLabelFocusChanged(nux::Area* label, bool has_focus, nux::KeyNavDirection direction);
-  bool OnIdleRelayout();
-  void RefreshLabel();
+    bool HeaderHasKeyFocus() const;
+    bool ShouldBeHighlighted() const;
 
-  void UpdatePlacesGroupSize();
-  void UpdateResultViewPadding();
-  void UpdateScale(double scale);
-  void UpdateVisibleItems(int visible_items);
+    void DrawSeparatorChanged(bool draw);
+    void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void OnLabelActivated(nux::Area *label);
+    void OnLabelFocusChanged(nux::Area *label, bool has_focus, nux::KeyNavDirection direction);
+    bool OnIdleRelayout();
+    void RefreshLabel();
 
-private:
-  std::string _category_id;
-  dash::StyleInterface& _style;
+    void UpdatePlacesGroupSize();
+    void UpdateResultViewPadding();
+    void UpdateScale(double scale);
+    void UpdateVisibleItems(int visible_items);
 
-  nux::VLayout* _group_layout;
-  nux::View* _header_view;
-  nux::HLayout* _header_layout;
-  nux::HLayout* _text_layout;
-  nux::HLayout* _expand_label_layout;
-  nux::HLayout* _expand_layout;
-  nux::VLayout*  _child_layout;
-  nux::SpaceLayout* _space_layout;
-  dash::ResultView*  _child_view;
-  std::unique_ptr<nux::AbstractPaintLayer> _focus_layer;
+    private:
+    std::string _category_id;
+    dash::StyleInterface &_style;
 
-  IconTexture*     _icon;
-  StaticCairoText* _name;
-  StaticCairoText* _expand_label;
-  IconTexture*     _expand_icon;
+    nux::VLayout *_group_layout;
+    nux::View *_header_view;
+    nux::HLayout *_header_layout;
+    nux::HLayout *_text_layout;
+    nux::HLayout *_expand_label_layout;
+    nux::HLayout *_expand_layout;
+    nux::VLayout *_child_layout;
+    nux::SpaceLayout *_space_layout;
+    dash::ResultView *_child_view;
+    std::unique_ptr<nux::AbstractPaintLayer> _focus_layer;
 
-  bool              _using_filters_background;
-  std::unique_ptr<nux::TextureLayer> _background_layer;
+    IconTexture *_icon;
+    StaticCairoText *_name;
+    StaticCairoText *_expand_label;
+    IconTexture *_expand_icon;
 
-  bool  _is_expanded;
-  bool  _is_expanded_pushed;
-  unsigned _n_visible_items_in_unexpand_mode;
-  unsigned _n_total_items;
-  std::string _cached_name;
-  nux::Geometry _cached_geometry;
+    bool _using_filters_background;
+    std::unique_ptr<nux::TextureLayer> _background_layer;
 
-  bool _coverflow_enabled;
+    bool _is_expanded;
+    bool _is_expanded_pushed;
+    unsigned _n_visible_items_in_unexpand_mode;
+    unsigned _n_total_items;
+    std::string _cached_name;
+    nux::Geometry _cached_geometry;
 
-  bool _disabled_header_count;
+    bool _coverflow_enabled;
 
-  glib::Source::UniquePtr _relayout_idle;
-  UBusManager _ubus;
+    bool _disabled_header_count;
 
-  friend class TestScopeView;
+    glib::Source::UniquePtr _relayout_idle;
+    UBusManager _ubus;
+
+    friend class TestScopeView;
 };
 
 } // namespace dash

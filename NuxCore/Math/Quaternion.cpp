@@ -20,7 +20,7 @@ Quaternion::Quaternion(const Quaternion &quat)
     w = quat.w;
 }
 
-Quaternion::Quaternion(const Vec3 &vec, float angle)
+Quaternion::Quaternion(const Vec3<float> &vec, float angle)
 { FromAngleAxis(vec.x, vec.y, vec.z, angle); }
 
 Quaternion::Quaternion(const Vec4 &vec) { FromAngleAxis(vec.w, vec.x, vec.y, vec.z); }
@@ -272,7 +272,7 @@ void Quaternion::FromEulerZXY(float euler_x, float euler_y, float euler_z)
     (*this) = roll * pitch * yaw;
 }
 
-void Quaternion::GetAngleAxis(Vec3 &axis, float &angle_radian) const
+void Quaternion::GetAngleAxis(Vec3<float> &axis, float &angle_radian) const
 {
     Quaternion qt;
 

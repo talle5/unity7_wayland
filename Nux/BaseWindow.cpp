@@ -1,12 +1,12 @@
 #include "BaseWindow.h"
 #include "../NuxCore/Math/Point.h"
+#include "../NuxCore/NuxCore.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
-#include "Events.h"
-#include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
-#include "NuxCore.h"
 #include "PaintLayer.h"
 #include "View.h"
 
@@ -200,7 +200,8 @@ void BaseWindow::SetBackgroundLayer(AbstractPaintLayer *layer)
 }
 
 void BaseWindow::SetBackgroundColor(const RGB &color)
-{ _paint_layer.reset(new ColorLayer(color)); }
+{_paint_layer.reset(new ColorLayer(color));
+    }
 
 bool BaseWindow::ChildNeedsRedraw() { return _child_need_redraw; }
 

@@ -18,7 +18,6 @@
 
 #include "SwitcherView.h"
 #include "MultiMonitor.h"
-#include "config.h"
 
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IconRenderer.h"
@@ -81,14 +80,35 @@ SwitcherView::SwitcherView(ui::AbstractIconRenderer::Ptr const &renderer)
     layout_system_.spacing        = LAYOUT_SPACING.CP(scale);
     layout_system_.max_row_height = LAYOUT_MAX_ROW_HEIGHT.CP(scale);
 
-    icon_size.changed.connect([this](auto const([this](auto const&... args) { SwitcherView::OnIconSizeChanged(args...); })... args) { SwitcherView::OnIconSizeChanged(args...); });
-    tile_size.changed.connect([this](auto const([this](auto const&... args) { SwitcherView::OnTileSizeChanged(args...); })... args) { SwitcherView::OnTileSizeChanged(args...); });
-    scale.changed.connect([this](auto const([this](auto const&... args) { SwitcherView::OnScaleChanged(args...); })... args) { SwitcherView::OnScaleChanged(args...); });
+    icon_size.changed.connect([this](auto const&...args) {
+        SwitcherView::OnIconSizeChanged(args...);
+    })... args)
+    { SwitcherView::OnIconSizeChanged(args...); });
+    tile_size.changed.connect([this](auto const&...args) {
+        SwitcherView::OnTileSizeChanged(args...);
+    })... args)
+    { SwitcherView::OnTileSizeChanged(args...); });
+    scale.changed.connect([this](auto const&...args) {
+        SwitcherView::OnScaleChanged(args...);
+    })... args)
+    { SwitcherView::OnScaleChanged(args...); });
 
-    mouse_move.connect([this](auto const([this](auto const&... args) { SwitcherView::RecvMouseMove(args...); })... args) { SwitcherView::RecvMouseMove(args...); });
-    mouse_down.connect([this](auto const([this](auto const&... args) { SwitcherView::RecvMouseDown(args...); })... args) { SwitcherView::RecvMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { SwitcherView::RecvMouseUp(args...); })... args) { SwitcherView::RecvMouseUp(args...); });
-    mouse_wheel.connect([this](auto const([this](auto const&... args) { SwitcherView::RecvMouseWheel(args...); })... args) { SwitcherView::RecvMouseWheel(args...); });
+    mouse_move.connect([this](auto const&...args) {
+        SwitcherView::RecvMouseMove(args...);
+    })... args)
+    { SwitcherView::RecvMouseMove(args...); });
+    mouse_down.connect([this](auto const&...args) {
+        SwitcherView::RecvMouseDown(args...);
+    })... args)
+    { SwitcherView::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const&...args) {
+        SwitcherView::RecvMouseUp(args...);
+    })... args)
+    { SwitcherView::RecvMouseUp(args...); });
+    mouse_wheel.connect([this](auto const&...args) {
+        SwitcherView::RecvMouseWheel(args...);
+    })... args)
+    { SwitcherView::RecvMouseWheel(args...); });
 
     CaptureMouseDownAnyWhereElse(true);
     SetAcceptMouseWheelEvent(true);
@@ -108,8 +128,9 @@ SwitcherView::SwitcherView(ui::AbstractIconRenderer::Ptr const &renderer)
             key_right_to_tab_ = sym;
     }
 
-    animation_.updated.connect(
-        sigc::hide([this](auto const([this](auto const&... args) { SwitcherView::PreLayoutManagement(args...); })... args) { SwitcherView::PreLayoutManagement(args...); }));
+    animation_.updated.connect(sigc::hide(
+        [this](auto const &...args) { SwitcherView::PreLayoutManagement(args...); })... args)
+    { SwitcherView::PreLayoutManagement(args...); }));
 }
 
 std::string SwitcherView::GetName() const { return "SwitcherView"; }
@@ -154,12 +175,22 @@ LayoutWindow::Vector const &SwitcherView::ExternalTargets() const { return rende
 void SwitcherView::SetModel(SwitcherModel::Ptr model)
 {
     model_ = model;
-    model->selection_changed.connect([this](auto const([this](auto const&... args) { SwitcherView::OnSelectionChanged(args...); })... args) { SwitcherView::OnSelectionChanged(args...); });
-    model->detail_selection.changed.connect(
-        [this](auto const([this](auto const&... args) { SwitcherView::OnDetailSelectionChanged(args...); })... args) { SwitcherView::OnDetailSelectionChanged(args...); });
-    model->detail_selection_index.changed.connect(
-        [this](auto const([this](auto const&... args) { SwitcherView::OnDetailSelectionIndexChanged(args...); })... args) { SwitcherView::OnDetailSelectionIndexChanged(args...); });
-    model->updated.connect([this](auto const([this](auto const&... args) { SwitcherView::QueueRelayout(args...); })... args) { SwitcherView::QueueRelayout(args...); });
+    model->selection_changed.connect([this](auto const&...args) {
+        SwitcherView::OnSelectionChanged(args...);
+    })... args)
+    { SwitcherView::OnSelectionChanged(args...); });
+    model->detail_selection.changed.connect([this](auto const&...args) {
+        SwitcherView::OnDetailSelectionChanged(args...);
+    })... args)
+    { SwitcherView::OnDetailSelectionChanged(args...); });
+    model->detail_selection_index.changed.connect([this](auto const&...args) {
+        SwitcherView::OnDetailSelectionIndexChanged(args...);
+    })... args)
+    { SwitcherView::OnDetailSelectionIndexChanged(args...); });
+    model->updated.connect([this](auto const&...args) {
+        SwitcherView::QueueRelayout(args...);
+    })... args)
+    { SwitcherView::QueueRelayout(args...); });
 
     last_icon_selected_ = -1;
 

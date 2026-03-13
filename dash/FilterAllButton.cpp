@@ -20,9 +20,8 @@
  *
  */
 
-
 #include <glib.h>
-#include "config.h"
+
 #include <glib/gi18n-lib.h>
 
 #include "FilterAllButton.h"
@@ -32,36 +31,41 @@ namespace unity
 namespace dash
 {
 
-
-
 FilterAllButton::FilterAllButton(NUX_FILE_LINE_DECL)
- : FilterBasicButton(_("All"), NUX_FILE_LINE_PARAM)
+    : FilterBasicButton(_("All"), NUX_FILE_LINE_PARAM)
 {
-  SetActive(true);
-  SetInputEventSensitivity(false);
+    SetActive(true);
+    SetInputEventSensitivity(false);
 
-  state_change.connect([this](auto const([this](auto const&... args) { FilterAllButton::OnStateChanged(args...); })... args) { FilterAllButton::OnStateChanged(args...); });
+    state_change.connect([this](auto const&...args) {
+        FilterAllButton::OnStateChanged(args...);
+    })... args)
+    { FilterAllButton::OnStateChanged(args...); });
 }
 
-void FilterAllButton::SetFilter(Filter::Ptr const& filter)
+void FilterAllButton::SetFilter(Filter::Ptr const &filter)
 {
-  filter_ = filter;
-  OnFilteringChanged(filter_->filtering); // Evil hack ;)
+    filter_ = filter;
+    OnFilteringChanged(filter_->filtering); // Evil hack ;)
 
-  filtering_connection_ = filter_->filtering.changed.connect([this](auto const([this](auto const&... args) { FilterAllButton::OnFilteringChanged(args...); })... args) { FilterAllButton::OnFilteringChanged(args...); });
+    filtering_connection_
+        = filter_->filtering.changed.connect([this](auto const&...args) {
+        FilterAllButton::OnFilteringChanged(args...);
+          })... args)
+    { FilterAllButton::OnFilteringChanged(args...); });
 }
 
-void FilterAllButton::OnStateChanged(nux::View* view)
+void FilterAllButton::OnStateChanged(nux::View *view)
 {
-  if (filter_ and Active())
-    filter_->Clear();
-  QueueDraw();
+    if (filter_ and Active())
+        filter_->Clear();
+    QueueDraw();
 }
 
 void FilterAllButton::OnFilteringChanged(bool filtering)
 {
-  SetActive(!filtering);
-  SetInputEventSensitivity(filtering);
+    SetActive(!filtering);
+    SetInputEventSensitivity(filtering);
 }
 
 } // namespace dash

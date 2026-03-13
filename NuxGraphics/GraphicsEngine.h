@@ -4,7 +4,7 @@
 
 // 1. Saem as bibliotecas legadas, entram as do ecossistema Wayland/Mobile
 #include <EGL/egl.h>
-#include <GLES3/gl3.h> // Ou GLES2, dependendo de como os shaders do Nux estão escritos
+#include <GLES2/gl2.h> // Ou GLES2, dependendo de como os shaders do Nux estão escritos
 
 #include <list>
 

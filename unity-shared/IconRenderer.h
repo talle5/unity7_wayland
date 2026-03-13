@@ -52,7 +52,7 @@ protected:
                      nux::RGBA const& colorify,
                      float alpha,
                      bool force_filter,
-                     std::vector<nux::Vec4> const& xform_coords);
+                     std::vector<nux::Vec4<float>> const& xform_coords);
 
   void RenderIndicators(nux::GraphicsEngine& GfxContext,
                         RenderArg const& arg,

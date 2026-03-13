@@ -70,7 +70,8 @@ class Layout : public Area
     bool SearchInAllSubNodes(Area *bo);
     bool SearchInFirstSubNodes(Area *bo);
 
-    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type) override;
+    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                             NuxEventType event_type) override;
 
     virtual void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw);
 
@@ -92,10 +93,10 @@ class Layout : public Area
 
     virtual void ChildQueueDraw(Area *area);
 
-    sigc::signal<void(Layout *)> queue_draw;
-    sigc::signal<void(Area *)> child_queue_draw;
-    sigc::signal<void(Layout *(Area *))> ViewAdded;
-    sigc::signal<void(Layout *(Area *))> ViewRemoved;
+    nux::SimpleSignal<void(Layout *)> queue_draw;
+    nux::SimpleSignal<void(Area *)> child_queue_draw;
+    nux::SimpleSignal<void(Layout *(Area *))> ViewAdded;
+    nux::SimpleSignal<void(Layout *(Area *))> ViewRemoved;
 
     virtual void ResetQueueDraw();
 
@@ -148,16 +149,15 @@ class SpaceLayout : public Layout
     bool FindWidget(Area *) const override { return false; }
     [[nodiscard]] bool IsEmpty() const override { return true; }
 
-    void AddLayout(Layout *, unsigned int = 1,
-                           MinorDimensionPosition = MINOR_POSITION_START,
-                           MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
-                           LayoutPosition = NUX_LAYOUT_END) override
+    void AddLayout(Layout *, unsigned int = 1, MinorDimensionPosition = MINOR_POSITION_START,
+                   MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
+                   LayoutPosition = NUX_LAYOUT_END) override
     {
     }
 
     void AddView(Area *, unsigned int = 1, MinorDimensionPosition = MINOR_POSITION_START,
-                         MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
-                         LayoutPosition = NUX_LAYOUT_END) override {
+                 MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
+                 LayoutPosition = NUX_LAYOUT_END) override {
 
     };
 

@@ -22,63 +22,63 @@
 #ifndef UNITYSHARED_THUMBNAILGENERATOR_H
 #define UNITYSHARED_THUMBNAILGENERATOR_H
 
-#include <memory>
 #include "UnityCore/GLibWrapper.h"
+#include <memory>
 
 namespace unity
 {
 
 class Thumbnailer
 {
-public:
-  typedef std::shared_ptr<Thumbnailer> Ptr;
+    public:
+    typedef std::shared_ptr<Thumbnailer> Ptr;
 
-  virtual ~Thumbnailer() {}
+    virtual ~Thumbnailer() {}
 
-  virtual std::string GetName() const = 0;
+    virtual std::string GetName() const = 0;
 
-  virtual bool Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint) = 0;
+    virtual bool Run(int size, std::string const &input_file, std::string &output_file,
+                     std::string &error_hint) = 0;
 };
 
 class ThumbnailNotifier
 {
-public:
-  typedef std::shared_ptr<ThumbnailNotifier> Ptr;
+    public:
+    typedef std::shared_ptr<ThumbnailNotifier> Ptr;
 
-  void Cancel();
-  bool IsCancelled() const;
+    void Cancel();
+    bool IsCancelled() const;
 
-  sigc::signal<void(std::string)> ready;
-  sigc::signal<void(std::string)> error;
+    nux::SimpleSignal<void(std::string)> ready;
+    nux::SimpleSignal<void(std::string)> error;
 
-private:
-  glib::Cancellable cancel_;
+    private:
+    glib::Cancellable cancel_;
 };
-
 
 class ThumbnailGeneratorImpl;
 
 class ThumbnailGenerator
 {
-public:
-  ThumbnailGenerator();
-  ~ThumbnailGenerator();
+    public:
+    ThumbnailGenerator();
+    ~ThumbnailGenerator();
 
-  static ThumbnailGenerator& Instance();
+    static ThumbnailGenerator &Instance();
 
-  static void RegisterThumbnailer(std::list<std::string> mime_types, Thumbnailer::Ptr const& thumbnailer);
+    static void RegisterThumbnailer(std::list<std::string> mime_types,
+                                    Thumbnailer::Ptr const &thumbnailer);
 
-  ThumbnailNotifier::Ptr GetThumbnail(std::string const& uri, int size);
+    ThumbnailNotifier::Ptr GetThumbnail(std::string const &uri, int size);
 
-  void DoCleanup();
+    void DoCleanup();
 
-protected:
-  std::unique_ptr<ThumbnailGeneratorImpl> pimpl;
+    protected:
+    std::unique_ptr<ThumbnailGeneratorImpl> pimpl;
 
-  friend class Thumbnail;
+    friend class Thumbnail;
 };
 
 } // namespace unity
 
 #endif // UNITYSHARED_THUMBNAILGENERATOR_H
-

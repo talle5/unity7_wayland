@@ -21,33 +21,34 @@
 
 #include "../NuxCore/Animation.h"
 
-
-namespace unity {
-namespace colors {
-  const nux::RGBA Aubergine(0x3E, 0x20, 0x60);
+namespace unity
+{
+namespace colors
+{
+const nux::RGBA Aubergine(0x3E, 0x20, 0x60);
 };
 };
 
 namespace unity
 {
-  class BGHash : public sigc::trackable
-  {
-  public:
+class BGHash
+{
+    public:
     BGHash();
 
     nux::RGBA CurrentColor() const;
     void UpdateColor(const unsigned short *compiz_color, nux::animation::Animation::State);
-    void OverrideColor(nux::RGBA const& color);
+    void OverrideColor(nux::RGBA const &color);
 
-  private:
-    void TransitionToNewColor(nux::RGBA const& new_color, nux::animation::Animation::State);
-    nux::RGBA MatchColor(nux::RGBA const& base_color) const;
-    void OnTransitionUpdated(nux::RGBA const& new_color);
+    private:
+    void TransitionToNewColor(nux::RGBA const &new_color, nux::animation::Animation::State);
+    nux::RGBA MatchColor(nux::RGBA const &base_color) const;
+    void OnTransitionUpdated(nux::RGBA const &new_color);
 
-  private:
+    private:
     nux::animation::AnimateValue<nux::RGBA> transition_animator_;
     nux::RGBA override_color_;
-  };
+};
 };
 
 #endif // BGHASH_H

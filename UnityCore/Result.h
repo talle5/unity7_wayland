@@ -20,7 +20,7 @@
 #ifndef UNITY_RESULT_H
 #define UNITY_RESULT_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 
 #include "ModelRowAdaptor.h"
 #include "Variant.h"
@@ -38,66 +38,66 @@ namespace dash
  */
 class Result : public RowAdaptorBase
 {
-public:
-  Result(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag);
+    public:
+    Result(DeeModel *model, DeeModelIter *iter, DeeModelTag *tag);
 
-  Result(Result const& other);
-  Result& operator=(Result const& other);
+    Result(Result const &other);
+    Result &operator=(Result const &other);
 
-  nux::ROProperty<std::string> uri;
-  nux::ROProperty<std::string> icon_hint;
-  nux::ROProperty<unsigned> category_index;
-  nux::ROProperty<unsigned> result_type;
-  nux::ROProperty<std::string> mimetype;
-  nux::ROProperty<std::string> name;
-  nux::ROProperty<std::string> comment;
-  nux::ROProperty<std::string> dnd_uri;
-  nux::ROProperty<glib::HintsMap> hints;
+    nux::Property<std::string> uri;
+    nux::Property<std::string> icon_hint;
+    nux::Property<unsigned> category_index;
+    nux::Property<unsigned> result_type;
+    nux::Property<std::string> mimetype;
+    nux::Property<std::string> name;
+    nux::Property<std::string> comment;
+    nux::Property<std::string> dnd_uri;
+    nux::Property<glib::HintsMap> hints;
 
-protected:
-  virtual std::string GetURI() const;
-  virtual std::string GetIconHint() const;
-  virtual unsigned GetCategoryIndex() const;
-  virtual unsigned GetResultType() const;
-  virtual std::string GetMimeType() const;
-  virtual std::string GetName() const;
-  virtual std::string GetComment() const;
-  virtual std::string GetDndURI() const;
-  virtual glib::HintsMap GetHints() const;
+    protected:
+    virtual std::string GetURI() const;
+    virtual std::string GetIconHint() const;
+    virtual unsigned GetCategoryIndex() const;
+    virtual unsigned GetResultType() const;
+    virtual std::string GetMimeType() const;
+    virtual std::string GetName() const;
+    virtual std::string GetComment() const;
+    virtual std::string GetDndURI() const;
+    virtual glib::HintsMap GetHints() const;
 
-private:
-  void SetupGetters();
+    private:
+    void SetupGetters();
 };
 
 class LocalResult
 {
-public:
-  LocalResult();
-  LocalResult(LocalResult const& other);
-  LocalResult(Result const& other);
+    public:
+    LocalResult();
+    LocalResult(LocalResult const &other);
+    LocalResult(Result const &other);
 
-  LocalResult& operator=(LocalResult const& rhs);
-  bool operator==(LocalResult const& rhs) const;
-  bool operator!=(LocalResult const& rhs) const;
+    LocalResult &operator=(LocalResult const &rhs);
+    bool operator==(LocalResult const &rhs) const;
+    bool operator!=(LocalResult const &rhs) const;
 
-  LocalResult& operator=(Result const& rhs);
-  
-  std::string uri;
-  std::string icon_hint;
-  unsigned category_index;
-  unsigned result_type;
-  std::string mimetype;
-  std::string name;
-  std::string comment;
-  std::string dnd_uri;
-  glib::HintsMap hints;
+    LocalResult &operator=(Result const &rhs);
 
-  void clear();
-  bool empty() const;
+    std::string uri;
+    std::string icon_hint;
+    unsigned category_index;
+    unsigned result_type;
+    std::string mimetype;
+    std::string name;
+    std::string comment;
+    std::string dnd_uri;
+    glib::HintsMap hints;
 
-  std::vector<glib::Variant> Variants() const;
-  glib::Variant Variant() const;
-  static LocalResult FromVariant(glib::Variant const& v);
+    void clear();
+    bool empty() const;
+
+    std::vector<glib::Variant> Variants() const;
+    glib::Variant Variant() const;
+    static LocalResult FromVariant(glib::Variant const &v);
 };
 
 }

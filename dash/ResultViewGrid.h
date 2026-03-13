@@ -36,102 +36,106 @@ namespace dash
 // will order its elements in to a grid that expands horizontally before vertically
 class ResultViewGrid : public ResultView
 {
-public:
-  
+    public:
+    ResultViewGrid(NUX_FILE_LINE_DECL);
 
-  ResultViewGrid(NUX_FILE_LINE_DECL);
+    void SetModelRenderer(ResultRenderer *renderer);
 
-  void SetModelRenderer(ResultRenderer* renderer);
+    nux::Property<int> horizontal_spacing;
+    nux::Property<int> vertical_spacing;
+    nux::Property<int> padding;
 
-  nux::Property<int> horizontal_spacing;
-  nux::Property<int> vertical_spacing;
-  nux::Property<int> padding;
+    nux::SimpleSignal<void()> selection_change;
 
-  sigc::signal<void()> selection_change;
+    virtual int GetSelectedIndex() const;
+    virtual void SetSelectedIndex(int index);
 
-  virtual int GetSelectedIndex() const;
-  virtual void SetSelectedIndex(int index);
+    virtual unsigned GetIndexAtPosition(int x, int y);
 
-  virtual unsigned GetIndexAtPosition(int x, int y);
+    virtual void Activate(LocalResult const &local_result, int index, ActivateType type);
 
-  virtual void Activate(LocalResult const& local_result, int index, ActivateType type);
+    virtual void RenderResultTexture(ResultViewTexture::Ptr const &result_texture);
 
-  virtual void RenderResultTexture(ResultViewTexture::Ptr const& result_texture);
+    virtual void GetResultDimensions(int &rows, int &columns);
 
-  virtual void GetResultDimensions(int& rows, int& columns);
+    protected:
+    void MouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
+                   unsigned long key_flags);
+    void MouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    void MouseDoubleClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
-protected:
-  void MouseMove(int x, int y, int dx, int dy, unsigned long button_flags, unsigned long key_flags);
-  void MouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
-  void MouseDoubleClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
+    virtual bool DndSourceDragBegin();
+    virtual nux::NBitmapData *DndSourceGetDragImage();
+    virtual std::list<const char *> DndSourceGetDragTypes();
+    virtual const char *DndSourceGetDataForType(const char *type, int *size, int *format);
+    virtual void DndSourceDragFinished(nux::DndAction result);
 
-  virtual bool                    DndSourceDragBegin();
-  virtual nux::NBitmapData*       DndSourceGetDragImage();
-  virtual std::list<const char*>  DndSourceGetDragTypes();
-  virtual const char*             DndSourceGetDataForType(const char* type, int* size, int* format);
-  virtual void                    DndSourceDragFinished(nux::DndAction result);
+    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character);
+    virtual bool AcceptKeyNavFocus();
+    virtual nux::Area *KeyNavIteration(nux::KeyNavDirection direction);
+    virtual void OnKeyNavFocusChange(nux::Area *area, bool has_focus,
+                                     nux::KeyNavDirection direction);
+    void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state,
+                   const char *character, unsigned short key_repeat_count);
 
-  virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char* character);
-  virtual bool AcceptKeyNavFocus();
-  virtual nux::Area* KeyNavIteration(nux::KeyNavDirection direction);
-  virtual void OnKeyNavFocusChange(nux::Area* area, bool has_focus, nux::KeyNavDirection direction);
-  void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state, const TCHAR* character, unsigned short key_repeat_count);
+    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    virtual long ComputeContentSize();
 
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual long ComputeContentSize();
+    virtual void UpdateRenderTextures();
 
-  virtual void UpdateRenderTextures();
+    virtual void AddResult(Result const &result);
+    virtual void RemoveResult(Result const &result);
 
-  virtual void AddResult(Result const& result);
-  virtual void RemoveResult(Result const& result);
+    // This is overridden so we can include position of results.
+    virtual debug::ResultWrapper *CreateResultWrapper(Result const &result, int index);
+    virtual void UpdateResultWrapper(debug::ResultWrapper *wrapper, Result const &result,
+                                     int index);
 
-  // This is overridden so we can include position of results.
-  virtual debug::ResultWrapper* CreateResultWrapper(Result const& result, int index);
-  virtual void UpdateResultWrapper(debug::ResultWrapper* wrapper, Result const& result, int index);
+    private:
+    typedef std::tuple<int, int> ResultListBounds;
+    ResultListBounds GetVisableResults();
 
-private:
-  typedef std::tuple <int, int> ResultListBounds;
-  ResultListBounds GetVisableResults();
+    void DrawRow(nux::GraphicsEngine &GfxContext, ResultListBounds const &visible_bounds,
+                 int row_index, int y_position, nux::Geometry const &absolute_position);
 
-  void DrawRow(nux::GraphicsEngine& GfxContext, ResultListBounds const& visible_bounds, int row_index, int y_position, nux::Geometry const& absolute_position);
+    void QueueLazyLoad();
+    void QueueResultsChanged();
+    bool DoLazyLoad();
+    void UpdateScale(double scale);
 
-  void QueueLazyLoad();
-  void QueueResultsChanged();
-  bool DoLazyLoad();
-  void UpdateScale(double scale);
+    int GetItemsPerRow();
+    void SizeReallocate();
+    std::tuple<int, int> GetResultPosition(LocalResult const &local_result);
+    std::tuple<int, int> GetResultPosition(const unsigned int &index);
 
-  int GetItemsPerRow();
-  void SizeReallocate();
-  std::tuple<int, int> GetResultPosition(LocalResult const& local_result);
-  std::tuple<int, int> GetResultPosition(const unsigned int& index);
+    unsigned mouse_over_index_;
+    int active_index_;
+    nux::Property<int> selected_index_;
+    LocalResult focused_result_;
 
-  unsigned mouse_over_index_;
-  int active_index_;
-  nux::Property<int> selected_index_;
-  LocalResult focused_result_;
+    LocalResult activated_result_;
 
-  LocalResult activated_result_;
+    unsigned last_lazy_loaded_result_;
+    bool all_results_preloaded_;
+    int last_mouse_down_x_;
+    int last_mouse_down_y_;
+    LocalResult current_drag_result_;
+    unsigned drag_index_;
 
-  unsigned last_lazy_loaded_result_;
-  bool all_results_preloaded_;
-  int last_mouse_down_x_;
-  int last_mouse_down_y_;
-  LocalResult current_drag_result_;
-  unsigned drag_index_;
+    int recorded_dash_width_;
+    int recorded_dash_height_;
 
-  int recorded_dash_width_;
-  int recorded_dash_height_;
+    int mouse_last_x_;
+    int mouse_last_y_;
 
-  int mouse_last_x_;
-  int mouse_last_y_;
+    int extra_horizontal_spacing_;
 
-  int extra_horizontal_spacing_;
-
-  UBusManager ubus_;
-  glib::Source::UniquePtr lazy_load_source_;
-  glib::Source::UniquePtr results_changed_idle_;
-  glib::Source::UniquePtr activate_timer_;
+    UBusManager ubus_;
+    glib::Source::UniquePtr lazy_load_source_;
+    glib::Source::UniquePtr results_changed_idle_;
+    glib::Source::UniquePtr activate_timer_;
 };
 
 } // namespace dash

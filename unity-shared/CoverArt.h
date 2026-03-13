@@ -24,14 +24,13 @@
 #ifndef COVERART_H
 #define COVERART_H
 
-
 #include "../Nux/View.h"
 #include <UnityCore/ApplicationPreview.h>
 #include <UnityCore/GLibSource.h>
-#include "../NuxCore/ObjectPtr.h"
-#include "unity-shared/StaticCairoText.h"
-#include "unity-shared/Introspectable.h"
+
 #include "ThumbnailGenerator.h"
+#include "unity-shared/Introspectable.h"
+#include "unity-shared/StaticCairoText.h"
 
 namespace unity
 {
@@ -42,67 +41,68 @@ namespace previews
 
 class CoverArt : public nux::View, public unity::debug::Introspectable
 {
-public:
-  typedef std::shared_ptr<CoverArt> Ptr;
-  
+    public:
+    typedef std::shared_ptr<CoverArt> Ptr;
 
-  CoverArt();
-  virtual ~CoverArt();
+    CoverArt();
+    virtual ~CoverArt();
 
-  // Use for setting an image which is already an image (path to iamge, gicon).
-  void SetImage(std::string const& image_hint);
-  // Use for generating an image for a uri which is not necessarily an image.
-  void GenerateImage(std::string const& uri);
-  
-  void SetNoImageAvailable();
+    // Use for setting an image which is already an image (path to iamge, gicon).
+    void SetImage(std::string const &image_hint);
+    // Use for generating an image for a uri which is not necessarily an image.
+    void GenerateImage(std::string const &uri);
 
-  void SetFont(std::string const& font);
+    void SetNoImageAvailable();
 
-  nux::Property<double> scale;
+    void SetFont(std::string const &font);
 
-protected:
-  virtual void Draw(nux::GraphicsEngine& gfx_engine, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& gfx_engine, bool force_draw);
+    nux::Property<double> scale;
 
-  virtual bool AcceptKeyNavFocus() { return false; }
+    protected:
+    virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
 
-  void SetupViews();
+    virtual bool AcceptKeyNavFocus() { return false; }
 
-  void OnThumbnailGenerated(std::string const& uri);
-  void OnThumbnailError(std::string const& error_hint);
-  bool OnFrameTimeout();
+    void SetupViews();
 
-  void IconLoaded(std::string const& texid, int max_width, int max_height, glib::Object<GdkPixbuf> const& pixbuf);
-  void TextureLoaded(std::string const& texid, int max_width, int max_height, glib::Object<GdkPixbuf> const& pixbuf);
+    void OnThumbnailGenerated(std::string const &uri);
+    void OnThumbnailError(std::string const &error_hint);
+    bool OnFrameTimeout();
 
-  void StartWaiting();
-  void StopWaiting();
+    void IconLoaded(std::string const &texid, int max_width, int max_height,
+                    glib::Object<GdkPixbuf> const &pixbuf);
+    void TextureLoaded(std::string const &texid, int max_width, int max_height,
+                       glib::Object<GdkPixbuf> const &pixbuf);
 
-  virtual std::string GetName() const;
-  virtual void AddProperties(debug::IntrospectionData&);
+    void StartWaiting();
+    void StopWaiting();
 
-private:
-  void UpdateScale(double scale);
+    virtual std::string GetName() const;
+    virtual void AddProperties(debug::IntrospectionData &);
 
-  std::shared_ptr<nux::IOpenGLBaseTexture> texture_screenshot_;
-  StaticCairoText* overlay_text_;
+    private:
+    void UpdateScale(double scale);
 
-  std::string image_hint_;
-  unsigned int thumb_handle_;
-  int slot_handle_;
-  bool stretch_image_;
-  ThumbnailNotifier::Ptr notifier_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> texture_screenshot_;
+    StaticCairoText *overlay_text_;
 
-  // Spinner
-  bool waiting_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
-  glib::Source::UniquePtr spinner_timeout_;
-  glib::Source::UniquePtr frame_timeout_;
-  nux::Matrix4 rotate_matrix_;
-  float rotation_;
+    std::string image_hint_;
+    unsigned int thumb_handle_;
+    int slot_handle_;
+    bool stretch_image_;
+    ThumbnailNotifier::Ptr notifier_;
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
-  LayerPtr bg_layer_;
+    // Spinner
+    bool waiting_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
+    glib::Source::UniquePtr spinner_timeout_;
+    glib::Source::UniquePtr frame_timeout_;
+    nux::Matrix4 rotate_matrix_;
+    float rotation_;
+
+    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    LayerPtr bg_layer_;
 };
 
 }

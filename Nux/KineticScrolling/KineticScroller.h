@@ -12,7 +12,7 @@
 namespace nux
 {
 
-class KineticScroller : public sigc::trackable
+class KineticScroller
 {
     public:
     static constexpr int MOVEMENT_THRESHOLD = 5;
@@ -96,7 +96,7 @@ class KineticScroller : public sigc::trackable
         CheckChangesInContentPosition();
     }
 
-    sigc::signal<void(int(int))> content_position_changed;
+    nux::SimpleSignal<void(int(int))> content_position_changed;
 
     KineticScrollerAxisState GetHorizontalAxisState() const { return scroller_x_.GetState(); }
     KineticScrollerAxisState GetVerticalAxisState() const { return scroller_y_.GetState(); }
@@ -110,7 +110,11 @@ class KineticScroller : public sigc::trackable
     }
 
     void SetupTickSource()
-    { tick_source_->tick.connect([this](auto const([this](auto const&... args) { KineticScroller::UpdateAnimations(args...); })... args) { KineticScroller::UpdateAnimations(args...); }); }
+    {
+        tick_source_->tick.connect([this](auto const([this](auto const &...args) {
+            KineticScroller::UpdateAnimations(args...);
+        })... args) { KineticScroller::UpdateAnimations(args...); });
+    }
 
     void UpdateAnimations(int delta_time)
     {

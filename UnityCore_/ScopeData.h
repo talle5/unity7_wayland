@@ -17,11 +17,10 @@
  * Authored by: Nick Dedekind <nick.dedekind@canonical.com>
  */
 
-
 #ifndef UNITY_SCOPE_DATA_H
 #define UNITY_SCOPE_DATA_H
 
-#include "../NuxCore/Property.h"
+#include "../NuxCore/ModernSignals.h"
 #include "GLibWrapper.h"
 
 namespace unity
@@ -31,31 +30,31 @@ namespace dash
 
 class ScopeData
 {
-public:
-  typedef std::shared_ptr<ScopeData> Ptr;
-  ScopeData();
+    public:
+    typedef std::shared_ptr<ScopeData> Ptr;
+    ScopeData();
 
-  nux::Property<std::string> id;
-  nux::Property<std::string> full_path;
-  nux::Property<std::string> dbus_name;
-  nux::Property<std::string> dbus_path;
-  nux::Property<bool> is_master;
-  nux::Property<std::string> icon_hint;
-  nux::Property<std::string> category_icon_hint;
-  nux::Property<std::vector<std::string>> keywords;
-  nux::Property<std::string> type;
-  nux::Property<std::string> query_pattern;
-  nux::Property<std::string> name;
-  nux::Property<std::string> description;
-  nux::Property<std::string> shortcut;
-  nux::Property<std::string> search_hint;
-  
-  nux::Property<bool> visible; // FIXME!
+    nux::Property<std::string> id;
+    nux::Property<std::string> full_path;
+    nux::Property<std::string> dbus_name;
+    nux::Property<std::string> dbus_path;
+    nux::Property<bool> is_master;
+    nux::Property<std::string> icon_hint;
+    nux::Property<std::string> category_icon_hint;
+    nux::Property<std::vector<std::string> > keywords;
+    nux::Property<std::string> type;
+    nux::Property<std::string> query_pattern;
+    nux::Property<std::string> name;
+    nux::Property<std::string> description;
+    nux::Property<std::string> shortcut;
+    nux::Property<std::string> search_hint;
 
-  static ScopeData::Ptr ReadProtocolDataForId(std::string const& scope_id, glib::Error& error);
+    nux::Property<bool> visible; // FIXME!
+
+    static ScopeData::Ptr ReadProtocolDataForId(std::string const &scope_id, glib::Error &error);
 };
 
 }
 }
 
-#endif 
+#endif

@@ -20,9 +20,9 @@
 #ifndef UNITYSHELL_BFBLAUNCHERICON_H
 #define UNITYSHELL_BFBLAUNCHERICON_H
 
-#include <UnityCore/GSettingsScopes.h>
-#include <UnityCore/GLibWrapper.h>
-#include <UnityCore/GLibSignal.h>
+// #include "GSettingsScopes.h"
+#include "GLibWrapper.h"
+#include "GLibSignal.h"
 
 #include "LauncherOptions.h"
 #include "SimpleLauncherIcon.h"
@@ -56,7 +56,7 @@ private:
   void UpdateIcon();
 
   nux::RGBA background_color_;
-  dash::GSettingsScopesReader::Ptr reader_;
+  // dash::GSettingsScopesReader::Ptr reader_;
   LauncherHideMode launcher_hide_mode_;
   UBusManager ubus_manager_;
   glib::SignalManager signals_;

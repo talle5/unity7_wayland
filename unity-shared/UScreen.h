@@ -19,60 +19,60 @@
 #ifndef _UNITY_SCREEN_H_
 #define _UNITY_SCREEN_H_
 
+#include "../NuxCore/Rect.h"
 #include <gdk/gdk.h>
-#include <vector>
 #include <iostream>
 #include <sigc++/sigc++.h>
-#include "../NuxCore/Rect.h"
+#include <vector>
 
+#include <UnityCore/GLibDBusProxy.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/GLibWrapper.h>
-#include <UnityCore/GLibDBusProxy.h>
 
 namespace unity
 {
 
-class UScreen : public sigc::trackable
+class UScreen
 {
-public:
-  UScreen();
-  ~UScreen();
+    public:
+    UScreen();
+    ~UScreen();
 
-  static UScreen* GetDefault();
+    static UScreen *GetDefault();
 
-  int GetPrimaryMonitor() const;
-  int GetMonitorWithMouse() const;
-  int GetMonitorAtPosition(int x, int y) const;
-  nux::Geometry const& GetMonitorGeometry(int monitor) const;
-  nux::Size const& GetMonitorPhysicalSize(int monitor) const;
+    int GetPrimaryMonitor() const;
+    int GetMonitorWithMouse() const;
+    int GetMonitorAtPosition(int x, int y) const;
+    nux::Geometry const &GetMonitorGeometry(int monitor) const;
+    nux::Size const &GetMonitorPhysicalSize(int monitor) const;
 
-  std::vector<nux::Geometry> const& GetMonitors() const;
-  nux::Geometry GetScreenGeometry() const;
+    std::vector<nux::Geometry> const &GetMonitors() const;
+    nux::Geometry GetScreenGeometry() const;
 
-  // <void, primary_monitor, monitors>
-  sigc::signal<void(int(std::vector<nux::Geometry))> const&> changed;
-  sigc::signal<void()> resuming;
+    // <void, primary_monitor, monitors>
+    nux::SimpleSignal<void(int(std::vector < nux::Geometry))> const & > changed;
+    nux::SimpleSignal<void()> resuming;
 
-  const std::string GetMonitorName(int output_number) const;
-  int GetPluggedMonitorsNumber() const;
+    const std::string GetMonitorName(int output_number) const;
+    int GetPluggedMonitorsNumber() const;
 
-private:
-  void Changed(GdkScreen* screen);
-  void Refresh();
+    private:
+    void Changed(GdkScreen *screen);
+    void Refresh();
 
-protected:
-  static UScreen* default_screen_;
-  std::vector<nux::Geometry> monitors_;
-  std::vector<nux::Size> physical_monitors_;
-  int primary_;
+    protected:
+    static UScreen *default_screen_;
+    std::vector<nux::Geometry> monitors_;
+    std::vector<nux::Size> physical_monitors_;
+    int primary_;
 
-private:
-  glib::Object<GdkScreen> screen_;
-  glib::DBusProxy proxy_;
-  glib::Signal<void, GdkScreen*> size_changed_signal_;
-  glib::Signal<void, GdkScreen*> monitors_changed_signal_;
-  glib::Source::UniquePtr refresh_idle_;
+    private:
+    glib::Object<GdkScreen> screen_;
+    glib::DBusProxy proxy_;
+    glib::Signal<void, GdkScreen *> size_changed_signal_;
+    glib::Signal<void, GdkScreen *> monitors_changed_signal_;
+    glib::Source::UniquePtr refresh_idle_;
 };
 
 } // Namespace
