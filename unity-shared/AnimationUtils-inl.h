@@ -20,9 +20,8 @@
 #ifndef UNITY_ANIMATION_UTILS_INL
 #define UNITY_ANIMATION_UTILS_INL
 
-namespace unity
-{
-namespace animation
+
+namespace unity::animation
 {
 
 template <class T>
@@ -67,6 +66,6 @@ void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish)
 }
 
 } // animation namespace
-} // unity namespace
+// unity namespace
 
 #endif // UNITY_ANIMATION_UTILS_INL

@@ -18,10 +18,18 @@
  *              Marco Trevisan <3v1n0@ubuntu.com>
  */
 
+#include <GLES2/gl2.h>
 #include <UnityCore/GLibWrapper.h>
 #include <boost/algorithm/string/erase.hpp>
 
 #include "PanelMenuView.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "PanelIndicatorsView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "PanelIndicatorEntryView.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DecorationStyle.h"
@@ -32,11 +40,12 @@
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 
+#include <fstream>
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 DECLARE_LOGGER(logger, "unity.panel.menu");
 
@@ -1849,5 +1858,5 @@ void PanelMenuView::SetMousePosition(int x, int y)
     }
 }
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+

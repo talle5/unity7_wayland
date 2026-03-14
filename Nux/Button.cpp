@@ -2,6 +2,7 @@
 
 #include "Button.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractButton.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
@@ -14,7 +15,6 @@
 #include "View.h"
 #include "WidgetMetrics.h"
 
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <string>
 
@@ -46,7 +46,7 @@ Button::Button() : AbstractButton()
     Initialize(std::string(), nullptr);
 }
 
-Button::~Button() = default;
+Button::~Button() {}
 
 void Button::Initialize(const std::string &str, TextureArea *image)
 {

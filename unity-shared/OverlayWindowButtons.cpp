@@ -18,8 +18,15 @@
  */
 
 #include "OverlayWindowButtons.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "PanelStyle.h"
 #include "UScreen.h"
+#include <string>
 
 namespace
 {

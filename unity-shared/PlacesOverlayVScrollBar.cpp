@@ -19,13 +19,15 @@
  */
 
 #include "PlacesOverlayVScrollBar.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/InputAreaProximity.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/InputArea.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/ModernSignals.h"
 #include "AnimationUtils.h"
 #include "DashStyle.h"
 #include "UnitySettings.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -47,7 +49,7 @@ struct PlacesOverlayVScrollBar::ProximityArea : public nux::InputAreaProximity,
 
     nux::Property<unsigned> proximity;
 
-    bool IsMouseNear() const { return is_mouse_near_; }
+    [[nodiscard]] bool IsMouseNear() const { return is_mouse_near_; }
 };
 
 PlacesOverlayVScrollBar::PlacesOverlayVScrollBar(NUX_FILE_LINE_DECL)
@@ -157,5 +159,5 @@ void PlacesOverlayVScrollBar::StartScrollAnimation(ScrollDir dir, int stop, unsi
     animation::Start(animation_, 0, stop);
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

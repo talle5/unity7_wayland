@@ -19,18 +19,19 @@
  */
 
 #include "JSONParser.h"
+#include <string>
+#include <cstddef>
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 
 
 
-namespace unity
-{
-namespace json
+
+namespace unity::json
 {
 DECLARE_LOGGER(logger, "unity.json");
 
 Parser::Parser()
-  : root_(nullptr)
-{}
+  : root_(nullptr) {}
 
 bool Parser::Open(std::string const& filename)
 {
@@ -169,5 +170,5 @@ void Parser::ReadColors(std::string const& node_name,
 
 
 
-} // namespace json
-} // namespace unity
+} // namespace unity::json
+

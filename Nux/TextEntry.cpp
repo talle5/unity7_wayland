@@ -3,6 +3,8 @@
 #include "../NuxGraphics/Events.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 
 #include "../NuxCore/Math/Point.h"
@@ -33,6 +35,7 @@
 #include <pango/pango-types.h>
 #include <pango/pango-utils.h>
 #include <string>
+#include <utility>
 
 namespace nux
 {
@@ -1261,7 +1264,7 @@ void TextEntry::EnterText(const char *str)
 
     if (GetSelectionBounds(nullptr, nullptr)) {
         DeleteSelection();
-    } else if (overwrite_ && cursor_ != static_cast<int>(text_.length())) {
+    } else if (overwrite_ && std::cmp_not_equal(cursor_ ,text_.length())) {
         DeleteText(cursor_, cursor_ + GetCharLength(cursor_));
     }
 
@@ -1407,7 +1410,7 @@ void TextEntry::Delete(MovementStep step)
     if (GetSelectionBounds(nullptr, nullptr)) {
         DeleteSelection();
     } else {
-        if (cursor_ == static_cast<int>(text_.length()))
+        if (std::cmp_equal(cursor_ ,text_.length()))
             return;
         if (step == VISUALLY) {
             DeleteText(cursor_, cursor_ + GetCharLength(cursor_));
@@ -1507,7 +1510,7 @@ void TextEntry::MoveCursor(MovementStep step, int count, bool extend_selection)
 
 int TextEntry::MoveVisually(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1536,7 +1539,7 @@ int TextEntry::MoveVisually(int current_index, int count)
 
 int TextEntry::MoveWords(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1625,7 +1628,7 @@ int TextEntry::MoveWords(int current_index, int count)
 
 int TextEntry::MoveDisplayLines(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1678,7 +1681,7 @@ int TextEntry::MoveDisplayLines(int current_index, int count)
 
 int TextEntry::MovePages(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1693,7 +1696,7 @@ int TextEntry::MovePages(int current_index, int count)
 
 int TextEntry::MoveLineEnds(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 

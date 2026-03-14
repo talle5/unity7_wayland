@@ -23,16 +23,20 @@
 
 #include "ResultView.h"
 
-#include <boost/algorithm/string.hpp>
-#include "../Nux/Layout.h"
+#include <GLES2/gl2.h>
+#include <cstddef>
+#include <string>
 
+#include "ResultRenderer.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/UnitySettings.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -48,7 +52,7 @@ ResultView::ResultView(NUX_FILE_LINE_DECL)
   , desaturation_progress(0.0)
   , enable_texture_render(false)
   , scale(DEFAULT_SCALE)
-  , renderer_(NULL)
+  , renderer_(nullptr)
   , cached_result_(nullptr, nullptr, nullptr)
   , default_click_activation_(ActivateType::PREVIEW)
 {
@@ -125,7 +129,7 @@ void ResultView::UpdateFontScale(double scale)
 
 void ResultView::SetModelRenderer(ResultRenderer* renderer)
 {
-  if (renderer_ != NULL)
+  if (renderer_ != nullptr)
     renderer_->UnReference();
 
   renderer_ = renderer;
@@ -356,7 +360,7 @@ debug::Introspectable::IntrospectableList ResultView::GetIntrospectableChildren(
     {
       Result const& result = *iter;
 
-      debug::ResultWrapper* result_wrapper = NULL;
+      debug::ResultWrapper* result_wrapper = nullptr;
       auto map_iter = introspectable_children_.find(result.uri);
       // Create new result.
       if (map_iter == introspectable_children_.end())
@@ -406,4 +410,4 @@ void ResultView::UpdateResultWrapper(debug::ResultWrapper* wrapper, Result const
 }
 
 }
-}
+

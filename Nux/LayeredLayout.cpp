@@ -2,9 +2,7 @@
 
 #include "LayeredLayout.h"
 
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
-#include <cmath>
 
 namespace nux
 {
@@ -14,7 +12,7 @@ LayeredLayout::LayeredChildProperties::LayeredChildProperties(bool expand, int x
 {
 }
 
-LayeredLayout::LayeredChildProperties::~LayeredChildProperties() = default;
+LayeredLayout::LayeredChildProperties::~LayeredChildProperties() {}
 
 void LayeredLayout::LayeredChildProperties::Update(bool expand, int x, int y, int width,
                                                    int height)

@@ -29,23 +29,22 @@
 #include "VolumeLauncherIcon.h"
 #include "unity-shared/FileManager.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class DeviceLauncherSection
 {
     public:
-    typedef std::shared_ptr<DeviceLauncherSection> Ptr;
+    using Ptr = std::shared_ptr<DeviceLauncherSection>;
 
     DeviceLauncherSection(AbstractVolumeMonitorWrapper::Ptr const &volume_monitor = nullptr,
                           DevicesSettings::Ptr const &devices_settings            = nullptr,
                           DeviceNotificationDisplay::Ptr const &notifications     = nullptr);
 
-    virtual ~DeviceLauncherSection() = default;
+    virtual ~DeviceLauncherSection() {}
 
-    std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
+    [[nodiscard]] std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
 
     nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
 
@@ -63,6 +62,6 @@ class DeviceLauncherSection
 };
 
 }
-}
+
 
 #endif

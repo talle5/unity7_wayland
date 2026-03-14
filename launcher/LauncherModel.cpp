@@ -19,10 +19,13 @@
 
 #include "LauncherModel.h"
 #include "AbstractLauncherIcon.h"
+#include <string>
+#include <cstddef>
+#include <cstdio>
 
 namespace unity::launcher
 {
-    LauncherModel::LauncherModel() : selection_(0)
+    LauncherModel::LauncherModel()  
     {
     }
 
@@ -432,7 +435,7 @@ namespace unity::launcher
                 return it;
         }
 
-        return (LauncherModel::iterator)NULL;
+        return static_cast<LauncherModel::iterator>(NULL);
     }
 
     LauncherModel::reverse_iterator LauncherModel::rbegin() { return _inner.rbegin(); }

@@ -22,7 +22,7 @@
 #include "../NuxCore/Rect.h"
 #include <gdk/gdk.h>
 #include <iostream>
-#include <sigc++/sigc++.h>
+
 #include <vector>
 
 #include <UnityCore/GLibDBusProxy.h>
@@ -41,21 +41,21 @@ class UScreen
 
     static UScreen *GetDefault();
 
-    int GetPrimaryMonitor() const;
-    int GetMonitorWithMouse() const;
-    int GetMonitorAtPosition(int x, int y) const;
-    nux::Geometry const &GetMonitorGeometry(int monitor) const;
-    nux::Size const &GetMonitorPhysicalSize(int monitor) const;
+    [[nodiscard]] int GetPrimaryMonitor() const;
+    [[nodiscard]] int GetMonitorWithMouse() const;
+    [[nodiscard]] int GetMonitorAtPosition(int x, int y) const;
+    [[nodiscard]] nux::Geometry const &GetMonitorGeometry(int monitor) const;
+    [[nodiscard]] nux::Size const &GetMonitorPhysicalSize(int monitor) const;
 
-    std::vector<nux::Geometry> const &GetMonitors() const;
-    nux::Geometry GetScreenGeometry() const;
+    [[nodiscard]] std::vector<nux::Geometry> const &GetMonitors() const;
+    [[nodiscard]] nux::Geometry GetScreenGeometry() const;
 
     // <void, primary_monitor, monitors>
     nux::SimpleSignal<void(int(std::vector < nux::Geometry))> const & > changed;
     nux::SimpleSignal<void()> resuming;
 
-    const std::string GetMonitorName(int output_number) const;
-    int GetPluggedMonitorsNumber() const;
+    [[nodiscard]] const std::string GetMonitorName(int output_number) const;
+    [[nodiscard]] int GetPluggedMonitorsNumber() const;
 
     private:
     void Changed(GdkScreen *screen);
@@ -65,14 +65,14 @@ class UScreen
     static UScreen *default_screen_;
     std::vector<nux::Geometry> monitors_;
     std::vector<nux::Size> physical_monitors_;
-    int primary_;
+    int primary_{0};
 
     private:
     glib::Object<GdkScreen> screen_;
     glib::DBusProxy proxy_;
     glib::Signal<void, GdkScreen *> size_changed_signal_;
     glib::Signal<void, GdkScreen *> monitors_changed_signal_;
-    glib::Source::UniquePtr refresh_idle_;
+    std::unique_ptr<Source>refresh_idle_;
 };
 
 } // Namespace

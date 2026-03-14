@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"
@@ -33,16 +34,11 @@
 
 #include <glib/gi18n-lib.h>
 
-#include "ActionButton.h"
 #include "ApplicationPreview.h"
-#include "PreviewInfoHintWidget.h"
-#include "PreviewRatingsWidget.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -57,10 +53,9 @@ const RawPixel ICON_SIZE                = 72_em;
 DECLARE_LOGGER(logger, "unity.dash.preview.application");
 
 ApplicationPreview::ApplicationPreview(dash::Preview::Ptr preview_model)
-    : Preview(preview_model), title_subtitle_layout_(nullptr), image_data_layout_(nullptr),
-      main_app_info_(nullptr), icon_layout_(nullptr), app_data_layout_(nullptr),
-      app_updated_copywrite_layout_(nullptr), app_info_layout_(nullptr), app_info_scroll_(nullptr),
-      actions_layout_(nullptr)
+    : Preview(preview_model),  image_data_layout_(nullptr),
+      main_app_info_(nullptr),  app_info_scroll_(nullptr)
+      
 { SetupViews(); }
 
 ApplicationPreview::~ApplicationPreview() {}
@@ -411,6 +406,6 @@ void ApplicationPreview::UpdateScale(double scale)
         app_updated_copywrite_layout_->SetSpaceBetweenChildren(COPYRIGHT_SPACE_CHILDREN.CP(scale));
 }
 
-} // namespace previews
-} // namespace dash
-} // namepsace unity
+} // namespace unity::dash::previews
+
+// namepsace unity

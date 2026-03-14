@@ -20,20 +20,22 @@
 
 #include "BFBLauncherIcon.h"
 #include "AbstractLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
+#include "LauncherOptions.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UnitySettings.h"
 #include <glib/gi18n-lib.h>
 #include <iostream>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 BFBLauncherIcon::BFBLauncherIcon()
-    : SimpleLauncherIcon(IconType::HOME), background_color_(1.0f, 1.0f, 1.0f, 1.0f),
-      launcher_hide_mode_(LAUNCHER_HIDE_NEVER)
+    : SimpleLauncherIcon(IconType::HOME), background_color_(1.0f, 1.0f, 1.0f, 1.0f)
+      
 {
     tooltip_text = "Dash";
     // tooltip_secure_ = true;
@@ -85,5 +87,5 @@ void BFBLauncherIcon::UpdateDefaultSearchText() {}
 
 std::string BFBLauncherIcon::GetName() const { return "BFBLauncherIcon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

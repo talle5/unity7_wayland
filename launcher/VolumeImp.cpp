@@ -18,14 +18,15 @@
  */
 
 #include <UnityCore/GLibSignal.h>
+#include <cstddef>
 #include <gio/gio.h>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
 #include "VolumeImp.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 //
@@ -44,31 +45,31 @@ class VolumeImp::Impl
                                        [this](GVolume *) { parent_->removed.emit(); });
     }
 
-    bool CanBeEjected() const { return g_volume_can_eject(volume_) != FALSE; }
+    [[nodiscard]] bool CanBeEjected() const { return g_volume_can_eject(volume_) != FALSE; }
 
-    bool CanBeFormatted() const { return !GetUnixDevicePath().empty(); }
+    [[nodiscard]] bool CanBeFormatted() const { return !GetUnixDevicePath().empty(); }
 
-    bool CanBeRemoved() const
+    [[nodiscard]] bool CanBeRemoved() const
     {
         glib::Object<GDrive> drive(g_volume_get_drive(volume_));
         return drive && g_drive_is_media_removable(drive) != FALSE;
     }
 
-    bool CanBeStopped() const
+    [[nodiscard]] bool CanBeStopped() const
     {
         glib::Object<GDrive> drive(g_volume_get_drive(volume_));
         return drive && g_drive_can_stop(drive) != FALSE;
     }
 
-    std::string GetName() const { return glib::String(g_volume_get_name(volume_)).Str(); }
+    [[nodiscard]] std::string GetName() const { return glib::String(g_volume_get_name(volume_)).Str(); }
 
-    std::string GetIconName() const
+    [[nodiscard]] std::string GetIconName() const
     {
         glib::Object<GIcon> icon(g_volume_get_icon(volume_));
         return glib::String(g_icon_to_string(icon)).Str();
     }
 
-    std::string GetIdentifier() const
+    [[nodiscard]] std::string GetIdentifier() const
     {
         glib::String label(g_volume_get_identifier(volume_, G_VOLUME_IDENTIFIER_KIND_LABEL));
         glib::String uuid(g_volume_get_identifier(volume_, G_VOLUME_IDENTIFIER_KIND_UUID));
@@ -79,13 +80,13 @@ class VolumeImp::Impl
             return uuid.Str() + "-" + label.Str();
     }
 
-    std::string GetUnixDevicePath() const
+    [[nodiscard]] std::string GetUnixDevicePath() const
     {
         glib::String ret(g_volume_get_identifier(volume_, G_VOLUME_IDENTIFIER_KIND_UNIX_DEVICE));
         return ret.Str();
     }
 
-    bool HasSiblings() const
+    [[nodiscard]] bool HasSiblings() const
     {
         glib::Object<GDrive> drive(g_volume_get_drive(volume_));
 
@@ -101,7 +102,7 @@ class VolumeImp::Impl
         return has_sibilings;
     }
 
-    bool IsMounted() const
+    [[nodiscard]] bool IsMounted() const
     {
         glib::Object<GMount> mount(g_volume_get_mount(volume_));
         return static_cast<bool>(mount);
@@ -136,7 +137,7 @@ class VolumeImp::Impl
             this);
     }
 
-    std::string GetUri() const
+    [[nodiscard]] std::string GetUri() const
     {
         glib::Object<GMount> mount(g_volume_get_mount(volume_));
 
@@ -231,5 +232,5 @@ void VolumeImp::StopDrive() { pimpl->StopDrive(); }
 
 void VolumeImp::Unmount() { pimpl->Unmount(); }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

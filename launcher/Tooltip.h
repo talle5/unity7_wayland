@@ -47,7 +47,7 @@ class Tooltip : public CairoBaseWindow, public debug::Introspectable
     void ShowTooltipWithTipAt(int x, int y);
 
     // Introspection
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
@@ -70,11 +70,11 @@ class Tooltip : public CairoBaseWindow, public debug::Introspectable
 
     void NotifyConfigurationChange(int width, int height);
 
-    int CalculateX() const;
-    int CalculateY() const;
+    [[nodiscard]] int CalculateX() const;
+    [[nodiscard]] int CalculateY() const;
 
-    int _anchorX;
-    int _anchorY;
+    int _anchorX{0};
+    int _anchorY{0};
     int _left_size; // size of the segment from point 10 to 11, used when launcher at bottom.
     RawPixel _padding;
 
@@ -87,7 +87,7 @@ class Tooltip : public CairoBaseWindow, public debug::Introspectable
     nux::SpaceLayout
         *_bottom_space; //!< Space from the right of the text to the right of the widget.
 
-    bool _cairo_text_has_changed;
+    bool _cairo_text_has_changed{true};
     void UpdateTexture();
 };
 }

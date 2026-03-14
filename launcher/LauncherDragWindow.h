@@ -28,55 +28,53 @@
 
 #include "LauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class LauncherDragWindow : public nux::BaseWindow
 {
 
     public:
-    typedef std::shared_ptr<LauncherDragWindow> Ptr;
-    typedef std::function<void(nux::GraphicsEngine &,
-                               std::shared_ptr<nux::IOpenGLBaseTexture> const &)>
-        DeferredIconRenderer;
+    using Ptr = std::shared_ptr<LauncherDragWindow>;
+    using DeferredIconRenderer = std::function<void(nux::GraphicsEngine &,
+                               std::shared_ptr<nux::IOpenGLBaseTexture> const &)>;
 
     LauncherDragWindow(unsigned size, DeferredIconRenderer const &);
-    virtual ~LauncherDragWindow();
+    ~LauncherDragWindow() override;
 
     void SetAnimationTarget(int x, int y);
     void StartQuickAnimation();
     void StartSlowAnimation();
 
-    bool Animating() const;
-    bool Cancelled() const;
+    [[nodiscard]] bool Animating() const;
+    [[nodiscard]] bool Cancelled() const;
 
     nux::SimpleSignal<void()> anim_completed;
     nux::SimpleSignal<void()> drag_cancel_request;
 
     protected:
-    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
-    bool InspectKeyEvent(unsigned int event_type, unsigned int keysym, const char *character);
-    bool AcceptKeyNavFocus();
-    virtual bool DrawContentOnNuxLayer() const;
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
+    bool InspectKeyEvent(unsigned int event_type, unsigned int keysym, const char *character) override;
+    bool AcceptKeyNavFocus() override;
+    [[nodiscard]] virtual bool DrawContentOnNuxLayer() const;
 
     private:
     void StartAnimation();
     bool OnAnimationTimeout();
     void CancelDrag();
 
-    bool icon_rendered_;
+    bool icon_rendered_{false};
     DeferredIconRenderer renderer_func_;
 
     float animation_speed_;
-    bool cancelled_;
+    bool cancelled_{false};
     std::shared_ptr<nux::IOpenGLBaseTexture> texture_;
     nux::Point2 animation_target_;
-    glib::Source::UniquePtr animation_timer_;
+    std::unique_ptr<Source>animation_timer_;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif // LAUNCHERDRAGWINDOW_H

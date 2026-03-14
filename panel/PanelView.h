@@ -32,9 +32,8 @@
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 
 class PanelView : public unity::debug::Introspectable,
@@ -45,21 +44,21 @@ class PanelView : public unity::debug::Introspectable,
     PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &);
     ~PanelView();
 
-    MockableBaseWindow *GetParent() const { return parent_; };
+    [[nodiscard]] MockableBaseWindow *GetParent() const { return parent_; };
 
     void SetMonitor(int monitor);
-    int GetMonitor() const;
+    [[nodiscard]] int GetMonitor() const;
 
-    bool IsActive() const;
-    bool InOverlayMode() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] bool InOverlayMode() const;
 
     void SetOpacity(float opacity);
     void SetOpacityMaximizedToggle(bool enabled);
 
-    unsigned long GetTrayXid() const;
-    int GetStoredDashWidth() const;
+    [[nodiscard]] unsigned long GetTrayXid() const;
+    [[nodiscard]] int GetStoredDashWidth() const;
 
-    bool IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const;
+    [[nodiscard]] bool IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const;
 
     ui::EdgeBarrierSubscriber::Result
     HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
@@ -69,7 +68,7 @@ class PanelView : public unity::debug::Introspectable,
     void PreLayoutManagement();
 
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     void OnObjectAdded(indicator::Indicator::Ptr const &proxy);
@@ -77,7 +76,7 @@ class PanelView : public unity::debug::Introspectable,
     void OnIndicatorViewUpdated();
 
     private:
-    std::string GetPanelName() const;
+    [[nodiscard]] std::string GetPanelName() const;
     void OnBackgroundUpdate(nux::RGBA const &);
     void OnOverlayShown(GVariant *data);
     void OnOverlayHidden(GVariant *data);
@@ -132,7 +131,7 @@ class PanelView : public unity::debug::Introspectable,
     UBusManager ubus_manager_;
 };
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+
 
 #endif // PANEL_VIEW_H

@@ -18,14 +18,16 @@
  */
 
 #include "WindowedLauncherIcon.h"
+#include "AbstractLauncherIcon.h"
 #include "MultiMonitor.h"
+#include "SimpleLauncherIcon.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/UScreen.h"
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -35,7 +37,7 @@ const int MAXIMUM_QUICKLIST_WIDTH       = 300;
 }
 
 WindowedLauncherIcon::WindowedLauncherIcon(AbstractLauncherIcon::IconType icon_type)
-    : SimpleLauncherIcon(icon_type), last_scroll_timestamp_(0), progressive_scroll_(0)
+    : SimpleLauncherIcon(icon_type) 
 {
     WindowManager &wm = WindowManager::Default();
     wm.window_minimized.connect([this](auto const([this](auto const&... args) { WindowedLauncherIcon::OnWindowMinimized(args...); })... args) { WindowedLauncherIcon::OnWindowMinimized(args...); });
@@ -548,5 +550,5 @@ void WindowedLauncherIcon::AddProperties(debug::IntrospectionData &introspection
     introspection.add("xids", glib::Variant::FromVector(xids)).add("sticky", IsSticky());
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

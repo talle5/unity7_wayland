@@ -20,12 +20,10 @@
 
 #include "MockLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
-{
 
 
 
-}
-}
+
+
+
+

@@ -2,7 +2,7 @@
 
 #include "RadioButton.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractCheckedButton.h"
 #include "AbstractPaintLayer.h"
 

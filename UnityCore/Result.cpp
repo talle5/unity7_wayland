@@ -18,12 +18,14 @@
  */
 
 #include "Result.h"
+#include <cstddef>
 #include <sigc++/bind.h>
-#include "GLibWrapper.h"
+#include <string>
+#include "ModelRowAdaptor.h"
+#include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -84,16 +86,14 @@ std::string Result::GetMimeType() const { return GetStringAt(ResultColumn::MIMET
 std::string Result::GetName() const { return GetStringAt(ResultColumn::TITLE); }
 std::string Result::GetComment() const { return GetStringAt(ResultColumn::COMMENT); }
 std::string Result::GetDndURI() const { return GetStringAt(ResultColumn::DND_URI); }
-glib::HintsMap Result::GetHints() const
+std::map<std::string, Variant> Result::GetHints() const
 {
-  glib::HintsMap hints;
+  std::map<std::string, Variant> hints;
   GetVariantAt(ResultColumn::METADATA).ASVToHints(hints);
   return hints;
 }
 
-LocalResult::LocalResult()
-{
-}
+LocalResult::LocalResult() {}
 
 LocalResult::LocalResult(LocalResult const& other)
 {
@@ -178,7 +178,7 @@ LocalResult LocalResult::FromVariant(glib::Variant const& v)
 
   if (!v || !g_variant_is_of_type (v, G_VARIANT_TYPE ("av")))
   {
-    return LocalResult();
+    return {};
   }
 
   g_variant_get(v, g_variant_get_type_string(v), &var_iter);
@@ -216,7 +216,7 @@ LocalResult LocalResult::FromVariant(glib::Variant const& v)
         result.dnd_uri = glib::gchar_to_string(g_variant_get_string(value, NULL));
         break;
       case METADATA:
-        glib::HintsMap hints;
+        std::map<std::string, Variant> hints;
         if (glib::Variant(value).ASVToHints(hints))
         {
           result.hints = hints;
@@ -241,4 +241,4 @@ bool LocalResult::empty() const
 }
 
 }
-}
+

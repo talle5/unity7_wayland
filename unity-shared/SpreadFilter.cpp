@@ -19,19 +19,18 @@
 
 #include "SpreadFilter.h"
 
-#include "../Nux/HLayout.h"
 #include <UnityCore/GLibWrapper.h>
+#include <string>
 
-#include "AnimationUtils.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "ApplicationManager.h"
-#include "SearchBar.h"
+#include "IntrospectionData.h"
 #include "UnitySettings.h"
 #include "WindowManager.h"
 #include "RawPixel.h"
 
-namespace unity
-{
-namespace spread
+
+namespace unity::spread
 {
 namespace
 {
@@ -184,5 +183,5 @@ void Filter::AddProperties(debug::IntrospectionData& introspection)
     .add("visible", Visible());
 }
 
-} // namespace spread
-} // namespace unity
+} // namespace unity::spread
+

@@ -5,6 +5,7 @@
 
 #include "../NuxCore/NuxCore.h"
 #include "EditTextBox.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
 #include "KeyboardHandler.h"
 
 #include "Rect.h"

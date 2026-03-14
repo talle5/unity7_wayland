@@ -29,9 +29,8 @@
 #include "PanelIndicatorEntryDropdownView.h"
 #include "unity-shared/Introspectable.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 
 class PanelIndicatorsView : public nux::View, public unity::debug::Introspectable
@@ -49,7 +48,7 @@ class PanelIndicatorsView : public nux::View, public unity::debug::Introspectabl
         END   = nux::NUX_LAYOUT_END,
     };
 
-    typedef PanelIndicatorEntryView::IndicatorEntryType IndicatorEntryType;
+    using IndicatorEntryType = PanelIndicatorEntryView::IndicatorEntryType;
 
     PanelIndicatorEntryView *AddEntry(indicator::Entry::Ptr const &entry, int padding = 5,
                                       IndicatorEntryPosition pos = AUTO,
@@ -78,16 +77,16 @@ class PanelIndicatorsView : public nux::View, public unity::debug::Introspectabl
     nux::SimpleSignal<void(PanelIndicatorEntryView *)> entry_removed;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    typedef std::vector<indicator::Indicator::Ptr> Indicators;
-    Indicators const &GetIndicators() const;
+    using Indicators = ;
+    [[nodiscard]] Indicators const &GetIndicators() const;
 
     void ClearEntries();
 
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     virtual void OnEntryAdded(indicator::Entry::Ptr const &);
     virtual void OnEntryRefreshed(PanelIndicatorEntryView *view);
@@ -98,8 +97,8 @@ class PanelIndicatorsView : public nux::View, public unity::debug::Introspectabl
     nux::HLayout *layout_;
     std::unordered_map<indicator::Entry::Ptr, PanelIndicatorEntryView *> entries_;
 
-    int monitor_;
-    bool overlay_showing_;
+    int monitor_{0};
+    bool overlay_showing_{false};
 
     private:
     bool SetOpacity(double &target, double const &new_value);
@@ -110,6 +109,6 @@ class PanelIndicatorsView : public nux::View, public unity::debug::Introspectabl
 };
 
 } // panel namespace
-} // unity namespace
+// unity namespace
 
 #endif // PANEL_INDICATORS_VIEW_H

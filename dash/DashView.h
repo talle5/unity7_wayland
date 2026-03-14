@@ -43,9 +43,8 @@
 
 namespace na = nux::animation;
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class DashLayout;
@@ -53,11 +52,11 @@ class DashLayout;
 class DashView : public nux::View, public unity::debug::Introspectable
 {
 
-    typedef std::unordered_map<std::string, std::shared_ptr<ScopeView> > ScopeViews;
+    using ScopeViews = ;
 
     public:
     DashView(Scopes::Ptr const &scopes, ApplicationStarter::Ptr const &application_starter);
-    ~DashView();
+    ~DashView() override;
 
     nux::Property<double> scale;
 
@@ -69,29 +68,29 @@ class DashView : public nux::View, public unity::debug::Introspectable
     void SetMonitor(int monitor);
     void SetMonitorOffset(int x, int y);
 
-    bool IsCommandLensOpen() const;
+    [[nodiscard]] bool IsCommandLensOpen() const;
 
-    std::string const GetIdForShortcutActivation(std::string const &shortcut) const;
+    [[nodiscard]] std::string const GetIdForShortcutActivation(std::string const &shortcut) const;
     std::vector<char> GetAllShortcuts();
 
-    nux::View *default_focus() const;
+    [[nodiscard]] nux::View *default_focus() const;
 
-    nux::Geometry const &GetContentGeometry() const;
+    [[nodiscard]] nux::Geometry const &GetContentGeometry() const;
 
     protected:
-    void ProcessDndEnter();
+    void ProcessDndEnter() override;
 
-    virtual Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                   unsigned long special_keys_state);
+    Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
+                                   unsigned long special_keys_state) override;
 
     private:
     void SetupViews();
     void SetupUBusConnections();
     nux::Geometry GetBestFitGeometry(nux::Geometry const &for_geo);
 
-    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw);
-    virtual long PostLayoutManagement(long LayoutResult);
+    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
+    long PostLayoutManagement(long LayoutResult) override;
     nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
                                   nux::NuxEventType event_type);
 
@@ -116,7 +115,7 @@ class DashView : public nux::View, public unity::debug::Introspectable
     void OnResultActivated(ResultView::ActivateType type, LocalResult const &local_result,
                            GVariant *data, std::string const &unique_id);
     void OnResultActivatedReply(LocalResult const &local_result, ScopeHandledType type,
-                                glib::HintsMap const &hints);
+                                std::map<std::string, Variant> const &hints);
     bool DoFallbackActivation(std::string const &uri);
     bool LaunchApp(std::string const &appname);
     void OnEntryActivated();
@@ -124,18 +123,18 @@ class DashView : public nux::View, public unity::debug::Introspectable
     void UpdateScopeFilter(std::string scope_id, std::string filter, std::string value);
     void UpdateScopeFilterValue(Filter::Ptr filter, std::string value);
 
-    bool AcceptKeyNavFocus();
-    bool InspectKeyEvent(unsigned int eventType, unsigned int key_sym, const char *character);
-    std::string GetName() const;
+    bool AcceptKeyNavFocus() override;
+    bool InspectKeyEvent(unsigned int eventType, unsigned int key_sym, const char *character) override;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    nux::Geometry GetRenderAbsoluteGeometry() const;
+    [[nodiscard]] nux::Geometry GetRenderAbsoluteGeometry() const;
 
     void UpdateDashViewSize();
     void UpdateScale(double scale);
     void OnDPIChanged();
 
-    nux::Area *KeyNavIteration(nux::KeyNavDirection direction);
+    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
 
     nux::Area *SkipUnexpandableHeaderKeyNav();
 
@@ -173,7 +172,7 @@ class DashView : public nux::View, public unity::debug::Introspectable
     LocalResult last_activated_result_;
     unsigned long last_activated_timestamp_;
     bool activate_on_finish_;
-    glib::Source::UniquePtr activate_delay_;
+    std::unique_ptr<Source>activate_delay_;
     bool visible_;
     bool neko_mode_;
 
@@ -204,5 +203,5 @@ class DashView : public nux::View, public unity::debug::Introspectable
 };
 
 }
-}
+
 #endif

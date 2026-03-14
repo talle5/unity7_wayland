@@ -17,9 +17,11 @@
  * Authored by: Marco Trevisan <marco.trevisan@canonical.com>
  */
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 #include "DecorationStyle.h"
 #include <gtkmm-4.0/gtkmm.h>
 #include <iostream>
+#include <string>
 
 using namespace unity::decoration;
 

@@ -66,7 +66,7 @@ class StaticTextBox : public View
     bool m_WriteAlpha;
 
     public:
-    virtual void SetGeometry(const Geometry &geo)
+    void SetGeometry(const Geometry &geo) override
     {
         Area::SetGeometry(geo);
         ComputeContentSize();

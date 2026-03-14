@@ -30,10 +30,10 @@ namespace unity
 class MockableBaseWindow : public nux::BaseWindow
 {
     public:
-    typedef std::shared_ptr<MockableBaseWindow> Ptr;
+    using Ptr = std::shared_ptr<MockableBaseWindow>;
 
     MockableBaseWindow(char const *window_name = "")
-        : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION), struts_enabled_(false)
+        : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION) 
     {
     }
 
@@ -60,7 +60,7 @@ class MockableBaseWindow : public nux::BaseWindow
         return BaseWindow::InputWindowStrutsEnabled();
     }
 
-    bool struts_enabled_;
+    bool struts_enabled_{false};
 };
 
 }

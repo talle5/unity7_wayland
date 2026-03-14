@@ -25,9 +25,8 @@
 #include "Introspectable.h"
 #include "IconTextureSource.h"
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 enum PipRenderStyle
@@ -40,58 +39,38 @@ class RenderArg : public debug::Introspectable
 {
 public:
   RenderArg()
-    : icon(0)
-    , colorify(nux::color::White)
-    , alpha(1.0f)
-    , saturation(1.0f)
-    , backlight_intensity(0.0f)
-    , glow_intensity(0.0f)
-    , shimmer_progress(0.0f)
-    , progress(0.0f)
-    , progress_bias(-1.0f)
-    , running_arrow(false)
-    , running_colored(false)
-    , running_on_viewport(false)
-    , draw_edge_only(false)
-    , active_arrow(false)
-    , active_colored(false)
-    , skip(false)
-    , stick_thingy(false)
-    , keyboard_nav_hl(false)
-    , draw_shortcut(false)
-    , system_item(false)
-    , colorify_background(false)
-    , window_indicators(0)
-    , shortcut_label(0)
+    : 
+     colorify(nux::color::White)
+     
   {
   }
 
-  IconTextureSource* icon;
+  IconTextureSource* icon{0};
   nux::Point3   render_center;
   nux::Point3   logical_center;
   nux::Vec3<float>  rotation;
   nux::RGBA    colorify;
-  float         alpha;
-  float         saturation;
-  float         backlight_intensity;
-  float         glow_intensity;
-  float         shimmer_progress;
-  float         progress;
-  float         progress_bias;
-  bool          running_arrow;
-  bool          running_colored;
-  bool          running_on_viewport;
-  bool          draw_edge_only;
-  bool          active_arrow;
-  bool          active_colored;
-  bool          skip;
-  bool          stick_thingy;
-  bool          keyboard_nav_hl;
-  bool          draw_shortcut;
-  bool          system_item;
-  bool          colorify_background;
-  int           window_indicators;
-  char          shortcut_label;
+  float         alpha{1.0f};
+  float         saturation{1.0f};
+  float         backlight_intensity{0.0f};
+  float         glow_intensity{0.0f};
+  float         shimmer_progress{0.0f};
+  float         progress{0.0f};
+  float         progress_bias{-1.0f};
+  bool          running_arrow{false};
+  bool          running_colored{false};
+  bool          running_on_viewport{false};
+  bool          draw_edge_only{false};
+  bool          active_arrow{false};
+  bool          active_colored{false};
+  bool          skip{false};
+  bool          stick_thingy{false};
+  bool          keyboard_nav_hl{false};
+  bool          draw_shortcut{false};
+  bool          system_item{false};
+  bool          colorify_background{false};
+  int           window_indicators{0};
+  char          shortcut_label{0};
 
   bool operator==(RenderArg const& other) const
   {
@@ -130,8 +109,8 @@ public:
 
 protected:
   // Introspectable methods
-  std::string GetName() const { return "RenderArgs"; }
-  void AddProperties(debug::IntrospectionData& introspection)
+  [[nodiscard]] std::string GetName() const override { return "RenderArgs"; }
+  void AddProperties(debug::IntrospectionData& introspection) override
   {
     introspection.add("logical_center", logical_center);
   }
@@ -140,7 +119,7 @@ protected:
 class AbstractIconRenderer
 {
 public:
-  typedef std::shared_ptr<AbstractIconRenderer> Ptr;
+  using Ptr = std::shared_ptr<AbstractIconRenderer>;
 
   virtual ~AbstractIconRenderer() {}
 
@@ -157,7 +136,7 @@ public:
 };
 
 }
-}
+
 
 #endif // ABSTRACTICONRENDERER_H
 

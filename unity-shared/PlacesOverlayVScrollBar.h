@@ -28,9 +28,8 @@
 
 #include "unity-shared/PlacesVScrollBar.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum class ScrollDir : unsigned int {
@@ -60,7 +59,7 @@ class PlacesOverlayVScrollBar : public PlacesVScrollBar
     friend class MockScrollBar;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // PLACES_OVERLAY_VSCROLLBAR_H

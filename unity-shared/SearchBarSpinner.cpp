@@ -19,10 +19,15 @@
 
 #include "SearchBarSpinner.h"
 
-#include "../Nux/VLayout.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/RawPixel.h"
+#include <GLES2/gl2.h>
+#include <string>
 
 namespace unity
 {
@@ -32,9 +37,7 @@ namespace unity
 SearchBarSpinner::SearchBarSpinner()
   : nux::View(NUX_TRACKER_LOCATION)
   , scale(1.0)
-  , state_(STATE_READY)
-  , search_timeout_(-1)
-  , rotation_(0.0f)
+   
 {
   rotate_.Identity();
   rotate_.Rotate_z(0.0);

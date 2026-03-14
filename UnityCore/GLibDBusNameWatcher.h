@@ -23,15 +23,14 @@
 #include <gio/gio.h>
 #include <memory>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 class DBusNameWatcher
 {
     public:
-    typedef std::shared_ptr<DBusNameWatcher> Ptr;
+    using Ptr = std::shared_ptr<DBusNameWatcher>;
 
     DBusNameWatcher(std::string const &name, GBusType bus_type = G_BUS_TYPE_SESSION,
                     GBusNameWatcherFlags flags = G_BUS_NAME_WATCHER_FLAGS_NONE);
@@ -49,7 +48,7 @@ class DBusNameWatcher
     uint32_t watcher_id_;
 };
 
-} // namespace glib
-} // namespace unity
+} // namespace unity::glib
+
 
 #endif // UNITY_GLIB_DBUS_NAME_WATCHER_H

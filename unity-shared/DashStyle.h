@@ -32,9 +32,8 @@ namespace nux
 class AbstractPaintLayer;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
@@ -56,7 +55,7 @@ class Style : public StyleInterface
 {
     public:
     Style();
-    ~Style();
+    ~Style() override;
 
     static Style &Instance();
 
@@ -70,7 +69,7 @@ class Style : public StyleInterface
                               bool curve_bottom, int font_px_size = -1,
                               Alignment alignment = Alignment::CENTER, bool zeromargin = false);
 
-    virtual nux::AbstractPaintLayer *FocusOverlay(int width, int height);
+    nux::AbstractPaintLayer *FocusOverlay(int width, int height) override;
 
     virtual bool ButtonFocusOverlay(cairo_t *cr, float alpha = 0.50f);
 
@@ -93,122 +92,122 @@ class Style : public StyleInterface
 
     virtual bool SeparatorHoriz(cairo_t *cr);
 
-    RawPixel GetButtonGarnishSize() const;
+    [[nodiscard]] RawPixel GetButtonGarnishSize() const;
 
-    RawPixel GetSeparatorGarnishSize() const;
+    [[nodiscard]] RawPixel GetSeparatorGarnishSize() const;
 
     void Blur(cairo_t *cr, int size);
 
     void RoundedRect(cairo_t *cr, double aspect, double x, double y, double cornerRadius,
                      double width, double height);
 
-    nux::RGBA const &GetTextColor() const;
+    [[nodiscard]] nux::RGBA const &GetTextColor() const;
 
-    RawPixel GetTileGIconSize() const;
-    RawPixel GetTileImageSize() const;
-    RawPixel GetTileWidth() const;
-    RawPixel GetTileHeight() const;
-    RawPixel GetTileIconHightlightHeight() const;
-    RawPixel GetTileIconHightlightWidth() const;
+    [[nodiscard]] RawPixel GetTileGIconSize() const;
+    [[nodiscard]] RawPixel GetTileImageSize() const;
+    [[nodiscard]] RawPixel GetTileWidth() const;
+    [[nodiscard]] RawPixel GetTileHeight() const;
+    [[nodiscard]] RawPixel GetTileIconHightlightHeight() const;
+    [[nodiscard]] RawPixel GetTileIconHightlightWidth() const;
 
-    RawPixel GetHomeTileIconSize() const;
-    RawPixel GetHomeTileWidth() const;
-    RawPixel GetHomeTileHeight() const;
+    [[nodiscard]] RawPixel GetHomeTileIconSize() const;
+    [[nodiscard]] RawPixel GetHomeTileWidth() const;
+    [[nodiscard]] RawPixel GetHomeTileHeight() const;
 
-    RawPixel GetTextLineHeight() const;
+    [[nodiscard]] RawPixel GetTextLineHeight() const;
 
-    std::shared_ptr<BaseTexture> const &GetCategoryBackground() const;
-    std::shared_ptr<BaseTexture> const &GetCategoryBackgroundNoFilters() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetCategoryBackground() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetCategoryBackgroundNoFilters() const;
 
-    std::shared_ptr<BaseTexture> GetDashHorizontalTile(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashHorizontalTileMask(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashRightTile(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashRightTileMask(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashTopLeftTile(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashLeftTile(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashTopTile(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashHorizontalTile(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashHorizontalTileMask(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashRightTile(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashRightTileMask(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashTopLeftTile(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashLeftTile(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashTopTile(double scale) const;
 
-    std::shared_ptr<BaseTexture> GetDashCorner(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashCornerMask(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashLeftCorner(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashLeftCornerMask(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashRightCorner(double scale) const;
-    std::shared_ptr<BaseTexture> GetDashRightCornerMask(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashCorner(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashCornerMask(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashLeftCorner(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashLeftCornerMask(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashRightCorner(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetDashRightCornerMask(double scale) const;
 
-    RawPixel GetDashHorizontalBorderHeight() const;
-    RawPixel GetDashVerticalBorderWidth() const;
+    [[nodiscard]] RawPixel GetDashHorizontalBorderHeight() const;
+    [[nodiscard]] RawPixel GetDashVerticalBorderWidth() const;
 
-    std::shared_ptr<BaseTexture> const &GetDashShine() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetDashShine() const;
 
-    std::shared_ptr<BaseTexture> GetSearchMagnifyIcon(double scale) const;
-    std::shared_ptr<BaseTexture> GetSearchCircleIcon(double scale) const;
-    std::shared_ptr<BaseTexture> GetSearchCloseIcon(double scale) const;
-    std::shared_ptr<BaseTexture> GetSearchSpinIcon(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetSearchMagnifyIcon(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetSearchCircleIcon(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetSearchCloseIcon(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetSearchSpinIcon(double scale) const;
 
-    std::shared_ptr<BaseTexture> GetLockScreenActivator(double scale) const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> GetLockScreenActivator(double scale) const;
 
-    std::shared_ptr<BaseTexture> const &GetGroupUnexpandIcon() const;
-    std::shared_ptr<BaseTexture> const &GetGroupExpandIcon() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetGroupUnexpandIcon() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetGroupExpandIcon() const;
 
-    std::shared_ptr<BaseTexture> const &GetStarDeselectedIcon() const;
-    std::shared_ptr<BaseTexture> const &GetStarSelectedIcon() const;
-    std::shared_ptr<BaseTexture> const &GetStarHighlightIcon() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetStarDeselectedIcon() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetStarSelectedIcon() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetStarHighlightIcon() const;
 
-    std::shared_ptr<BaseTexture> const &GetInformationTexture() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetInformationTexture() const;
 
-    std::shared_ptr<BaseTexture> const &GetRefineTextureCorner() const;
-    std::shared_ptr<BaseTexture> const &GetRefineTextureDash() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetRefineTextureCorner() const;
+    [[nodiscard]] std::shared_ptr<BaseTexture> const &GetRefineTextureDash() const;
 
     // Returns the width of the separator between the dash and the launcher.
-    RawPixel GetVSeparatorSize() const;
+    [[nodiscard]] RawPixel GetVSeparatorSize() const;
 
     // Returns the height of the separator between the dash and the top panel.
-    RawPixel GetHSeparatorSize() const;
+    [[nodiscard]] RawPixel GetHSeparatorSize() const;
 
     // Practically it is the space between the top border of the dash and the searchbar.
-    RawPixel GetDashViewTopPadding() const;
+    [[nodiscard]] RawPixel GetDashViewTopPadding() const;
 
     // Search bar
-    RawPixel GetSearchBarLeftPadding() const;
-    RawPixel GetSearchBarRightPadding() const;
-    RawPixel GetSearchBarHeight() const;
+    [[nodiscard]] RawPixel GetSearchBarLeftPadding() const;
+    [[nodiscard]] RawPixel GetSearchBarRightPadding() const;
+    [[nodiscard]] RawPixel GetSearchBarHeight() const;
 
     // Filter bar
-    RawPixel GetFilterResultsHighlightRightPadding() const;
-    RawPixel GetFilterResultsHighlightLeftPadding() const;
-    RawPixel GetFilterBarTopPadding() const;
-    RawPixel GetFilterHighlightPadding() const;
-    RawPixel GetSpaceBetweenFilterWidgets() const;
-    RawPixel GetAllButtonHeight() const;
-    RawPixel GetFilterBarLeftPadding() const;
-    RawPixel GetFilterBarRightPadding() const;
-    RawPixel GetFilterBarWidth() const;
-    RawPixel GetFilterButtonHeight() const;
-    RawPixel GetFilterViewRightPadding() const;
+    [[nodiscard]] RawPixel GetFilterResultsHighlightRightPadding() const;
+    [[nodiscard]] RawPixel GetFilterResultsHighlightLeftPadding() const;
+    [[nodiscard]] RawPixel GetFilterBarTopPadding() const;
+    [[nodiscard]] RawPixel GetFilterHighlightPadding() const;
+    [[nodiscard]] RawPixel GetSpaceBetweenFilterWidgets() const;
+    [[nodiscard]] RawPixel GetAllButtonHeight() const;
+    [[nodiscard]] RawPixel GetFilterBarLeftPadding() const;
+    [[nodiscard]] RawPixel GetFilterBarRightPadding() const;
+    [[nodiscard]] RawPixel GetFilterBarWidth() const;
+    [[nodiscard]] RawPixel GetFilterButtonHeight() const;
+    [[nodiscard]] RawPixel GetFilterViewRightPadding() const;
 
-    RawPixel GetSpaceBetweenScopeAndFilters() const;
+    [[nodiscard]] RawPixel GetSpaceBetweenScopeAndFilters() const;
 
     // Scrollbars
-    RawPixel GetOverlayScrollbarSize() const;
-    RawPixel GetScrollbarSize() const;
-    RawPixel GetScrollbarButtonsSize() const;
+    [[nodiscard]] RawPixel GetOverlayScrollbarSize() const;
+    [[nodiscard]] RawPixel GetScrollbarSize() const;
+    [[nodiscard]] RawPixel GetScrollbarButtonsSize() const;
 
-    RawPixel GetOverlayScrollbarCornerRadius() const;
-    RawPixel GetScrollbarCornerRadius() const;
+    [[nodiscard]] RawPixel GetOverlayScrollbarCornerRadius() const;
+    [[nodiscard]] RawPixel GetScrollbarCornerRadius() const;
 
-    nux::RGBA GetOverlayScrollbarColor() const;
-    nux::RGBA GetScrollbarColor() const;
-    nux::RGBA GetScrollbarTrackColor() const;
+    [[nodiscard]] nux::RGBA GetOverlayScrollbarColor() const;
+    [[nodiscard]] nux::RGBA GetScrollbarColor() const;
+    [[nodiscard]] nux::RGBA GetScrollbarTrackColor() const;
 
     // Places Group
-    RawPixel GetCategoryIconSize() const;
-    RawPixel GetCategoryHighlightHeight() const;
-    RawPixel GetPlacesGroupTopSpace() const;
-    RawPixel GetPlacesGroupResultTopPadding() const;
-    RawPixel GetPlacesGroupResultLeftPadding() const;
-    RawPixel GetCategoryHeaderLeftPadding() const;
-    RawPixel GetCategorySeparatorLeftPadding() const;
-    RawPixel GetCategorySeparatorRightPadding() const;
+    [[nodiscard]] RawPixel GetCategoryIconSize() const override;
+    [[nodiscard]] RawPixel GetCategoryHighlightHeight() const;
+    [[nodiscard]] RawPixel GetPlacesGroupTopSpace() const override;
+    [[nodiscard]] RawPixel GetPlacesGroupResultTopPadding() const override;
+    [[nodiscard]] RawPixel GetPlacesGroupResultLeftPadding() const override;
+    [[nodiscard]] RawPixel GetCategoryHeaderLeftPadding() const override;
+    [[nodiscard]] RawPixel GetCategorySeparatorLeftPadding() const;
+    [[nodiscard]] RawPixel GetCategorySeparatorRightPadding() const;
 
     nux::SimpleSignal<void()> changed;
     nux::SimpleSignal<void()> textures_changed;
@@ -223,6 +222,6 @@ class Style : public StyleInterface
 };
 
 }
-}
+
 
 #endif // DASH_STYLE_H

@@ -2,6 +2,7 @@
 
 #include "ColorEditor.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
 #include "CheckBox.h"
 #include "EditTextBox.h"
 #include "HLayout.h"
@@ -83,7 +84,7 @@ ColorDialogProxy::ColorDialogProxy(bool ModalWindow)
     color_channel_   = color::RED;
 }
 
-ColorDialogProxy::~ColorDialogProxy() = default;
+ColorDialogProxy::~ColorDialogProxy() {}
 
 void ColorDialogProxy::Start()
 {

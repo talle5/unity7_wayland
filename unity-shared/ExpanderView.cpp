@@ -19,7 +19,8 @@
 
 #include "ExpanderView.h"
 
-#include "../Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 
 namespace unity
 {

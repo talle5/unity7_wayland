@@ -21,10 +21,14 @@
 #include "Variant.h"
 
 #include "GLibWrapper.h"
+#include <cstddef>
+#include <string>
+#include <cstdint>
+#include <pthread.h>
+#include <ostream>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 // DECLARE_LOGGER(logger, "unity.glib.variant");
 
@@ -231,7 +235,7 @@ Variant Variant::GetVariant() const
 bool Variant::ASVToHints(HintsMap &hints) const
 {
     GVariantIter *hints_iter;
-    char *key       = NULL;
+    char *key       = nullptr;
     GVariant *value = NULL;
 
     if (!variant_)
@@ -299,7 +303,7 @@ static void g_variant_unref0(gpointer var)
         g_variant_unref((GVariant *)var);
 }
 
-GHashTable *hashtable_from_hintsmap(glib::HintsMap const &hints)
+GHashTable *hashtable_from_hintsmap(std::map<std::string, Variant> const &hints)
 {
     GHashTable *hash_table
         = g_hash_table_new_full(g_str_hash, g_direct_equal, g_free, g_variant_unref0);
@@ -337,5 +341,5 @@ std::ostream &operator<<(std::ostream &os, GVariant *v)
 std::ostream &operator<<(std::ostream &os, Variant const &v)
 { return os << static_cast<GVariant *>(v); }
 
-} // namespace glib
-} // namespace unity
+} // namespace unity::glib
+

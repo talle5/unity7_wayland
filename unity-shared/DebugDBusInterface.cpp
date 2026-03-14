@@ -19,23 +19,23 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
+#include <cstdint>
 #include <fstream>
-#include <iostream>
-#include <sstream>
-#include <boost/algorithm/string.hpp>
+#include <memory>
 
 #include "../NuxCore/LoggingWriter.h"
 #include <UnityCore/GLibDBusServer.h>
 #include <UnityCore/Variant.h>
+#include <string>
 #include <xpathselect/xpathselect.h>
 #include <dlfcn.h>
 
 #include "DebugDBusInterface.h"
 #include "Introspectable.h"
+#include "IntrospectionData.h"
 
-namespace unity
-{
-namespace debug
+
+namespace unity::debug
 {
 namespace
 {
@@ -50,34 +50,34 @@ namespace local
   class IntrospectableAdapter : public std::enable_shared_from_this<IntrospectableAdapter>, public xpathselect::Node
   {
   public:
-    typedef std::shared_ptr<IntrospectableAdapter const> Ptr;
+    using Ptr = std::shared_ptr<IntrospectableAdapter const>;
     IntrospectableAdapter(Introspectable* node, IntrospectableAdapter::Ptr const& parent = nullptr)
       : node_(node)
       , parent_(parent)
       , full_path_((parent_ ? parent_->GetPath() : "") + "/" + GetName())
     {}
 
-    int32_t GetId() const
+    [[nodiscard]] int32_t GetId() const
     {
       return node_->GetIntrospectionId();
     }
 
-    std::string GetName() const
+    [[nodiscard]] std::string GetName() const
     {
       return node_->GetName();
     }
 
-    std::string GetPath() const
+    [[nodiscard]] std::string GetPath() const
     {
       return full_path_;
     }
 
-    Node::Ptr GetParent() const
+    [[nodiscard]] Node::Ptr GetParent() const
     {
       return parent_;
     }
 
-    bool MatchStringProperty(std::string const& name, std::string const& value) const
+    [[nodiscard]] bool MatchStringProperty(std::string const& name, std::string const& value) const
     {
       auto const& prop_value = GetPropertyValue(name);
 
@@ -96,7 +96,7 @@ namespace local
       return false;
     }
 
-    bool MatchBooleanProperty(std::string const& name, bool value) const
+    [[nodiscard]] bool MatchBooleanProperty(std::string const& name, bool value) const
     {
       auto const& prop_value = GetPropertyValue(name);
 
@@ -115,7 +115,7 @@ namespace local
       return false;
     }
 
-    bool MatchIntegerProperty(std::string const& name, int32_t value) const
+    [[nodiscard]] bool MatchIntegerProperty(std::string const& name, int32_t value) const
     {
       auto const& prop_value = GetPropertyValue(name);
 
@@ -149,7 +149,7 @@ namespace local
       return false;
     }
 
-    glib::Variant GetPropertyValue(std::string const& name) const
+    [[nodiscard]] glib::Variant GetPropertyValue(std::string const& name) const
     {
       if (name == "id")
         return glib::Variant(GetId());
@@ -176,7 +176,7 @@ namespace local
       return child;
     }
 
-    std::vector<xpathselect::Node::Ptr> Children() const
+    [[nodiscard]] std::vector<xpathselect::Node::Ptr> Children() const
     {
       std::vector<xpathselect::Node::Ptr> children;
       auto const& this_ptr = shared_from_this();
@@ -192,7 +192,7 @@ namespace local
       return children;
     }
 
-    Introspectable* Node() const
+    [[nodiscard]] Introspectable* Node() const
     {
       return node_;
     }
@@ -221,7 +221,7 @@ namespace local
     }
 
     ~NodeSelector() { Close(); }
-    bool IsAvailable() const { return driver_; }
+    [[nodiscard]] bool IsAvailable() const { return driver_; }
     operator bool() const { return IsAvailable(); }
 
     ::xpathselect::NodeVector SelectNodes(::xpathselect::Node::Ptr const& root, std::string const& query)
@@ -243,7 +243,7 @@ namespace local
       }
 
       void* driver_;
-      typedef decltype(&::xpathselect::SelectNodes) select_nodes_t;
+      using select_nodes_t = ;
       select_nodes_t node_selector_;
   };
 
@@ -317,8 +317,7 @@ DebugDBusInterface::DebugDBusInterface(Introspectable* root)
   : impl_(new DebugDBusInterface::Impl(root))
 {}
 
-DebugDBusInterface::~DebugDBusInterface()
-{}
+DebugDBusInterface::~DebugDBusInterface() {}
 
 DebugDBusInterface::Impl::Impl(Introspectable* root)
   : introspection_root_(root)
@@ -428,4 +427,4 @@ void DebugDBusInterface::Impl::LogMessage(std::string const& severity, std::stri
 }
 
 } // debug namepsace
-} // unity namespace
+// unity namespace

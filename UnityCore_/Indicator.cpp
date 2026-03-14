@@ -21,12 +21,10 @@
 #include "Indicator.h"
 
 #include <iostream>
-#include <algorithm>
 
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 Indicator::Indicator(std::string const& name)
@@ -121,5 +119,5 @@ std::ostream& operator<<(std::ostream& out, Indicator const& i)
 }
 
 
-} // namespace indicator
-} // namespace unity
+} // namespace unity::indicator
+

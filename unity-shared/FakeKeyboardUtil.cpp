@@ -17,9 +17,8 @@
  * Authored by: Tim Penhey <tim.penhey@canonical.com>
  */
 
-namespace unity
-{
-namespace keyboard
+
+namespace unity::keyboard
 {
 
 bool is_printable_key_symbol(unsigned long key_symbol)
@@ -33,4 +32,4 @@ bool is_move_key_symbol(unsigned long key_symbol)
 }
 
 }
-}
+

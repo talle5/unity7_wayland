@@ -39,9 +39,9 @@ public:
 
 protected:
   virtual void InsertText(std::string const& text);
-  virtual void CopyClipboard();
-  virtual void PasteClipboard();
-  virtual void PastePrimaryClipboard();
+  void CopyClipboard() override;
+  void PasteClipboard() override;
+  void PastePrimaryClipboard() override;
 
   void Paste(bool primary = false);
 };

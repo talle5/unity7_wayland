@@ -53,9 +53,8 @@ add_compile_definitions(PKGDATADIR="/usr/share/unity")
 
 # 5. O Executável Principal
 add_executable(unity_shell 
-    nux_client.cpp 
-    launcher/Launcher.cpp
-        launcher/LauncherOptions.cpp
+    nux_client.cpp
+    launcher/LauncherOptions.cpp
     launcher/LauncherModel.cpp
     unity-shared/UBusServer.cpp
     unity-shared/UBusWrapper.cpp
@@ -72,6 +71,7 @@ add_executable(unity_shell
     Nux/BaseWindow.cpp
     Nux/WidgetMetrics.cpp
     Nux/PaintLayer.cpp
+    UnityShell.h
 )
 
 # 6. Linkar Bibliotecas

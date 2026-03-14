@@ -25,30 +25,29 @@
 #include <sigc++/trackable.h>
 #include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class Volume
 {
     public:
-    typedef std::shared_ptr<Volume> Ptr;
+    using Ptr = std::shared_ptr<Volume>;
 
-    Volume()          = default;
-    virtual ~Volume() = default;
+    Volume() {}
+    virtual ~Volume() {}
 
-    virtual bool CanBeEjected() const             = 0;
-    virtual bool CanBeFormatted() const           = 0;
-    virtual bool CanBeRemoved() const             = 0;
-    virtual bool CanBeStopped() const             = 0;
-    virtual std::string GetName() const           = 0;
-    virtual std::string GetIconName() const       = 0;
-    virtual std::string GetIdentifier() const     = 0;
-    virtual std::string GetUnixDevicePath() const = 0;
-    virtual std::string GetUri() const            = 0;
-    virtual bool HasSiblings() const              = 0;
-    virtual bool IsMounted() const                = 0;
+    [[nodiscard]] virtual bool CanBeEjected() const             = 0;
+    [[nodiscard]] virtual bool CanBeFormatted() const           = 0;
+    [[nodiscard]] virtual bool CanBeRemoved() const             = 0;
+    [[nodiscard]] virtual bool CanBeStopped() const             = 0;
+    [[nodiscard]] virtual std::string GetName() const           = 0;
+    [[nodiscard]] virtual std::string GetIconName() const       = 0;
+    [[nodiscard]] virtual std::string GetIdentifier() const     = 0;
+    [[nodiscard]] virtual std::string GetUnixDevicePath() const = 0;
+    [[nodiscard]] virtual std::string GetUri() const            = 0;
+    [[nodiscard]] virtual bool HasSiblings() const              = 0;
+    [[nodiscard]] virtual bool IsMounted() const                = 0;
 
     virtual void Eject()     = 0;
     virtual void Mount()     = 0;
@@ -68,6 +67,6 @@ class Volume
 };
 
 }
-}
+
 
 #endif

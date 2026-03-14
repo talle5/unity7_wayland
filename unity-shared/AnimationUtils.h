@@ -24,9 +24,8 @@
 
 namespace na = nux::animation;
 
-namespace unity
-{
-namespace animation
+
+namespace unity::animation
 {
 
 enum class Direction
@@ -113,7 +112,7 @@ inline void Skip(na::AnimateValue<VALUE>& animation)
 }
 
 } // animation namespace
-} // unity namespace
+// unity namespace
 
 #include "AnimationUtils-inl.h"
 

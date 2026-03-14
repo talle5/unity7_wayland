@@ -17,16 +17,21 @@
  * Authored by: Gordon Allott <gord.allott@canonical.com>
  */
 
+#include <cstddef>
+#include <GLES2/gl2.h>
 #include <glib.h>
 #include <gtkmm-4.0/gtkmm.h>
+#include <limits>
 #include <pango/pangocairo.h>
 
 #include "../NuxGraphics/GLThread.h"
 #include <UnityCore/GLibWrapper.h>
+#include <string>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "IconLoader.h"
 #include "IconTexture.h"
-#include "TextureCache.h"
 
 namespace unity
 {
@@ -204,11 +209,11 @@ void IconTexture::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
         if (_draw_mode == DrawMode::STRETCH_WITH_ASPECT) {
             nux::Geometry imageDest = geo;
 
-            float geo_apsect   = float(geo.width) / geo.width;
+            float geo_apsect   = static_cast<float>(geo.width) / geo.width;
             float image_aspect = float(_texture_cached->GetWidth()) / _texture_cached->GetHeight();
 
             if (image_aspect > geo_apsect) {
-                imageDest.SetHeight(float(imageDest.GetWidth()) / image_aspect);
+                imageDest.SetHeight(static_cast<float>(imageDest.GetWidth()) / image_aspect);
             }
             if (image_aspect < geo_apsect) {
                 imageDest.SetWidth(image_aspect * imageDest.GetHeight());
@@ -218,8 +223,8 @@ void IconTexture::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
             texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
             texxform.SetFilter(nux::TEXFILTER_LINEAR, nux::TEXFILTER_LINEAR);
 
-            GfxContext.QRP_1Tex(geo.x + (float(geo.GetWidth() - imageDest.GetWidth()) / 2),
-                                geo.y + (float(geo.GetHeight() - imageDest.GetHeight()) / 2),
+            GfxContext.QRP_1Tex(geo.x + (static_cast<float>(geo.GetWidth() - imageDest.GetWidth()) / 2),
+                                geo.y + (static_cast<float>(geo.GetHeight() - imageDest.GetHeight()) / 2),
                                 imageDest.width, imageDest.height,
                                 _texture_cached.get()->GetDeviceTexture(), texxform, col);
         } else {

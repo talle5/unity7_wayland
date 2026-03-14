@@ -25,10 +25,10 @@
 #include <glib/gi18n-lib.h>
 
 #include "FilterAllButton.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 FilterAllButton::FilterAllButton(NUX_FILE_LINE_DECL)
@@ -68,5 +68,5 @@ void FilterAllButton::OnFilteringChanged(bool filtering)
     SetInputEventSensitivity(filtering);
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

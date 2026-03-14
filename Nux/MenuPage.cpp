@@ -1,6 +1,7 @@
 
 
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 
 #include "../NuxCore/NuxCore.h"
@@ -10,7 +11,6 @@
 #include "StaticText.h"
 #include "View.h"
 
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <glib.h>
 

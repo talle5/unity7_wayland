@@ -43,7 +43,7 @@ class BackgroundEffectHelper
     // texture std::shared_ptr<nux::IOpenGLBaseTexture> GetPixelatedRegion(nux::Rect rect, int
     // pixel_size, bool update);
 
-    typedef std::function<nux::Geometry()> GeometryGetterFunc;
+    using GeometryGetterFunc = ;
     void SetGeometryGetter(GeometryGetterFunc const &);
 
     void DirtyCache();

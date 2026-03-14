@@ -27,11 +27,9 @@
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class TabIterator
@@ -46,8 +44,8 @@ public:
   void InsertAfter(nux::InputArea* area, nux::InputArea* before);
   void Remove(nux::InputArea* area);
 
-  std::list<nux::InputArea*> const& GetTabAreas() const;
-  nux::InputArea* DefaultFocus() const;
+  [[nodiscard]] std::list<nux::InputArea*> const& GetTabAreas() const;
+  [[nodiscard]] nux::InputArea* DefaultFocus() const;
   nux::InputArea* FindKeyFocusArea(unsigned int key_symbol,
                                    unsigned long x11_key_code,
                                    unsigned long special_keys_state);
@@ -94,6 +92,6 @@ private:
 
 } // previews
 
-} // dash
+// dash
 
-} // unity
+// unity

@@ -36,21 +36,21 @@ namespace spread
 class Filter : public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<Filter> Ptr;
+    using Ptr = std::shared_ptr<Filter>;
 
     Filter();
 
     nux::Property<std::string> text;
 
-    bool Visible() const;
-    nux::Geometry const &GetAbsoluteGeometry() const;
+    [[nodiscard]] bool Visible() const;
+    [[nodiscard]] nux::Geometry const &GetAbsoluteGeometry() const;
 
-    std::set<uint64_t> const &FilteredWindows() const;
+    [[nodiscard]] std::set<uint64_t> const &FilteredWindows() const;
 
     protected:
     // Introspectable
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
     private:
     void OnWindowChanged();

@@ -17,6 +17,8 @@
  */
 
 #include <algorithm>
+#include <string>
+#include <utility>
 
 #include "UBusServer.h"
 
@@ -24,11 +26,11 @@ namespace unity
 {
 
 UBusServer::UBusServer()
-  : last_id_(0)
+   
 {}
 
 unsigned UBusServer::RegisterInterest(std::string const& interest_name,
-                                      UBusCallback const& slot)
+                                      std::function<void(glib::Variant const&)> const& slot)
 {
   if (!slot || interest_name.empty())
     return 0;

@@ -21,10 +21,10 @@
 #include <unity-protocol.h>
 
 #include "GenericPreview.h"
+#include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 GenericPreview::GenericPreview(unity::glib::Object<GObject> const& proto_obj)
@@ -32,10 +32,8 @@ GenericPreview::GenericPreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-GenericPreview::~GenericPreview()
-{
-}
+GenericPreview::~GenericPreview() {}
 
 
 }
-}
+

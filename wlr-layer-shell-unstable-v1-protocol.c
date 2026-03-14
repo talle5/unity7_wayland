@@ -46,49 +46,49 @@ extern const struct wl_interface xdg_popup_interface;
 extern const struct wl_interface zwlr_layer_surface_v1_interface;
 
 static const struct wl_interface *wlr_layer_shell_unstable_v1_types[] = {
-	NULL,
-	NULL,
-	NULL,
-	NULL,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 	&zwlr_layer_surface_v1_interface,
 	&wl_surface_interface,
 	&wl_output_interface,
-	NULL,
-	NULL,
+	nullptr,
+	nullptr,
 	&xdg_popup_interface,
 };
 
 static const struct wl_message zwlr_layer_shell_v1_requests[] = {
-	{ "get_layer_surface", "no?ous", wlr_layer_shell_unstable_v1_types + 4 },
-	{ "destroy", "3", wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="get_layer_surface", .signature="no?ous", .types=wlr_layer_shell_unstable_v1_types + 4 },
+	{ .name="destroy", .signature="3", .types=wlr_layer_shell_unstable_v1_types + 0 },
 };
 
 const struct wl_interface zwlr_layer_shell_v1_interface = {
-	"zwlr_layer_shell_v1", 4,
-	2, zwlr_layer_shell_v1_requests,
-	0, NULL,
+	.name="zwlr_layer_shell_v1", .version=4,
+	.method_count=2, .methods=zwlr_layer_shell_v1_requests,
+	.event_count=0, .events=nullptr,
 };
 
 static const struct wl_message zwlr_layer_surface_v1_requests[] = {
-	{ "set_size", "uu", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "set_anchor", "u", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "set_exclusive_zone", "i", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "set_margin", "iiii", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "set_keyboard_interactivity", "u", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "get_popup", "o", wlr_layer_shell_unstable_v1_types + 9 },
-	{ "ack_configure", "u", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "destroy", "", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "set_layer", "2u", wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_size", .signature="uu", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_anchor", .signature="u", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_exclusive_zone", .signature="i", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_margin", .signature="iiii", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_keyboard_interactivity", .signature="u", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="get_popup", .signature="o", .types=wlr_layer_shell_unstable_v1_types + 9 },
+	{ .name="ack_configure", .signature="u", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="destroy", .signature="", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="set_layer", .signature="2u", .types=wlr_layer_shell_unstable_v1_types + 0 },
 };
 
 static const struct wl_message zwlr_layer_surface_v1_events[] = {
-	{ "configure", "uuu", wlr_layer_shell_unstable_v1_types + 0 },
-	{ "closed", "", wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="configure", .signature="uuu", .types=wlr_layer_shell_unstable_v1_types + 0 },
+	{ .name="closed", .signature="", .types=wlr_layer_shell_unstable_v1_types + 0 },
 };
 
-WL_PRIVATE const struct wl_interface zwlr_layer_surface_v1_interface = {
-	"zwlr_layer_surface_v1", 4,
-	9, zwlr_layer_surface_v1_requests,
-	2, zwlr_layer_surface_v1_events,
+const struct wl_interface zwlr_layer_surface_v1_interface = {
+	.name="zwlr_layer_surface_v1", .version=4,
+	.method_count=9, .methods=zwlr_layer_surface_v1_requests,
+	.event_count=2, .events=zwlr_layer_surface_v1_events,
 };
 

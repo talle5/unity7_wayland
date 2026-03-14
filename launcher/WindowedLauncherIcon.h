@@ -24,9 +24,8 @@
 
 #include "SimpleLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class WindowedLauncherIcon : public SimpleLauncherIcon
@@ -39,27 +38,27 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     WindowList WindowsOnViewport() override;
     WindowList WindowsForMonitor(int monitor) override;
 
-    virtual bool IsActive() const;
-    virtual bool IsStarting() const;
-    virtual bool IsRunning() const;
-    virtual bool IsUrgent() const;
-    virtual bool IsUserVisible() const;
+    [[nodiscard]] virtual bool IsActive() const;
+    [[nodiscard]] virtual bool IsStarting() const;
+    [[nodiscard]] virtual bool IsRunning() const;
+    [[nodiscard]] virtual bool IsUrgent() const;
+    [[nodiscard]] virtual bool IsUserVisible() const;
 
     virtual void Quit() const;
 
     protected:
-    virtual WindowList GetManagedWindows() const = 0;
+    [[nodiscard]] virtual WindowList GetManagedWindows() const = 0;
     void EnsureWindowState();
     void EnsureWindowsLocation();
 
     virtual void UpdateIconGeometries(std::vector<nux::Point3> const &centers);
 
-    std::string GetName() const override;
+    [[nodiscard]] std::string GetName() const override;
     void AddProperties(debug::IntrospectionData &) override;
 
     bool HandlesSpread();
     bool ShowInSwitcher(bool current) override;
-    bool AllowDetailViewInSwitcher() const override;
+    [[nodiscard]] bool AllowDetailViewInSwitcher() const override;
     uint64_t SwitcherPriority() override;
     void AboutToRemove() override;
 
@@ -68,7 +67,7 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     virtual void Focus(ActionArg arg);
     virtual bool Spread(bool current_desktop, int state, bool force);
 
-    typedef unsigned long int WindowFilterMask;
+    using WindowFilterMask = unsigned long int;
     enum WindowFilter {
         MAPPED             = (1 << 0),
         USER_VISIBLE       = (1 << 1),
@@ -87,14 +86,14 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     void OnDndEnter();
     void OnDndLeave();
 
-    unsigned long last_scroll_timestamp_;
-    unsigned int progressive_scroll_;
+    unsigned long last_scroll_timestamp_{0};
+    unsigned int progressive_scroll_{0};
 
     protected:
     glib::SignalManager glib_signals_;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif // WINDOWED_LAUNCHER_ICON_H

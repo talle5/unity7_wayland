@@ -51,7 +51,7 @@ class PanelTitlebarGrabArea : public nux::InputArea, public unity::debug::Intros
     nux::SimpleSignal<void(int(int))> grab_end;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -60,10 +60,10 @@ class PanelTitlebarGrabArea : public nux::InputArea, public unity::debug::Intros
     void OnGrabMove(int x, int y, int, int, unsigned long button_flags, unsigned long);
 
     unsigned long grab_cursor_;
-    bool grab_started_;
+    bool grab_started_{false};
     nux::Point2D<float> mouse_down_point_;
-    unsigned int mouse_down_button_;
-    glib::Source::UniquePtr mouse_down_timer_;
+    unsigned int mouse_down_button_{0};
+    std::unique_ptr<Source>mouse_down_timer_;
 };
 
 } // NAMESPACE

@@ -18,17 +18,23 @@
  */
 
 #include "ScopeProxy.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/ModernSignals.h"
 #include "ConnectionManager.h"
+#include "Filters.h"
 #include "GLibSignal.h"
 #include "GLibSource.h"
 #include "MiscUtils.h"
+#include "ScopeData.h"
+#include "ScopeProxyInterface.h"
 
+#include <string>
+#include <sys/types.h>
+#include <cstddef>
 #include <unity-protocol.h>
 
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -57,8 +63,8 @@ public:
   void CloseChannel();
   static void OnCloseChannel(GObject *source_object, GAsyncResult *res, gpointer user_data);
 
-  void Search(std::string const& search_string, glib::HintsMap const& hints, SearchCallback const& callback, GCancellable* cancel);
-  void Activate(LocalResult const& result, uint activate_type, glib::HintsMap const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable);
+  void Search(std::string const& search_string, std::map<std::string, Variant> const& hints, SearchCallback const& callback, GCancellable* cancel);
+  void Activate(LocalResult const& result, uint activate_type, std::map<std::string, Variant> const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable);
 
   bool set_view_type(ScopeViewType const& _view_type)
   {
@@ -91,9 +97,9 @@ public:
 
   glib::Object<UnityProtocolScopeProxy> scope_proxy_;
   glib::Cancellable cancel_scope_;
-  bool proxy_created_;
-  bool scope_proxy_connected_;
-  bool searching_;
+  bool proxy_created_{false};
+  bool scope_proxy_connected_{false};
+  bool searching_{false};
 
   Results::Ptr results_;
   Filters::Ptr filters_;
@@ -102,7 +108,7 @@ public:
   connection::handle filters_change_connection_;
   connection::Manager signals_conn_;
 
-  typedef glib::Signal<void, UnityProtocolScopeProxy*, GParamSpec*> ScopePropertySignal;
+  using ScopePropertySignal = ;
   glib::SignalManager gsignals_;
 
 private:
@@ -151,7 +157,7 @@ private:
       return;
     }
 
-    glib::HintsMap hints;
+    std::map<std::string, Variant> hints;
     glib::hintsmap_from_hashtable(hint_ret.get(), hints);
 
     if (data && data->callback)
@@ -185,13 +191,13 @@ private:
         return;
       }
       if (data && data->callback)
-        data->callback(data->result, ScopeHandledType::NOT_HANDLED, glib::HintsMap(), error);
+        data->callback(data->result, ScopeHandledType::NOT_HANDLED, std::map<std::string, Variant>(), error);
     }
     else if (data && data->callback)
     {
-      ScopeHandledType handled = static_cast<ScopeHandledType>(result.handled);
+      auto handled = static_cast<ScopeHandledType>(result.handled);
 
-      glib::HintsMap hints;
+      std::map<std::string, Variant> hints;
       if (result.hints)
         glib::hintsmap_from_hashtable(result.hints, hints);
 
@@ -217,7 +223,7 @@ private:
     
     if (user_data)
     {
-      ScopeProxy::Impl* pimpl = (ScopeProxy::Impl*)user_data;
+      auto* pimpl = (ScopeProxy::Impl*)user_data;
       pimpl->OnNewScope(scope_proxy, error);
     }
   }
@@ -238,7 +244,7 @@ private:
     }
     if (user_data)
     {
-      ScopeProxy::Impl* pimpl = (ScopeProxy::Impl*)user_data;
+      auto* pimpl = (ScopeProxy::Impl*)user_data;
 
       glib::Object<DeeModel> results_dee_model(DEE_MODEL(serialisable_model));
       pimpl->OnChannelOpened(tmp_channel, results_dee_model, error);
@@ -253,10 +259,8 @@ ScopeProxy::Impl::Impl(ScopeProxy*const owner, ScopeData::Ptr const& scope_data)
 , scope_data_(scope_data)
 , view_type(ScopeViewType::HIDDEN)
 , connected(false)
-, proxy_created_(false)
-, scope_proxy_connected_(false)
-, searching_(false)
-, results_(new Results())
+, 
+ results_(new Results())
 , filters_(new Filters())
 , categories_(new Categories())
 {
@@ -398,7 +402,7 @@ void ScopeProxy::Impl::OnChannelOpened(glib::String const& opened_channel, glib:
   {
     LOG_DEBUG(logger) << "Filters changed for " << scope_data_->id() << "- updating search results.";
 
-    glib::HintsMap hints;
+    std::map<std::string, Variant> hints;
     if (!owner_->form_factor().empty())
     {
       hints["form-factor"] = owner_->form_factor();
@@ -494,7 +498,7 @@ void ScopeProxy::Impl::WaitForProxyConnection(GCancellable* cancellable,
   }
 }
 
-void ScopeProxy::Impl::Search(std::string const& search_string, glib::HintsMap const& hints, SearchCallback const& callback, GCancellable* cancellable)
+void ScopeProxy::Impl::Search(std::string const& search_string, std::map<std::string, Variant> const& hints, SearchCallback const& callback, GCancellable* cancellable)
 {
   // Activate a guard against performing a "on channel open search" if we're not connected.
   utils::AutoResettingVariable<bool> searching(&searching_, true);
@@ -512,13 +516,13 @@ void ScopeProxy::Impl::Search(std::string const& search_string, glib::HintsMap c
       if (err)
       {
         if (callback)
-          callback(search_string, glib::HintsMap(), err);
+          callback(search_string, std::map<std::string, Variant>(), err);
         LOG_WARNING(logger) << "Could not search '" << search_string
                             << "' on " << scope_data_->id() << " => " << err;
       }
       else
       {
-        glib::HintsMap updated_hints(hints);
+        std::map<std::string, Variant> updated_hints(hints);
         if (!owner_->form_factor().empty())
         {
           updated_hints["form-factor"] = owner_->form_factor();
@@ -529,9 +533,9 @@ void ScopeProxy::Impl::Search(std::string const& search_string, glib::HintsMap c
     return;
   }
 
-  SearchData* data = new SearchData();
+  auto* data = new SearchData();
   data->search_string = search_string;
-  data->callback = [this, callback] (std::string const& search_string, glib::HintsMap const& hints, glib::Error const& error)
+  data->callback = [this, callback] (std::string const& search_string, std::map<std::string, Variant> const& hints, glib::Error const& error)
   {
     results_dirty = false;
     if (callback)
@@ -554,7 +558,7 @@ void ScopeProxy::Impl::Search(std::string const& search_string, glib::HintsMap c
   g_hash_table_unref(hints_table);
 }
 
-void ScopeProxy::Impl::Activate(LocalResult const& result, uint activate_type, glib::HintsMap const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable)
+void ScopeProxy::Impl::Activate(LocalResult const& result, uint activate_type, std::map<std::string, Variant> const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable)
 {
   GCancellable* target_canc = cancellable != NULL ? cancellable : cancel_scope_;
 
@@ -569,7 +573,7 @@ void ScopeProxy::Impl::Activate(LocalResult const& result, uint activate_type, g
       if (err)
       {
         if (callback)
-          callback(result, ScopeHandledType::NOT_HANDLED, glib::HintsMap(), err);
+          callback(result, ScopeHandledType::NOT_HANDLED, std::map<std::string, Variant>(), err);
         LOG_WARNING(logger) << "Could not activate '" << result.uri
                             << "' on " << scope_data_->id() << " => " << err;
       }
@@ -581,7 +585,7 @@ void ScopeProxy::Impl::Activate(LocalResult const& result, uint activate_type, g
     return;
   }
 
-  ActivateData* data = new ActivateData();
+  auto* data = new ActivateData();
   data->callback = callback;
   data->result = result;
 
@@ -774,9 +778,7 @@ ScopeProxy::ScopeProxy(ScopeData::Ptr const& scope_data)
 {
 }
 
-ScopeProxy::~ScopeProxy()
-{  
-}
+ScopeProxy::~ScopeProxy() {}
 
 void ScopeProxy::ConnectProxy()
 {
@@ -788,9 +790,9 @@ void ScopeProxy::DisconnectProxy()
   pimpl->DestroyProxy();
 }
 
-void ScopeProxy::Search(std::string const& search_string, glib::HintsMap const& user_hints, SearchCallback const& callback, GCancellable* cancellable)
+void ScopeProxy::Search(std::string const& search_string, std::map<std::string, Variant> const& user_hints, SearchCallback const& callback, GCancellable* cancellable)
 {
-  glib::HintsMap hints = user_hints;
+  std::map<std::string, Variant> hints = user_hints;
   if (!form_factor().empty() && hints.find("form-factor") == hints.end())
   {
     hints["form-factor"] = form_factor();
@@ -798,7 +800,7 @@ void ScopeProxy::Search(std::string const& search_string, glib::HintsMap const& 
   pimpl->Search(search_string, hints, callback, cancellable);
 }
 
-void ScopeProxy::Activate(LocalResult const& result, uint activate_type, glib::HintsMap const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable)
+void ScopeProxy::Activate(LocalResult const& result, uint activate_type, std::map<std::string, Variant> const& hints, ScopeProxy::ActivateCallback const& callback, GCancellable* cancellable)
 {
   pimpl->Activate(result, activate_type, hints, callback, cancellable);
 }
@@ -821,5 +823,5 @@ Results::Ptr ScopeProxy::GetResultsForCategory(unsigned category) const
   return results_category_model;
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

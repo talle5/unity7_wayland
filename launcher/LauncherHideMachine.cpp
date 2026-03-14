@@ -18,10 +18,10 @@
  */
 
 #include "LauncherHideMachine.h"
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -30,10 +30,7 @@ const unsigned int HIDE_DELAY_TIMEOUT_LENGTH = 400;
 
 LauncherHideMachine::LauncherHideMachine()
   : reveal_progress(0)
-  , _mode(HIDE_NEVER)
-  , _quirks(DEFAULT)
-  , _should_hide(false)
-  , _latest_emit_should_hide(false)
+   
 {
   decaymulator_.value.changed.connect([this](int value) { reveal_progress = value / static_cast<float>(reveal_pressure); });
   edge_decay_rate.changed.connect(([this](auto const&... args) { LauncherHideMachine::OnDecayRateChanged(args...); }));
@@ -124,7 +121,7 @@ void LauncherHideMachine::EnsureHideState(bool skip_delay)
   do
   {
     // first we check the condition where external DND is active and the push off has happened
-    if (GetQuirk((HideQuirk)(EXTERNAL_DND_ACTIVE | DND_PUSHED_OFF), false))
+    if (GetQuirk(static_cast<HideQuirk>(EXTERNAL_DND_ACTIVE | DND_PUSHED_OFF), false))
     {
       should_hide = true;
       break;
@@ -139,14 +136,14 @@ void LauncherHideMachine::EnsureHideState(bool skip_delay)
     HideQuirk _should_show_quirk;
     if (GetQuirk(LAUNCHER_HIDDEN))
     {
-      _should_show_quirk = (HideQuirk) ((VISIBLE_REQUIRED) | REVEAL_PRESSURE_PASS);
+      _should_show_quirk = static_cast<HideQuirk>((VISIBLE_REQUIRED) | REVEAL_PRESSURE_PASS);
     }
     else
     {
-      _should_show_quirk = (HideQuirk)(VISIBLE_REQUIRED);
+      _should_show_quirk = static_cast<HideQuirk>(VISIBLE_REQUIRED);
       // mouse position over launcher is only taken into account if we move it after the revealing state
       if (GetQuirk(MOUSE_MOVE_POST_REVEAL))
-        _should_show_quirk = (HideQuirk)(_should_show_quirk | MOUSE_OVER_LAUNCHER);
+        _should_show_quirk = static_cast<HideQuirk>(_should_show_quirk | MOUSE_OVER_LAUNCHER);
     }
 
     if (GetQuirk(_should_show_quirk))
@@ -187,9 +184,9 @@ void LauncherHideMachine::SetQuirk(LauncherHideMachine::HideQuirk quirk, bool ac
     return;
 
   if (active)
-    _quirks = (HideQuirk)(_quirks | quirk);
+    _quirks = static_cast<HideQuirk>(_quirks | quirk);
   else
-    _quirks = (HideQuirk)(_quirks & ~quirk);
+    _quirks = static_cast<HideQuirk>(_quirks & ~quirk);
 
   bool skip = quirk & SKIP_DELAY_QUIRK;
 
@@ -226,5 +223,5 @@ std::string LauncherHideMachine::DebugHideQuirks() const
   return std::to_string(_quirks);
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

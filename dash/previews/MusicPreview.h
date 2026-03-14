@@ -27,25 +27,23 @@
 #include "unity-shared/OverlayScrollView.h"
 #include "unity-shared/IconTexture.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 class Tracks;
 
 class MusicPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<MusicPreview> Ptr;
+  using Ptr = ;
   
 
   MusicPreview(dash::Preview::Ptr preview_model);
-  ~MusicPreview();
+  ~MusicPreview() override;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 protected:
@@ -53,10 +51,10 @@ protected:
   virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
   virtual void PreLayoutManagement();
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale);
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
-  virtual void OnNavigateOut();
+  void OnNavigateOut() override;
 
   bool HasUbuntuOneCredentials();
 
@@ -73,7 +71,7 @@ protected:
  };
 
 }
-}
-}
+
+
 
 #endif // MUSICPREVIEW_H

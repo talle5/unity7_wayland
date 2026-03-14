@@ -26,9 +26,8 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/MenuManager.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 class PanelView;
 
@@ -63,6 +62,6 @@ class Controller, public unity::debug::Introspectable
 };
 
 }
-}
+
 
 #endif // _PANEL_CONTROLLER_H_

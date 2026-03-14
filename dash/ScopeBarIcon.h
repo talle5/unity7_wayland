@@ -28,9 +28,8 @@
 
 #include "unity-shared/IconTexture.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ScopeBarIcon : public IconTexture
@@ -50,16 +49,16 @@ private:
   void UpdateScale(double scale);
 
   // Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 private:
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+  using LayerPtr = ;
 
-  const float inactive_opacity_;
+  const float inactive_opacity_{0.4f};
   LayerPtr focus_layer_;
 };
 
 }
-}
+
 #endif // UNITY_SCOPE_BAR_ICON_H_

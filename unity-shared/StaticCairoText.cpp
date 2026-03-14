@@ -22,19 +22,27 @@
 
 #include "StaticCairoText.h"
 
+#include <GLES2/gl2.h>
+#include <cmath>
+#include <cstddef>
 #include <gdk/gdk.h>
 #include <gtkmm-4.0/gtkmm.h>
 
 #include "../NuxCore/Size.h"
 
-#include "../Nux/TextureArea.h"
 
+#include <memory>
+#include <limits>
 #include <pango/pangocairo.h>
 
 #include <UnityCore/GLibWrapper.h>
+#include <string>
 
-#include "CairoTexture.h"
-#include "ThemeSettings.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "UnitySettings.h"
 
 using namespace nux;
@@ -50,12 +58,12 @@ struct StaticCairoText::Impl : sigc::trackable {
     std::string GetEffectiveFont() const;
 
     struct CacheTexture {
-        typedef std::shared_ptr<CacheTexture> Ptr;
-        CacheTexture() : start_index(0), length((unsigned)std::string::npos), height(0) {}
+        using Ptr = std::shared_ptr<CacheTexture>;
+        CacheTexture() :  length((unsigned)std::string::npos) {}
 
-        unsigned start_index;
+        unsigned start_index{0};
         unsigned length;
-        unsigned height;
+        unsigned height{0};
 
         std::shared_ptr<CairoGraphics> cr;
     };
@@ -70,21 +78,21 @@ struct StaticCairoText::Impl : sigc::trackable {
     void OnFontChanged();
 
     StaticCairoText *parent_;
-    bool accept_key_nav_focus_;
-    mutable bool need_new_extent_cache_;
+    bool accept_key_nav_focus_{false};
+    mutable bool need_new_extent_cache_{true};
     // The three following are all set in get text extents.
     mutable Size cached_extent_;
     mutable Size cached_base_;
-    mutable int baseline_;
+    mutable int baseline_{0};
     mutable std::list<CacheTexture::Ptr> cache_textures_;
 
     std::string text_;
     Color text_color_;
 
-    EllipsizeState ellipsize_;
-    AlignState align_;
-    AlignState valign_;
-    UnderlineState underline_;
+    EllipsizeState ellipsize_{NUX_ELLIPSIZE_END};
+    AlignState align_{NUX_ALIGN_LEFT};
+    AlignState valign_{NUX_ALIGN_CENTRE};
+    UnderlineState underline_{NUX_UNDERLINE_NONE};
 
     std::string font_;
     int font_size_           = -1;
@@ -94,23 +102,17 @@ struct StaticCairoText::Impl : sigc::trackable {
 
     Size pre_layout_size_;
 
-    int lines_;
-    int actual_lines_;
-    float line_spacing_;
-    double scale_;
+    int lines_{-2};
+    int actual_lines_{0};
+    float line_spacing_{0.5};
+    double scale_{1.0f};
 
     connection::Wrapper font_changed_conn_;
 };
 
 StaticCairoText::Impl::Impl(StaticCairoText *parent, std::string const &text)
-    : parent_(parent), accept_key_nav_focus_(false), need_new_extent_cache_(true), baseline_(0),
-      text_(text), text_color_(color::White), ellipsize_(NUX_ELLIPSIZE_END),
-      align_(NUX_ALIGN_LEFT), valign_(NUX_ALIGN_CENTRE), underline_(NUX_UNDERLINE_NONE),
-      lines_(-2) // should find out why -2...
-                 // the desired height of the layout in Pango units if positive, or desired
-                 // number of lines if negative.
-      ,
-      actual_lines_(0), line_spacing_(0.5), scale_(1.0f)
+    : parent_(parent), 
+      text_(text), text_color_(color::White) 
 {
     auto font_changed_cb = sigc::hide([this](auto const([this](auto const &...args) {
         Impl::OnFontChanged(args...);
@@ -551,7 +553,7 @@ Size StaticCairoText::Impl::GetTextExtents() const
     CacheTexture::Ptr current_tex(new CacheTexture());
     const int max_height = GetGraphicsDisplay()->GetGpuDevice()->GetGpuInfo().GetMaxTextureSize();
     if (max_height < 0)
-        return nux::Size(0, 0);
+        return {0, 0};
 
     do {
         PangoLayoutLine *line = pango_layout_iter_get_line_readonly(iter);

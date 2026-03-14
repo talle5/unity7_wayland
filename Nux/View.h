@@ -42,7 +42,7 @@ class View : public InputArea
     bool SearchInAllSubNodes(Area *bo);
     bool SearchInFirstSubNodes(Area *bo);
 
-    virtual void SetGeometry(const Geometry &geo);
+    void SetGeometry(const Geometry &geo) override;
 
     virtual bool CanBreakLayout() { return false; }
 

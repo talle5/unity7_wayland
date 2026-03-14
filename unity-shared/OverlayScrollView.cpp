@@ -19,12 +19,10 @@
  */
 
 #include "OverlayScrollView.h"
-#include "PlacesOverlayVScrollBar.h"
 #include "RawPixel.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -58,4 +56,4 @@ ScrollView::ScrollView(NUX_FILE_LINE_DECL)
 }
 
 } // dash namespace
-} // unity namespace
+// unity namespace

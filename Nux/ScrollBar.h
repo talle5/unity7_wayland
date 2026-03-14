@@ -28,12 +28,12 @@ class ScrollBar : public View // public ValuatorAbstraction
 {
 public:
   ScrollBar();
-  ~ScrollBar();
+  ~ScrollBar() ;
 
 private:
-  virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw) = 0;
-  virtual void DrawContent(GraphicsEngine &graphics_engine,
-                           bool force_draw) = 0;
+  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override = 0;
+  void DrawContent(GraphicsEngine &graphics_engine,
+                           bool force_draw) override = 0;
 
 public:
   [[nodiscard]] int visible() const { return m_visible; }
@@ -45,7 +45,7 @@ public:
   [[nodiscard]] int GetScrollUnit() const;
 
 protected:
-  virtual bool AcceptKeyNavFocus();
+  bool AcceptKeyNavFocus() ;
 
   int m_ScrollUnit;
   int m_visible;

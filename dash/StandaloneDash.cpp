@@ -18,8 +18,13 @@
  *              Neil Jagdish Patel <neil.patel@canonical.com>
  *
  */
+#include <cstddef>
+#include <cstdlib>
 #include <gtkmm-4.0/gtkmm.h>
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
 #include "Nux/Nux.h"
 #include "Nux/NuxTimerTickSource.h"
 #include "Nux/VLayout.h"
@@ -28,7 +33,6 @@
 #include "../NuxCore/AnimationController.h"
 
 
-#include "ApplicationStarterImp.h"
 #include "unity-shared/BGHash.h"
 #include "unity-shared/FontSettings.h"
 #include "DashView.h"
@@ -40,6 +44,8 @@
 #include "unity-shared/UBusWrapper.h"
 #include <UnityCore/GSettingsScopes.h>
 #include <UnityCore/ScopeProxyInterface.h>
+#include <string>
+#include <memory>
 
 const unity::RawPixel WIDTH(1024);
 const unity::RawPixel HEIGHT(768);
@@ -85,7 +91,7 @@ void TestRunner::Init ()
 
 void TestRunner::InitWindowThread(nux::NThread* thread, void* InitData)
 {
-  TestRunner *self =  (TestRunner *) InitData;
+  auto *self =  static_cast<TestRunner *>(InitData);
   self->Init();
 }
 
@@ -120,7 +126,7 @@ int main(int argc, char **argv)
   if (!g_option_context_parse(ctx.get(), &argc, &argv, &err))
     std::cerr << "Got error when parsing arguments: " << err << std::endl;
 
-  TestRunner *test_runner = new TestRunner(scope.Str(), scale);
+  auto *test_runner = new TestRunner(scope.Str(), scale);
   std::unique_ptr<nux::WindowThread> wt(nux::CreateGUIThread(TEXT("Unity Dash"),
                                         WIDTH.CP(scale), HEIGHT.CP(scale),
                                         0, &TestRunner::InitWindowThread, test_runner));

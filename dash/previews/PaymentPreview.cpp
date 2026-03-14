@@ -24,17 +24,16 @@
 
 #include "../Nux/VLayout.h"
 
+#include "Preview.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
 
-namespace unity
-{
 
-namespace dash
-{
 
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -66,7 +65,7 @@ public:
 
 protected:
   // Introspectable methods
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
   // Key navigation
@@ -77,10 +76,10 @@ private:
 
   std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
-  glib::Source::UniquePtr frame_timeout_;
+  std::unique_ptr<Source>frame_timeout_;
 
   nux::Matrix4 rotate_;
-  float rotation_;
+  float rotation_{0.0f};
 };
 
 
@@ -88,7 +87,7 @@ private:
 OverlaySpinner::OverlaySpinner()
   : nux::View(NUX_TRACKER_LOCATION)
   , scale(1.0)
-  , rotation_(0.0f)
+   
 {
   spin_ = dash::Style::Instance().GetSearchSpinIcon(scale);
 
@@ -370,7 +369,7 @@ void PaymentPreview::SetupViews()
                                    "Performing purchase", true,
                                    NUX_TRACKER_LOCATION);
 
-  OverlaySpinner* spinner_ = new OverlaySpinner();
+  auto* spinner_ = new OverlaySpinner();
   overlay_layout_->AddSpace(OVERLAY_LAYOUT_SPACE.CP(scale), 1);
   overlay_layout_->AddView(calculating_, 0, nux::MINOR_POSITION_CENTER);
   overlay_layout_->AddView(spinner_, 1, nux::MINOR_POSITION_CENTER);
@@ -399,6 +398,6 @@ void PaymentPreview::UpdateScale(double scale)
 
 }
 
-}
 
-}
+
+

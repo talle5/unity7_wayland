@@ -5,7 +5,7 @@
 
 #include "../Nux/TimerProc.h"
 #include <cstdint>
-#include <sigc++/sigc++.h>
+
 
 namespace nux::kinetic_scrolling
 {

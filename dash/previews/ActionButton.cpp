@@ -53,9 +53,7 @@ ActionButton::ActionButton(std::string const& action_hint, std::string const& la
   Settings::Instance().font_scaling.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { ActionButton::InitTheme(args...); })... args) { ActionButton::InitTheme(args...); }));
 }
 
-ActionButton::~ActionButton()
-{
-}
+ActionButton::~ActionButton() {}
 
 std::string ActionButton::GetName() const
 {

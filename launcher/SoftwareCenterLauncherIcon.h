@@ -25,9 +25,8 @@
 #include <UnityCore/GLibDBusProxy.h>
 #include "ApplicationLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 class Launcher;
 
@@ -35,13 +34,13 @@ class SoftwareCenterLauncherIcon : public ApplicationLauncherIcon
 {
   
 public:
-  typedef std::shared_ptr<SoftwareCenterLauncherIcon> Ptr;
+  using Ptr = std::shared_ptr<SoftwareCenterLauncherIcon>;
 
   SoftwareCenterLauncherIcon(ApplicationPtr const& app,
                              std::string const& aptdaemon_trans_id);
 
 protected:
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void ActivateLauncherIcon(ActionArg arg);
 
 private:
@@ -49,7 +48,7 @@ private:
   void OnFinished(GVariant *params);
   void OnPropertyChanged(GVariant* params);
 
-  glib::DBusProxy::Ptr aptdaemon_trans_;
+  std::shared_ptr<glib::DBusProxy> aptdaemon_trans_;
   bool finished_;
   bool needs_urgent_;
   std::string aptdaemon_trans_id_;
@@ -58,6 +57,6 @@ private:
 };
 
 }
-}
+
 
 #endif //SOFTWARE_CENTER_LAUNCHERICON_H

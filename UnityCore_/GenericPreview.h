@@ -27,21 +27,20 @@
 
 #include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class GenericPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<GenericPreview> Ptr;
+  using Ptr = std::shared_ptr<GenericPreview>;
   
   GenericPreview(unity::glib::Object<GObject> const& proto_obj);
-  ~GenericPreview();
+  ~GenericPreview() override;
 };
 
 }
-}
+
 
 #endif

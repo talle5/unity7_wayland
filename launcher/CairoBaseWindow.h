@@ -37,12 +37,12 @@ class CairoBaseWindow : public nux::BaseWindow
     void PromptHide();
 
     void RedrawBlur();
-    bool HasBlurredBackground() const;
+    [[nodiscard]] bool HasBlurredBackground() const;
 
     nux::SimpleSignal<void()> hidden;
 
     protected:
-    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
 
     std::shared_ptr<nux::IOpenGLBaseTexture> texture_bg_;
     std::shared_ptr<nux::IOpenGLBaseTexture> texture_mask_;

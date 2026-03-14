@@ -39,9 +39,8 @@
 #include "unity-shared/PlacesOverlayVScrollBar.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ScopeScrollView;
@@ -49,16 +48,16 @@ class ScopeScrollView;
 class ScopeView : public nux::View, public unity::debug::Introspectable
 {
 
-    typedef std::vector<PlacesGroup::Ptr> CategoryGroups;
-    typedef std::unordered_map<PlacesGroup::Ptr, unsigned int> ResultCounts;
+    using CategoryGroups = ;
+    using ResultCounts = ;
 
     public:
     ScopeView(Scope::Ptr const &scope, nux::Area *show_filters);
 
-    CategoryGroups GetOrderedCategoryViews() const;
-    FilterBar *filter_bar() const { return filter_bar_; }
-    Scope::Ptr scope() const;
-    nux::Area *fscroll_view() const;
+    [[nodiscard]] CategoryGroups GetOrderedCategoryViews() const;
+    [[nodiscard]] FilterBar *filter_bar() const { return filter_bar_; }
+    [[nodiscard]] Scope::Ptr scope() const;
+    [[nodiscard]] nux::Area *fscroll_view() const;
 
     int GetNumRows();
     void AboutToShow();
@@ -78,15 +77,14 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
         ResultView::ActivateType(LocalResult const &(GVariant *(std::string const &))))>
         result_activated;
 
-    typedef std::function<void(std::string const &scope_id, std::string const &search_query,
-                               glib::Error const &err)>
-        SearchCallback;
+    using SearchCallback = std::function<void(std::string const &scope_id, std::string const &search_query,
+                               glib::Error const &err)>;
     bool PerformSearch(std::string const &search_query, SearchCallback const &callback);
 
     void ForceCategoryExpansion(std::string const &view_id, bool expand);
     void PushFilterExpansion(bool expand);
     void PopFilterExpansion();
-    bool GetPushedFilterExpansion() const;
+    [[nodiscard]] bool GetPushedFilterExpansion() const;
 
     void SetResultsPreviewAnimationValue(float preview_animation);
 
@@ -107,7 +105,7 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     void OnResultAdded(Result const &result);
     void OnResultRemoved(Result const &result);
 
-    void OnSearchComplete(std::string const &search_string, glib::HintsMap const &hints,
+    void OnSearchComplete(std::string const &search_string, std::map<std::string, Variant> const &hints,
                           glib::Error const &err);
 
     void OnGroupExpanded(PlacesGroup *group);
@@ -125,7 +123,7 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     void QueueCategoryCountsCheck();
     void CheckCategoryCounts();
 
-    void CheckNoResults(glib::HintsMap const &hints);
+    void CheckNoResults(std::map<std::string, Variant> const &hints);
     void HideResultsMessage();
 
     void PushResultFocus(const char *reason);
@@ -140,11 +138,11 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     void UpdateScopeViewSize();
     void UpdateScale(double scale);
 
-    virtual void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw);
+    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
 
-    virtual bool AcceptKeyNavFocus();
-    virtual std::string GetName() const;
+    bool AcceptKeyNavFocus() override;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     void OnCompositorKeyNavFocusChanged(nux::Area *, bool, nux::KeyNavDirection);
@@ -169,10 +167,10 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     StaticCairoText *no_results_;
 
     UBusManager ubus_manager_;
-    glib::Source::UniquePtr model_updated_timeout_;
+    std::unique_ptr<Source>model_updated_timeout_;
     int last_good_filter_model_;
-    glib::Source::UniquePtr fix_filter_models_idle_;
-    glib::Source::UniquePtr hide_message_delay_;
+    std::unique_ptr<Source>fix_filter_models_idle_;
+    std::unique_ptr<Source>hide_message_delay_;
 
     bool filter_expansion_pushed_;
 
@@ -199,7 +197,7 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     friend class TestScopeView;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_SCOPE_VIEW_H_

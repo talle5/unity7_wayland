@@ -26,19 +26,18 @@
 
 #include <sigc++/trackable.h>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class DevicesSettings
 {
     public:
-    typedef std::shared_ptr<DevicesSettings> Ptr;
+    using Ptr = std::shared_ptr<DevicesSettings>;
 
-    virtual ~DevicesSettings() {};
+    virtual ~DevicesSettings() {}
 
-    virtual bool IsABlacklistedDevice(std::string const &uuid) const = 0;
+    [[nodiscard]] virtual bool IsABlacklistedDevice(std::string const &uuid) const = 0;
     virtual void TryToBlacklist(std::string const &uuid)             = 0;
     virtual void TryToUnblacklist(std::string const &uuid)           = 0;
 
@@ -46,6 +45,6 @@ class DevicesSettings
 };
 
 }
-}
+
 
 #endif

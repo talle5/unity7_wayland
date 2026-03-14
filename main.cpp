@@ -2,7 +2,6 @@
 #include <miral/minimal_window_manager.h>
 #include <miral/set_window_management_policy.h>
 #include <miral/add_init_callback.h>
-#include <iostream>
 
 int main(int argc, char const* argv[])
 {

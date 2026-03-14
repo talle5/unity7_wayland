@@ -25,9 +25,8 @@
 
 #include <UnityCore/Result.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ResultRenderer
@@ -58,7 +57,7 @@ class ResultRenderer
     virtual void ReloadResult(Result const &row) {}
 
     // get a image to drag
-    virtual nux::NBitmapData *GetDndImage(Result const &row) const;
+    [[nodiscard]] virtual nux::NBitmapData *GetDndImage(Result const &row) const;
 
     nux::Property<int> width;
     nux::Property<int> height;
@@ -68,5 +67,5 @@ class ResultRenderer
 };
 
 }
-}
+
 #endif // RESULTRENDERER_H

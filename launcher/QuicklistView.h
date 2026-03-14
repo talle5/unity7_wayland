@@ -57,10 +57,10 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     void ShowQuicklistWithTipAt(int x, int y, bool restore_input_focus = false);
 
     void Show(bool restore_input_focus = false);
-    void Hide();
+    void Hide() override;
     void HideAndEndQuicklistNav();
 
-    virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
                                           nux::NuxEventType event_type) override;
 
     int GetNumItems();
@@ -73,23 +73,23 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     void TestMenuItems(DbusmenuMenuitem *root);
 
     // Introspection
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
     debug::IntrospectableList GetIntrospectableChildren();
 
     void EnableQuicklistForTesting(bool enable_testing);
 
     // Key navigation
-    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
-                                 const char *character);
+    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character) override;
 
     // Required for a11y
     QuicklistMenuItem *GetSelectedMenuItem();
     nux::SimpleSignal<void()> selection_change;
 
     protected:
-    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
-    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
 
     private:
     void RecvCairoTextChanged(QuicklistMenuItem *item);
@@ -119,15 +119,15 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     void RecvStartFocus();
     void RecvEndFocus();
 
-    void PreLayoutManagement();
+    void PreLayoutManagement() override;
 
-    long PostLayoutManagement(long layoutResult);
+    long PostLayoutManagement(long layoutResult) override;
 
     void PositionChildLayout(float offsetX, float offsetY);
 
-    void LayoutWindowElements();
+    void LayoutWindowElements() override;
 
-    void NotifyConfigurationChange(int width, int height);
+    void NotifyConfigurationChange(int width, int height) override;
 
     //! A convenience function to fill in the default quicklist with some random items.
     void FillInDefaultItems();
@@ -143,21 +143,21 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     void SelectItem(int index);
     bool IsMenuItemSelectable(int index);
 
-    int CalculateX() const;
-    int CalculateY() const;
+    [[nodiscard]] int CalculateX() const;
+    [[nodiscard]] int CalculateY() const;
 
-    int _anchorX;
-    int _anchorY;
+    int _anchorX{0};
+    int _anchorY{0};
     std::string _labelText;
     RawPixel _top_size; // size of the segment from point 13 to 14. See figure in
                         // ql_compute_full_mask_path.
     RawPixel _padding;
 
-    bool _mouse_down;
+    bool _mouse_down{false};
     // iIf true, suppress the Quicklist behaviour that is expected in Unity.
     //  Keep the Quicklist on screen for testing and automation.
-    bool _enable_quicklist_for_testing;
-    bool _restore_input_focus;
+    bool _enable_quicklist_for_testing{false};
+    bool _restore_input_focus{false};
 
     nux::HLayout *_hlayout;
     nux::VLayout *_vlayout;
@@ -169,12 +169,12 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     nux::SpaceLayout
         *_bottom_space; //!< Space from the right of the text to the right of the widget.
 
-    bool _cairo_text_has_changed;
+    bool _cairo_text_has_changed{true};
     void UpdateTexture();
     std::list<QuicklistMenuItem::Ptr> _item_list;
 
     // used by keyboard/a11y-navigation
-    int _current_item_index;
+    int _current_item_index{-1};
 };
 
 } // NAMESPACE

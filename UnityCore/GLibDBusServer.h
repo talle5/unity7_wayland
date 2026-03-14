@@ -28,35 +28,29 @@
 
 #include "GLibWrapper.h"
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 class DBusObject
 {
     public:
-    typedef std::shared_ptr<DBusObject> Ptr;
+    using Ptr = std::shared_ptr<DBusObject>;
 
     DBusObject(std::string const &introspection_xml, std::string const &interface_name);
     virtual ~DBusObject();
 
-    typedef std::function<GVariant *(std::string const & /*method*/, GVariant * /*parameters*/)>
-        MethodCallback;
-    typedef std::function<GVariant *(std::string const & /*method*/, GVariant * /*parameters*/,
-                                     std::string const & /*sender*/,
-                                     std::string const & /*object_path*/)>
-        MethodCallbackFull;
-    typedef std::function<GVariant *(std::string const & /*name*/)> PropertyGetterCallback;
-    typedef std::function<bool(std::string const & /*name*/, GVariant * /*value*/)>
-        PropertySetterCallback;
+    using MethodCallback = ;
+    using MethodCallbackFull = ;
+    using PropertyGetterCallback = ;
+    using PropertySetterCallback = std::function<bool(std::string const & /*name*/, GVariant * /*value*/)>;
 
     void SetMethodsCallsHandler(MethodCallback const &);
     void SetMethodsCallsHandlerFull(MethodCallbackFull const &);
     void SetPropertyGetter(PropertyGetterCallback const &);
     void SetPropertySetter(PropertySetterCallback const &);
 
-    std::string InterfaceName() const;
+    [[nodiscard]] std::string InterfaceName() const;
 
     bool Register(glib::Object<GDBusConnection> const &, std::string const &path);
     void UnRegister(std::string const &path = "");
@@ -88,7 +82,7 @@ class DBusObjectBuilder
 class DBusServer
 {
     public:
-    typedef std::shared_ptr<DBusServer> Ptr;
+    using Ptr = std::shared_ptr<DBusServer>;
 
     DBusServer(GBusType bus_type = G_BUS_TYPE_SESSION);
     DBusServer(std::string const &name, GBusType bus_type = G_BUS_TYPE_SESSION,
@@ -99,15 +93,15 @@ class DBusServer
     bool AddObject(DBusObject::Ptr const &, std::string const &path);
     bool RemoveObject(DBusObject::Ptr const &);
 
-    std::list<DBusObject::Ptr> GetObjects() const;
-    DBusObject::Ptr GetObject(std::string const &interface) const;
+    [[nodiscard]] std::list<DBusObject::Ptr> GetObjects() const;
+    [[nodiscard]] DBusObject::Ptr GetObject(std::string const &interface) const;
 
     void EmitSignal(std::string const &interface, std::string const &signal,
                     GVariant *parameters = nullptr, std::string const &dest = "");
 
-    bool IsConnected() const;
-    std::string const &Name() const;
-    bool OwnsName() const;
+    [[nodiscard]] bool IsConnected() const;
+    [[nodiscard]] std::string const &Name() const;
+    [[nodiscard]] bool OwnsName() const;
 
     nux::SimpleSignal<void()> connected;
     nux::SimpleSignal<void()> name_acquired;
@@ -122,7 +116,7 @@ class DBusServer
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace glib
-} // namespace unity
+} // namespace unity::glib
+
 
 #endif // UNITY_GLIB_DBUS_SERVER_H

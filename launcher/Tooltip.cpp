@@ -20,7 +20,15 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/DecorationStyle.h"
+#include <cstddef>
+#include <string>
 #include <unity-shared/CairoTexture.h>
 #include <unity-shared/RawPixel.h>
 #include <unity-shared/UScreen.h>
@@ -43,8 +51,8 @@ const RawPixel MINIMUM_TEXT_WIDTH    = 100_em;
 }
 
 Tooltip::Tooltip(int monitor)
-    : CairoBaseWindow(monitor), _anchorX(0), _anchorY(0), _left_size(LEFT_SIZE),
-      _padding(decoration::Style::Get()->ActiveShadowRadius()), _cairo_text_has_changed(true)
+    : CairoBaseWindow(monitor),  _left_size(LEFT_SIZE),
+      _padding(decoration::Style::Get()->ActiveShadowRadius()) 
 {
     _hlayout = new nux::HLayout(TEXT(""), NUX_TRACKER_LOCATION);
     _vlayout = new nux::VLayout(TEXT(""), NUX_TRACKER_LOCATION);

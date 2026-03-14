@@ -19,30 +19,34 @@
  *
  */
 
-#include "../NuxCore/Math/MathInc.h"
 
 #include "PlacesGroup.h"
 
+#include <GLES2/gl2.h>
 #include <UnityCore/GLibWrapper.h>
+#include <cstddef>
 #include <glib.h>
 #include <glib/gi18n-lib.h>
+#include <string>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 
-#include "CoverflowResultView.h"
-#include "FilterBasicButton.h"
-#include "ResultRendererHorizontalTile.h"
-#include "ResultRendererTile.h"
 #include "ResultView.h"
-#include "ResultViewGrid.h"
 
 DECLARE_LOGGER(logger, "unity.dash.placesgroup");
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -73,9 +77,9 @@ class HeaderView : public nux::View
     }
 
     protected:
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) {};
+    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override {};
 
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw) override
     {
         graphics_engine.PushClippingRectangle(GetGeometry());
         nux::GetPainter().PushPaintLayerStack();
@@ -88,7 +92,7 @@ class HeaderView : public nux::View
         graphics_engine.PopClippingRectangle();
     }
 
-    bool AcceptKeyNavFocus() { return true; }
+    bool AcceptKeyNavFocus() override { return true; }
 
     nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
                                   nux::NuxEventType event_type)
@@ -315,7 +319,7 @@ void PlacesGroup::SetChildView(dash::ResultView *view)
     if (_child_view) {
         RemoveChild(_child_view);
     }
-    if (_child_layout != NULL) {
+    if (_child_layout != nullptr) {
         _group_layout->RemoveChildObject(_child_layout);
     }
     AddChild(view);
@@ -674,5 +678,5 @@ void PlacesGroup::SetCurrentFocus(glib::Variant const &variant)
     }
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

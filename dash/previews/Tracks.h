@@ -35,9 +35,8 @@ namespace nux
 class VLayout;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 class Track;
 
@@ -47,7 +46,7 @@ namespace previews
 class Tracks : public debug::Introspectable, public dash::ScrollView
 {
     public:
-    typedef std::shared_ptr<Tracks> Ptr;
+    using Ptr = ;
 
     Tracks(dash::Tracks::Ptr tracks);
 
@@ -61,7 +60,7 @@ class Tracks : public debug::Introspectable, public dash::ScrollView
     void OnTrackRemoved(dash::Track const &track);
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     protected:
@@ -77,6 +76,6 @@ class Tracks : public debug::Introspectable, public dash::ScrollView
 
 }
 }
-}
+
 
 #endif // TRACKS_H

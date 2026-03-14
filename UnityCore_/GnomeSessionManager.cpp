@@ -17,16 +17,18 @@
 * Authored by: Marco Trevisan (Treviño) <marco@ubuntu.com>
 */
 
+#include "GnomeSessionManager.h"
 #include "GnomeSessionManagerImpl.h"
 
 
 #include "Variant.h"
 
+#include <functional>
 #include <grp.h>
+#include <string>
 
-namespace unity
-{
-namespace session
+
+namespace unity::session
 {
 DECLARE_LOGGER(logger, "unity.session.gnome");
 
@@ -84,12 +86,9 @@ GDBusProxyFlags DEFAULT_CALL_FLAGS = static_cast<GDBusProxyFlags>(G_DBUS_PROXY_F
 GnomeManager::Impl::Impl(GnomeManager* manager, bool test_mode)
   : manager_(manager)
   , test_mode_(test_mode)
-  , can_shutdown_(true)
-  , can_suspend_(false)
-  , can_hibernate_(false)
-  , pending_action_(shell::Action::NONE)
-  , shell_server_(test_mode_ ? testing::DBUS_NAME : shell::DBUS_NAME)
-  , open_sessions_(0)
+  , 
+   shell_server_(test_mode_ ? testing::DBUS_NAME : shell::DBUS_NAME)
+   
 {
   shell_server_.AddObjects(shell::INTROSPECTION_XML, shell::DBUS_OBJECT_PATH);
   shell_object_ = shell_server_.GetObject(shell::DBUS_INTERFACE);
@@ -299,7 +298,7 @@ GVariant* GnomeManager::Impl::OnShellMethodCall(std::string const& method, GVari
     bool has_inibitors = (g_variant_iter_n_children(inhibitors) > 0);
     g_variant_iter_free(inhibitors);
 
-    LOG_INFO(logger) << "Got Open request for action " << unsigned(action)
+    LOG_INFO(logger) << "Got Open request for action " << static_cast<unsigned>(action)
                      << " with inhibitors " << has_inibitors;
 
     if (pending_action_ == shell::Action::NONE)
@@ -626,14 +625,13 @@ bool GnomeManager::Impl::AutomaticLogin()
 
 GnomeManager::GnomeManager()
   : impl_(new Impl(this))
-{}
+= default;
 
 GnomeManager::GnomeManager(GnomeManager::TestMode const& tm)
   : impl_(new Impl(this, true))
 {}
 
-GnomeManager::~GnomeManager()
-{}
+GnomeManager::~GnomeManager() {}
 
 std::string GnomeManager::RealName() const
 {
@@ -842,5 +840,5 @@ void GnomeManager::CancelAction()
   impl_->CancelAction();
 }
 
-} // namespace session
-} // namespace unity
+} // namespace unity::session
+

@@ -36,7 +36,7 @@ struct TextLoader::Impl {
 
 TextLoader::Impl::Impl(TextLoader *parent) : parent_(parent) {}
 
-TextLoader::Impl::~Impl() = default;
+TextLoader::Impl::~Impl() {}
 
 std::string TextLoader::Impl::GetPangoFontName()
 {

@@ -19,8 +19,16 @@
  *
  */
 
-#include <math.h>
+#include <GLES2/gl2.h>
+#include <cmath>
+#include <string>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
 #include "DashStyle.h"
 #include "RatingsButton.h"
 
@@ -33,7 +41,7 @@ namespace unity
 {
 RatingsButton::RatingsButton(int star_size, int star_gap, NUX_FILE_LINE_DECL)
     : nux::ToggleButton(NUX_FILE_LINE_PARAM), scale(1.0), star_size_(star_size),
-      star_gap_(star_gap), editable_(true), rating_(0.0), focused_star_(-1)
+      star_gap_(star_gap) 
 {
     SetAcceptKeyNavFocusOnMouseDown(false);
     SetAcceptKeyNavFocusOnMouseEnter(true);

@@ -22,20 +22,19 @@
 
 #include "Filter.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class MultiRangeFilter : public Filter
 {
     public:
-    typedef std::shared_ptr<MultiRangeFilter> Ptr;
-    typedef std::vector<FilterOption::Ptr> Options;
+    using Ptr = std::shared_ptr<MultiRangeFilter>;
+    using Options = ;
 
     MultiRangeFilter(DeeModel *model, DeeModelIter *iter);
 
-    void Clear();
+    void Clear() override;
 
     nux::Property<Options> options;
     nux::Property<bool> show_all_button;
@@ -48,8 +47,8 @@ class MultiRangeFilter : public Filter
 
     private:
     void UpdateState();
-    Options const &get_options() const;
-    bool get_show_all_button() const;
+    [[nodiscard]] Options const &get_options() const;
+    [[nodiscard]] bool get_show_all_button() const;
     int PositionOfId(std::string const &id);
     void OptionChanged(bool is_active, std::string const &id);
 
@@ -62,6 +61,6 @@ class MultiRangeFilter : public Filter
 };
 
 }
-}
+
 
 #endif

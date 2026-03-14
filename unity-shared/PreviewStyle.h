@@ -37,11 +37,9 @@ namespace nux
   class AbstractPaintLayer;
 }
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 enum class Orientation {
@@ -59,90 +57,90 @@ public:
 
   static Style& Instance();
 
-  RawPixel GetNavigatorWidth() const;
-  RawPixel GetNavigatorIconSize() const;
+  [[nodiscard]] RawPixel GetNavigatorWidth() const;
+  [[nodiscard]] RawPixel GetNavigatorIconSize() const;
 
-  RawPixel GetPreviewWidth() const;
-  RawPixel GetPreviewHeight() const;
-  RawPixel GetPreviewTopPadding() const;
+  [[nodiscard]] RawPixel GetPreviewWidth() const;
+  [[nodiscard]] RawPixel GetPreviewHeight() const;
+  [[nodiscard]] RawPixel GetPreviewTopPadding() const;
 
-  RawPixel GetDetailsTopMargin() const;
-  RawPixel GetDetailsBottomMargin() const;
-  RawPixel GetDetailsRightMargin() const;
-  RawPixel GetDetailsLeftMargin() const;
-  RawPixel GetPanelSplitWidth() const;
+  [[nodiscard]] RawPixel GetDetailsTopMargin() const;
+  [[nodiscard]] RawPixel GetDetailsBottomMargin() const;
+  [[nodiscard]] RawPixel GetDetailsRightMargin() const;
+  [[nodiscard]] RawPixel GetDetailsLeftMargin() const;
+  [[nodiscard]] RawPixel GetPanelSplitWidth() const;
 
-  RawPixel GetSpaceBetweenTitleAndSubtitle() const;
+  [[nodiscard]] RawPixel GetSpaceBetweenTitleAndSubtitle() const;
 
-  RawPixel GetActionButtonHeight() const;
-  RawPixel GetSpaceBetweenActions() const;
-  RawPixel GetActionButtonMaximumWidth() const;
+  [[nodiscard]] RawPixel GetActionButtonHeight() const;
+  [[nodiscard]] RawPixel GetSpaceBetweenActions() const;
+  [[nodiscard]] RawPixel GetActionButtonMaximumWidth() const;
 
-  RawPixel GetDetailsPanelMinimumWidth() const;
+  [[nodiscard]] RawPixel GetDetailsPanelMinimumWidth() const;
 
-  RawPixel GetInfoHintIconSizeWidth() const;
-  RawPixel GetInfoHintNameMinimumWidth() const;
-  RawPixel GetInfoHintNameMaximumWidth() const;
+  [[nodiscard]] RawPixel GetInfoHintIconSizeWidth() const;
+  [[nodiscard]] RawPixel GetInfoHintNameMinimumWidth() const;
+  [[nodiscard]] RawPixel GetInfoHintNameMaximumWidth() const;
 
-  RawPixel GetCommentNameMinimumWidth() const;
-  RawPixel GetCommentNameMaximumWidth() const;
+  [[nodiscard]] RawPixel GetCommentNameMinimumWidth() const;
+  [[nodiscard]] RawPixel GetCommentNameMaximumWidth() const;
 
-  float GetDescriptionLineSpacing() const;
-  RawPixel GetDescriptionLineCount() const;
+  [[nodiscard]] float GetDescriptionLineSpacing() const;
+  [[nodiscard]] RawPixel GetDescriptionLineCount() const;
 
-  RawPixel GetRatingWidgetHeight() const;
+  [[nodiscard]] RawPixel GetRatingWidgetHeight() const;
 
-  bool GetShadowBackgroundEnabled() const;
+  [[nodiscard]] bool GetShadowBackgroundEnabled() const;
 
-  std::string title_font() const;
-  std::string subtitle_size_font() const;
-  std::string description_font() const;
+  [[nodiscard]] std::string title_font() const;
+  [[nodiscard]] std::string subtitle_size_font() const;
+  [[nodiscard]] std::string description_font() const;
 
-  std::string action_font() const;
-  std::string action_extra_font() const;
+  [[nodiscard]] std::string action_font() const;
+  [[nodiscard]] std::string action_extra_font() const;
 
-  nux::AbstractPaintLayer* GetBackgroundLayer() const;
+  [[nodiscard]] nux::AbstractPaintLayer* GetBackgroundLayer() const;
 
   ////////////////////////////////
   // Application Preview
-  std::string app_license_font() const;
-  std::string app_last_update_font() const;
-  std::string app_copywrite_font() const;
-  std::string info_hint_font() const;
-  std::string info_hint_bold_font() const;
-  std::string user_rating_font() const;
-  std::string no_preview_image_font() const;
+  [[nodiscard]] std::string app_license_font() const;
+  [[nodiscard]] std::string app_last_update_font() const;
+  [[nodiscard]] std::string app_copywrite_font() const;
+  [[nodiscard]] std::string info_hint_font() const;
+  [[nodiscard]] std::string info_hint_bold_font() const;
+  [[nodiscard]] std::string user_rating_font() const;
+  [[nodiscard]] std::string no_preview_image_font() const;
 
-  float GetAppImageAspectRatio() const;
+  [[nodiscard]] float GetAppImageAspectRatio() const;
 
-  RawPixel GetAppIconAreaWidth() const;
-  RawPixel GetSpaceBetweenIconAndDetails() const;
+  [[nodiscard]] RawPixel GetAppIconAreaWidth() const;
+  [[nodiscard]] RawPixel GetSpaceBetweenIconAndDetails() const;
    ////////////////////////////////
 
   ////////////////////////////////
   // Music Preview
-  std::string track_font() const;
-  std::string u1_warning_font() const;
+  [[nodiscard]] std::string track_font() const;
+  [[nodiscard]] std::string u1_warning_font() const;
   nux::IOpenGLBaseTexture* GetWarningIcon();
 
-  RawPixel GetTrackHeight() const;
+  [[nodiscard]] RawPixel GetTrackHeight() const;
   ////////////////////////////////
 
   ////////////////////////////////
   // Movie Preview
-  float GetVideoImageAspectRatio() const;
+  [[nodiscard]] float GetVideoImageAspectRatio() const;
 
-  RawPixel GetTrackBarHeight() const;
-  RawPixel GetMusicDurationWidth() const;
-  RawPixel GetStatusIconSize() const;
+  [[nodiscard]] RawPixel GetTrackBarHeight() const;
+  [[nodiscard]] RawPixel GetMusicDurationWidth() const;
+  [[nodiscard]] RawPixel GetStatusIconSize() const;
   ////////////////////////////////
 
   ////////////////////////////////
   // Social Preview
-  RawPixel GetAvatarAreaWidth() const;
-  RawPixel GetAvatarAreaHeight() const;
+  [[nodiscard]] RawPixel GetAvatarAreaWidth() const;
+  [[nodiscard]] RawPixel GetAvatarAreaHeight() const;
 
-  std::string content_font() const;
+  [[nodiscard]] std::string content_font() const;
 
   ////////////////////////////////
 
@@ -154,25 +152,25 @@ public:
 
   ////////////////////////////////
   // Payment Preview
-  std::string payment_title_font() const;
-  std::string payment_subtitle_font() const;
-  std::string payment_prize_title_font() const;
-  std::string payment_prize_subtitle_font() const;
-  std::string payment_intro_font() const;
-  std::string payment_form_labels_font() const;
-  std::string payment_form_data_font() const;
-  std::string payment_form_actions_font() const;
-  std::string payment_text_input_font() const;
-  nux::RGBA payment_error_color() const;
+  [[nodiscard]] std::string payment_title_font() const;
+  [[nodiscard]] std::string payment_subtitle_font() const;
+  [[nodiscard]] std::string payment_prize_title_font() const;
+  [[nodiscard]] std::string payment_prize_subtitle_font() const;
+  [[nodiscard]] std::string payment_intro_font() const;
+  [[nodiscard]] std::string payment_form_labels_font() const;
+  [[nodiscard]] std::string payment_form_data_font() const;
+  [[nodiscard]] std::string payment_form_actions_font() const;
+  [[nodiscard]] std::string payment_text_input_font() const;
+  [[nodiscard]] nux::RGBA payment_error_color() const;
 
 
-  RawPixel GetPaymentIconAreaWidth() const;
-  RawPixel GetPaymentTextInputHeight() const;
-  RawPixel GetPaymentLockWidth() const;
-  RawPixel GetPaymentLockHeight() const;
-  RawPixel GetPaymentHeaderWidth() const;
-  RawPixel GetPaymentHeaderSpace() const;
-  RawPixel GetPaymentFormSpace() const;
+  [[nodiscard]] RawPixel GetPaymentIconAreaWidth() const;
+  [[nodiscard]] RawPixel GetPaymentTextInputHeight() const;
+  [[nodiscard]] RawPixel GetPaymentLockWidth() const;
+  [[nodiscard]] RawPixel GetPaymentLockHeight() const;
+  [[nodiscard]] RawPixel GetPaymentHeaderWidth() const;
+  [[nodiscard]] RawPixel GetPaymentHeaderSpace() const;
+  [[nodiscard]] RawPixel GetPaymentFormSpace() const;
 
   /////////////////////////////////
 
@@ -183,7 +181,7 @@ protected:
 };
 
 }
-}
-}
+
+
 
 #endif //PREVIEWSTYLE_H

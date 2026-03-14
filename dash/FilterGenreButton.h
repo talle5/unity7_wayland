@@ -27,9 +27,8 @@
 
 #include "FilterBasicButton.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterGenreButton : public FilterBasicButton
@@ -46,7 +45,7 @@ class FilterGenreButton : public FilterBasicButton
     FilterOption::Ptr filter_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // FILTERGENREBUTTON_H

@@ -28,23 +28,20 @@
 #include "ResultRenderer.h"
 #include "unity-shared/IconLoader.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
   struct TextureContainer
   {
-    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
+    using shared_ptr = <BaseTexture>;
     std::shared_ptr<BaseTexture> text;
     std::shared_ptr<BaseTexture> icon;
     std::shared_ptr<BaseTexture> prelight;
     glib::Object<GdkPixbuf> drag_icon;
 
-    int slot_handle;
+    int slot_handle{0};
 
-    TextureContainer()
-      : slot_handle(0)
-    {}
+    TextureContainer() {}
 
     ~TextureContainer()
     {
@@ -60,7 +57,7 @@ public:
   
 
   ResultRendererTile(NUX_FILE_LINE_PROTO, bool neko_mode = false);
-  virtual ~ResultRendererTile() {}
+  ~ResultRendererTile() override = default;
 
   virtual void Render(nux::GraphicsEngine& GfxContext,
                       Result& row,
@@ -72,11 +69,11 @@ public:
 
   virtual void Preload(Result const& row);
   virtual void Unload(Result const& row);
-  virtual nux::NBitmapData* GetDndImage(Result const& row) const;
+  [[nodiscard]] virtual nux::NBitmapData* GetDndImage(Result const& row) const;
 
   void ReloadResult(Result const& row);
 
-  int Padding() const;
+  [[nodiscard]] int Padding() const;
 
 protected:
   virtual void LoadText(Result const& row);
@@ -100,7 +97,7 @@ private:
 };
 
 }
-}
+
 
 #endif // RESULTRENDERERTILE_H
 

@@ -29,43 +29,41 @@
 
 namespace unity
 {
+    class UBusServer
+    {
+    public:
+        UBusServer();
 
-typedef std::function<void(glib::Variant const&)> UBusCallback;
+        unsigned RegisterInterest(std::string const& interest_name,
+                                  std::function<void(glib::Variant const&)> const& slot);
+        void UnregisterInterest(unsigned connection_id);
+        void SendMessage(std::string const& message_name,
+                         glib::Variant const& args = glib::Variant());
+        void SendMessageFull(std::string const& message_name,
+                             glib::Variant const& args,
+                             glib::Source::Priority prio);
 
-class UBusServer
-{
-public:
-  UBusServer();
+    private:
+        struct UBusConnection
+        {
+            using Ptr = std::shared_ptr<UBusConnection>;
 
-  unsigned RegisterInterest(std::string const& interest_name,
-                            UBusCallback const& slot);
-  void UnregisterInterest(unsigned connection_id);
-  void SendMessage(std::string const& message_name,
-                   glib::Variant const& args = glib::Variant());
-  void SendMessageFull(std::string const& message_name,
-                       glib::Variant const& args,
-                       glib::Source::Priority prio);
+            std::function<void(glib::Variant const&)> slot;
+            unsigned id;
 
-private:
-  struct UBusConnection
-  {
-    typedef std::shared_ptr<UBusConnection> Ptr;
+            UBusConnection(std::function<void(glib::Variant const&)> const& cb, unsigned connection_id)
+                : slot(cb), id(connection_id)
+            {
+            }
+        };
 
-    UBusCallback slot;
-    unsigned id;
+        bool DispatchMessages(glib::Source::Priority);
 
-    UBusConnection(UBusCallback const& cb, unsigned connection_id)
-      : slot(cb), id(connection_id) {}
-  };
-
-  bool DispatchMessages(glib::Source::Priority);
-
-  unsigned last_id_;
-  std::multimap<std::string, UBusConnection::Ptr> interests_;
-  std::multimap<int, std::pair<std::string, glib::Variant> > msg_queue_;
-  glib::SourceManager source_manager_;
-};
-
+        unsigned last_id_{0};
+        std::multimap<std::string, UBusConnection::Ptr> interests_;
+        std::multimap<int, std::pair<std::string, glib::Variant>> msg_queue_;
+        glib::SourceManager source_manager_;
+    };
 }
 
 #endif

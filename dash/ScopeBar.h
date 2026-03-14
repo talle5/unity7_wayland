@@ -52,7 +52,7 @@ namespace dash
 class ScopeBar : public nux::View, public unity::debug::Introspectable
 {
 
-    typedef std::vector<ScopeBarIcon *> ScopeIcons;
+    using ScopeIcons = ;
 
     public:
     ScopeBar();
@@ -64,7 +64,7 @@ class ScopeBar : public nux::View, public unity::debug::Introspectable
     void ActivateNext();
     void ActivatePrevious();
 
-    std::string GetActiveScopeId() const;
+    [[nodiscard]] std::string GetActiveScopeId() const;
 
     nux::SimpleSignal<void(std::string const &)> scope_activated;
 
@@ -72,17 +72,17 @@ class ScopeBar : public nux::View, public unity::debug::Introspectable
     void SetupBackground();
     void SetupLayout();
 
-    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw);
+    void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
 
     void SetActive(ScopeBarIcon *icon);
     void UpdateScale(double scale);
 
-    bool AcceptKeyNavFocus();
-    std::string GetName() const;
+    bool AcceptKeyNavFocus() override;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    using LayerPtr = ;
 
     ScopeIcons icons_;
 

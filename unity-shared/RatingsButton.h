@@ -40,18 +40,18 @@ class RatingsButton : public unity::debug::Introspectable, public nux::ToggleBut
 
     void SetEditable(bool editable);
     virtual void SetRating(float rating);
-    virtual float GetRating() const;
+    [[nodiscard]] virtual float GetRating() const;
 
     protected:
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     // Key-nav
-    virtual bool AcceptKeyNavFocus();
-    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
-                                 const char *character);
+    bool AcceptKeyNavFocus() override;
+    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character) override;
 
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -68,9 +68,9 @@ class RatingsButton : public unity::debug::Introspectable, public nux::ToggleBut
     protected:
     RawPixel star_size_;
     RawPixel star_gap_;
-    bool editable_;
-    float rating_;
-    int focused_star_;
+    bool editable_{true};
+    float rating_{0.0};
+    int focused_star_{-1};
 };
 
 } // namespace unity

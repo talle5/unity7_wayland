@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -22,49 +21,101 @@
 
 #include "LauncherIcon.h"
 #include <string>
-#include <unordered_map>
+#include "../NuxGraphics/stb_image.h"
 
-
-namespace unity
+namespace unity::launcher
 {
-namespace launcher
-{
+    class Launcher;
 
-class Launcher;
-
-class SimpleLauncherIcon : public LauncherIcon
-{
-
+    class SimpleLauncherIcon : public LauncherIcon
+    {
     public:
-    SimpleLauncherIcon(IconType type)
-          : LauncherIcon(type)
-    {
-        // Removidos os SetSetters e ligações ao GTK.
-        // As propriedades modernas (icon_name, icon_pixbuf) agora guardam o valor sozinhas.
-    }
+        // Adiciona a variável para guardar a textura:
+        GLuint my_texture_id_{0};
 
-    // O Nux antigo esperava uma textura aqui.
-    // Para o nosso Unity moderno, retornamos nulo e o GraphicsEngine desenhará o ícone.
-    nux::IOpenGLBaseTexture* GetTextureForSize(int size)
-    {
-        return nullptr;
-    }
+        // Provavelmente falta-te uma forma de guardar a posição e tamanho
+        // Se não tiveres uma variável de geometria, adiciona isto:
+        nux::Geometry geometry_{0, 0, 48, 48};
+        // Adiciona o método que falta para o teu código compilar:
+        [[nodiscard]] nux::Geometry GetGeometry() const { return geometry_; }
 
-    void ReloadIcon()
-    {
-        // Vazio - O Wayland cuidará do refresh
-    }
+        // (Apenas para garantir que consegues mudar a posição mais tarde)
+        void SetGeometry(const nux::Geometry& geo) { geometry_ = geo; }
 
-    // Properties
-    nux::Property<std::string> icon_name;
-    nux::Property<unity::glib::Object<GdkPixbuf> > icon_pixbuf;
+        SimpleLauncherIcon(IconType type)
+            : LauncherIcon(type)
+        {
+        }
+
+        nux::IOpenGLBaseTexture* GetTextureForSize(int size)
+        {
+            return nullptr;
+        }
+
+        void ReloadIcon()
+        {
+            // Vazio - O Wayland cuidará do refresh
+        }
+
+        GLuint LoadTexture(const std::string& path)
+        {
+            int width, height, channels;
+            // O stb_image já está incluído no topo do ficheiro!
+            unsigned char* data = stbi_load(path.c_str(), &width, &height, &channels, 4);
+            if (!data)
+            {
+                std::cerr << "Falha ao carregar textura: " << path << std::endl;
+                return 0;
+            }
+
+            GLuint texture;
+            glGenTextures(1, &texture);
+            glBindTexture(GL_TEXTURE_2D, texture);
+
+            // Envia os pixels para a placa gráfica
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+            // Configura os filtros (para não ficar pixelizado ao redimensionar)
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+            stbi_image_free(data); // Liberta a memória RAM, a imagem já está na VRAM
+            return texture;
+        }
+
+        void DrawContent(nux::GraphicsEngine& engine, bool force_draw)
+        {
+            // 1. Onde estou no ecrã? (O Nux já calculou isto no ComputeContentSize!)
+            nux::Geometry geo = GetGeometry();
+
+            // 2. Se ainda não temos textura na placa gráfica, carregamos agora!
+            if (my_texture_id_ == 0)
+            {
+                // Obter o caminho do ficheiro (ou usar um hardcoded para testar primeiro)
+                std::string icon_path = "/home/talles/Documentos/code/c++/unity/resources/launcher_bfb.png";
+
+                // Usamos o nosso motor leve para meter a imagem na VRAM
+                my_texture_id_ = LoadTexture(icon_path);
+            }
+
+            // 3. Desenhar diretamente na placa gráfica!
+            if (my_texture_id_ != 0)
+            {
+                engine.DrawTexture(my_texture_id_, geo.x, geo.y, geo.width, geo.height);
+            }
+        }
+
+        // Properties
+        nux::Property<std::string> icon_name;
+        nux::Property<unity::glib::Object<GdkPixbuf>> icon_pixbuf;
 
     protected:
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
-};
+        [[nodiscard]] std::string GetName() const override { return "SimpleLauncherIcon"; }
+        void AddProperties(debug::IntrospectionData&) override {}
+    };
+}
 
-}
-}
 
 #endif // SIMPLELAUNCHERICON_H

@@ -26,9 +26,8 @@
 
 #include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class PaymentPreview : public Preview
@@ -36,10 +35,10 @@ class PaymentPreview : public Preview
     public:
     enum PreviewType { APPLICATION, MUSIC, ERROR };
 
-    typedef std::shared_ptr<PaymentPreview> Ptr;
+    using Ptr = std::shared_ptr<PaymentPreview>;
 
     PaymentPreview(unity::glib::Object<GObject> const &proto_obj);
-    ~PaymentPreview();
+    ~PaymentPreview() override;
 
     // properties that contain the data
     nux::Property<std::string> title;
@@ -57,6 +56,6 @@ class PaymentPreview : public Preview
 };
 
 }
-}
+
 
 #endif

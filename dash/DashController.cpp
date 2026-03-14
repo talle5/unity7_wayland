@@ -22,9 +22,14 @@
 
 #include "../Nux/HLayout.h"
 #include <UnityCore/GLibWrapper.h>
+#include <string>
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include <memory>
+#include "DashView.h"
 #include "UnityCore/GSettingsScopes.h"
 
-#include "ApplicationStarterImp.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PanelStyle.h"
@@ -33,9 +38,8 @@
 #include "unity-shared/UScreen.h"
 #include "unity-shared/WindowManager.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.controller");
 
@@ -65,9 +69,8 @@ const std::string INTROSPECTION =\
 Controller::Controller(Controller::WindowCreator const& create_window)
   : use_primary(false)
   , create_window_(create_window)
-  , monitor_(0)
-  , visible_(false)
-  , dbus_server_(dbus::BUS_NAME)
+  , 
+   dbus_server_(dbus::BUS_NAME)
   , ensure_timeout_(PRELOAD_TIMEOUT_LENGTH)
   , timeline_animator_(Settings::Instance().low_gfx() ? 0 : FADE_DURATION)
 {
@@ -214,7 +217,7 @@ nux::BaseWindow* Controller::window() const
 void Controller::OnWindowConfigure(int window_width, int window_height,
                                        nux::Geometry& geo, void* data)
 {
-  Controller* self = static_cast<Controller*>(data);
+  auto* self = static_cast<Controller*>(data);
   geo = self->GetIdealWindowGeometry();
 }
 
@@ -533,4 +536,4 @@ std::shared_ptr<DashView> const& Controller::Dash() const
 
 
 }
-}
+

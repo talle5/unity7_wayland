@@ -43,7 +43,7 @@ class WindowButton : public nux::Button, public debug::Introspectable
     public:
     WindowButton(panel::WindowButtonType type);
 
-    panel::WindowButtonType GetType() const;
+    [[nodiscard]] panel::WindowButtonType GetType() const;
     void SetVisualState(nux::ButtonVisualState new_state);
 
     void OnMonitorChanged(int monitor);
@@ -53,8 +53,8 @@ class WindowButton : public nux::Button, public debug::Introspectable
     nux::Property<bool> overlay_mode;
 
     protected:
-    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    std::string GetName() const;
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -64,7 +64,7 @@ class WindowButton : public nux::Button, public debug::Introspectable
 
     void UpdateGeometry();
 
-    inline WindowButtons *Parent() const
+    [[nodiscard]] inline WindowButtons *Parent() const
     { return static_cast<WindowButtons *>(GetParentObject()); }
 
     private:

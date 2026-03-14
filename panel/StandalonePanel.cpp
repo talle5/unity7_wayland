@@ -19,8 +19,12 @@
  */
 
 #include <UnityCore/DBusIndicators.h>
+#include <cstdint>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/AnimationController.h"
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/KeyGrabber.h"
@@ -34,8 +38,7 @@ struct PanelWindow
 {
   PanelWindow()
     : wt(nux::CreateGUIThread("Unity Panel", 1024, 24, 0, &PanelWindow::ThreadWidgetInit, this))
-    , animation_controller(tick_source)
-  {}
+    , animation_controller(tick_source) {}
 
   void Show()
   {
@@ -50,7 +53,7 @@ private:
       : PanelView(window, indicators)
     {}
 
-    std::string GetName() const { return "StandalonePanel"; }
+    [[nodiscard]] std::string GetName() const { return "StandalonePanel"; }
   };
 
   struct MockKeyGrabber : key::Grabber

@@ -26,22 +26,20 @@
 #include <UnityCore/Preview.h>
 #include <UnityCore/Results.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.dbus.testrunner");
 
 class DBusTestRunner
 {
     public:
-    typedef std::map<std::string, unity::glib::Variant> Hints;
+    using Hints = ;
 
     DBusTestRunner(std::string const &dbus_name, std::string const &dbus_path,
                    std::string const &interface_name)
-        : proxy_(nullptr), connected_(false), dbus_name_(dbus_name), dbus_path_(dbus_path)
+        : proxy_(nullptr),  dbus_name_(dbus_name), dbus_path_(dbus_path)
     {
         proxy_ = new glib::DBusProxy(dbus_name, dbus_path, interface_name);
         proxy_->connected.connect([this](auto const([this](auto const &...args) {
@@ -65,13 +63,13 @@ class DBusTestRunner
 
     glib::DBusProxy *proxy_;
 
-    bool connected_;
+    bool connected_{false};
     std::string dbus_name_;
     std::string dbus_path_;
 };
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+
 
 #endif // DBUSTESTRUNNER_H

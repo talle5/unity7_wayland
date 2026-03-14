@@ -3,6 +3,7 @@
 #include "HLayout.h"
 #include "../NuxCore/NuxCore.h"
 #include "../View.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "Layout.h"
 #include "LinearLayout.h"
@@ -44,7 +45,7 @@ HLayout::HLayout(std::string name) : LinearLayout()
     m_ContentStacking = eStackLeft;
 }
 
-HLayout::~HLayout() = default;
+HLayout::~HLayout() {}
 
 void HLayout::GetCompositeList(std::list<Area *> &ViewList)
 {
@@ -718,7 +719,7 @@ Area *HLayout::KeyNavIteration(KeyNavDirection direction)
 
         if (it == _layout_element_list.end()) {
             // Should never happen
-            nuxAssert(0);
+            nuxAssert(false);
             return nullptr;
         }
 

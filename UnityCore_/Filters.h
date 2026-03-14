@@ -27,9 +27,8 @@
 #include "Model.h"
 #include "ModelIterator.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterAdaptor : public RowAdaptorBase
@@ -40,26 +39,26 @@ class FilterAdaptor : public RowAdaptorBase
 
     nux::Property<std::string> renderer_name;
 
-    std::string get_id() const;
-    std::string get_name() const;
-    std::string get_icon_hint() const;
-    std::string get_renderer_name() const;
-    bool get_visible() const;
-    bool get_collapsed() const;
-    bool get_filtering() const;
+    [[nodiscard]] std::string get_id() const;
+    [[nodiscard]] std::string get_name() const;
+    [[nodiscard]] std::string get_icon_hint() const;
+    [[nodiscard]] std::string get_renderer_name() const;
+    [[nodiscard]] bool get_visible() const;
+    [[nodiscard]] bool get_collapsed() const;
+    [[nodiscard]] bool get_filtering() const;
 
-    Filter::Ptr create_filter() const;
+    [[nodiscard]] Filter::Ptr create_filter() const;
 
-    void MergeState(glib::HintsMap const &hints);
+    void MergeState(std::map<std::string, Variant> const &hints);
 };
 
-typedef ModelIterator<FilterAdaptor> FilterAdaptorIterator;
+using FilterAdaptorIterator = ;
 
 class Filters : public Model<FilterAdaptor>
 {
     public:
-    typedef std::shared_ptr<Filters> Ptr;
-    typedef std::map<std::string, Filter::Ptr> FilterMap;
+    using Ptr = std::shared_ptr<Filters>;
+    using FilterMap = ;
 
     Filters();
     Filters(ModelType model_type);
@@ -73,8 +72,8 @@ class Filters : public Model<FilterAdaptor>
 
     bool ApplyStateChanges(glib::Variant const &filter_rows);
 
-    FilterAdaptorIterator begin() const;
-    FilterAdaptorIterator end() const;
+    [[nodiscard]] FilterAdaptorIterator begin() const;
+    [[nodiscard]] FilterAdaptorIterator end() const;
 
     /* There will be added/changed/removed signals here when we have that working */
     private:
@@ -86,6 +85,6 @@ class Filters : public Model<FilterAdaptor>
 };
 
 }
-}
+
 
 #endif

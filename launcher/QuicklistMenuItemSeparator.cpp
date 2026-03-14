@@ -18,8 +18,12 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
+#include "QuicklistMenuItem.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/RawPixel.h"
+#include <string>
 #include "QuicklistMenuItemSeparator.h"
 
 namespace unity

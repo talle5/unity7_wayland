@@ -23,9 +23,8 @@
 #include <string>
 #include <glib.h>
 
-namespace unity
-{
-namespace util
+
+namespace unity::util
 {
 
 class Timer
@@ -43,6 +42,6 @@ private:
 
 
 }
-}
+
 
 #endif

@@ -21,27 +21,26 @@
 #define LAUNCHERHIDEMACHINE
 
 #include <UnityCore/GLibSource.h>
-#include <sigc++/sigc++.h>
+
 #include <string>
 
 #include "Decaymulator.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class LauncherHideMachine
 {
     public:
-    typedef enum {
+    using HideMode = enum {
         HIDE_NEVER,
         AUTOHIDE,
         DODGE_WINDOWS,
         DODGE_ACTIVE_WINDOW,
-    } HideMode;
+    };
 
-    typedef enum {
+    using HideQuirk = enum {
         DEFAULT                = 0,
         LAUNCHER_HIDDEN        = 1 << 0,
         MOUSE_OVER_LAUNCHER    = 1 << 1,
@@ -61,7 +60,7 @@ class LauncherHideMachine
         LAUNCHER_PULSE         = 1 << 15,
         LOCK_HIDE              = 1 << 16,
         SHORTCUT_KEYS_VISIBLE  = 1 << 17
-    } HideQuirk;
+    };
 
     nux::Property<int> reveal_pressure;
     nux::Property<int> edge_decay_rate;
@@ -70,18 +69,18 @@ class LauncherHideMachine
     LauncherHideMachine();
 
     void SetMode(HideMode mode);
-    HideMode GetMode() const;
+    [[nodiscard]] HideMode GetMode() const;
 
     void AddRevealPressure(int pressure);
 
     void SetQuirk(HideQuirk quirk, bool active);
-    bool GetQuirk(HideQuirk quirk, bool allow_partial = true) const;
+    [[nodiscard]] bool GetQuirk(HideQuirk quirk, bool allow_partial = true) const;
 
-    bool ShouldHide() const;
+    [[nodiscard]] bool ShouldHide() const;
 
     nux::SimpleSignal<void(bool)> should_hide_changed;
 
-    std::string DebugHideQuirks() const;
+    [[nodiscard]] std::string DebugHideQuirks() const;
 
     private:
     void EnsureHideState(bool skip_delay);
@@ -91,16 +90,16 @@ class LauncherHideMachine
     void OnDecayRateChanged(int value);
 
     ui::Decaymulator decaymulator_;
-    HideMode _mode;
-    HideQuirk _quirks;
-    bool _should_hide;
-    bool _latest_emit_should_hide;
+    HideMode _mode{HIDE_NEVER};
+    HideQuirk _quirks{DEFAULT};
+    bool _should_hide{false};
+    bool _latest_emit_should_hide{false};
 
-    glib::Source::UniquePtr _hide_delay_timeout;
-    glib::Source::UniquePtr _hide_changed_emit_idle;
+    std::unique_ptr<Source>_hide_delay_timeout;
+    std::unique_ptr<Source>_hide_changed_emit_idle;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif

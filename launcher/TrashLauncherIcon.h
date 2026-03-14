@@ -28,9 +28,8 @@
 #include "StorageLauncherIcon.h"
 #include "unity-shared/FileManager.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class TrashLauncherIcon : public StorageLauncherIcon
@@ -45,8 +44,8 @@ class TrashLauncherIcon : public StorageLauncherIcon
     bool OnShouldHighlightOnDrag(DndData const &dnd_data);
     void OnAcceptDrop(DndData const &dnd_data);
 
-    WindowList GetStorageWindows() const override;
-    std::string GetName() const;
+    [[nodiscard]] WindowList GetStorageWindows() const override;
+    [[nodiscard]] std::string GetName() const;
 
     private:
     void OpenInstanceLauncherIcon(unsigned long timestamp) override;
@@ -60,6 +59,6 @@ class TrashLauncherIcon : public StorageLauncherIcon
 };
 
 }
-} // namespace unity
+
 
 #endif // TRASHLAUNCHERICON_H

@@ -33,7 +33,7 @@ template <typename T> class Line2D
 
 template <typename T> Line2D<T>::Line2D() { x_start = y_start = x_end = y_end = 0; }
 
-template <typename T> Line2D<T>::~Line2D() = default;
+template <typename T> Line2D<T>::~Line2D() {}
 
 template <typename T> Line2D<T>::Line2D(const Line2D &line)
 {
@@ -130,7 +130,7 @@ template <typename T> class Line3D
 template <typename T> Line3D<T>::Line3D()
 { x_start = y_start = z_start = x_end = y_end = z_end = 0; }
 
-template <typename T> Line3D<T>::~Line3D() = default;
+template <typename T> Line3D<T>::~Line3D() {}
 
 template <typename T> Line3D<T>::Line3D(const Line3D &line)
 {

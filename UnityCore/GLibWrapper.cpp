@@ -1,4 +1,3 @@
-
 /*
 * Copyright (C) 2011 Canonical Ltd
 *
@@ -18,199 +17,196 @@
 */
 
 #include "GLibWrapper.h"
+#include <string>
+#include <ostream>
 
-namespace unity
+
+namespace unity::glib
 {
-namespace glib
-{
+    Error::Error()
+        : error_(nullptr)
 
-Error::Error()
-  : error_(nullptr)
-{}
+  {}
 
-Error::~Error()
-{
-  if (error_)
-    g_error_free(error_);
+    Error::~Error()
+    {
+        g_error_free(error_);
+    }
+
+    GError** Error::AsOutParam()
+    {
+        g_clear_error(&error_);
+        return &error_;
+    }
+
+    GError** Error::operator&()
+    {
+        g_clear_error(&error_);
+        return &error_;
+    }
+
+    Error::operator bool() const
+    {
+        return bool(error_);
+    }
+
+    Error::operator GError*()
+    {
+        return error_;
+    }
+
+    std::string Error::Message() const
+    {
+        std::string result;
+        if (error_)
+            result = error_->message;
+        return result;
+    }
+
+    std::ostream& operator<<(std::ostream& o, Error const& e)
+    {
+        if (e)
+            o << e.Message();
+        return o;
+    }
+
+    String::String()
+        : string_(0){}
+
+    String::String(gchar* str)
+        : string_(str)
+    {
+    }
+
+    String::~String()
+    {
+        if (string_)
+            g_free(string_);
+    }
+
+    gchar** String::AsOutParam()
+    {
+        return &string_;
+    }
+
+    gchar** String::operator&()
+    {
+        return &string_;
+    }
+
+    gchar* String::Value()
+    {
+        return string_;
+    }
+
+    String::operator char*()
+    {
+        return string_;
+    }
+
+    String::operator std::string()
+    {
+        return Str();
+    }
+
+    String::operator bool() const
+    {
+        return bool(string_);
+    }
+
+    std::string String::Str() const
+    {
+        return gchar_to_string(string_);
+    }
+
+    std::ostream& operator<<(std::ostream& o, String const& s)
+    {
+        if (s)
+            o << s.Str();
+        else
+            o << "<null>";
+        return o;
+    }
+
+
+    Cancellable::Cancellable()
+        : cancellable_(g_cancellable_new())
+
+   {}
+
+    Cancellable::~Cancellable()
+    {
+        Cancel();
+    }
+
+    Cancellable::operator GCancellable*()
+    {
+        return cancellable_;
+    }
+
+    Cancellable::operator Object<GCancellable>()
+    {
+        return cancellable_;
+    }
+
+    Object<GCancellable> Cancellable::Get() const
+    {
+        return cancellable_;
+    }
+
+    bool Cancellable::IsCancelled() const
+    {
+        return g_cancellable_is_cancelled(cancellable_) != FALSE;
+    }
+
+    bool Cancellable::IsCancelled(glib::Error& error) const
+    {
+        return g_cancellable_set_error_if_cancelled(cancellable_, &error) != FALSE;
+    }
+
+    void Cancellable::Cancel()
+    {
+        g_cancellable_cancel(cancellable_);
+    }
+
+    void Cancellable::Reset()
+    {
+        g_cancellable_reset(cancellable_);
+    }
+
+    void Cancellable::Renew()
+    {
+        Cancel();
+        cancellable_ = g_cancellable_new();
+    }
+
+    bool operator==(Cancellable const& lhs, Cancellable const& rhs)
+    {
+        return (lhs.Get() == rhs.Get());
+    }
+
+    bool operator!=(Cancellable const& lhs, Cancellable const& rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    bool operator==(GCancellable* lhs, Cancellable const& rhs)
+    {
+        return lhs == rhs.Get();
+    }
+
+    bool operator!=(GCancellable* lhs, Cancellable const& rhs)
+    {
+        return !(lhs == rhs.Get());
+    }
+
+    bool operator==(Object<GCancellable> const& lhs, Cancellable const& rhs)
+    {
+        return lhs == rhs.Get();
+    }
+
+    bool operator!=(Object<GCancellable> const& lhs, Cancellable const& rhs)
+    {
+        return !(lhs == rhs.Get());
+    }
 }
-
-GError** Error::AsOutParam()
-{
-  g_clear_error(&error_);
-  return &error_;
-}
-
-GError** Error::operator&()
-{
-  g_clear_error(&error_);
-  return &error_;
-}
-
-Error::operator bool() const
-{
-  return bool(error_);
-}
-
-Error::operator GError* ()
-{
-  return error_;
-}
-
-std::string Error::Message() const
-{
-  std::string result;
-  if (error_)
-    result = error_->message;
-  return result;
-}
-
-std::ostream& operator<<(std::ostream& o, Error const& e)
-{
-  if (e)
-    o << e.Message();
-  return o;
-}
-
-String::String()
-  : string_(0)
-{}
-
-String::String(gchar* str)
-  : string_(str)
-{}
-
-String::~String()
-{
-  if (string_)
-    g_free(string_);
-}
-
-gchar** String::AsOutParam()
-{
-  return &string_;
-}
-
-gchar** String::operator&()
-{
-  return &string_;
-}
-
-gchar* String::Value()
-{
-  return string_;
-}
-
-String::operator char*()
-{
-  return string_;
-}
-
-String::operator std::string()
-{
-  return Str();
-}
-
-String::operator bool() const
-{
-  return bool(string_);
-}
-
-std::string String::Str() const
-{
-  return gchar_to_string(string_);
-}
-
-std::ostream& operator<<(std::ostream& o, String const& s)
-{
-  if (s)
-    o << s.Str();
-  else
-    o << "<null>";
-  return o;
-}
-
-
-Cancellable::Cancellable()
-  : cancellable_(g_cancellable_new())
-{}
-
-Cancellable::~Cancellable()
-{
-  Cancel();
-}
-
-Cancellable::operator GCancellable*()
-{
-  return cancellable_;
-}
-
-Cancellable::operator Object<GCancellable>()
-{
-  return cancellable_;
-}
-
-Object<GCancellable> Cancellable::Get() const
-{
-  return cancellable_;
-}
-
-bool Cancellable::IsCancelled() const
-{
-  return g_cancellable_is_cancelled(cancellable_) != FALSE;
-}
-
-bool Cancellable::IsCancelled(glib::Error &error) const
-{
-  return g_cancellable_set_error_if_cancelled(cancellable_, &error) != FALSE;
-}
-
-void Cancellable::Cancel()
-{
-  g_cancellable_cancel(cancellable_);
-}
-
-void Cancellable::Reset()
-{
-  g_cancellable_reset(cancellable_);
-}
-
-void Cancellable::Renew()
-{
-  Cancel();
-  cancellable_ = g_cancellable_new();
-}
-
-bool operator==(Cancellable const& lhs, Cancellable const& rhs)
-{
-  return (lhs.Get() == rhs.Get());
-}
-
-bool operator!=(Cancellable const& lhs, Cancellable const& rhs)
-{
-  return !(lhs == rhs);
-}
-
-bool operator==(GCancellable* lhs, Cancellable const& rhs)
-{
-  return lhs == rhs.Get();
-}
-
-bool operator!=(GCancellable* lhs, Cancellable const& rhs)
-{
-  return !(lhs == rhs.Get());
-}
-
-bool operator==(Object<GCancellable> const& lhs, Cancellable const& rhs)
-{
-  return lhs == rhs.Get();
-}
-
-bool operator!=(Object<GCancellable> const& lhs, Cancellable const& rhs)
-{
-  return !(lhs == rhs.Get());
-}
-
-
-}
-}
-

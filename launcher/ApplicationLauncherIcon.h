@@ -37,11 +37,11 @@ namespace unity::launcher
         ApplicationLauncherIcon(ApplicationPtr const &);
         ~ApplicationLauncherIcon() override;
 
-        std::string DesktopFile() const;
+        [[nodiscard]] std::string DesktopFile() const override;
 
-        bool IsSticky() const override;
-        bool IsUserVisible() const override;
-        bool GetQuirk(Quirk quirk, int monitor = 0) const override;
+        [[nodiscard]] bool IsSticky() const override;
+        [[nodiscard]] bool IsUserVisible() const override;
+        [[nodiscard]] bool GetQuirk(Quirk quirk, int monitor = 0) const override;
 
         void Quit() const override;
 
@@ -54,20 +54,20 @@ namespace unity::launcher
         static constexpr const char *ICON_REMOVE_TIMEOUT = "application-icon-remove";
 
         void SetApplication(ApplicationPtr const &app);
-        ApplicationPtr GetApplication() const;
+        [[nodiscard]] ApplicationPtr GetApplication() const;
 
-        WindowList GetManagedWindows() const override;
+        [[nodiscard]] WindowList GetManagedWindows() const override;
 
         void LogUnityEvent(ApplicationEventType);
         void Remove();
 
         void AboutToRemove() override;
-        bool AllowDetailViewInSwitcher() const override;
+        [[nodiscard]] bool AllowDetailViewInSwitcher() const override;
         uint64_t SwitcherPriority() override;
         void UpdateIconGeometries(std::vector<nux::Point3> const &centers) override;
-        nux::RGBA BackgroundColor() const override;
+        [[nodiscard]] nux::RGBA BackgroundColor() const override;
         MenuItemsVector GetMenus();
-        std::string GetRemoteUri() const;
+        [[nodiscard]] std::string GetRemoteUri() const;
 
         void OpenInstanceLauncherIcon(unsigned long timestamp);
         void OpenInstanceWithUris(std::set<std::string> const &uris, unsigned long timestamp);
@@ -75,7 +75,7 @@ namespace unity::launcher
 
         // nux::DndAction OnQueryAcceptDrop(DndData const &) override;
 
-        std::string GetName() const override;
+        [[nodiscard]] std::string GetName() const override;
         void AddProperties(debug::IntrospectionData &) override;
 
         void UnsetApplication();

@@ -22,19 +22,18 @@
 
 #include "Filter.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class RatingsFilter : public Filter
 {
     public:
-    typedef std::shared_ptr<RatingsFilter> Ptr;
+    using Ptr = std::shared_ptr<RatingsFilter>;
 
     RatingsFilter(DeeModel *model, DeeModelIter *iter);
 
-    void Clear();
+    void Clear() override;
 
     nux::Property<float> rating;
     nux::Property<bool> show_all_button;
@@ -46,11 +45,11 @@ class RatingsFilter : public Filter
     void OnRatingChanged(float new_value);
     void UpdateState(float new_rating);
 
-    bool get_show_all_button() const;
+    [[nodiscard]] bool get_show_all_button() const;
     bool show_all_button_;
 };
 
 }
-}
+
 
 #endif

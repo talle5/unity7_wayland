@@ -25,11 +25,10 @@
 #include "NuxCore/color/Color.h"
 #include <UnityCore/GLibSource.h>
 #include <memory>
-#include <sigc++/sigc++.h>
 
-namespace unity
-{
-namespace launcher
+
+
+namespace unity::launcher
 {
 
 enum LauncherHideMode {
@@ -72,7 +71,7 @@ enum RevealTrigger {
 class Options
 {
     public:
-    typedef std::shared_ptr<Options> Ptr;
+    using Ptr = std::shared_ptr<Options>;
 
     Options();
 
@@ -101,10 +100,10 @@ class Options
     nux::SimpleSignal<void()> option_changed;
 
     private:
-    glib::Source::UniquePtr changed_idle_;
+    std::unique_ptr<glib::Source>changed_idle_;
 };
 
 }
-}
+
 
 #endif // LAUNCHEROPTIONS_H

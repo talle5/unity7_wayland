@@ -19,11 +19,9 @@
 
 #include "Scopes.h"
 #include "ConnectionManager.h"
-#include <stdexcept>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.scopes");
 
@@ -282,5 +280,5 @@ Scope::Ptr Scopes::CreateScope(ScopeData::Ptr const& scope_data)
 }
 
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

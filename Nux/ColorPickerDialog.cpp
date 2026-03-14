@@ -26,7 +26,7 @@ ColorPickerDialog::ColorPickerDialog() : m_Color(DummyColor)
     SetLayout(m_Vlayout);
 }
 
-ColorPickerDialog::~ColorPickerDialog() = default;
+ColorPickerDialog::~ColorPickerDialog() {}
 
 void ColorPickerDialog::StartDialog(RGB &color, color::Model , bool StartModal)
 {

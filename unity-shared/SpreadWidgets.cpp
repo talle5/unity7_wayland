@@ -19,16 +19,20 @@
 
 #include "SpreadWidgets.h"
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/BaseWindow.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/ModernSignals.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
 #include "DashStyle.h"
 #include "PanelStyle.h"
 #include "RawPixel.h"
-#include "SearchBar.h"
+#include "SpreadFilter.h"
 #include "UnitySettings.h"
 #include "UScreen.h"
 
-namespace unity
-{
-namespace spread
+
+namespace unity::spread
 {
 namespace
 {
@@ -51,7 +55,7 @@ public:
     ShowWindow(true);
   }
 
-  ~Decorations()
+  ~Decorations() override
   {
     ShowWindow(false);
     object_destroyed.emit(this);
@@ -191,5 +195,5 @@ Filter::Ptr Widgets::GetFilter() const
   return filter_;
 }
 
-} // namespace spread
-} // namespace unity
+} // namespace unity::spread
+

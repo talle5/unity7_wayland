@@ -19,20 +19,27 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <boost/algorithm/string.hpp>
+#include <bits/time.h>
+#include <cstddef>
+#include <ctime>
 #include <glib/gi18n-lib.h>
 
 #include "../Nux/HLayout.h"
 
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
+#include <limits>
+#include <memory>
+#include <time.h>
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
 #include "ApplicationLauncherIcon.h"
-#include "DesktopLauncherIcon.h"
-#include "ExpoLauncherIcon.h"
+#include "BFBLauncherIcon.h"
 #include "FavoriteStore.h"
-#include "FileManagerLauncherIcon.h"
 #include "LauncherController.h"
+#include "HudLauncherIcon.h"
 #include "LauncherControllerPrivate.h"
+#include "LauncherEntryRemote.h"
 #include "LauncherOptions.h"
 #include "SoftwareCenterLauncherIcon.h"
 #include "TrashLauncherIcon.h"
@@ -45,9 +52,8 @@
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 DECLARE_LOGGER(logger, "unity.launcher.controller");
 namespace
@@ -134,7 +140,7 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
     hud_icon_->SetHideMode(hide_mode);
     RegisterIcon(AbstractLauncherIcon::Ptr(hud_icon_));
 
-    TrashLauncherIcon *trash = new TrashLauncherIcon();
+    auto *trash = new TrashLauncherIcon();
     RegisterIcon(AbstractLauncherIcon::Ptr(trash));
 
     parent_->options()->hide_mode.changed.connect([this](LauncherHideMode mode) {
@@ -307,7 +313,7 @@ Launcher *Controller::Impl::CreateLauncher()
 {
     auto *launcher_window = new MockableBaseWindow(TEXT("LauncherWindow"));
 
-    Launcher *launcher = new Launcher(launcher_window);
+    auto *launcher = new Launcher(launcher_window);
     launcher->options  = parent_->options();
     launcher->SetModel(model_);
 
@@ -1441,5 +1447,5 @@ GVariant *Controller::Impl::OnDBusMethodCall(std::string const &method, GVariant
     return nullptr;
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

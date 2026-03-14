@@ -1,6 +1,7 @@
 
 
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 
 #include "HLayout.h"
@@ -25,7 +26,7 @@ SpinBoxDouble::SpinBoxDouble(double Value, double Step, double MinValue, double 
     SetValue(Value);
 }
 
-SpinBoxDouble::~SpinBoxDouble() = default;
+SpinBoxDouble::~SpinBoxDouble() {}
 
 void SpinBoxDouble::InitializeWidgets()
 {

@@ -39,15 +39,14 @@ namespace unity
 class StaticCairoText;
 class IconTexture;
 
-namespace dash
-{
-namespace previews
+
+namespace dash::previews
 {
 
 class Track : public nux::View, public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<Track> Ptr;
+    using Ptr = ;
 
     Track(NUX_FILE_LINE_PROTO);
 
@@ -63,7 +62,7 @@ class Track : public nux::View, public debug::Introspectable
                                           nux::NuxEventType event_type);
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     virtual bool AcceptKeyNavFocus() { return false; }
@@ -71,7 +70,7 @@ class Track : public nux::View, public debug::Introspectable
     void SetupBackground();
     void SetupViews();
 
-    bool HasStatusFocus() const;
+    [[nodiscard]] bool HasStatusFocus() const;
 
     void OnTrackControlMouseEnter(int x, int y, unsigned long button_flags,
                                   unsigned long key_flags);
@@ -90,7 +89,7 @@ class Track : public nux::View, public debug::Introspectable
     unity::StaticCairoText *title_;
     unity::StaticCairoText *duration_;
 
-    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    using LayerPtr = ;
     LayerPtr focus_layer_;
     LayerPtr progress_layer_;
 
@@ -111,7 +110,7 @@ class Track : public nux::View, public debug::Introspectable
 };
 
 }
-}
+
 }
 
 #endif // TRACK_H

@@ -20,7 +20,7 @@ template <typename T> class Property
     } changed;
 
     // Getter
-    T const &Get() const { return value_; }
+    [[nodiscard]] T const &Get() const { return value_; }
     operator T() const { return value_; }
     T operator()() const { return value_; }
 

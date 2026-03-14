@@ -36,13 +36,13 @@ class BGHash
     public:
     BGHash();
 
-    nux::RGBA CurrentColor() const;
+    [[nodiscard]] nux::RGBA CurrentColor() const;
     void UpdateColor(const unsigned short *compiz_color, nux::animation::Animation::State);
     void OverrideColor(nux::RGBA const &color);
 
     private:
     void TransitionToNewColor(nux::RGBA const &new_color, nux::animation::Animation::State);
-    nux::RGBA MatchColor(nux::RGBA const &base_color) const;
+    [[nodiscard]] nux::RGBA MatchColor(nux::RGBA const &base_color) const;
     void OnTransitionUpdated(nux::RGBA const &new_color);
 
     private:

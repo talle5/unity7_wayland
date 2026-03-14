@@ -45,7 +45,7 @@ class TextEntry : public View
     TextEntry(const char *text;
     ~TextEntry() override;
 
-    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type);
+    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type) override;
     void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
     void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
@@ -102,7 +102,7 @@ class TextEntry : public View
     [[nodiscard]] RGB const &GetCompletionColor() const;
 
     void SetTextColor(const RGB &color);
-    [[nodiscard]] RGB GetTextColor() const;
+    [[nodiscard]] RGB GetTextColor() const override;
     void SetFontFamily(const char *font);
     void SetFontSize(double font_size);
     void SetFontOptions(const cairo_font_options_t *options);

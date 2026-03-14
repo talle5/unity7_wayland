@@ -2,6 +2,8 @@
 
 #include "NumericValuator.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "AbstractPaintLayer.h"
 #include "EditTextBox.h"
 #include "HLayout.h"
@@ -23,7 +25,7 @@ NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0)
     InitializeWidgets();
 }
 
-NumericValuator::~NumericValuator() = default;
+NumericValuator::~NumericValuator() {}
 
 void NumericValuator::InitializeWidgets()
 {

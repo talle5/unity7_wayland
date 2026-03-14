@@ -20,9 +20,8 @@
 #ifndef UNITY_MODEL_INL_H
 #define UNITY_MODEL_INL_H
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 template <class RowAdaptor>
@@ -238,6 +237,6 @@ template <class RowAdaptor> glib::Object<DeeModel> Model<RowAdaptor>::get_model(
 { return model_; }
 
 }
-}
+
 
 #endif

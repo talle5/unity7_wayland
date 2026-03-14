@@ -32,20 +32,18 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class CoverArt : public nux::View, public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<CoverArt> Ptr;
+    using Ptr = std::shared_ptr<CoverArt>;
 
     CoverArt();
-    virtual ~CoverArt();
+    ~CoverArt() override;
 
     // Use for setting an image which is already an image (path to iamge, gicon).
     void SetImage(std::string const &image_hint);
@@ -59,10 +57,10 @@ class CoverArt : public nux::View, public unity::debug::Introspectable
     nux::Property<double> scale;
 
     protected:
-    virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
 
-    virtual bool AcceptKeyNavFocus() { return false; }
+    bool AcceptKeyNavFocus() override { return false; }
 
     void SetupViews();
 
@@ -78,7 +76,7 @@ class CoverArt : public nux::View, public unity::debug::Introspectable
     void StartWaiting();
     void StopWaiting();
 
-    virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -88,25 +86,25 @@ class CoverArt : public nux::View, public unity::debug::Introspectable
     StaticCairoText *overlay_text_;
 
     std::string image_hint_;
-    unsigned int thumb_handle_;
-    int slot_handle_;
-    bool stretch_image_;
+    unsigned int thumb_handle_{0};
+    int slot_handle_{0};
+    bool stretch_image_{false};
     ThumbnailNotifier::Ptr notifier_;
 
     // Spinner
-    bool waiting_;
+    bool waiting_{false};
     std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
-    glib::Source::UniquePtr spinner_timeout_;
-    glib::Source::UniquePtr frame_timeout_;
+    std::unique_ptr<Source>spinner_timeout_;
+    std::unique_ptr<Source>frame_timeout_;
     nux::Matrix4 rotate_matrix_;
-    float rotation_;
+    float rotation_{0.0};
 
-    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    using LayerPtr = ;
     LayerPtr bg_layer_;
 };
 
 }
-}
-}
+
+
 
 #endif // APPLICATIONSCREENSHOT_H

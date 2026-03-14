@@ -19,11 +19,21 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/UnitySettings.h"
+#include <cstddef>
+#include <cmath>
+#include <cstdint>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
 #include "QuicklistMenuItem.h"
 
@@ -430,7 +440,7 @@ void QuicklistMenuItem::AddProperties(debug::IntrospectionData &introspection)
         .add("visible", GetVisible())
         .add("selectable", GetSelectable())
         .add("selected", _prelight)
-        .add("activate_timestamp", (uint32_t)_activate_timestamp);
+        .add("activate_timestamp", static_cast<uint32_t>(_activate_timestamp));
 }
 
 } // NAMESPACE

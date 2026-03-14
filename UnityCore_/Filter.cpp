@@ -18,17 +18,17 @@
  */
 
 #include "Filter.h"
-#include "Filters.h"
 
 #include "CheckOptionFilter.h"
 #include "MultiRangeFilter.h"
 #include "RadioOptionFilter.h"
 #include "RatingsFilter.h"
 #include "GLibWrapper.h"
+#include <string>
+#include <cstddef>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 using unity::glib::Signal;
@@ -38,7 +38,7 @@ Filter::Filter(DeeModel* model, DeeModelIter* iter)
   , iter_(iter)
   , ignore_changes_(false)
 {
-  typedef Signal<void, DeeModel*, DeeModelIter*> RowSignalType;
+  using RowSignalType = ;
 
   // If the model is destroyed (say if the scope restarts) then we should handle
   // that gracefully
@@ -199,4 +199,4 @@ bool Filter::get_filtering() const
 }
 
 }
-}
+

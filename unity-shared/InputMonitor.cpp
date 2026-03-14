@@ -18,17 +18,14 @@
  */
 
 #include "InputMonitor.h"
-#include "SigcSlotHash.h"
 
 
 #include <UnityCore/GLibSource.h>
 #include <gdk/gdkx.h>
 #include <glib.h>
-#include <unordered_set>
 
-namespace unity
-{
-namespace input
+
+namespace unity::input
 {
 namespace
 {
@@ -41,13 +38,13 @@ const unsigned XINPUT_MINOR_VERSION = 3;
 
 bool operator&(Events l, Events r)
 {
-    typedef std::underlying_type<Events>::type ut;
+    using ut = ;
     return static_cast<ut>(static_cast<ut>(l) & static_cast<ut>(r));
 }
 
 Events &operator|=(Events &l, Events r)
 {
-    typedef std::underlying_type<Events>::type ut;
+    using ut = ;
     return l = static_cast<Events>(static_cast<ut>(l) | static_cast<ut>(r));
 }
 
@@ -121,7 +118,7 @@ struct Monitor::Impl {
     using EventCallbackSet = std::unordered_set<EventCallback, std::hash<sigc::slot_base> >;
 #endif
 
-    Impl() : xi_opcode_(0), event_filter_set_(false), invoking_callbacks_(false)
+    Impl()  
     {
         Display *dpy = gdk_x11_get_default_xdisplay();
         int event_base, error_base;
@@ -188,7 +185,7 @@ struct Monitor::Impl {
         return removed;
     }
 
-    Events RegisteredEvents(EventCallback const &cb) const
+    [[nodiscard]] Events RegisteredEvents(EventCallback const &cb) const
     {
         Events events = Events::NONE;
 
@@ -339,10 +336,10 @@ struct Monitor::Impl {
         return true;
     }
 
-    int xi_opcode_;
-    bool event_filter_set_;
-    bool invoking_callbacks_;
-    glib::Source::UniquePtr idle_removal_;
+    int xi_opcode_{0};
+    bool event_filter_set_{false};
+    bool invoking_callbacks_{false};
+    std::unique_ptr<Source>idle_removal_;
     EventCallbackSet pointer_callbacks_;
     EventCallbackSet key_callbacks_;
     EventCallbackSet barrier_callbacks_;
@@ -384,4 +381,4 @@ Events Monitor::RegisteredEvents(EventCallback const &cb) const
 { return impl_->RegisteredEvents(cb); }
 
 } // input namespace
-} // unity namespace
+// unity namespace

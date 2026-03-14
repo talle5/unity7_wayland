@@ -18,6 +18,7 @@
  */
 
 #include "WindowManager.h"
+#include <string>
 
 namespace unity
 {

@@ -19,19 +19,18 @@
  *              Michael Vogt <mvo@ubuntu.com>
  */
 
-#include <functional>
+#include <cstdint>
 
+#include "ApplicationLauncherIcon.h"
+#include "AbstractLauncherIcon.h"
 #include "DesktopUtilities.h"
-#include "Launcher.h"
-#include "LauncherDragWindow.h"
-#include "LauncherModel.h"
 #include "SoftwareCenterLauncherIcon.h"
 #include <glib.h>
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 namespace
@@ -148,4 +147,4 @@ void SoftwareCenterLauncherIcon::OnPropertyChanged(GVariant *params)
 std::string SoftwareCenterLauncherIcon::GetName() const { return "SoftwareCenterLauncherIcon"; }
 
 }
-}
+

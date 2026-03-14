@@ -38,7 +38,6 @@
 #include "unity-shared/ThumbnailGenerator.h"
 
 #include "Preview.h"
-#include "PreviewContainer.h"
 
 
 const unity::RawPixel WIDTH(1000);
@@ -114,7 +113,7 @@ protected:
     gfx_engine.PopClippingRectangle();
   }
 
-   typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+   using LayerPtr = ;
   LayerPtr bg_layer_;
 };
 
@@ -140,8 +139,7 @@ TestRunner::TestRunner ()
 }
 
 TestRunner::~TestRunner ()
-{
-}
+= default;
 
 void TestRunner::Init ()
 {
@@ -222,7 +220,7 @@ void TestRunner::NavLeft()
 
 void TestRunner::InitWindowThread(nux::NThread* thread, void* InitData)
 {
-  TestRunner *self =  (TestRunner *) InitData;
+  auto *self =  static_cast<TestRunner *>(InitData);
   self->Init ();
 }
 
@@ -252,7 +250,7 @@ int main(int argc, char **argv)
   if (!g_option_context_parse(ctx.get(), &argc, &argv, &err))
     std::cerr << "Got error when parsing arguments: " << err << std::endl;
 
-  TestRunner *test_runner = new TestRunner ();
+  auto *test_runner = new TestRunner ();
   wt = nux::CreateGUIThread(TEXT("Unity Preview"),
                             WIDTH.CP(scale), HEIGHT.CP(scale),
                             0,

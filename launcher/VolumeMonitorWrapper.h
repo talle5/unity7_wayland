@@ -24,9 +24,8 @@
 
 #include "AbstractVolumeMonitorWrapper.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class VolumeMonitorWrapper : public AbstractVolumeMonitorWrapper
@@ -44,8 +43,8 @@ private:
   glib::SignalManager sig_manager_;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif // UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
 

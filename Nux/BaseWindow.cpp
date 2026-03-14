@@ -37,7 +37,7 @@ BaseWindow::BaseWindow(const char *WindowName)
     BaseWindow::SetGeometry(Geometry(100, 100, 320, 200));
 }
 
-BaseWindow::~BaseWindow() = default;
+BaseWindow::~BaseWindow() {}
 
 Area *BaseWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type)
 {

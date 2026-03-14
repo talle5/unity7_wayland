@@ -26,9 +26,8 @@
 #include "unity-shared/IntrospectionData.h"
 #include <UnityCore/GLibSource.h>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class LauncherModel : public unity::debug::Introspectable
@@ -47,10 +46,10 @@ class LauncherModel : public unity::debug::Introspectable
     void RemoveIcon(AbstractLauncherIcon::Ptr const &icon);
     void Save();
     void Sort();
-    int Size() const;
+    [[nodiscard]] int Size() const;
 
-    bool IconHasSister(AbstractLauncherIcon::Ptr const &icon) const;
-    int IconIndex(AbstractLauncherIcon::Ptr const &icon) const;
+    [[nodiscard]] bool IconHasSister(AbstractLauncherIcon::Ptr const &icon) const;
+    [[nodiscard]] int IconIndex(AbstractLauncherIcon::Ptr const &icon) const;
 
     void ReorderAfter(AbstractLauncherIcon::Ptr const &icon,
                       AbstractLauncherIcon::Ptr const &other);
@@ -59,8 +58,8 @@ class LauncherModel : public unity::debug::Introspectable
     void ReorderSmart(AbstractLauncherIcon::Ptr const &icon,
                       AbstractLauncherIcon::Ptr const &other, bool animate);
 
-    AbstractLauncherIcon::Ptr const &Selection() const;
-    int SelectionIndex() const;
+    [[nodiscard]] AbstractLauncherIcon::Ptr const &Selection() const;
+    [[nodiscard]] int SelectionIndex() const;
     void SetSelection(int selection);
     void SelectNext();
     void SelectPrevious();
@@ -92,7 +91,7 @@ class LauncherModel : public unity::debug::Introspectable
 
     protected:
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
     debug::IntrospectableList GetIntrospectableChildren();
 
@@ -100,13 +99,13 @@ class LauncherModel : public unity::debug::Introspectable
     Base _inner;
     Base _inner_shelf;
     Base _inner_main;
-    int selection_;
+    int selection_{0};
     glib::SourceManager timeouts_;
 
     bool Populate();
     void PopulatePart(iterator begin, iterator end);
     void OnIconRemove(AbstractLauncherIcon::Ptr const &icon);
-    bool IconShouldShelf(AbstractLauncherIcon::Ptr const &icon) const;
+    [[nodiscard]] bool IconShouldShelf(AbstractLauncherIcon::Ptr const &icon) const;
     static bool CompareIcons(AbstractLauncherIcon::Ptr const &first,
                              AbstractLauncherIcon::Ptr const &second);
 
@@ -128,6 +127,6 @@ class LauncherModel : public unity::debug::Introspectable
 };
 
 }
-}
+
 
 #endif // LAUNCHERMODEL_H

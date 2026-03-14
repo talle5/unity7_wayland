@@ -24,14 +24,13 @@
 #include <UnityCore/Indicators.h>
 #include "PanelIndicatorEntryView.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 class PanelIndicatorEntryDropdownView : public PanelIndicatorEntryView
 {
 public:
-  typedef std::shared_ptr<PanelIndicatorEntryDropdownView> Ptr;
+  using Ptr = std::shared_ptr<PanelIndicatorEntryDropdownView>;
 
   PanelIndicatorEntryDropdownView(std::string const& id, indicator::Indicators::Ptr const&);
 
@@ -41,16 +40,16 @@ public:
   PanelIndicatorEntryView::Ptr Pop();
   void Clear();
 
-  PanelIndicatorEntryView::Ptr Top() const;
-  std::deque<PanelIndicatorEntryView::Ptr> const& Children() const;
-  size_t Size() const;
-  bool Empty() const;
+  [[nodiscard]] PanelIndicatorEntryView::Ptr Top() const;
+  [[nodiscard]] std::deque<PanelIndicatorEntryView::Ptr> const& Children() const;
+  [[nodiscard]] size_t Size() const;
+  [[nodiscard]] bool Empty() const;
 
   void ShowMenu(int button = 1) override;
   bool ActivateChild(PanelIndicatorEntryView::Ptr const& child);
 
 protected:
-  std::string GetName() const { return "IndicatorEntryDropdownView"; };
+  [[nodiscard]] std::string GetName() const { return "IndicatorEntryDropdownView"; };
 
 private:
   void SetProxyVisibility(bool);
@@ -61,6 +60,6 @@ private:
 };
 
 } // panel namespace
-} // unity namespace
+// unity namespace
 
 #endif // PANEL_INDICATOR_ENTRY_EXPANDER_VIEW_H

@@ -25,9 +25,8 @@
 #include "LauncherOptions.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class HudLauncherIcon : public SingleMonitorLauncherIcon
@@ -35,7 +34,7 @@ class HudLauncherIcon : public SingleMonitorLauncherIcon
 public:
   HudLauncherIcon();
 
-  virtual nux::RGBA BackgroundColor() const;
+  [[nodiscard]] virtual nux::RGBA BackgroundColor() const;
   virtual nux::RGBA GlowColor();
 
   void ActivateLauncherIcon(ActionArg arg);
@@ -43,21 +42,21 @@ public:
   void SetSingleLauncher(bool single_launcher, int launcher_monitor);
 
 protected:
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
 
 private:
   void OnOverlayShown(GVariant *data, bool visible);
   void OnHudIconChanged(GVariant *data);
 
   nux::RGBA background_color_;
-  LauncherHideMode launcher_hide_mode_;
+  LauncherHideMode launcher_hide_mode_{LAUNCHER_HIDE_NEVER};
   UBusManager ubus_manager_;
   gint32 overlay_monitor_;
-  bool single_launcher_;
-  int launcher_monitor_;
+  bool single_launcher_{false};
+  int launcher_monitor_{0};
 };
 
 }
-}
+
 
 #endif // UNITYSHELL_HUDLAUNCHERICON_H

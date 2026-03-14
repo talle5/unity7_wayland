@@ -20,9 +20,8 @@
 #ifndef UNITY_MODEL_ROW_INL_H
 #define UNITY_MODEL_ROW_INL_H
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 template<typename T>
@@ -38,6 +37,6 @@ T RowAdaptorBase::renderer() const
 }
 
 }
-}
+
 
 #endif

@@ -20,12 +20,12 @@
 #include <UnityCore/GLibWrapper.h>
 #include <glib/gi18n-lib.h>
 #include <libnotify/notify.h>
+#include <string>
 
 #include "DeviceNotificationDisplayImp.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 //
@@ -57,4 +57,4 @@ void DeviceNotificationDisplayImp::Display(std::string const &volume_name)
 { pimpl->Show(volume_name); }
 
 }
-}
+

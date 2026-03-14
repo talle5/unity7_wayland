@@ -30,9 +30,8 @@
 #include "Results.h"
 #include "ScopeData.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum ScopeHandledType {
@@ -46,10 +45,8 @@ enum ScopeHandledType {
 
 enum ScopeViewType { HIDDEN = 0, HOME_VIEW, SCOPE_VIEW };
 
-typedef std::function<void(std::string const &, glib::HintsMap const &, glib::Error const &)>
-    SearchCallback;
-typedef std::function<void(LocalResult const &, ScopeHandledType, glib::Error const &)>
-    ActivateCallback;
+using SearchCallback = std::function<void(std::string const &, std::map<std::string, Variant> const &, glib::Error const &)>;
+using ActivateCallback = ;
 
 class ScopeProxyInterface, boost::noncopyable
 {
@@ -87,23 +84,23 @@ class ScopeProxyInterface, boost::noncopyable
     virtual void ConnectProxy()    = 0;
     virtual void DisconnectProxy() = 0;
 
-    typedef std::function<void(std::string const &search_string, glib::HintsMap const &,
+    typedef std::function<void(std::string const &search_string, std::map<std::string, Variant> const &,
                                glib::Error const &)>
         SearchCallback;
-    virtual void Search(std::string const &search_hint, glib::HintsMap const &,
+    virtual void Search(std::string const &search_hint, std::map<std::string, Variant> const &,
                         SearchCallback const &callback, GCancellable *cancellable) = 0;
 
-    typedef std::function<void(LocalResult const &, ScopeHandledType, glib::HintsMap const &,
+    typedef std::function<void(LocalResult const &, ScopeHandledType, std::map<std::string, Variant> const &,
                                glib::Error const &)>
         ActivateCallback;
     virtual void Activate(LocalResult const &result, uint activate_type,
-                          glib::HintsMap const &hints, ActivateCallback const &callback,
+                          std::map<std::string, Variant> const &hints, ActivateCallback const &callback,
                           GCancellable *cancellable) = 0;
 
     virtual Results::Ptr GetResultsForCategory(unsigned category) const = 0;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_SCOPE_PROXY_INTERFACE_H

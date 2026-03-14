@@ -33,9 +33,8 @@ const double LINK_NORMAL_ALPHA_VALUE = 4;
 const double LINK_HIGHLIGHTED_ALPHA_VALUE = 1;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 ActionLink::ActionLink(std::string const& action_hint, std::string const& label, NUX_FILE_LINE_DECL)
@@ -256,5 +255,5 @@ void ActionLink::UpdateScale(double scale)
   QueueDraw();
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

@@ -18,6 +18,10 @@
  */
 
 #include "LineSeparator.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include <GLES2/gl2.h>
 
 namespace unity
 {

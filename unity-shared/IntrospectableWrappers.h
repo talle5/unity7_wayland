@@ -25,9 +25,8 @@
 
 #include "Introspectable.h"
 
-namespace unity
-{
-namespace debug
+
+namespace unity::debug
 {
 
 /** Wrap a result object from UnityCore and present it's properties
@@ -37,8 +36,8 @@ class ResultWrapper: public Introspectable
 {
 public:
   ResultWrapper(const dash::Result& result, nux::Geometry const& geo = nux::Geometry());
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+  [[nodiscard]] std::string GetName() const override;
+  void AddProperties(debug::IntrospectionData&) override;
 
   void UpdateGeometry(nux::Geometry const& geo);
 
@@ -51,6 +50,6 @@ private:
 };
 
 }
-}
+
 
 #endif

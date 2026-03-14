@@ -41,31 +41,31 @@ class PanelIndicatorEntryView : public nux::TextureArea, public debug::Introspec
     public:
     enum IndicatorEntryType { INDICATOR, MENU, DROP_DOWN, OTHER };
 
-    typedef std::shared_ptr<PanelIndicatorEntryView> Ptr;
+    using Ptr = std::shared_ptr<PanelIndicatorEntryView>;
 
     PanelIndicatorEntryView(indicator::Entry::Ptr const &proxy, int padding = 5,
                             IndicatorEntryType type = INDICATOR);
 
-    IndicatorEntryType GetType() const;
-    indicator::Entry::Ptr const &GetEntry() const { return proxy_; }
-    std::string GetEntryID() const;
-    int GetEntryPriority() const;
+    [[nodiscard]] IndicatorEntryType GetType() const;
+    [[nodiscard]] indicator::Entry::Ptr const &GetEntry() const { return proxy_; }
+    [[nodiscard]] std::string GetEntryID() const;
+    [[nodiscard]] int GetEntryPriority() const;
 
-    std::string GetLabel() const;
-    bool IsLabelVisible() const;
-    bool IsLabelSensitive() const;
+    [[nodiscard]] std::string GetLabel() const;
+    [[nodiscard]] bool IsLabelVisible() const;
+    [[nodiscard]] bool IsLabelSensitive() const;
 
-    bool IsIconVisible() const;
-    bool IsIconSensitive() const;
+    [[nodiscard]] bool IsIconVisible() const;
+    [[nodiscard]] bool IsIconSensitive() const;
 
     void Activate(int button = 1);
     void Unactivate();
 
     void GetGeometryForSync(indicator::EntryLocationMap &locations);
 
-    bool GetShowNow() const;
-    bool IsSensitive() const;
-    bool IsActive() const;
+    [[nodiscard]] bool GetShowNow() const;
+    [[nodiscard]] bool IsSensitive() const;
+    [[nodiscard]] bool IsActive() const;
     bool IsVisible();
 
     void SetDisabled(bool disabled);
@@ -75,7 +75,7 @@ class PanelIndicatorEntryView : public nux::TextureArea, public debug::Introspec
     double GetOpacity();
 
     void SetFocusedState(bool focused);
-    bool IsFocused() const;
+    [[nodiscard]] bool IsFocused() const;
 
     void OverlayShown();
     void OverlayHidden();
@@ -87,10 +87,10 @@ class PanelIndicatorEntryView : public nux::TextureArea, public debug::Introspec
     nux::SimpleSignal<void(bool)> show_now_changed;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     virtual void DrawEntryContent(cairo_t *cr, unsigned int width, unsigned int height,
                                   glib::Object<GdkPixbuf> const &pixbuf, bool scalable,
                                   glib::Object<PangoLayout> const &layout);

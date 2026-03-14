@@ -27,18 +27,17 @@
 
 #include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class MoviePreview : public Preview
 {
     public:
-    typedef std::shared_ptr<MoviePreview> Ptr;
+    using Ptr = std::shared_ptr<MoviePreview>;
 
     MoviePreview(unity::glib::Object<GObject> const &proto_obj);
-    ~MoviePreview();
+    ~MoviePreview() override;
 
     nux::Property<std::string> year;
     nux::Property<float> rating;
@@ -50,6 +49,6 @@ class MoviePreview : public Preview
 };
 
 }
-}
+
 
 #endif

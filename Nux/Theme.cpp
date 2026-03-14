@@ -3,6 +3,7 @@
 #include "Theme.h"
 
 #include "../NuxCore/NuxCore.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "ImageSurface.h"
 
 #include "Rect.h"
@@ -240,12 +241,12 @@ Rect UXTheme::GetImageGeometry(UXStyleImageRef style)
         if ((*it)->style == style) {
             unsigned int width  = (*it)->texture->GetWidth();
             unsigned int height = (*it)->texture->GetHeight();
-            return Rect(0, 0, width, height);
+            return {0, 0, width, height};
         }
     }
 
     nuxDebugMsg("[GraphicsEngine::GetImageGeometry] Cannot find UXStyleImageRef");
-    return Rect(0, 0, 0, 0);
+    return {0, 0, 0, 0};
 }
 
 IOpenGLBaseTexture *UXTheme::Load2DTextureFile(const char *filename)

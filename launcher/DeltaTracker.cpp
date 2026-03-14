@@ -23,7 +23,7 @@ namespace unity
 {
 
 DeltaTracker::DeltaTracker()
-  : delta_state_(DeltaState::NONE)
+   
 {
 }
 

@@ -28,9 +28,8 @@
 #include "../NuxGraphics/GdkGraphics.h"
 #include <UnityCore/GLibWrapper.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -150,4 +149,4 @@ nux::NBitmapData* ResultRenderer::GetDndImage(Result const& row) const
 }
 
 }
-}
+

@@ -14,17 +14,17 @@ class HScrollBar : public ScrollBar
 {
     public:
     HScrollBar();
-    ~HScrollBar();
+    ~HScrollBar() override;
 
     void DrawLeftTriangle(GraphicsEngine &graphics_engine, int width, int height,
                           const Geometry &geo, BasePainter &painter);
     void DrawRightTriangle(GraphicsEngine &graphics_engine, int width, int height,
                            const Geometry &geo, BasePainter &painter);
 
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
 
     private:
-    virtual void DrawContent(GraphicsEngine &, bool) {};
+    void DrawContent(GraphicsEngine &, bool) override {};
 
     void HScrollBarHandler(void *v);
     void ScrollRight(void *v);
@@ -66,7 +66,7 @@ class HScrollBar : public ScrollBar
     float m_color_factor;
 
     protected:
-    virtual long PostLayoutManagement(long LayoutResult);
+    long PostLayoutManagement(long LayoutResult) override;
 
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);

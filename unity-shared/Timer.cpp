@@ -19,15 +19,13 @@
 
 #include "Timer.h"
 
-namespace unity
-{
-namespace util
+
+namespace unity::util
 {
 
 Timer::Timer()
   : start_time_(g_get_monotonic_time())
-{
-}
+= default;
 
 void Timer::Reset()
 {
@@ -47,4 +45,4 @@ gint64 Timer::ElapsedMicroSeconds()
 
 
 }
-}
+

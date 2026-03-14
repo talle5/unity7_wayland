@@ -18,10 +18,12 @@
  */
 
 #include "Filters.h"
+#include <string>
+#include "Filter.h"
+#include <cstddef>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 FilterAdaptor::FilterAdaptor(DeeModel* model,
@@ -92,9 +94,9 @@ Filter::Ptr FilterAdaptor::create_filter() const
   return Filter::FilterFromIter(model_, iter_);
 }
 
-void FilterAdaptor::MergeState(glib::HintsMap const& hints)
+void FilterAdaptor::MergeState(std::map<std::string, Variant> const& hints)
 {
-  glib::HintsMap current_hints;
+  std::map<std::string, Variant> current_hints;
   glib::Variant row_state_value(dee_model_get_value(model_, iter_, FilterColumn::RENDERER_STATE), glib::StealRef());
   row_state_value.ASVToHints(current_hints);
 
@@ -108,8 +110,7 @@ void FilterAdaptor::MergeState(glib::HintsMap const& hints)
 
 
 Filters::Filters()
-: Filters(ModelType::REMOTE)
-{}
+: Filters(ModelType::REMOTE) {}
 
 Filters::Filters(ModelType model_type)
 : Model<FilterAdaptor>::Model(model_type)
@@ -119,8 +120,7 @@ Filters::Filters(ModelType model_type)
   row_removed.connect([this](auto const([this](auto const&... args) { Filters::OnRowRemoved(args...); })... args) { Filters::OnRowRemoved(args...); });
 }
 
-Filters::~Filters()
-{}
+Filters::~Filters() {}
 
 Filter::Ptr Filters::FilterAtIndex(std::size_t index)
 {
@@ -168,7 +168,7 @@ bool Filters::ApplyStateChanges(glib::Variant const& filter_rows)
 
       if (id && filter_adaptor.get_id().compare(id) == 0)
       {
-        glib::HintsMap hints_map;
+        std::map<std::string, Variant> hints_map;
         if (glib::Variant(hints).ASVToHints(hints_map))
         {
           filter_adaptor.MergeState(hints_map);
@@ -222,4 +222,4 @@ void Filters::OnRowRemoved(FilterAdaptor& filter)
 
 
 }
-}
+

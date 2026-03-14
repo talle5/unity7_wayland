@@ -23,9 +23,8 @@
 #include <iterator>
 #include "GLibWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 // Provides an iterator that will iterate a DeeModel from a Results object
@@ -96,7 +95,7 @@ private:
 };
 
 }
-}
+
 
 #include "ModelIterator-inl.h"
 

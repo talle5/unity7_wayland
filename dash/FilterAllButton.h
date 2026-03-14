@@ -29,9 +29,8 @@
 
 #include "FilterBasicButton.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterAllButton : public FilterBasicButton
@@ -50,7 +49,7 @@ class FilterAllButton : public FilterBasicButton
     connection::Wrapper filtering_connection_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERALLBUTTON_H

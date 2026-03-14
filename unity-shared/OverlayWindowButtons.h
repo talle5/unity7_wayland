@@ -40,12 +40,12 @@ class OverlayWindowButtons : public nux::BaseWindow, public debug::Introspectabl
     nux::Area *FindAreaUnderMouse(nux::Point2D<float> const &mouse_position,
                                   nux::NuxEventType event_type);
 
-    bool IsVisibleOnMonitor(int monitor) const;
+    [[nodiscard]] bool IsVisibleOnMonitor(int monitor) const;
 
     protected:
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw);
 
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:

@@ -579,9 +579,9 @@ template <typename T> class Matrix4x4
         m[3][3] = 1.0f;
     }
 
-    T Trace() const { return m[0][0] + m[1][1] + m[2][2] + m[3][3]; }
+    [[nodiscard]] T Trace() const { return m[0][0] + m[1][1] + m[2][2] + m[3][3]; }
 
-    T Determinant() const
+    [[nodiscard]] T Determinant() const
     {
         const T &m00 = m[0][0];
         const T &m01 = m[0][1];
@@ -709,7 +709,7 @@ template <typename T> class Matrix4x4
         *this = (T(1) / det) * Temp;
     }
 
-    Matrix4x4 GetInverse() const
+    [[nodiscard]] Matrix4x4 GetInverse() const
     {
         Matrix4x4 Temp = *this;
         Temp.Inverse();

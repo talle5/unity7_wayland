@@ -30,9 +30,8 @@
 #include <UnityCore/GLibDBusNameWatcher.h>
 #include <UnityCore/GLibSignal.h>
 
-namespace unity
-{
-namespace key
+
+namespace unity::key
 {
 
 struct GnomeGrabber::Impl
@@ -54,7 +53,7 @@ struct GnomeGrabber::Impl
   bool UnGrabDBusAccelerator(std::string const& sender, uint32_t action_id);
   void ActivateDBusAction(CompAction const& action, uint32_t id, uint32_t device, uint32_t timestamp) const;
 
-  bool IsActionPostponed(CompAction const& action) const;
+  [[nodiscard]] bool IsActionPostponed(CompAction const& action) const;
   void UpdateWhitelist();
 
   Grabber* parent_;
@@ -76,7 +75,7 @@ struct GnomeGrabber::Impl
   std::unordered_map<std::string, OwnerActions> actions_by_owner_;
 };
 
-} // namespace key
-} // namespace unity
+} // namespace unity::key
+
 
 #endif // __GNOME_KEY_GRABBER_IMPL_H__

@@ -9,8 +9,8 @@ namespace nux
 class Object
 {
     public:
-    Object()          = default;
-    virtual ~Object() = default;
+    Object() {}
+    virtual ~Object() {}
 
 
     virtual const char *GetTypeName() const { return "Object"; }
@@ -36,7 +36,7 @@ template <typename Derived> class GlobalObject
     protected:
     GlobalObject() { initialized() = true; }
 
-    ~GlobalObject() = default;
+    ~GlobalObject() {}
 
     private:
     static bool &initialized()

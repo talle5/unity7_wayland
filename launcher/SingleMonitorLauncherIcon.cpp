@@ -18,10 +18,13 @@
  */
 
 #include "SingleMonitorLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+#include <utility>
+#include <string>
+
+
+namespace unity::launcher
 {
 
 SingleMonitorLauncherIcon::SingleMonitorLauncherIcon(IconType type, int monitor)
@@ -34,7 +37,7 @@ SingleMonitorLauncherIcon::SingleMonitorLauncherIcon(IconType type, int monitor)
 void SingleMonitorLauncherIcon::UpdateMonitor()
 {
   for (unsigned i = 0; i < monitors::MAX; ++i)
-    SetVisibleOnMonitor(i, static_cast<int>(i) == monitor_);
+    SetVisibleOnMonitor(i, std::cmp_equal(i, monitor_));
 }
 
 void SingleMonitorLauncherIcon::SetMonitor(int monitor)
@@ -62,6 +65,6 @@ void SingleMonitorLauncherIcon::AddProperties(debug::IntrospectionData& introspe
   introspection.add("monitor", monitor_);
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 

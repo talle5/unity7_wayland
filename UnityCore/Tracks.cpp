@@ -18,10 +18,11 @@
  */
 
 #include "Tracks.h"
+#include "Model.h"
+#include "Track.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 Tracks::Tracks()
@@ -56,4 +57,4 @@ void Tracks::OnRowRemoved(Track& result)
 }
 
 }
-}
+

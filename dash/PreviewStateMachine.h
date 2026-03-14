@@ -22,12 +22,11 @@
 #include "previews/PreviewContainer.h"
 #include <unordered_map>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
-typedef enum { START, CONTENT_AREA, FILTER_BAR, SCOPE_BAR, SEARCH_BAR, END } SplitPosition;
+using SplitPosition = enum { START, CONTENT_AREA, FILTER_BAR, SCOPE_BAR, SEARCH_BAR, END };
 
 class PreviewStateMachine
 {
@@ -56,11 +55,11 @@ class PreviewStateMachine
     std::unordered_map<int, int> split_positions_;
 
     Preview::Ptr stored_preview_;
-    bool requires_activation_;
-    bool requires_new_position_;
+    bool requires_activation_{true};
+    bool requires_new_position_{false};
 };
 
 }
-}
+
 
 #endif

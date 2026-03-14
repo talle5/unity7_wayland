@@ -29,7 +29,7 @@ private:
   virtual void ComputeContentPosition(float offsetX, float offsetY);
 
   BasicView m_CaptionArea;
-  Layout *m_layout{0};
+  Layout *m_layout{nullptr};
 };
 }
 

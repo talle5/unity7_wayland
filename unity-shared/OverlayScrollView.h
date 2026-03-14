@@ -22,9 +22,8 @@
 
 #include "PlacesOverlayVScrollBar.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ScrollView : public nux::ScrollView
@@ -39,6 +38,6 @@ class ScrollView : public nux::ScrollView
 };
 
 } // dash namespace
-} // unity namespace
+// unity namespace
 
 #endif // _UNITY_SCROLL_VIEW_H_

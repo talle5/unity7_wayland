@@ -25,7 +25,7 @@
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
 
-#include <sigc++/sigc++.h>
+
 
 #include "unity-shared/DashStyleInterface.h"
 #include "unity-shared/IconTexture.h"
@@ -43,9 +43,8 @@ class AbstractPaintLayer;
 class TextureLayer;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class HSeparator;
@@ -54,7 +53,7 @@ class PlacesGroup : public nux::View, public debug::Introspectable
 {
 
     public:
-    typedef std::shared_ptr<PlacesGroup> Ptr;
+    using Ptr = std::shared_ptr<PlacesGroup>;
 
     PlacesGroup(dash::StyleInterface &style);
 
@@ -76,44 +75,44 @@ class PlacesGroup : public nux::View, public debug::Introspectable
 
     void SetCounts(unsigned n_total_items);
 
-    virtual bool IsExpandable() const;
+    [[nodiscard]] virtual bool IsExpandable() const;
     virtual void SetExpanded(bool is_expanded);
-    virtual bool GetExpanded() const;
+    [[nodiscard]] virtual bool GetExpanded() const;
 
     void PushExpanded();
     void PopExpanded();
 
     void SetResultsPreviewAnimationValue(float preview_animation);
 
-    int GetHeaderHeight() const;
-    bool HeaderIsFocusable() const;
-    nux::View *GetHeaderFocusableView() const;
+    [[nodiscard]] int GetHeaderHeight() const;
+    [[nodiscard]] bool HeaderIsFocusable() const;
+    [[nodiscard]] nux::View *GetHeaderFocusableView() const;
 
     void SetFiltersExpanded(bool filters_expanded);
 
     nux::SimpleSignal<void(PlacesGroup *)> expanded;
 
-    glib::Variant GetCurrentFocus() const;
+    [[nodiscard]] glib::Variant GetCurrentFocus() const;
     void SetCurrentFocus(glib::Variant const &variant);
 
     protected:
-    long ComputeContentSize();
+    long ComputeContentSize() override;
 
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw);
+    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw) override;
 
     // Key navigation
-    virtual bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
 
     // Introspection
-    virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
     void Refresh();
 
-    bool HeaderHasKeyFocus() const;
-    bool ShouldBeHighlighted() const;
+    [[nodiscard]] bool HeaderHasKeyFocus() const;
+    [[nodiscard]] bool ShouldBeHighlighted() const;
 
     void DrawSeparatorChanged(bool draw);
     void RecvMouseClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
@@ -163,13 +162,13 @@ class PlacesGroup : public nux::View, public debug::Introspectable
 
     bool _disabled_header_count;
 
-    glib::Source::UniquePtr _relayout_idle;
+    std::unique_ptr<Source>_relayout_idle;
     UBusManager _ubus;
 
     friend class TestScopeView;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif

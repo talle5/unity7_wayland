@@ -32,10 +32,10 @@ enum class PlayerState { STOPPED, PLAYING, PAUSED };
 class PlayerInterface
 {
     public:
-    typedef std::shared_ptr<PlayerInterface> Ptr;
+    using Ptr = std::shared_ptr<PlayerInterface>;
     virtual ~PlayerInterface() {}
 
-    typedef std::function<void(glib::Error const &)> Callback;
+    using Callback = ;
 
     virtual void Play(std::string const &uri, Callback const &callback = nullptr) = 0;
     virtual void Pause(Callback const &callback = nullptr)                        = 0;
@@ -51,12 +51,12 @@ class PreviewPlayer : public PlayerInterface
 {
     public:
     PreviewPlayer();
-    ~PreviewPlayer();
+    ~PreviewPlayer() override;
 
-    virtual void Play(std::string const &uri, Callback const &callback = nullptr);
-    virtual void Pause(Callback const &callback = nullptr);
-    virtual void Resume(Callback const &callback = nullptr);
-    virtual void Stop(Callback const &callback = nullptr);
+    void Play(std::string const &uri, Callback const &callback = nullptr) override;
+    void Pause(Callback const &callback = nullptr) override;
+    void Resume(Callback const &callback = nullptr) override;
+    void Stop(Callback const &callback = nullptr) override;
 
     private:
     std::weak_ptr<PreviewPlayerImpl> pimpl;

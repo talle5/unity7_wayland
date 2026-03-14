@@ -22,16 +22,13 @@
 #define LAUNCHERCONTROLLER_H
 
 #include <memory>
-#include <sigc++/sigc++.h>
-#include <vector>
 
-// #include "EdgeBarrierController.h"
+#include <vector>
 #include "LauncherOptions.h"
 #include "SoftwareCenterLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class AbstractLauncherIcon;
@@ -52,19 +49,19 @@ class Controller : public unity::debug::Introspectable
     //            ui::EdgeBarrierController::Ptr const &edge_barriers);
     ~Controller();
 
-    Launcher &launcher() const;
-    LauncherList &launchers() const;
-    unsigned long LauncherWindowId(int launcher) const;
-    unsigned long KeyNavLauncherInputWindowId() const;
+    [[nodiscard]] Launcher &launcher() const;
+    [[nodiscard]] LauncherList &launchers() const;
+    [[nodiscard]] unsigned long LauncherWindowId(int launcher) const;
+    [[nodiscard]] unsigned long KeyNavLauncherInputWindowId() const;
 
     void UpdateNumWorkspaces(int workspaces);
-    std::vector<char> GetAllShortcuts() const;
-    std::vector<AbstractLauncherIcon::Ptr> GetAltTabIcons(bool current,
+    [[nodiscard]] std::vector<char> GetAllShortcuts() const;
+    [[nodiscard]] std::vector<AbstractLauncherIcon::Ptr> GetAltTabIcons(bool current,
                                                           bool show_deskop_disabled) const;
 
     void PushToFront();
 
-    bool AboutToShowDash(int was_tap, int when) const;
+    [[nodiscard]] bool AboutToShowDash(int was_tap, int when) const;
 
     void HandleLauncherKeyPress(int when);
     void HandleLauncherKeyRelease(bool was_tap, int when);
@@ -76,9 +73,9 @@ class Controller : public unity::debug::Introspectable
     void KeyNavTerminate(bool activate = true);
     void KeyNavNext();
     void KeyNavPrevious();
-    bool KeyNavIsActive() const;
+    [[nodiscard]] bool KeyNavIsActive() const;
 
-    bool IsOverlayOpen() const;
+    [[nodiscard]] bool IsOverlayOpen() const;
 
     void ClearTooltips();
 
@@ -87,7 +84,7 @@ class Controller : public unity::debug::Introspectable
 
     protected:
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -97,6 +94,6 @@ class Controller : public unity::debug::Introspectable
 };
 
 }
-}
+
 
 #endif // LAUNCHERCONTROLLER_H

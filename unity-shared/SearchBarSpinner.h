@@ -44,39 +44,39 @@ public:
 
   nux::Property<double> scale;
 
-  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
   void SetState(SpinnerState state);
-  SpinnerState GetState() const;
+  [[nodiscard]] SpinnerState GetState() const;
 
   void SetSpinnerTimeout(int timeout);
 
 protected:
   // Introspectable methods
-  std::string GetName() const;
-  void AddProperties(debug::IntrospectionData&);
+  [[nodiscard]] std::string GetName() const override;
+  void AddProperties(debug::IntrospectionData&) override;
 
   // Key navigation
-  virtual bool AcceptKeyNavFocus();
+  bool AcceptKeyNavFocus() override;
 
 private:
   bool OnFrameTimeout();
   void UpdateScale(double);
 
-  SpinnerState state_;
+  SpinnerState state_{STATE_READY};
 
   std::shared_ptr<nux::IOpenGLBaseTexture> magnify_;
   std::shared_ptr<nux::IOpenGLBaseTexture> circle_;
   std::shared_ptr<nux::IOpenGLBaseTexture> close_;
   std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
-  glib::Source::UniquePtr spinner_timeout_;
-  glib::Source::UniquePtr frame_timeout_;
-  int search_timeout_;
+  std::unique_ptr<Source>spinner_timeout_;
+  std::unique_ptr<Source>frame_timeout_;
+  int search_timeout_{-1};
 
   nux::Matrix4 rotate_;
-  float rotation_;
+  float rotation_{0.0f};
 };
 
 }

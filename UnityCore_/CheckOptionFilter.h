@@ -22,21 +22,20 @@
 
 #include "Filter.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class CheckOptionFilter : public Filter
 {
     public:
-    typedef std::shared_ptr<CheckOptionFilter> Ptr;
+    using Ptr = std::shared_ptr<CheckOptionFilter>;
 
-    typedef std::vector<FilterOption::Ptr> CheckOptions;
+    using CheckOptions = ;
 
     CheckOptionFilter(DeeModel *model, DeeModelIter *iter);
 
-    void Clear();
+    void Clear() override;
 
     nux::Property<CheckOptions> options;
     nux::Property<bool> show_all_button;
@@ -49,8 +48,8 @@ class CheckOptionFilter : public Filter
 
     private:
     void UpdateState();
-    CheckOptions const &get_options() const;
-    bool get_show_all_button() const;
+    [[nodiscard]] CheckOptions const &get_options() const;
+    [[nodiscard]] bool get_show_all_button() const;
     void OptionChanged(bool is_active, std::string const &id);
 
     private:
@@ -59,6 +58,6 @@ class CheckOptionFilter : public Filter
 };
 
 }
-}
+
 
 #endif

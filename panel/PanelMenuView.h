@@ -32,16 +32,15 @@
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/WindowButtons.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 
 class PanelMenuView : public PanelIndicatorsView
 {
     public:
     PanelMenuView(menu::Manager::Ptr const &);
-    ~PanelMenuView();
+    ~PanelMenuView() override;
 
     nux::Property<unsigned long> active_window;
     nux::Property<unsigned long> maximized_window;
@@ -50,30 +49,30 @@ class PanelMenuView : public PanelIndicatorsView
     void SetMousePosition(int x, int y);
     void SetMonitor(int monitor) override;
 
-    unsigned long GetTopWindow() const;
-    bool GetControlsActive() const;
-    bool HasMenus() const;
-    bool HasKeyActivableMenus() const;
+    [[nodiscard]] unsigned long GetTopWindow() const;
+    [[nodiscard]] bool GetControlsActive() const;
+    [[nodiscard]] bool HasMenus() const;
+    [[nodiscard]] bool HasKeyActivableMenus() const;
 
     void NotifyAllMenusClosed();
 
     virtual void AddIndicator(indicator::Indicator::Ptr const &indicator);
 
-    virtual void OverlayShown();
-    virtual void OverlayHidden();
+    void OverlayShown() override;
+    void OverlayHidden() override;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void PreLayoutManagement();
-    virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
-                                          nux::NuxEventType event_type);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void PreLayoutManagement() override;
+    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
+                                          nux::NuxEventType event_type) override;
     virtual void OnEntryAdded(indicator::Entry::Ptr const &entry);
-    virtual std::string GetActiveViewName(bool use_appname = false) const;
-    virtual std::string GetMaximizedViewName(bool use_appname = false) const;
+    [[nodiscard]] virtual std::string GetActiveViewName(bool use_appname = false) const;
+    [[nodiscard]] virtual std::string GetMaximizedViewName(bool use_appname = false) const;
 
     private:
     friend class TestPanelMenuView;
@@ -119,7 +118,7 @@ class PanelMenuView : public PanelIndicatorsView
     void MaximizedWindowWMAction(int x, int y, unsigned button);
 
     void FullRedraw();
-    std::string GetCurrentTitle() const;
+    [[nodiscard]] std::string GetCurrentTitle() const;
     bool Refresh(bool force = false);
     void RefreshAndRedraw();
 
@@ -147,15 +146,15 @@ class PanelMenuView : public PanelIndicatorsView
     bool OnNewAppShow();
     bool OnNewAppHide();
 
-    bool IsValidWindow(unsigned long xid) const;
-    bool IsWindowUnderOurControl(unsigned long xid) const;
+    [[nodiscard]] bool IsValidWindow(unsigned long xid) const;
+    [[nodiscard]] bool IsWindowUnderOurControl(unsigned long xid) const;
 
-    bool ShouldDrawMenus() const;
-    bool ShouldDrawButtons() const;
-    bool ShouldDrawFadingTitle() const;
-    bool HasVisibleMenus() const;
+    [[nodiscard]] bool ShouldDrawMenus() const;
+    [[nodiscard]] bool ShouldDrawButtons() const;
+    [[nodiscard]] bool ShouldDrawFadingTitle() const;
+    [[nodiscard]] bool HasVisibleMenus() const;
 
-    double GetTitleOpacity() const;
+    [[nodiscard]] double GetTitleOpacity() const;
 
     void StartFadeIn(int duration = -1);
     void StartFadeOut(int duration = -1);
@@ -206,7 +205,7 @@ class PanelMenuView : public PanelIndicatorsView
     nux::animation::AnimateValue<double> opacity_animator_;
 };
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+
 
 #endif

@@ -1,6 +1,8 @@
 
 
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "IOpenGLTexture.h"
 #include "ImageSurface.h"
@@ -11,7 +13,6 @@
 #include "View.h"
 #include "cairo/cairo.h"
 #include "pango/pangocairo.h"
-#include <GL/gl.h>
 #include <cmath>
 #include <epoxy/gl_generated.h>
 #include <glib-object.h>
@@ -620,7 +621,7 @@ Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
     cairo_destroy(cairo_ctx);
     cairo_surface_destroy(pango_surface);
 
-    return Size(text_width, text_height);
+    return {text_width, text_height};
 }
 
 void StaticText::RasterizeText(void *cairo_context, RGB)

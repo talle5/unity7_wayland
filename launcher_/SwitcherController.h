@@ -29,9 +29,8 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/LayoutSystem.h"
 
-namespace unity
-{
-namespace switcher
+
+namespace unity::switcher
 {
 
 class SwitcherView;
@@ -66,9 +65,9 @@ class Controller : public debug::Introspectable
 {
     public:
     class Impl;
-    typedef std::function<std::shared_ptr<nux::BaseWindow>()> WindowCreator;
-    typedef std::unique_ptr<Impl> ImplPtr;
-    typedef std::shared_ptr<Controller> Ptr;
+    using WindowCreator = ;
+    using ImplPtr = ;
+    using Ptr = std::shared_ptr<Controller>;
 
     public:
     Controller(WindowCreator const &create_window = nullptr);
@@ -79,12 +78,12 @@ class Controller : public debug::Introspectable
               std::vector<launcher::AbstractLauncherIcon::Ptr> const &results);
     void Hide(bool accept_state = true);
 
-    bool CanShowSwitcher(std::vector<launcher::AbstractLauncherIcon::Ptr> const &resutls) const;
+    [[nodiscard]] bool CanShowSwitcher(std::vector<launcher::AbstractLauncherIcon::Ptr> const &resutls) const;
     void AddIcon(launcher::AbstractLauncherIcon::Ptr const &);
     void RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &);
 
     bool Visible();
-    nux::Geometry GetInputWindowGeometry() const;
+    [[nodiscard]] nux::Geometry GetInputWindowGeometry() const;
 
     void Next();
     void Prev();
@@ -100,19 +99,19 @@ class Controller : public debug::Introspectable
 
     void SelectFirstItem();
 
-    std::shared_ptr<SwitcherView> GetView() const;
+    [[nodiscard]] std::shared_ptr<SwitcherView> GetView() const;
 
-    ui::LayoutWindow::Vector const &ExternalRenderTargets() const;
+    [[nodiscard]] ui::LayoutWindow::Vector const &ExternalRenderTargets() const;
 
-    int StartIndex() const;
-    double Opacity() const;
+    [[nodiscard]] int StartIndex() const;
+    [[nodiscard]] double Opacity() const;
 
-    Selection GetCurrentSelection() const;
+    [[nodiscard]] Selection GetCurrentSelection() const;
 
     sigc::connection ConnectToViewBuilt(sigc::slot<void> const &);
 
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     nux::Property<bool> detail;
@@ -126,14 +125,14 @@ class Controller : public debug::Introspectable
     nux::Property<int> initial_detail_timeout_length;
 
     private:
-    bool visible_;
-    int monitor_;
-    DetailMode detail_mode_;
+    bool visible_{false};
+    int monitor_{0};
+    DetailMode detail_mode_{DetailMode::TAB_NEXT_WINDOW};
 
     ImplPtr impl_;
 };
 
 }
-}
+
 
 #endif // SWITCHERCONTROLLER_H

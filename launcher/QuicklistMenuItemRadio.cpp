@@ -19,6 +19,7 @@
  */
 
 #include "unity-shared/CairoTexture.h"
+#include <string>
 #include "QuicklistMenuItemRadio.h"
 
 namespace unity

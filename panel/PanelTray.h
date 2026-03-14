@@ -40,7 +40,7 @@ class PanelTray : public nux::View, public unity::debug::Introspectable
 {
     public:
     PanelTray(int monitor);
-    ~PanelTray();
+    ~PanelTray() override;
 
     void Sync();
     unsigned long xid();
@@ -49,8 +49,8 @@ class PanelTray : public nux::View, public unity::debug::Introspectable
                            std::string const &res_class);
 
     protected:
-    void Draw(nux::GraphicsEngine &gfx_content, bool force_draw);
-    std::string GetName() const;
+    void Draw(nux::GraphicsEngine &gfx_content, bool force_draw) override;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -67,7 +67,7 @@ class PanelTray : public nux::View, public unity::debug::Introspectable
     glib::Signal<void, GSettings *, gchar *> whitelist_changed_;
     glib::Signal<gboolean, GtkWidget *, cairo_t *> draw_signal_;
     glib::Signal<void, NaTrayManager *, NaTrayChild *> icon_removed_signal_;
-    glib::Source::UniquePtr sync_idle_;
+    std::unique_ptr<Source>sync_idle_;
     std::list<NaTrayChild *> children_;
     nux::Geometry last_geo_;
 

@@ -24,22 +24,21 @@
 
 #include "SimpleLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class ExpoLauncherIcon : public SimpleLauncherIcon
 {
 public:
   ExpoLauncherIcon();
-  void Stick(bool save);
-  void AboutToRemove();
+  void Stick(bool save) override;
+  void AboutToRemove() override;
 
 protected:
   void ActivateLauncherIcon(ActionArg arg);
-  std::string GetName() const;
-  std::string GetRemoteUri() const;
+  [[nodiscard]] std::string GetName() const;
+  [[nodiscard]] std::string GetRemoteUri() const;
   MenuItemsVector GetMenus();
 
 private:
@@ -51,6 +50,6 @@ private:
 };
 
 }
-}
+
 
 #endif // EXPO_LAUNCHER_ICON_H

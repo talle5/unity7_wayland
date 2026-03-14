@@ -25,15 +25,14 @@
 
 struct _GtkIconTheme;
 
-namespace unity
-{
-namespace theme
+
+namespace unity::theme
 {
 
 class Settings
 {
     public:
-    typedef std::shared_ptr<Settings> Ptr;
+    using Ptr = std::shared_ptr<Settings>;
 
     static Settings::Ptr const &Get();
     ~Settings();
@@ -41,10 +40,10 @@ class Settings
     nux::Property<std::string> theme;
     nux::Property<std::string> font;
 
-    std::string ThemedFilePath(std::string const &basename,
+    [[nodiscard]] std::string ThemedFilePath(std::string const &basename,
                                std::vector<std::string> const &extra_folders    = {},
                                std::vector<std::string> const &extra_extensions = {}) const;
-    _GtkIconTheme *UnityIconTheme() const;
+    [[nodiscard]] _GtkIconTheme *UnityIconTheme() const;
 
     // nux::SimpleSignal<void()> icons_changed;
 
@@ -58,6 +57,6 @@ class Settings
 };
 
 } // theme namespace
-} // unity namespace
+// unity namespace
 
 #endif // UNITY_THEME_SETTINGS

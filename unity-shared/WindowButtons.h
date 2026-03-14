@@ -58,7 +58,7 @@ class WindowButtons : public nux::HLayout, public debug::Introspectable
     nux::SimpleSignal<void(int(int(unsigned long(unsigned long))))> mouse_leave;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:

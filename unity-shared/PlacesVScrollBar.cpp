@@ -26,9 +26,8 @@
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 PlacesVScrollBar::PlacesVScrollBar(NUX_FILE_LINE_DECL)
@@ -138,6 +137,6 @@ void PlacesVScrollBar::UpdateTexture(nux::Geometry const& geo)
   slider_texture_ = texture_ptr_from_cairo_graphics(cg);
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 

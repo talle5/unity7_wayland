@@ -22,20 +22,27 @@
  */
 
 #include "CoverArt.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"
 
 #include "../Nux/VLayout.h"
-#include "DashStyle.h"
 #include "IconLoader.h"
 #include "PreviewStyle.h"
+#include <cstddef>
+#include <GLES2/gl2.h>
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.previews.coverart");
 
@@ -47,8 +54,7 @@ const int IMAGE_TIMEOUT       = 30;
 }
 
 CoverArt::CoverArt()
-    : View(NUX_TRACKER_LOCATION), scale(1.0), overlay_text_(nullptr), thumb_handle_(0),
-      slot_handle_(0), stretch_image_(false), waiting_(false), rotation_(0.0)
+    : View(NUX_TRACKER_LOCATION), scale(1.0), overlay_text_(nullptr) 
 {
     SetupViews();
     scale.changed.connect([this](auto const&...args) {
@@ -253,7 +259,7 @@ void CoverArt::IconLoaded(std::string const &texid, int max_width, int max_heigh
         cairo_set_operator(cr, CAIRO_OPERATOR_CLEAR);
         cairo_paint(cr);
 
-        float size_ratio = float(pixbuf_height) / gdk_pixbuf_get_height(pixbuf);
+        float size_ratio = static_cast<float>(pixbuf_height) / gdk_pixbuf_get_height(pixbuf);
         cairo_scale(cr, size_ratio, size_ratio);
 
         cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
@@ -333,7 +339,7 @@ void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
                 = float(texture_screenshot_->GetWidth()) / texture_screenshot_->GetHeight();
 
             if (image_aspect > base_apsect) {
-                imageDest.SetHeight(float(imageDest.GetWidth()) / image_aspect);
+                imageDest.SetHeight(static_cast<float>(imageDest.GetWidth()) / image_aspect);
             }
             if (image_aspect < base_apsect) {
                 imageDest.SetWidth(image_aspect * imageDest.GetHeight());
@@ -411,7 +417,7 @@ void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 
 void CoverArt::SetupViews()
 {
-    nux::VLayout *layout = new nux::VLayout();
+    auto *layout = new nux::VLayout();
     layout->AddSpace(0, 1);
     layout->AddSpace(0, 1);
     SetLayout(layout);
@@ -476,5 +482,5 @@ void CoverArt::UpdateScale(double scale)
 }
 
 }
-}
-}
+
+

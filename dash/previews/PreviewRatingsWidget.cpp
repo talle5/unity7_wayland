@@ -31,11 +31,9 @@
 #include "unity-shared/RatingsButton.h"
 #include "unity-shared/StaticCairoText.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -123,6 +121,6 @@ void PreviewRatingsWidget::UpdateScale(double scale)
     QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

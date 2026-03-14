@@ -42,17 +42,17 @@ public:
   /**
    * Returns a std::set<std::string> with all the uris.
    **/
-  std::set<std::string> Uris() const { return uris_; }
+  [[nodiscard]] std::set<std::string> Uris() const { return uris_; }
   
   /**
    * Returns a std::set<std::string> with all the types.
    **/
-  std::set<std::string> Types() const { return types_; }
+  [[nodiscard]] std::set<std::string> Types() const { return types_; }
   
   /**
    * Returns a std::set<std::string> with all uris of a given type.
    **/
-  std::set<std::string> UrisByType(const std::string& type) const { return types_to_uris_.find(type)->second; }
+  [[nodiscard]] std::set<std::string> UrisByType(const std::string& type) const { return types_to_uris_.find(type)->second; }
   
   /**
    * Returns a std::set<std::string> with all types of a given uri.

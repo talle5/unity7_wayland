@@ -17,14 +17,14 @@
  * Authored by: Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include <unordered_set>
+#include <string>
+#include <cstdint>
 
 #include "AppmenuIndicator.h"
 #include "ConnectionManager.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 namespace
 {
@@ -62,8 +62,7 @@ AppmenuIndicator::AppmenuIndicator(std::string const& name)
   , impl_(new AppmenuIndicator::Impl(this))
 {}
 
-AppmenuIndicator::~AppmenuIndicator()
-{}
+AppmenuIndicator::~AppmenuIndicator() {}
 
 void AppmenuIndicator::Sync(Indicator::Entries const& entries)
 {
@@ -97,5 +96,5 @@ void AppmenuIndicator::ShowAppmenu(unsigned int xid, int x, int y) const
   on_show_appmenu.emit(xid, x, y);
 }
 
-} // namespace indicator
-} // namespace unity
+} // namespace unity::indicator
+

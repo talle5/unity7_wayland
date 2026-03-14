@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
@@ -31,16 +32,12 @@
 #include "../Nux/AbstractButton.h"
 
 #include "MusicPreview.h"
-#include "ActionButton.h"
 #include "Tracks.h"
-#include "PreviewInfoHintWidget.h"
 #include "PreviewPlayer.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -65,9 +62,7 @@ MusicPreview::MusicPreview(dash::Preview::Ptr preview_model)
   UpdateScale(scale);
 }
 
-MusicPreview::~MusicPreview()
-{
-}
+MusicPreview::~MusicPreview() {}
 
 void MusicPreview::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw)
 {
@@ -359,6 +354,6 @@ void MusicPreview::UpdateScale(double scale)
     icon_layout_->SetLeftAndRightPadding(ICON_LEFT_RIGHT_PADDING.CP(scale));
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

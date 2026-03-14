@@ -18,15 +18,14 @@
 
 #include "VolumeMonitorWrapper.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 VolumeMonitorWrapper::VolumeMonitorWrapper()
   : monitor_(g_volume_monitor_get())
 {
-  typedef glib::Signal<void, GVolumeMonitor*, GVolume*> VolumeSignal;
+  using VolumeSignal = ;
   sig_manager_.Add(new VolumeSignal(monitor_, "volume-added", [this](auto const([this](auto const&... args) { VolumeMonitorWrapper::OnVolumeAdded(args...); })... args) { VolumeMonitorWrapper::OnVolumeAdded(args...); }));
   sig_manager_.Add(new VolumeSignal(monitor_, "volume-removed", [this](auto const([this](auto const&... args) { VolumeMonitorWrapper::OnVolumeRemoved(args...); })... args) { VolumeMonitorWrapper::OnVolumeRemoved(args...); }));
 }
@@ -62,6 +61,6 @@ void VolumeMonitorWrapper::OnVolumeRemoved(GVolumeMonitor* monitor, GVolume* vol
   volume_removed.emit(gvolume);
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 

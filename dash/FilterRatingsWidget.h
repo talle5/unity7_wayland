@@ -32,9 +32,8 @@
 #include "FilterAllButton.h"
 #include "FilterExpanderLabel.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterBasicButton;
@@ -47,10 +46,10 @@ public:
   FilterRatingsWidget(NUX_FILE_LINE_PROTO);
 
   void SetFilter(Filter::Ptr const& filter);
-  std::string GetFilterType();
+  std::string GetFilterType() override;
 
 protected:
-  void ClearRedirectedRenderChildArea();
+  void ClearRedirectedRenderChildArea() override;
 
 private:
   void UpdateSize();
@@ -60,7 +59,7 @@ private:
   RatingsFilter::Ptr filter_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERRATINGSWIDGET_H

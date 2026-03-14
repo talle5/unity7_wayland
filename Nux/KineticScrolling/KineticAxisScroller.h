@@ -30,7 +30,7 @@ class KineticAxisScroller
         accumulated_movement_ = 0;
     }
 
-    virtual ~KineticAxisScroller() = default;
+    virtual ~KineticAxisScroller() {}
 
     void SetViewportLength(int length)
     {

@@ -20,7 +20,6 @@
 #include "DndData.h"
 
 #include <cstring>
-#include <vector>
 
 #include <gio/gio.h>
 
@@ -49,7 +48,7 @@ void DndData::Fill(const char* uris)
 
     uris_.insert(pch);
 
-    pch = strtok (NULL, "\r\n");
+    pch = strtok (nullptr, "\r\n");
   }
 }
 

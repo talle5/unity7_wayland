@@ -18,10 +18,8 @@
  */
 
 
-#include "../Nux/BaseWindow.h"
 #include "../Nux/WindowCompositor.h"
 
-#include "QuicklistView.h"
 #include "QuicklistManager.h"
 
 namespace unity

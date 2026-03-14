@@ -27,11 +27,9 @@
 #include <unity-shared/IconTexture.h>
 #include <unity-shared/PreviewStyle.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 
@@ -195,6 +193,6 @@ void PreviewNavigator::UpdateScale(double scale)
   QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

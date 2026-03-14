@@ -62,21 +62,21 @@ class FilterExpanderLabel : public nux::View, public debug::Introspectable
     virtual void SetFilter(Filter::Ptr const &filter) = 0;
     virtual std::string GetFilterType()               = 0;
 
-    ExpanderView *expander_view() const { return expander_view_; }
+    [[nodiscard]] ExpanderView *expander_view() const { return expander_view_; }
 
     nux::Property<double> scale;
     nux::Property<bool> expanded;
 
     protected:
     nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &, nux::NuxEventType) override;
-    virtual bool AcceptKeyNavFocus();
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    bool AcceptKeyNavFocus() override;
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     virtual void ClearRedirectedRenderChildArea() = 0;
 
     // Introspection
-    virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -86,11 +86,11 @@ class FilterExpanderLabel : public nux::View, public debug::Introspectable
     bool ShouldBeHighlighted();
     void UpdateScale(double scale);
 
-    nux::VLayout *layout_;
-    nux::LinearLayout *top_bar_layout_;
+    nux::VLayout *layout_{nullptr};
+    nux::LinearLayout *top_bar_layout_{nullptr};
     ExpanderView *expander_view_;
-    nux::LinearLayout *expander_layout_;
-    nux::View *right_hand_contents_;
+    nux::LinearLayout *expander_layout_{nullptr};
+    nux::View *right_hand_contents_{nullptr};
     StaticCairoText *cairo_label_;
     nux::VLayout *arrow_layout_;
     IconTexture *expand_icon_;

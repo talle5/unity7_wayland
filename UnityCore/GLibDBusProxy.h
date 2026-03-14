@@ -32,9 +32,8 @@
 #include "GLibWrapper.h"
 #include "Variant.h"
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 // A light wrapper around GDBusProxy which allows for some nicer signal and async
@@ -42,7 +41,6 @@ namespace glib
 class DBusProxy
 {
     public:
-    typedef std::shared_ptr<DBusProxy> Ptr;
     typedef std::function<void(GVariant *)> ReplyCallback;
     typedef std::function<void(GVariant *, Error const &)> CallFinishedCallback;
 
@@ -62,9 +60,9 @@ class DBusProxy
                             GCancellable *cancellable            = nullptr,
                             GDBusCallFlags flags = G_DBUS_CALL_FLAGS_NONE, int timeout_msec = -1);
 
-    bool IsConnected() const;
+    [[nodiscard]] bool IsConnected() const;
 
-    Variant GetProperty(std::string const &property_name) const;
+    [[nodiscard]] Variant GetProperty(std::string const &property_name) const;
     void GetProperty(std::string const &property_name, ReplyCallback const &,
                      GCancellable *cancellable = nullptr);
     void SetProperty(std::string const &property_name, GVariant *value,
@@ -86,6 +84,6 @@ class DBusProxy
 };
 
 }
-}
+
 
 #endif

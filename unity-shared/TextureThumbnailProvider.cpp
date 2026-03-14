@@ -22,12 +22,13 @@
 
 #include "ThumbnailGenerator.h"
 #include "UnityCore/GLibWrapper.h"
+#include <string>
+#include <cstddef>
 #include "TextureThumbnailProvider.h"
 
-namespace unity
-{
 
-namespace TextureThumbnailProvider
+
+namespace unity::TextureThumbnailProvider
 {
 
 class GdkTextureThumbnailer : public Thumbnailer
@@ -36,13 +37,13 @@ public:
   GdkTextureThumbnailer(std::string const& name)
   : name(name)
   {}
-  virtual ~GdkTextureThumbnailer() {}
+  ~GdkTextureThumbnailer() override = default;
 
   std::string name;
 
-  virtual std::string GetName() const { return name; }
+  [[nodiscard]] std::string GetName() const override { return name; }
 
-  virtual bool Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint);
+  bool Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint) override;
 };
 
 
@@ -171,6 +172,6 @@ void Initialise()
   ThumbnailGenerator::RegisterThumbnailer(mime_types, thumbnailer);
 }
 
-} // namespace TextureThumbnailProvider
-} // namespace unity
+} // namespace unity::TextureThumbnailProvider
+
 

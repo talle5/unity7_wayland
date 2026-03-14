@@ -42,11 +42,9 @@ class StaticCairoText;
 class VLayout;
 }
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 class CoverArt;
 class PreviewInfoHintWidget;
@@ -54,12 +52,12 @@ class PreviewInfoHintWidget;
 class PaymentPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<PaymentPreview> Ptr;
+  using Ptr = ;
 
   PaymentPreview(dash::Preview::Ptr preview_model);
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
   // Create and connect an action link to OnActionLinkActivated
@@ -105,8 +103,8 @@ protected:
   virtual void PreLayoutManagement() = 0;
 
   virtual void LoadActions() = 0;
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale) override;
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
   virtual void SetupBackground();
 
   std::shared_ptr<nux::LayeredLayout> full_data_layout_;
@@ -124,12 +122,12 @@ protected:
   // do we want to type?
   bool entry_selected_;
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+  using LayerPtr = ;
   LayerPtr details_bg_layer_;
 };
 
 }
-}
-}
+
+
 
 #endif // PAYMENT_PREVIEW_H

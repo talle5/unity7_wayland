@@ -22,27 +22,26 @@
 
 #include "SpreadFilter.h"
 
-namespace unity
-{
-namespace spread
+
+namespace unity::spread
 {
 class Decorations;
 
 class Widgets
 {
     public:
-    typedef std::shared_ptr<Widgets> Ptr;
+    using Ptr = std::shared_ptr<Widgets>;
 
     Widgets();
 
-    Filter::Ptr GetFilter() const;
+    [[nodiscard]] Filter::Ptr GetFilter() const;
 
     private:
     Filter::Ptr filter_;
     std::vector<std::shared_ptr<Decorations> > decos_;
 };
 
-} // namespace spread
-} // namespace unity
+} // namespace unity::spread
+
 
 #endif

@@ -30,9 +30,8 @@ namespace unity
 {
 class IconTexture;
 
-namespace dash
-{
-namespace previews
+
+namespace dash::previews
 {
 class PreviewLikesWidget;
 class SocialPreviewContent;
@@ -41,14 +40,14 @@ class SocialPreviewComments;
 class SocialPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<SocialPreview> Ptr;
+  using Ptr = ;
   
 
   SocialPreview(dash::Preview::Ptr social_preview_model);
-  ~SocialPreview();
+  ~SocialPreview() override;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 protected:
@@ -56,8 +55,8 @@ protected:
   virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
   virtual void PreLayoutManagement();
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale) override;
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
 protected:
   nux::VLayout* sender_layout_;
@@ -80,7 +79,7 @@ protected:
 };
 
 }
-}
+
 }
 
 #endif //SOCIALPREVIEW_H

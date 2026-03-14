@@ -17,15 +17,15 @@
 * Authored by: Marco Trevisan (Treviño) <marco.trevisan@canonical.com>
 */
 
-#include <unordered_map>
+#include <string>
 
 
 #include "GLibDBusServer.h"
+#include "GLibWrapper.h"
 #include "Variant.h"
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 namespace
 {
@@ -185,7 +185,7 @@ struct DBusObject::Impl
     UnRegister();
   }
 
-  std::string InterfaceName() const
+  [[nodiscard]] std::string InterfaceName() const
   {
     if (interface_info_ && interface_info_->name)
       return interface_info_->name;
@@ -416,8 +416,7 @@ DBusObject::DBusObject(std::string const& introspection_xml, std::string const& 
   : impl_(new DBusObject::Impl(this, introspection_xml, interface_name))
 {}
 
-DBusObject::~DBusObject()
-{}
+DBusObject::~DBusObject() {}
 
 void DBusObject::SetMethodsCallsHandler(MethodCallback const& func)
 {
@@ -644,7 +643,7 @@ struct DBusServer::Impl
     return removed;
   }
 
-  DBusObject::Ptr GetObject(std::string const& interface) const
+  [[nodiscard]] DBusObject::Ptr GetObject(std::string const& interface) const
   {
     for (auto const& pair : pending_objects_)
     {
@@ -685,8 +684,7 @@ DBusServer::DBusServer(GBusType bus_type)
   : impl_(new DBusServer::Impl(this, bus_type))
 {}
 
-DBusServer::~DBusServer()
-{}
+DBusServer::~DBusServer() {}
 
 bool DBusServer::IsConnected() const
 {
@@ -751,5 +749,5 @@ void DBusServer::EmitSignal(std::string const& interface, std::string const& sig
   impl_->EmitSignal(interface, signal, parameters, dest);
 }
 
-} // namespace glib
-} // namespace unity
+} // namespace unity::glib
+

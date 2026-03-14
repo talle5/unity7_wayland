@@ -37,9 +37,8 @@
 #include "ScopeProxyInterface.h"
 #include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class Scope;
@@ -58,7 +57,7 @@ class Preview
         LayoutHint layout_hint;
         // TODO: there's also a HashTable here (although unused atm)
 
-        Action() {};
+        Action() {}
         Action(const gchar *id_, const gchar *display_name_, const gchar *icon_hint_,
                LayoutHint layout_hint_, GHashTable *hints)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),
@@ -85,18 +84,18 @@ class Preview
         std::string icon_hint;
         unity::glib::Variant value;
 
-        InfoHint() {};
+        InfoHint() {}
         InfoHint(const gchar *id_, const gchar *display_name_, const gchar *icon_hint_,
                  GVariant *value_)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),
               icon_hint(icon_hint_ != NULL ? icon_hint_ : ""), value(value_) {};
     };
 
-    typedef std::shared_ptr<Preview> Ptr;
-    typedef std::shared_ptr<Action> ActionPtr;
-    typedef std::shared_ptr<InfoHint> InfoHintPtr;
-    typedef std::vector<ActionPtr> ActionPtrList;
-    typedef std::vector<InfoHintPtr> InfoHintPtrList;
+    using Ptr = std::shared_ptr<Preview>;
+    using ActionPtr = std::shared_ptr<Action>;
+    using InfoHintPtr = std::shared_ptr<InfoHint>;
+    using ActionPtrList = ;
+    using InfoHintPtrList = ;
 
     virtual ~Preview();
 
@@ -114,11 +113,11 @@ class Preview
     nux::Property<Scope *> parent_scope;
     LocalResult preview_result;
 
-    ActionPtrList const &GetActions() const;
-    ActionPtr GetActionById(std::string const &id) const;
-    InfoHintPtrList const &GetInfoHints() const;
+    [[nodiscard]] ActionPtrList const &GetActions() const;
+    [[nodiscard]] ActionPtr GetActionById(std::string const &id) const;
+    [[nodiscard]] InfoHintPtrList const &GetInfoHints() const;
 
-    void PerformAction(std::string const &id, glib::HintsMap const &hints = glib::HintsMap(),
+    void PerformAction(std::string const &id, std::map<std::string, Variant> const &hints = std::map<std::string, Variant>(),
                        ActivateCallback const &callback = nullptr,
                        GCancellable *cancellable        = nullptr) const;
 
@@ -133,6 +132,6 @@ class Preview
 };
 
 }
-}
+
 
 #endif

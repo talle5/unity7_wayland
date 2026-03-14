@@ -49,11 +49,9 @@ class StaticCairoText;
 class VLayout;
 }
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 class CoverArt;
 class PreviewInfoHintWidget;
@@ -61,26 +59,26 @@ class PreviewInfoHintWidget;
 class ErrorPreview : public PaymentPreview
 {
 public:
-  typedef std::shared_ptr<ErrorPreview> Ptr;
+  using Ptr = ;
   
 
   ErrorPreview(dash::Preview::Ptr preview_model);
-  ~ErrorPreview();
+  ~ErrorPreview() override;
 
   nux::Area* FindKeyFocusArea(unsigned int key_symbol,
                               unsigned long x11_key_code,
                               unsigned long special_keys_state);
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
-  nux::Layout* GetTitle();
-  nux::Layout* GetPrice();
-  nux::Layout* GetBody();
-  nux::Layout* GetFooter();
+  nux::Layout* GetTitle() override;
+  nux::Layout* GetPrice() override;
+  nux::Layout* GetBody() override;
+  nux::Layout* GetFooter() override;
 
 private:
-  void LoadActions();
+  void LoadActions() override;
 
 protected:
 
@@ -91,10 +89,10 @@ protected:
   void OnActionActivated(ActionButton* button, std::string const& id);
   void OnActionLinkActivated(ActionLink* link, std::string const& id);
 
-  void PreLayoutManagement();
+  void PreLayoutManagement() override;
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale);
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
   // content elements
   std::shared_ptr<CoverArt> image_;
@@ -115,12 +113,12 @@ protected:
   // warning texture
   std::shared_ptr<IconTexture> warning_texture_;
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+  using LayerPtr = ;
   LayerPtr details_bg_layer_;
 };
 
 }
-}
-}
+
+
 
 #endif // ERROR_PREVIEW_H

@@ -30,9 +30,8 @@
 #include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum class MultiRangeSide : unsigned int
@@ -65,8 +64,8 @@ public:
   void SetHasArrow(MultiRangeArrow arrow); //0 = left, 1 = both, 2 = right, -1 = none
 
 protected:
-  virtual long ComputeContentSize();
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
+  long ComputeContentSize() override;
+  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
 private:
   void InitTheme();
@@ -87,8 +86,8 @@ private:
 
   FilterOption::Ptr filter_;
 
-  typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
-  typedef std::pair<MultiRangeArrow, MultiRangeSide> MapKey;
+  using NuxCairoPtr = ;
+  using MapKey = std::pair<MultiRangeArrow, MultiRangeSide>;
 
   std::map<MapKey, NuxCairoPtr> active_;
   std::map<MapKey, NuxCairoPtr> focus_;
@@ -101,7 +100,7 @@ private:
   MultiRangeSide side_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERMULTIRANGEBUTTON_H

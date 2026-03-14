@@ -18,6 +18,9 @@
  */
 
 #include "HudLauncherIcon.h"
+#include "SingleMonitorLauncherIcon.h"
+#include "LauncherOptions.h"
+#include "AbstractLauncherIcon.h"
 #include "UnityCore/GLibWrapper.h"
 
 #include "unity-shared/ThemeSettings.h"
@@ -25,16 +28,16 @@
 #include "unity-shared/UnitySettings.h"
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 DECLARE_LOGGER(logger, "unity.launcher.icon.hud");
 
 HudLauncherIcon::HudLauncherIcon()
-    : SingleMonitorLauncherIcon(IconType::HUD), launcher_hide_mode_(LAUNCHER_HIDE_NEVER),
-      overlay_monitor_(0), single_launcher_(false), launcher_monitor_(0)
+    : SingleMonitorLauncherIcon(IconType::HUD), 
+      overlay_monitor_(0) 
 {
     tooltip_text    = _("HUD");
     tooltip_enabled = false;
@@ -132,5 +135,5 @@ void HudLauncherIcon::ActivateLauncherIcon(ActionArg arg)
 
 std::string HudLauncherIcon::GetName() const { return "HudLauncherIcon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

@@ -156,36 +156,36 @@ namespace unity::launcher
 
         virtual WindowList WindowsOnViewport() = 0;
 
-        virtual bool WindowVisibleOnMonitor(int monitor) const = 0;
+        [[nodiscard]] virtual bool WindowVisibleOnMonitor(int monitor) const = 0;
 
-        virtual bool WindowVisibleOnViewport() const = 0;
+        [[nodiscard]] virtual bool WindowVisibleOnViewport() const = 0;
 
-        virtual size_t WindowsVisibleOnMonitor(int monitor) const = 0;
+        [[nodiscard]] virtual size_t WindowsVisibleOnMonitor(int monitor) const = 0;
 
-        virtual size_t WindowsVisibleOnViewport() const = 0;
+        [[nodiscard]] virtual size_t WindowsVisibleOnViewport() const = 0;
 
         virtual float PresentUrgency() = 0;
 
         virtual float GetProgress() = 0;
 
         virtual bool ShowInSwitcher(bool current) = 0;
-        virtual bool AllowDetailViewInSwitcher() const = 0;
+        [[nodiscard]] virtual bool AllowDetailViewInSwitcher() const = 0;
 
         virtual uint64_t SwitcherPriority() = 0;
 
-        virtual bool GetQuirk(Quirk quirk, int monitor = -1) const = 0;
+        [[nodiscard]] virtual bool GetQuirk(Quirk quirk, int monitor = -1) const = 0;
 
         virtual void SetQuirk(Quirk quirk, bool value, int monitor = -1) = 0;
 
-        virtual float GetQuirkProgress(Quirk quirk, int monitor) const = 0;
+        [[nodiscard]] virtual float GetQuirkProgress(Quirk quirk, int monitor) const = 0;
 
         virtual void SetQuirkDuration(Quirk quirk, unsigned duration, int monitor = -1) = 0;
 
         virtual void SkipQuirkAnimation(Quirk quirk, int monitor = -1) = 0;
 
-        virtual IconType GetIconType() const = 0;
+        [[nodiscard]] virtual IconType GetIconType() const = 0;
 
-        virtual std::string RemoteUri() const = 0;
+        [[nodiscard]] virtual std::string RemoteUri() const = 0;
 
         virtual void SendDndEnter() = 0;
 
@@ -194,13 +194,13 @@ namespace unity::launcher
         virtual void InsertEntryRemote(LauncherEntryRemote::Ptr const& remote) = 0;
         virtual void RemoveEntryRemote(LauncherEntryRemote::Ptr const& remote) = 0;
 
-        virtual std::string DesktopFile() const = 0;
+        [[nodiscard]] virtual std::string DesktopFile() const = 0;
 
-        virtual bool IsSticky() const = 0;
+        [[nodiscard]] virtual bool IsSticky() const = 0;
 
-        virtual bool IsVisible() const = 0;
+        [[nodiscard]] virtual bool IsVisible() const = 0;
 
-        virtual bool IsVisibleOnMonitor(int monitor) const = 0;
+        [[nodiscard]] virtual bool IsVisibleOnMonitor(int monitor) const = 0;
 
         virtual void SetVisibleOnMonitor(int monitor, bool visible) = 0;
 

@@ -20,7 +20,9 @@
 
 #include "BGHash.h"
 #include <gdk/gdkx.h>
+#include <limits>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Animation.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 

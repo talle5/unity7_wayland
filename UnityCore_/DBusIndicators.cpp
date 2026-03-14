@@ -19,15 +19,17 @@
  */
 
 #include "DBusIndicators.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "GLibDBusProxy.h"
 #include "GLibSource.h"
 #include "GLibWrapper.h"
+#include "IndicatorEntry.h"
 #include "Variant.h"
 #include "services/panel-service-private.h"
+#include <string>
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 namespace
@@ -77,9 +79,9 @@ struct DBusIndicators::Impl {
     DBusIndicators *owner_;
 
     glib::DBusProxy gproxy_;
-    glib::Source::UniquePtr reconnect_timeout_;
-    glib::Source::UniquePtr show_entry_idle_;
-    glib::Source::UniquePtr show_appmenu_idle_;
+    std::unique_ptr<Source>reconnect_timeout_;
+    std::unique_ptr<Source>show_entry_idle_;
+    std::unique_ptr<Source>show_appmenu_idle_;
     std::vector<std::string> icon_paths_;
     std::unordered_map<std::string, EntryLocationMap> cached_locations_;
 };
@@ -435,7 +437,7 @@ void DBusIndicators::Impl::SyncGeometries(std::string const &name,
     cached_locations = locations;
 }
 
-DBusIndicators::DBusIndicators() : pimpl(new Impl(UPS_NAME_DESKTOP, this)) {}
+DBusIndicators::DBusIndicators() : pimpl(new Impl(UPS_NAME_DESKTOP, this)) = default;
 
 DBusIndicators::DBusIndicators(std::string const &dbus_name) : pimpl(new Impl(dbus_name, this)) {}
 
@@ -469,5 +471,5 @@ void DBusIndicators::OnShowAppMenu(unsigned int xid, int x, int y)
 
 std::vector<std::string> const &DBusIndicators::IconPaths() const { return pimpl->icon_paths_; }
 
-} // namespace indicator
-} // namespace unity
+} // namespace unity::indicator
+

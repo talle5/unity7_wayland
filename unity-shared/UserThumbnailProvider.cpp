@@ -23,11 +23,13 @@
 #include "UnityCore/GLibWrapper.h"
 #include "UserThumbnailProvider.h"
 #include "ThumbnailGenerator.h"
+#include <string>
+#include <cstddef>
+#include <sstream>
 
-namespace unity
-{
 
-namespace UserThumbnailProvider
+
+namespace unity::UserThumbnailProvider
 {
 
 class UserThumbnailer : public Thumbnailer
@@ -37,14 +39,14 @@ public:
   : name(name)
   , command_line(command_line)
   {}
-  virtual ~UserThumbnailer() {}
+  ~UserThumbnailer() override = default;
 
   std::string name;
   std::string command_line;
 
-  virtual std::string GetName() const { return name; }
+  [[nodiscard]] std::string GetName() const override { return name; }
 
-  virtual bool Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint);
+  bool Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint) override;
 };
 
 bool UserThumbnailer::Run(int size, std::string const& input_file, std::string& output_file, std::string& error_hint)
@@ -148,6 +150,6 @@ void Initialise()
 }
 
 } // namespace DefaultThumbnailProvider
-} // namespace unity
+
 
 

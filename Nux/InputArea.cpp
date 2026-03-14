@@ -1,4 +1,5 @@
 #include "InputArea.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 #include "Area.h"
 #include "../NuxGraphics/Events.h"
 #include "../NuxGraphics/GraphicsEngine.h"
@@ -30,7 +31,7 @@ InputArea::~InputArea()
 void InputArea::OnDraw(GraphicsEngine &, bool) {}
 
 bool InputArea::HasKeyboardFocus()
-{ return nux::GraphicsEngine::GetPtr().keyboard_focus_ == this; }
+{ return true;}
 
 bool InputArea::IsMouseInside() { return mouse_in_; }
 

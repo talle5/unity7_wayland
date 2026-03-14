@@ -34,9 +34,8 @@ class StaticCairoText;
 namespace unity
 {
 class RatingsButton;
-namespace dash
-{
-namespace previews
+
+namespace dash::previews
 {
 
 class PreviewRatingsWidget : public debug::Introspectable, public nux::View
@@ -46,13 +45,13 @@ class PreviewRatingsWidget : public debug::Introspectable, public nux::View
     PreviewRatingsWidget(NUX_FILE_LINE_PROTO);
 
     void SetRating(float rating);
-    float GetRating() const;
+    [[nodiscard]] float GetRating() const;
 
     void SetReviews(int count);
 
     nux::Property<double> scale;
 
-    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
     protected:
     virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
@@ -61,7 +60,7 @@ class PreviewRatingsWidget : public debug::Introspectable, public nux::View
     virtual bool AcceptKeyNavFocus() { return false; }
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -75,8 +74,8 @@ class PreviewRatingsWidget : public debug::Introspectable, public nux::View
     PreviewContainer preview_container_;
 };
 
-} // namespace previews
-} // namespace dash
+} // namespace dash::previews
+
 } // namespace unity
 
 #endif // UNITYSHELL_PREVIEWRATINGSWIDGET_H

@@ -36,8 +36,7 @@ namespace nux
   }
 
 
-  Dialog::~Dialog()
-  = default;
+  Dialog::~Dialog() {}
 
   void Dialog::Start(bool StartModal)
   {

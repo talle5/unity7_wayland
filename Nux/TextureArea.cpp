@@ -1,7 +1,6 @@
 
 
 #include "TextureArea.h"
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux

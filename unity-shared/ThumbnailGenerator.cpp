@@ -19,13 +19,17 @@
  *
  */
 
+#include <bits/pthreadtypes.h>
+#include <memory>
+#include <cstddef>
 #include <pthread.h>
 
 #include "ThumbnailGenerator.h"
 #include "UnityCore/DesktopUtilities.h"
 #include "UnityCore/GLibSource.h"
 #include <glib/gstdio.h>
-#include <unordered_map>
+#include <string>
+#include <sstream>
 
 #include "DefaultThumbnailProvider.h"
 #include "TextureThumbnailProvider.h"
@@ -54,7 +58,7 @@ static std::string get_preview_dir()
 class Thumbnail
 {
     public:
-    typedef std::shared_ptr<Thumbnail> Ptr;
+    using Ptr = std::shared_ptr<Thumbnail>;
 
     Thumbnail(std::string const &uri, unsigned int size, ThumbnailNotifier::Ptr const &notifier);
 
@@ -73,12 +77,11 @@ class ThumbnailGeneratorImpl
 {
     public:
     ThumbnailGeneratorImpl(ThumbnailGenerator *parent)
-        : parent_(parent), thumbnails_mutex_(PTHREAD_MUTEX_INITIALIZER),
-          thumbnail_thread_is_running_(false), thumbnail_thread_(0)
+        : parent_(parent), thumbnails_mutex_(PTHREAD_MUTEX_INITIALIZER) 
     {
     }
 
-    ~ThumbnailGeneratorImpl() { pthread_join(thumbnail_thread_, NULL); }
+    ~ThumbnailGeneratorImpl() { pthread_join(thumbnail_thread_, nullptr); }
 
     ThumbnailNotifier::Ptr GetThumbnail(std::string const &uri, int size);
     void DoCleanup();
@@ -97,8 +100,8 @@ class ThumbnailGeneratorImpl
     private:
     ThumbnailGenerator *parent_;
 
-    glib::Source::UniquePtr thread_create_timer_;
-    glib::Source::UniquePtr thread_return_timer_;
+    std::unique_ptr<Source>thread_create_timer_;
+    std::unique_ptr<Source>thread_return_timer_;
 
     /* Our mutex used when accessing data shared between the main thread and the
      thumbnail thread, i.e. the thumbnail_thread_is_running flag and the
@@ -107,13 +110,13 @@ class ThumbnailGeneratorImpl
 
     /* A flag to indicate whether a thumbnail thread is running, so we don't
      start more than one. Lock thumbnails_mutex when accessing this. */
-    volatile bool thumbnail_thread_is_running_;
-    pthread_t thumbnail_thread_;
+    volatile bool thumbnail_thread_is_running_{false};
+    pthread_t thumbnail_thread_{0};
 
     volatile bool management_thread_is_running_;
     pthread_t management_thread_;
 
-    glib::Source::UniquePtr cleanup_timer_;
+    std::unique_ptr<Source>cleanup_timer_;
 
     std::queue<Thumbnail::Ptr> thumbnails_;
 
@@ -127,8 +130,8 @@ class ThumbnailGeneratorImpl
 
 static void *thumbnail_thread_start(void *data)
 {
-    ((ThumbnailGeneratorImpl *)data)->RunGenerate();
-    return NULL;
+    (static_cast<ThumbnailGeneratorImpl *>(data))->RunGenerate();
+    return nullptr;
 }
 
 bool CheckCache(std::string const &uri_in, std::string &filename_out)
@@ -219,7 +222,7 @@ void ThumbnailGeneratorImpl::RunGenerate()
         if (thumbnails_.empty()) {
             thumbnail_thread_is_running_ = FALSE;
             pthread_mutex_unlock(&thumbnails_mutex_);
-            pthread_exit(NULL);
+            pthread_exit(nullptr);
         }
 
         Thumbnail::Ptr thumb = thumbnails_.front();
@@ -343,8 +346,8 @@ ThumbnailGeneratorImpl::GetThumbnailers(std::string const &content_type, std::st
 
 static void *management_thread_start(void *data)
 {
-    ((ThumbnailGeneratorImpl *)data)->RunManagement();
-    return NULL;
+    (static_cast<ThumbnailGeneratorImpl *>(data))->RunManagement();
+    return nullptr;
 }
 
 void ThumbnailGeneratorImpl::DoCleanup()
@@ -353,7 +356,7 @@ void ThumbnailGeneratorImpl::DoCleanup()
 
     if (!management_thread_is_running_) {
         management_thread_is_running_ = true;
-        pthread_create(&management_thread_, NULL, management_thread_start, this);
+        pthread_create(&management_thread_, nullptr, management_thread_start, this);
     }
 }
 
@@ -412,7 +415,7 @@ ThumbnailGenerator::ThumbnailGenerator() : pimpl(new ThumbnailGeneratorImpl(this
 ThumbnailGenerator::~ThumbnailGenerator()
 {
     if (this == thumbnail_instance)
-        thumbnail_instance = NULL;
+        thumbnail_instance = nullptr;
 }
 
 ThumbnailGenerator &ThumbnailGenerator::Instance()

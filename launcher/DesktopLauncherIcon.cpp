@@ -18,18 +18,19 @@
  */
 
 #include "DesktopLauncherIcon.h"
-#include "FavoriteStore.h"
+#include "AbstractLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
 #include "unity-shared/WindowManager.h"
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 DesktopLauncherIcon::DesktopLauncherIcon()
-    : SimpleLauncherIcon(IconType::DESKTOP), show_in_switcher_(true)
+    : SimpleLauncherIcon(IconType::DESKTOP) 
 {
     WindowManager::Default().show_desktop_changed.connect(
         [this](auto const&...args) {
@@ -71,5 +72,5 @@ bool DesktopLauncherIcon::ShowInSwitcher(bool current) { return show_in_switcher
 
 uint64_t DesktopLauncherIcon::SwitcherPriority() { return std::numeric_limits<uint64_t>::max(); }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

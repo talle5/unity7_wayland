@@ -25,15 +25,14 @@
 
 #include "ApplicationManager.h"
 
-namespace unity
-{
-namespace desktop
+
+namespace unity::desktop
 {
 
 class Application : public ::unity::Application
 {
     public:
-    std::string desktop_id() const override;
+    [[nodiscard]] std::string desktop_id() const override;
     void LogEvent(ApplicationEventType, ApplicationSubjectPtr const &) const override;
 };
 
@@ -51,7 +50,7 @@ class ApplicationSubject : public ::unity::ApplicationSubject
     void *subject_;
 };
 
-} // namespace desktop
-} // namespace unity
+} // namespace unity::desktop
+
 
 #endif // UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H

@@ -22,20 +22,19 @@
 
 #include "Filter.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class RadioOptionFilter : public Filter
 {
     public:
-    typedef std::shared_ptr<RadioOptionFilter> Ptr;
-    typedef std::vector<FilterOption::Ptr> RadioOptions;
+    using Ptr = std::shared_ptr<RadioOptionFilter>;
+    using RadioOptions = ;
 
     RadioOptionFilter(DeeModel *model, DeeModelIter *iter);
 
-    void Clear();
+    void Clear() override;
 
     nux::Property<RadioOptions> options;
     nux::Property<bool> show_all_button;
@@ -48,8 +47,8 @@ class RadioOptionFilter : public Filter
 
     private:
     void UpdateState();
-    RadioOptions const &get_options() const;
-    bool get_show_all_button() const;
+    [[nodiscard]] RadioOptions const &get_options() const;
+    [[nodiscard]] bool get_show_all_button() const;
     void OptionChanged(bool is_active, std::string const &id);
 
     private:
@@ -59,6 +58,6 @@ class RadioOptionFilter : public Filter
 };
 
 }
-}
+
 
 #endif

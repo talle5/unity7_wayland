@@ -23,15 +23,14 @@
 #include "../NuxCore/ModernSignals.h"
 #include "GLibWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ScopeData
 {
     public:
-    typedef std::shared_ptr<ScopeData> Ptr;
+    using Ptr = std::shared_ptr<ScopeData>;
     ScopeData();
 
     nux::Property<std::string> id;
@@ -55,6 +54,6 @@ class ScopeData
 };
 
 }
-}
+
 
 #endif

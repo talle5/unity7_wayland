@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"
@@ -33,17 +34,11 @@
 
 #include <glib/gi18n-lib.h>
 
-#include "ActionButton.h"
-#include "PreviewInfoHintWidget.h"
 #include "SocialPreview.h"
-#include "SocialPreviewComments.h"
-#include "SocialPreviewContent.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.preview.social");
 
@@ -366,6 +361,6 @@ void SocialPreview::UpdateScale(double scale)
         comments_hint_->SetScale(scale);
 }
 
-} // namespace previews
-} // namespace dash
-} // namepsace unity
+} // namespace unity::dash::previews
+
+// namepsace unity

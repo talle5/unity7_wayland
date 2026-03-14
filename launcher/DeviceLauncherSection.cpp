@@ -18,15 +18,13 @@
  */
 
 #include "DeviceLauncherSection.h"
-#include "DeviceNotificationDisplayImp.h"
-#include "DevicesSettingsImp.h"
-#include "VolumeImp.h"
-#include "VolumeMonitorWrapper.h"
+#include "AbstractVolumeMonitorWrapper.h"
+#include "DeviceNotificationDisplay.h"
+#include "DevicesSettings.h"
 #include "unity-shared/GnomeFileManager.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 DeviceLauncherSection::DeviceLauncherSection(AbstractVolumeMonitorWrapper::Ptr const& vm,
@@ -86,4 +84,4 @@ std::vector<VolumeLauncherIcon::Ptr> DeviceLauncherSection::GetIcons() const
 }
 
 }
-}
+

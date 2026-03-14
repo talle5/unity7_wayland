@@ -28,7 +28,7 @@
 
 #include <gtkmm-4.0/gtkmm.h>
 
-#include <sigc++/sigc++.h>
+
 
 #include "unity-shared/ApplicationManager.h"
 #include "unity-shared/TimeUtil.h"
@@ -37,9 +37,8 @@
 #include "AbstractLauncherIcon.h"
 #include "MultiMonitor.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 class MockApplicationWindow : public ApplicationWindow
 {
@@ -50,12 +49,12 @@ class MockApplicationWindow : public ApplicationWindow
         icon.SetGetterFunction([this] { return ""; });
     }
 
-    virtual WindowType type() const { return WindowType::UNKNOWN; }
+    [[nodiscard]] virtual WindowType type() const { return WindowType::UNKNOWN; }
 
-    virtual unsigned long window_id() const { return xid_; }
-    virtual int monitor() const { return -1; }
-    virtual ApplicationPtr application() const { return ApplicationPtr(); }
-    virtual bool Focus() const { return false; }
+    [[nodiscard]] virtual unsigned long window_id() const { return xid_; }
+    [[nodiscard]] virtual int monitor() const { return -1; }
+    [[nodiscard]] virtual ApplicationPtr application() const { return ApplicationPtr(); }
+    [[nodiscard]] virtual bool Focus() const { return false; }
     virtual void Quit() const {}
 
     private:
@@ -67,27 +66,27 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     public:
     MockLauncherIcon(IconType type = IconType::APPLICATION)
-        : icon_(0), type_(type), sort_priority_(DefaultPriority(type)), quirks_(monitors::MAX),
+        :  type_(type), sort_priority_(DefaultPriority(type)), quirks_(monitors::MAX),
           quirk_progress_(monitors::MAX,
                           decltype(quirk_progress_)::value_type(unsigned(Quirk::LAST), 0.0f)),
-          remote_uri_("fake"), is_tooltip_visible_(false)
+          remote_uri_("fake") 
     {
         tooltip_text = "Mock Icon";
         position     = Position::FLOATING;
     }
 
-    std::string GetName() const { return "MockLauncherIcon"; }
+    [[nodiscard]] std::string GetName() const { return "MockLauncherIcon"; }
 
     void AddProperties(debug::IntrospectionData &introspection) {}
 
-    void ShowTooltip() { is_tooltip_visible_ = true; }
-    void HideTooltip() { is_tooltip_visible_ = false; }
-    void PromptHideTooltip() { is_tooltip_visible_ = false; }
+    void ShowTooltip() override { is_tooltip_visible_ = true; }
+    void HideTooltip() override { is_tooltip_visible_ = false; }
+    void PromptHideTooltip() override { is_tooltip_visible_ = false; }
     bool IsTooltipVisible() { return is_tooltip_visible_; }
 
-    void SetShortcut(unsigned long shortcut) {}
+    void SetShortcut(unsigned long shortcut) override {}
 
-    unsigned long GetShortcut() { return 0; }
+    unsigned long GetShortcut() override { return 0; }
 
     WindowList Windows()
     {
@@ -137,65 +136,65 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return result;
     }
 
-    void SetSortPriority(int priority) { sort_priority_ = priority; }
+    void SetSortPriority(int priority) override { sort_priority_ = priority; }
 
-    void SetOrder(int order) { order_ = order; }
+    void SetOrder(int order) override { order_ = order; }
 
     bool OpenQuicklist(bool select_first_item = false, int monitor = -1,
-                       bool restore_input_focus = false)
+                       bool restore_input_focus = false) override
     { return false; }
 
-    void CloseQuicklist() {}
+    void CloseQuicklist() override {}
 
-    void SetCenter(nux::Point3 const &center, int monitor) { center_[monitor] = center; }
+    void SetCenter(nux::Point3 const &center, int monitor) override { center_[monitor] = center; }
 
-    void ResetCenters(int monitor = -1)
+    void ResetCenters(int monitor = -1) override
     {
         for (auto &pair : center_)
             pair.second.Set(0, 0, 0);
     }
 
-    nux::Point3 GetCenter(int monitor) { return center_[monitor]; }
+    nux::Point3 GetCenter(int monitor) override { return center_[monitor]; }
 
-    nux::Point3 GetSavedCenter(int monitor) { return nux::Point3(); }
+    nux::Point3 GetSavedCenter(int monitor) override { return nux::Point3(); }
 
-    void SaveCenter() {}
+    void SaveCenter() override {}
 
-    void Activate(ActionArg arg) {}
+    void Activate(ActionArg arg) override {}
 
-    void OpenInstance(ActionArg arg) {}
+    void OpenInstance(ActionArg arg) override {}
 
-    int SortPriority() { return sort_priority_; }
+    int SortPriority() override { return sort_priority_; }
 
     int RelatedWindows() { return 7; }
 
-    bool WindowVisibleOnViewport() const { return false; }
+    [[nodiscard]] bool WindowVisibleOnViewport() const override { return false; }
 
-    bool WindowVisibleOnMonitor(int monitor) const { return false; }
+    [[nodiscard]] bool WindowVisibleOnMonitor(int monitor) const override { return false; }
 
-    size_t WindowsVisibleOnMonitor(int monitor) const { return 0; }
+    [[nodiscard]] size_t WindowsVisibleOnMonitor(int monitor) const override { return 0; }
 
-    size_t WindowsVisibleOnViewport() const { return 0; }
+    [[nodiscard]] size_t WindowsVisibleOnViewport() const override { return 0; }
 
-    void SetVisibleOnMonitor(int monitor, bool visible) {}
+    void SetVisibleOnMonitor(int monitor, bool visible) override {}
 
-    bool IsVisibleOnMonitor(int monitor) const { return true; }
+    [[nodiscard]] bool IsVisibleOnMonitor(int monitor) const override { return true; }
 
-    float PresentUrgency() { return 0.0f; }
+    float PresentUrgency() override { return 0.0f; }
 
-    float GetProgress() { return 0.0f; }
+    float GetProgress() override { return 0.0f; }
 
-    bool ShowInSwitcher(bool current) { return true; }
+    bool ShowInSwitcher(bool current) override { return true; }
 
-    bool AllowDetailViewInSwitcher() const override { return true; }
+    [[nodiscard]] bool AllowDetailViewInSwitcher() const override { return true; }
 
-    void InsertEntryRemote(LauncherEntryRemote::Ptr const &remote) {}
+    void InsertEntryRemote(LauncherEntryRemote::Ptr const &remote) override {}
 
-    void RemoveEntryRemote(LauncherEntryRemote::Ptr const &remote) {}
+    void RemoveEntryRemote(LauncherEntryRemote::Ptr const &remote) override {}
 
-    uint64_t SwitcherPriority() { return 0; }
+    uint64_t SwitcherPriority() override { return 0; }
 
-    bool GetQuirk(Quirk quirk, int monitor = -1) const
+    [[nodiscard]] bool GetQuirk(Quirk quirk, int monitor = -1) const override
     {
         if (monitor < 0) {
             for (unsigned i = 0; i < monitors::MAX; ++i) {
@@ -209,7 +208,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return quirks_[monitor][unsigned(quirk)];
     }
 
-    void SetQuirk(Quirk quirk, bool value, int monitor = -1)
+    void SetQuirk(Quirk quirk, bool value, int monitor = -1) override
     {
         if (monitor < 0) {
             for (unsigned i = 0; i < monitors::MAX; ++i) {
@@ -222,7 +221,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
         }
     }
 
-    void SkipQuirkAnimation(Quirk quirk, int monitor)
+    void SkipQuirkAnimation(Quirk quirk, int monitor) override
     {
         float value = GetQuirk(quirk, monitor) ? 1.0f : 0.0f;
 
@@ -234,18 +233,18 @@ class MockLauncherIcon : public AbstractLauncherIcon
         }
     }
 
-    float GetQuirkProgress(Quirk quirk, int monitor) const
+    [[nodiscard]] float GetQuirkProgress(Quirk quirk, int monitor) const override
     { return quirk_progress_[monitor][unsigned(quirk)]; }
 
-    void SetQuirkDuration(Quirk quirk, unsigned duration, int monitor = -1) {}
+    void SetQuirkDuration(Quirk quirk, unsigned duration, int monitor = -1) override {}
 
-    IconType GetIconType() const { return type_; }
+    [[nodiscard]] IconType GetIconType() const override { return type_; }
 
-    nux::RGBA BackgroundColor() const { return nux::RGBA(0xFFAAAAAA); }
+    [[nodiscard]] nux::RGBA BackgroundColor() const { return nux::RGBA(0xFFAAAAAA); }
 
     nux::RGBA GlowColor() { return nux::RGBA(0xFFAAAAAA); }
 
-    std::string RemoteUri() const { return remote_uri_; }
+    [[nodiscard]] std::string RemoteUri() const override { return remote_uri_; }
 
     nux::IOpenGLBaseTexture *TextureForSize(int size)
     {
@@ -254,7 +253,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
         if (icon_)
             icon_->UnReference();
-        icon_ = 0;
+        icon_ = nullptr;
 
         icon_ = TextureFromGtkTheme("firefox", size);
         return icon_;
@@ -268,21 +267,21 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     void AcceptDrop(DndData const &dnd_data) {}
 
-    void SendDndEnter() {}
+    void SendDndEnter() override {}
 
-    void SendDndLeave() {}
+    void SendDndLeave() override {}
 
-    std::string DesktopFile() const { return std::string(""); }
+    [[nodiscard]] std::string DesktopFile() const override { return std::string(""); }
 
-    bool IsSticky() const { return false; }
+    [[nodiscard]] bool IsSticky() const override { return false; }
 
-    bool IsVisible() const { return false; }
+    [[nodiscard]] bool IsVisible() const override { return false; }
 
-    void AboutToRemove() {}
+    void AboutToRemove() override {}
 
-    void Stick(bool save = true) {}
+    void Stick(bool save = true) override {}
 
-    void UnStick() {}
+    void UnStick() override {}
 
     void PerformScroll(ScrollDirection /*direction*/, unsigned long /*timestamp*/) override {}
 
@@ -291,7 +290,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
     {
         GdkPixbuf *pbuf;
         glib::Object<GtkIconInfo> info;
-        nux::IOpenGLBaseTexture *result = NULL;
+        nux::IOpenGLBaseTexture *result = nullptr;
         GError *error                   = NULL;
         GIcon *icon;
 
@@ -307,7 +306,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
         }
 
         if (!info)
-            return NULL;
+            return nullptr;
 
         pbuf = gtk_icon_info_load_icon(info, &error);
 
@@ -323,7 +322,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return result;
     }
 
-    nux::IOpenGLBaseTexture *icon_;
+    nux::IOpenGLBaseTexture *icon_{0};
     IconType type_;
     int sort_priority_;
     int order_;
@@ -331,10 +330,10 @@ class MockLauncherIcon : public AbstractLauncherIcon
     std::vector<std::vector<float> > quirk_progress_;
     std::map<int, nux::Point3> center_;
     std::string remote_uri_;
-    bool is_tooltip_visible_;
+    bool is_tooltip_visible_{false};
 };
 
 }
-}
+
 
 #endif // MOCKLAUNCHERICON_H

@@ -33,20 +33,19 @@
 #include "unity-shared/ResizingBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class Controller : public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<Controller> Ptr;
-    typedef std::function<ResizingBaseWindow *()> WindowCreator;
+    using Ptr = std::shared_ptr<Controller>;
+    using WindowCreator = ;
 
     Controller(WindowCreator const &create_window = nullptr);
 
-    nux::BaseWindow *window() const;
+    [[nodiscard]] nux::BaseWindow *window() const;
 
     bool CheckShortcutActivation(const char *key_string);
     std::vector<char> GetAllShortcuts();
@@ -61,15 +60,15 @@ class Controller : public unity::debug::Introspectable
 
     void ReFocusKeyInput();
 
-    bool IsVisible() const;
-    bool IsCommandLensOpen() const;
+    [[nodiscard]] bool IsVisible() const;
+    [[nodiscard]] bool IsCommandLensOpen() const;
     nux::Geometry GetInputWindowGeometry();
-    std::shared_ptr<DashView> const &Dash() const;
+    [[nodiscard]] std::shared_ptr<DashView> const &Dash() const;
 
-    int Monitor() const;
+    [[nodiscard]] int Monitor() const;
 
     protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -100,18 +99,18 @@ class Controller : public unity::debug::Introspectable
     WindowCreator create_window_;
     std::shared_ptr<ResizingBaseWindow> window_;
     std::shared_ptr<DashView> view_;
-    int monitor_;
-    bool visible_;
+    int monitor_{0};
+    bool visible_{false};
 
     connection::Wrapper screen_ungrabbed_slot_;
     connection::Wrapper form_factor_changed_;
     glib::DBusServer dbus_server_;
     glib::TimeoutSeconds ensure_timeout_;
-    glib::Source::UniquePtr grab_wait_;
+    std::unique_ptr<Source>grab_wait_;
     nux::animation::AnimateValue<double> timeline_animator_;
     UBusManager ubus_manager_;
 };
 
 }
-}
+
 #endif

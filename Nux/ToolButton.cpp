@@ -51,7 +51,7 @@ ToolButton::ToolButton(const char *BitmapFilename) : View()
     SetGeometry(Geometry(0, 0, 24, 24));
 }
 
-ToolButton::~ToolButton() = default;
+ToolButton::~ToolButton() {}
 
 void ToolButton::Draw(GraphicsEngine &graphics_engine, bool)
 {

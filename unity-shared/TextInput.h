@@ -46,7 +46,7 @@ class TextInput : public unity::debug::Introspectable, public nux::View
 {
 
     public:
-    typedef std::shared_ptr<TextInput> Ptr;
+    using Ptr = std::shared_ptr<TextInput>;
     TextInput(NUX_FILE_LINE_PROTO);
 
     void SetSpinnerVisible(bool visible);
@@ -54,7 +54,7 @@ class TextInput : public unity::debug::Introspectable, public nux::View
 
     void EnableCapsLockWarning() const;
 
-    IMTextEntry *text_entry() const;
+    [[nodiscard]] IMTextEntry *text_entry() const;
 
     nux::Property<std::string> activator_icon;
     nux::Property<RawPixel> activator_icon_size;
@@ -76,17 +76,17 @@ class TextInput : public unity::debug::Introspectable, public nux::View
     void UpdateFont();
     void UpdateHintFont();
     void UpdateHintColor();
-    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void UpdateBackground(bool force);
     void UpdateScale(double);
     void UpdateSize();
     void UpdateTextures();
 
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
-    bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
     bool ShouldBeHighlighted();
     void CheckLocks();
     void OnLockStateChanged(bool);
@@ -105,10 +105,10 @@ class TextInput : public unity::debug::Introspectable, public nux::View
 
     // getters & setters
 
-    std::string get_input_string() const;
+    [[nodiscard]] std::string get_input_string() const;
     bool set_input_string(std::string const &string);
-    bool get_im_active() const;
-    bool get_im_preedit() const;
+    [[nodiscard]] bool get_im_active() const;
+    [[nodiscard]] bool get_im_preedit() const;
 
     // instance vars
     StaticCairoText *hint_;
@@ -130,7 +130,7 @@ class TextInput : public unity::debug::Introspectable, public nux::View
     IconTexture *activator_;
     std::shared_ptr<nux::IOpenGLBaseTexture> warning_tooltip_;
 
-    glib::Source::UniquePtr tooltip_timeout_;
+    std::unique_ptr<Source>tooltip_timeout_;
     glib::SignalManager sig_manager_;
 };
 

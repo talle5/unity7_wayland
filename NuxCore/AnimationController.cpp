@@ -14,7 +14,7 @@ namespace
 na::Controller *controller_instance = nullptr;
 }
 
-na::TickSource::~TickSource() = default;
+na::TickSource::~TickSource() {}
 
 na::Controller *na::Controller::Instance() { return controller_instance; }
 

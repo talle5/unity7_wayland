@@ -21,6 +21,10 @@
  *
  */
 
+#include "PaymentPreview.h"
+#include "ActionButton.h"
+#include "ActionLink.h"
+#include "Preview.h"
 #include "TabIterator.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IntrospectableWrappers.h"
@@ -33,17 +37,13 @@
 #include "../Nux/VLayout.h"
 
 #include "ErrorPreview.h"
-#include "PreviewInfoHintWidget.h"
 
-#include "stdio.h"
 
 #include <glib/gi18n-lib.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -289,5 +289,5 @@ void ErrorPreview::UpdateScale(double scale)
 }
 
 }
-}
-}
+
+

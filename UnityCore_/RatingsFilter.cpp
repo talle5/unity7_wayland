@@ -18,12 +18,12 @@
  */
 
 #include "RatingsFilter.h"
+#include "Filter.h"
 
 
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.filter.ratings");
 
@@ -100,4 +100,4 @@ bool RatingsFilter::get_show_all_button() const
 }
 
 }
-}
+

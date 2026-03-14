@@ -21,14 +21,17 @@
 
 #include "../Nux/BaseWindow.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "../Nux/TextureArea.h"
 
 #include "LauncherDragWindow.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "unity-shared/WindowManager.h"
+#include <cstdlib>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 namespace
@@ -43,11 +46,11 @@ namespace
 
 LauncherDragWindow::LauncherDragWindow(unsigned size, DeferredIconRenderer const& renderer_func)
   : nux::BaseWindow("")
-  , icon_rendered_(false)
-  , renderer_func_(renderer_func)
+  , 
+   renderer_func_(renderer_func)
   , animation_speed_(QUICK_ANIMATION_SPEED)
-  , cancelled_(false)
-  , texture_(nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableDeviceTexture(
+  , 
+   texture_(nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableDeviceTexture(
              size, size, 1, nux::BITFMT_R8G8B8A8))
 {
   SetBaseSize(size, size);
@@ -193,5 +196,5 @@ bool LauncherDragWindow::AcceptKeyNavFocus()
   return true;
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

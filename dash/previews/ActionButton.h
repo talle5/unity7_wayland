@@ -56,8 +56,8 @@ class ActionButton : public nux::AbstractButton, public debug::Introspectable
 
     virtual bool AcceptKeyNavFocus() { return true; }
 
-    std::string GetLabel() const;
-    std::string GetExtraText() const;
+    [[nodiscard]] std::string GetLabel() const;
+    [[nodiscard]] std::string GetExtraText() const;
 
     nux::Property<double> scale;
 
@@ -76,11 +76,11 @@ class ActionButton : public nux::AbstractButton, public debug::Introspectable
                      std::string const &extra_hint);
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     private:
-    typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
+    using NuxCairoPtr = ;
 
     NuxCairoPtr cr_prelight_;
     NuxCairoPtr cr_active_;

@@ -307,7 +307,7 @@ class GraphicsDisplay
     struct LastEvent {
         unsigned long x11_timestamp = 0;
     };
-    LastEvent GetCurrentEvent() { return LastEvent(); }
+    LastEvent GetCurrentEvent() { return {}; }
 };
 
 inline GraphicsDisplay *GetGraphicsDisplay()

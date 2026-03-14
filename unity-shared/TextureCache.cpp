@@ -22,6 +22,9 @@
 #include "TextureCache.h"
 
 #include "unity-shared/ThemeSettings.h"
+#include <cstddef>
+#include <functional>
+#include <string>
 
 namespace unity
 {

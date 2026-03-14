@@ -18,9 +18,8 @@
  */
 
  
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 template<class Adaptor>
@@ -150,4 +149,4 @@ bool ModelIterator<Adaptor>::IsFirst()
 }
 
 }
-}
+

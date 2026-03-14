@@ -32,9 +32,8 @@
 #include "FilterAllButton.h"
 #include "FilterExpanderLabel.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterBasicButton;
@@ -47,12 +46,12 @@ class FilterGenre : public FilterExpanderLabel
     FilterGenre(int columns);
 
     void SetFilter(Filter::Ptr const &filter);
-    std::string GetFilterType();
+    std::string GetFilterType() override;
 
     protected:
     void InitTheme();
 
-    void ClearRedirectedRenderChildArea();
+    void ClearRedirectedRenderChildArea() override;
 
     private:
     void OnOptionAdded(FilterOption::Ptr const &new_filter);
@@ -60,13 +59,13 @@ class FilterGenre : public FilterExpanderLabel
     void UpdateSize(int columns);
 
     nux::GridHLayout *genre_layout_;
-    FilterAllButton *all_button_;
+    FilterAllButton *all_button_{nullptr};
 
     std::vector<FilterGenreButton *> buttons_;
     CheckOptionFilter::Ptr filter_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERGENRESWIDGET_H

@@ -30,25 +30,24 @@
 #include <glib-object.h>
 #include <cstdint>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 class SignalBase
 {
 public:
-  typedef std::shared_ptr<SignalBase> Ptr;
+  using Ptr = std::shared_ptr<SignalBase>;
 
   virtual ~SignalBase();
 
   bool Disconnect();
 
-  bool Block() const;
-  bool Unblock() const;
+  [[nodiscard]] bool Block() const;
+  [[nodiscard]] bool Unblock() const;
 
-  GObject* object() const;
-  std::string const& name() const;
+  [[nodiscard]] GObject* object() const;
+  [[nodiscard]] std::string const& name() const;
 
 protected:
   SignalBase();
@@ -70,13 +69,13 @@ public:
 #else
   template<template <typename...> class T, typename... params>
   struct expand_variadic {
-      typedef T<params...> type;
+      using type = T<params...>;
   };
 
   typedef typename expand_variadic<std::function, R(G, Ts...)>::type SignalCallback;
 #endif
 
-  inline Signal() {};
+  inline Signal() {}
   inline Signal(G object, std::string const& signal_name, SignalCallback const&);
 
   inline bool Connect(G Object, std::string const& signal_name, SignalCallback const&);
@@ -111,7 +110,7 @@ protected:
 };
 
 }
-}
+
 
 #include "GLibSignal-inl.h"
 

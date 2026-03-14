@@ -41,10 +41,10 @@ class Settings
     ~Settings();
 
     static Settings &Instance();
-    EMConverter::Ptr const &em(int monitor = 0) const;
+    [[nodiscard]] EMConverter::Ptr const &em(int monitor = 0) const;
 
     void SetLauncherSize(int launcher_size, int monitor);
-    int LauncherSize(int mointor) const;
+    [[nodiscard]] int LauncherSize(int mointor) const;
 
     nux::Property<bool> low_gfx;
     nux::Property<bool> supports_3d;

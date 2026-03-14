@@ -22,18 +22,17 @@
 
 #include "DeviceNotificationDisplay.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class DeviceNotificationDisplayImp : public DeviceNotificationDisplay
 {
 public:
   DeviceNotificationDisplayImp();
-  virtual ~DeviceNotificationDisplayImp();
+  ~DeviceNotificationDisplayImp() override;
 
-  virtual void Display(std::string const& volume_name);
+  void Display(std::string const& volume_name) override;
 
 private:
   class Impl;
@@ -41,6 +40,6 @@ private:
 };
 
 }
-}
+
 
 #endif

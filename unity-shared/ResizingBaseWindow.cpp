@@ -13,6 +13,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+#include "MockableBaseWindow.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
 #include "Nux/Nux.h" // must come first because Nux headers are fuxxored
 #include "ResizingBaseWindow.h"
 

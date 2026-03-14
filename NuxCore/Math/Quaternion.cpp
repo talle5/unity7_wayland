@@ -2,6 +2,7 @@
 
 #include "Quaternion.h"
 #include "Matrix4.h"
+#include "Vector.h"
 #include <cmath>
 
 
@@ -31,7 +32,7 @@ Quaternion::Quaternion(float axis_x, float axis_y, float axis_z, float angle_rad
 Quaternion::Quaternion(float euler_x, float euler_y, float euler_z)
 { FromEulerZXY(euler_x, euler_y, euler_z); }
 
-Quaternion::~Quaternion() = default;
+Quaternion::~Quaternion() {}
 
 Quaternion &Quaternion::operator=(const Quaternion &quat)
 = default;

@@ -28,9 +28,8 @@
 #include <UnityCore/RatingsFilter.h>
 #include "unity-shared/RatingsButton.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterRatingsButton : public RatingsButton
@@ -40,22 +39,22 @@ public:
   FilterRatingsButton(NUX_FILE_LINE_PROTO);
 
   void SetFilter(Filter::Ptr const& filter);
-  RatingsFilter::Ptr GetFilter() const;
+  [[nodiscard]] RatingsFilter::Ptr GetFilter() const;
   std::string GetFilterType();
 
 protected:
   // Introspectable methods
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
 
   void SetRating(float rating) override;
-  float GetRating() const override;
+  [[nodiscard]] float GetRating() const override;
 
 private:
   dash::RatingsFilter::Ptr filter_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERRATINGSBUTTONWIDGET_H
 

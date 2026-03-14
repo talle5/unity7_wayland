@@ -28,15 +28,15 @@ namespace unity
 class EMConverter
 {
 public:
-  typedef std::shared_ptr<EMConverter> Ptr;
+  using Ptr = std::shared_ptr<EMConverter>;
 
   EMConverter(double dpi = 96.0);
 
   bool SetDPI(double dpi);
-  double GetDPI() const;
+  [[nodiscard]] double GetDPI() const;
 
-  double CP(int pixels) const;
-  double DPIScale() const;
+  [[nodiscard]] double CP(int pixels) const;
+  [[nodiscard]] double DPIScale() const;
 
 private:
   double dpi_;

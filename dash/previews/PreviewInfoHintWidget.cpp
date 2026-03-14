@@ -31,11 +31,9 @@
 #include <unity-shared/PreviewStyle.h>
 #include <unity-shared/StaticCairoText.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 namespace
 {
@@ -198,6 +196,6 @@ void PreviewInfoHintWidget::UpdateScale(double scale)
     QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

@@ -18,13 +18,15 @@
  */
 
 #include "Category.h"
+#include "ModelRowAdaptor.h"
 #include "Variant.h"
 
+#include <cstddef>
 #include <sigc++/bind.h>
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum CategoryColumn
@@ -69,7 +71,7 @@ void Category::SetupGetters()
 std::size_t Category::get_index() const
 {
   if (!model_)
-    return unsigned(-1);
+    return static_cast<unsigned>(-1);
   return dee_model_get_position(model_, iter_);
 }
 
@@ -78,7 +80,7 @@ std::string Category::GetContentType() const
   if (!model_ || !iter_)
     return "";
 
-  glib::HintsMap hints;
+  std::map<std::string, Variant> hints;
   glib::Variant v(dee_model_get_value(model_, iter_, CategoryColumn::HINTS),
                   glib::StealRef());
   v.ASVToHints(hints);
@@ -89,4 +91,4 @@ std::string Category::GetContentType() const
 }
 
 }
-}
+

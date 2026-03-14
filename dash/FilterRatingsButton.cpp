@@ -20,6 +20,7 @@
  */
 
 #include "FilterRatingsButton.h"
+#include <string>
 
 namespace
 {
@@ -27,9 +28,8 @@ const int STAR_SIZE = 28;
 const int STAR_GAP  = 10;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 
@@ -73,5 +73,5 @@ float FilterRatingsButton::GetRating() const
   return (filter_ && filter_->filtering) ? filter_->rating : 0;
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

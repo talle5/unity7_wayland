@@ -24,17 +24,15 @@
 #include <cairo.h>
 #include <memory>
 
-namespace unity
-{
-namespace compiz_utils
+
+namespace unity::compiz_utils
 {
 
 struct TextureQuad
 {
   TextureQuad()
   : matrices(1)
-  , matrix(matrices[0])
-  {}
+  , matrix(matrices[0]) {}
 
   CompRect box;
   CompRegion region;
@@ -44,16 +42,16 @@ struct TextureQuad
 
 struct SimpleTexture
 {
-  typedef std::shared_ptr<SimpleTexture> Ptr;
+  using Ptr = std::shared_ptr<SimpleTexture>;
 
-  SimpleTexture() = default;
+  SimpleTexture() {}
   SimpleTexture(GLTexture::List const&);
-  virtual ~SimpleTexture() = default;
+  virtual ~SimpleTexture() {}
 
-  GLTexture::List const& texture_list() const { return texture_; }
-  GLTexture* texture() const { return texture_.empty() ? nullptr : texture_[0]; }
-  int width() const { return texture_.empty() ? 0 : texture_[0]->width(); }
-  int height() const { return texture_.empty() ? 0 : texture_[0]->height(); }
+  [[nodiscard]] GLTexture::List const& texture_list() const { return texture_; }
+  [[nodiscard]] GLTexture* texture() const { return texture_.empty() ? nullptr : texture_[0]; }
+  [[nodiscard]] int width() const { return texture_.empty() ? 0 : texture_[0]->width(); }
+  [[nodiscard]] int height() const { return texture_.empty() ? 0 : texture_[0]->height(); }
 
   operator GLTexture*() const { return texture(); }
   operator GLTexture::List() const { return texture_; }
@@ -87,15 +85,15 @@ private:
 
 struct PixmapTexture : SimpleTexture
 {
-  typedef std::shared_ptr<PixmapTexture> Ptr;
+  using Ptr = std::shared_ptr<PixmapTexture>;
 
   PixmapTexture(int width, int height);
-  ~PixmapTexture();
+  ~PixmapTexture() override;
 
-  unsigned long pixmap() const { return pixmap_; }
+  [[nodiscard]] unsigned long pixmap() const { return pixmap_; }
 
 private:
-  unsigned long pixmap_;
+  unsigned long pixmap_{0};
 };
 
 struct CairoContext
@@ -103,11 +101,11 @@ struct CairoContext
   CairoContext(int width, int height, double scale = 1.0f);
   ~CairoContext();
 
-  int width() const;
-  int height() const;
+  [[nodiscard]] int width() const;
+  [[nodiscard]] int height() const;
 
-  PixmapTexture::Ptr const& texture() const { return pixmap_texture_; }
-  cairo_t* context() const { return cr_; }
+  [[nodiscard]] PixmapTexture::Ptr const& texture() const { return pixmap_texture_; }
+  [[nodiscard]] cairo_t* context() const { return cr_; }
 
   operator cairo_t*() const { return cr_; }
   operator PixmapTexture::Ptr() const { return pixmap_texture_; }
@@ -146,7 +144,7 @@ bool IsWindowShadowDecorable(CompWindow*);
 bool IsWindowFullyDecorable(CompWindow*);
 
 } // compiz_utils namespace
-} // unity namespace
+// unity namespace
 
 std::ostream& operator<<(std::ostream &os, CompRect const& r);
 

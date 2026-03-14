@@ -79,7 +79,7 @@ class TextureAlignmentStyle
         vertical_margin   = 0;
     };
 
-    ~TextureAlignmentStyle() = default;
+    ~TextureAlignmentStyle() {}
 
     enum TextureAlignment horz_alignment;
     enum TextureAlignment vert_alignment;
@@ -321,7 +321,7 @@ class PushBackgroundScope
             m_painter.PushShapeLayer(graphics_engine, geo, image_style, color::White, eAllCorners);
     }
 
-    ~PushBackgroundScope() = default;
+    ~PushBackgroundScope() {}
 
     private:
     BasePainter &m_painter;

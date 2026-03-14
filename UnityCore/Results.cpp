@@ -19,10 +19,10 @@
  */
 
 #include "Results.h"
+#include "Model.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 Results::Results()
@@ -48,4 +48,4 @@ ResultIterator Results::end()
 }
 
 }
-}
+

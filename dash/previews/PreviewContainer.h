@@ -32,11 +32,9 @@
 
 #include <UnityCore/GLibSource.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class PreviewNavigator;
@@ -52,7 +50,7 @@ enum class Navigation : unsigned int {
 class PreviewContainer : public nux::View, public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<PreviewContainer> Ptr;
+    using Ptr = ;
 
     PreviewContainer(NUX_FILE_LINE_PROTO);
 
@@ -60,10 +58,10 @@ class PreviewContainer : public nux::View, public debug::Introspectable
 
     // calling this should disable the nav buttons to the left or the right of the preview
     void DisableNavButton(Navigation button);
-    bool IsNavigationDisabled(Navigation button) const;
+    [[nodiscard]] bool IsNavigationDisabled(Navigation button) const;
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     // For the nav buttons to the left/right of the previews, call when they are activated
@@ -73,21 +71,21 @@ class PreviewContainer : public nux::View, public debug::Introspectable
 
     nux::Property<double> scale;
 
-    bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
 
-    nux::Area *KeyNavIteration(nux::KeyNavDirection direction);
+    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
     nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                unsigned long special_keys_state);
+                                unsigned long special_keys_state) override;
 
-    nux::Geometry GetLayoutGeometry() const;
+    [[nodiscard]] nux::Geometry GetLayoutGeometry() const;
 
     void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
     protected:
-    void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw);
+    void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
 
-    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char *character);
+    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char *character) override;
     void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state,
                    const char *character, unsigned short key_repeat_count);
 
@@ -95,7 +93,7 @@ class PreviewContainer : public nux::View, public debug::Introspectable
     void SetupViews();
 
     void QueueAnimation(double progress);
-    double GetSwipeAnimationProgress(struct timespec const &current) const;
+    [[nodiscard]] double GetSwipeAnimationProgress(struct timespec const &current) const;
 
     private:
     void UpdateScale(double scale);
@@ -113,8 +111,8 @@ class PreviewContainer : public nux::View, public debug::Introspectable
     friend class PreviewContent;
 };
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+
 
 #endif // PREVIEWCONTAINER_H

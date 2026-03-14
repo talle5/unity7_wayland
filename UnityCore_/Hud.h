@@ -27,15 +27,14 @@
 #include <memory>
 #include <string>
 
-namespace unity
-{
-namespace hud
+
+namespace unity::hud
 {
 
 class Query
 {
     public:
-    typedef std::shared_ptr<Query> Ptr;
+    using Ptr = std::shared_ptr<Query>;
 
     Query(std::string const &formatted_text_, std::string const &icon_name_,
           std::string const &item_icon_, std::string const &completion_text_,
@@ -60,8 +59,8 @@ class HudImpl;
 class Hud
 {
     public:
-    typedef std::shared_ptr<Hud> Ptr;
-    typedef std::deque<Query::Ptr> Queries;
+    using Ptr = std::shared_ptr<Hud>;
+    using Queries = ;
 
     /*
      * Constructor for the hud
@@ -110,6 +109,6 @@ class Hud
 };
 
 }
-}
+
 
 #endif /* UNITY_HUD_H */

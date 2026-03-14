@@ -22,11 +22,8 @@
 
 
 
-#include "FilterBasicButton.h"
 #include "FilterFactory.h"
-#include "FilterGenreWidget.h"
-#include "FilterMultiRangeWidget.h"
-#include "FilterRatingsWidget.h"
+#include <string>
 
 DECLARE_LOGGER(logger, "unity.dash.filter.factory");
 
@@ -39,9 +36,8 @@ namespace
   const std::string renderer_type_radio_options = "filter-radiooption";
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 FilterExpanderLabel* FilterFactory::WidgetForFilter(Filter::Ptr const& filter)
@@ -83,6 +79,6 @@ FilterExpanderLabel* FilterFactory::WidgetForFilter(Filter::Ptr const& filter)
   return widget;
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 

@@ -18,14 +18,16 @@
 
 #include "DashViewPrivate.h"
 
+#include <string>
+#include <cstddef>
+#include <boost/algorithm/string/split.hpp>
+#include <boost/algorithm/string/classification.hpp>
+#include <boost/algorithm/string/predicate.hpp>
 #include <vector>
-#include <boost/algorithm/string.hpp>
 
-namespace unity
-{
-namespace dash
-{
-namespace impl
+
+
+namespace unity::dash::impl
 {
 
 ScopeFilter parse_scope_uri(std::string const& uri)
@@ -71,6 +73,6 @@ ScopeFilter parse_scope_uri(std::string const& uri)
   return filter;
 }
 
-} // namespace impl
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::impl
+
+

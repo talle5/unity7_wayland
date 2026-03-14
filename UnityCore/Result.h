@@ -25,9 +25,8 @@
 #include "ModelRowAdaptor.h"
 #include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 /* This class represents a DeeModelIter for a ResultsModel
@@ -52,18 +51,18 @@ class Result : public RowAdaptorBase
     nux::Property<std::string> name;
     nux::Property<std::string> comment;
     nux::Property<std::string> dnd_uri;
-    nux::Property<glib::HintsMap> hints;
+    nux::Property<std::map<std::string, Variant>> hints;
 
     protected:
-    virtual std::string GetURI() const;
-    virtual std::string GetIconHint() const;
-    virtual unsigned GetCategoryIndex() const;
-    virtual unsigned GetResultType() const;
-    virtual std::string GetMimeType() const;
-    virtual std::string GetName() const;
-    virtual std::string GetComment() const;
-    virtual std::string GetDndURI() const;
-    virtual glib::HintsMap GetHints() const;
+    [[nodiscard]] virtual std::string GetURI() const;
+    [[nodiscard]] virtual std::string GetIconHint() const;
+    [[nodiscard]] virtual unsigned GetCategoryIndex() const;
+    [[nodiscard]] virtual unsigned GetResultType() const;
+    [[nodiscard]] virtual std::string GetMimeType() const;
+    [[nodiscard]] virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetComment() const;
+    [[nodiscard]] virtual std::string GetDndURI() const;
+    [[nodiscard]] virtual std::map<std::string, Variant> GetHints() const;
 
     private:
     void SetupGetters();
@@ -90,17 +89,17 @@ class LocalResult
     std::string name;
     std::string comment;
     std::string dnd_uri;
-    glib::HintsMap hints;
+    std::map<std::string, Variant> hints;
 
     void clear();
-    bool empty() const;
+    [[nodiscard]] bool empty() const;
 
-    std::vector<glib::Variant> Variants() const;
-    glib::Variant Variant() const;
+    [[nodiscard]] std::vector<glib::Variant> Variants() const;
+    [[nodiscard]] glib::Variant Variant() const;
     static LocalResult FromVariant(glib::Variant const &v);
 };
 
 }
-}
+
 
 #endif

@@ -28,7 +28,7 @@ namespace unity
 class SystemdWrapper
 {
 public:
-  typedef std::shared_ptr<SystemdWrapper> Ptr;
+  using Ptr = std::shared_ptr<SystemdWrapper>;
 
   SystemdWrapper();
   ~SystemdWrapper();

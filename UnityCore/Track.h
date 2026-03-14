@@ -24,9 +24,8 @@
 
 #include "ModelRowAdaptor.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 /* This class represents a DeeModelIter for a TracksModel
@@ -51,10 +50,10 @@ class Track : public RowAdaptorBase
 
     private:
     void SetupGetters();
-    std::size_t get_index() const;
+    [[nodiscard]] std::size_t get_index() const;
 };
 
 }
-}
+
 
 #endif

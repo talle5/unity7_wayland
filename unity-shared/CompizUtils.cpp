@@ -21,10 +21,10 @@
 #include <cairo-xlib.h>
 #include <cairo-xlib-xrender.h>
 #include <core/screen.h>
+#include <ostream>
 
-namespace unity
-{
-namespace compiz_utils
+
+namespace unity::compiz_utils
 {
 namespace
 {
@@ -118,7 +118,7 @@ bool SimpleTextureQuad::SetY(int y)
 //
 
 PixmapTexture::PixmapTexture(int w, int h)
- : pixmap_(0)
+  
 {
   if (w > 0 && h > 0)
   {
@@ -249,7 +249,7 @@ bool IsWindowFullyDecorable(CompWindow* win)
 }
 
 } // compiz_utils namespace
-} // unity namespace
+// unity namespace
 
 std::ostream& operator<<(std::ostream &os, CompRect const& r)
 {

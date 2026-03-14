@@ -18,8 +18,9 @@
  */
 
 #include "PreviewPlayer.h"
+#include <memory>
+#include <string>
 #include <unity-protocol.h>
-#include "../NuxCore/NuxCore.h"
 
 
 
@@ -35,8 +36,7 @@ class PreviewPlayerImpl
 public:
   PreviewPlayerImpl()
   : player_(unity_protocol_preview_player_new())
-  {
-  }
+  = default;
 
   ~PreviewPlayerImpl()
   {
@@ -63,7 +63,7 @@ public:
 
   struct AsyncCallData
   {
-    typedef void (*FinishFunc) (UnityProtocolPreviewPlayer* self, GAsyncResult* _res_, GError** error);
+    using FinishFunc = void (*) (UnityProtocolPreviewPlayer* self, GAsyncResult* _res_, GError** error);
 
     AsyncCallData(FinishFunc _proto_func, PlayerInterface::Callback _callback):finish_func(_proto_func),callback(_callback) {}
 

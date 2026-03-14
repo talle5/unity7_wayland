@@ -31,20 +31,12 @@
 #include <UnityCore/PaymentPreview.h>
 
 #include "ActionButton.h"
-#include "ApplicationPreview.h"
 #include "ErrorPreview.h"
-#include "GenericPreview.h"
-#include "MoviePreview.h"
 #include "MusicPaymentPreview.h"
-#include "MusicPreview.h"
-#include "PreviewInfoHintWidget.h"
-#include "SocialPreview.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.preview.view");
 
@@ -270,5 +262,5 @@ void Preview::UpdateScale(double scale)
 }
 
 } // preview
-} // dash
-} // unity
+// dash
+// unity

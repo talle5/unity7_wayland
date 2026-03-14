@@ -23,9 +23,8 @@
 
 #include <memory>
 
-namespace unity
-{
-namespace debug
+
+namespace unity::debug
 {
 class Introspectable;
 
@@ -40,6 +39,6 @@ private:
   std::unique_ptr<Impl> impl_;
 };
 }
-}
+
 
 #endif /* _DEBUG_DBUS_INTERFACE_H */

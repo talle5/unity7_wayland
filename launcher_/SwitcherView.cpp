@@ -17,14 +17,23 @@
  */
 
 #include "SwitcherView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "MultiMonitor.h"
 
+#include "SwitcherModel.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IconRenderer.h"
 #include "unity-shared/TimeUtil.h"
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/XKeyboardUtil.h"
+#include <string>
+#include <cmath>
 
 namespace unity
 {
@@ -733,10 +742,10 @@ bool SwitcherView::RenderArgsFlat(nux::Geometry &background_geo, int selection, 
             background_geo.width = base.width;
         }
 
-        int non_flat_icons     = std::max(1.0f, (float)size - n_flat_icons - 1);
-        float partial_overflow = (float)overflow / (float)non_flat_icons;
+        int non_flat_icons     = std::max(1.0f, static_cast<float>(size) - n_flat_icons - 1);
+        float partial_overflow = static_cast<float>(overflow) / static_cast<float>(non_flat_icons);
         float partial_overflow_scalar
-            = (float)(padded_tile_size - partial_overflow) / (float)(padded_tile_size);
+            = (padded_tile_size - partial_overflow) / static_cast<float>(padded_tile_size);
 
         int first_flat, last_flat;
         int half_fold_left;

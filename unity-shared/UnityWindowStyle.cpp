@@ -21,15 +21,14 @@
 
 #include "UnityWindowStyle.h"
 
-#include "ThemeSettings.h"
+#include "RawPixel.h"
 #include "UScreen.h"
 #include "UnitySettings.h"
 
-#include <unordered_set>
+#include <string>
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 namespace
 {
@@ -163,8 +162,8 @@ UnityWindowStyle::std::shared_ptr<BaseTexture> UnityWindowStyle::GetTexture(doub
         }
     }
 
-    return it->second[unsigned(type)];
+    return it->second[static_cast<unsigned>(type)];
 }
 
-} // namespace ui
-} // namespace unity
+} // namespace unity::ui
+

@@ -28,20 +28,19 @@
 #include "Preview.h"
 #include "Tracks.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class MusicPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<MusicPreview> Ptr;
+  using Ptr = std::shared_ptr<MusicPreview>;
 
   MusicPreview(unity::glib::Object<GObject> const& proto_obj);
-  ~MusicPreview();
+  ~MusicPreview() override;
 
-  Tracks::Ptr GetTracksModel() const;
+  [[nodiscard]] Tracks::Ptr GetTracksModel() const;
 
 private:
   class Impl;
@@ -49,6 +48,6 @@ private:
 };
 
 }
-}
+
 
 #endif

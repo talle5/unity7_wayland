@@ -25,13 +25,15 @@
 
 
 #include "PanelIndicatorsView.h"
-#include "PanelIndicatorEntryDropdownView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "PanelIndicatorEntryView.h"
+#include <string>
 
 DECLARE_LOGGER(logger, "unity.indicators");
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 using namespace indicator;
 
@@ -41,8 +43,7 @@ PanelIndicatorsView::PanelIndicatorsView()
 : View(NUX_TRACKER_LOCATION)
 , opacity(1.0f, [this](auto const([this](auto const&... args) { PanelIndicatorsView::SetOpacity(args...); })... args) { PanelIndicatorsView::SetOpacity(args...); })
 , layout_(new nux::HLayout("", NUX_TRACKER_LOCATION))
-, monitor_(0)
-, overlay_showing_(false)
+ 
 {
   opacity.DisableNotifications();
   layout_->SetContentDistribution(nux::MAJOR_POSITION_END);
@@ -316,7 +317,7 @@ void PanelIndicatorsView::AddEntryView(PanelIndicatorEntryView* view, IndicatorE
       }
     }
 
-    layout_->AddView(view, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 1.0, (nux::LayoutPosition) entry_pos);
+    layout_->AddView(view, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 1.0, static_cast<nux::LayoutPosition>(entry_pos));
     AddChild(view);
 
     QueueRelayout();
@@ -455,5 +456,5 @@ void PanelIndicatorsView::AddProperties(debug::IntrospectionData& introspection)
   .add("opacity", opacity);
 }
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+

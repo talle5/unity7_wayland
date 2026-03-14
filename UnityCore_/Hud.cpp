@@ -19,6 +19,7 @@
 //
 #include "Hud.h"
 
+#include <cstddef>
 #include <gio/gio.h>
 #include <glib.h>
 
@@ -26,10 +27,10 @@
 #include "GLibWrapper.h"
 
 #include <sigc++/bind.h>
+#include <string>
 
-namespace unity
-{
-namespace hud
+
+namespace unity::hud
 {
 DECLARE_LOGGER(logger, "unity.hud.impl");
 
@@ -230,4 +231,4 @@ void Hud::CloseQuery()
 }
 
 }
-}
+

@@ -20,12 +20,14 @@
 #include "ThemeSettings.h"
 
 #include "FontSettings.h"
+#include "GtkUtils.h"
 
 #include <UnityCore/DesktopUtilities.h>
+#include <array>
+#include <string>
 
-namespace unity
-{
-namespace theme
+
+namespace unity::theme
 {
 namespace
 {
@@ -62,7 +64,7 @@ struct Settings::Impl {
                                     });
     }
 
-    std::string ThemedFilePath(std::string const &base_filename,
+    [[nodiscard]] std::string ThemedFilePath(std::string const &base_filename,
                                std::vector<std::string> const &extra_folders,
                                std::vector<std::string> extensions) const
     {
@@ -147,4 +149,4 @@ std::string Settings::ThemedFilePath(std::string const &basename,
 GtkIconTheme *Settings::UnityIconTheme() const { return impl_->unity_icon_theme_; }
 
 } // theme namespace
-} // unity namespace
+// unity namespace

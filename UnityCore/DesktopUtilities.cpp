@@ -18,14 +18,17 @@
 *              Andrea Azzarone <azzarone@gmail.com>
 */
 
-#include <algorithm>
-#include <memory>
+#include <cstddef>
 
 #include <glib.h>
 #include <gio/gdesktopappinfo.h>
+#include <string>
 
 
 #include "DesktopUtilities.h"
+
+#include <algorithm>
+
 #include "GLibWrapper.h"
 
 namespace unity
@@ -162,7 +165,7 @@ std::string DesktopUtilities::GetDesktopID(std::vector<std::string> const& defau
         // if we are in a subdirectory of system path, the store name should
         // be subdir-filename.desktop
         std::string desktop_suffix = desktop_file.substr(dir.size());
-        std::replace(desktop_suffix.begin(), desktop_suffix.end(), G_DIR_SEPARATOR, '-');
+        std::ranges::replace(desktop_suffix, G_DIR_SEPARATOR, '-');
 
         return desktop_suffix;
       }

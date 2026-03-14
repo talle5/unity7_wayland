@@ -20,7 +20,7 @@
 #define UNITYSHARED_WINDOW_MANAGER_H
 
 #include <memory>
-#include <sigc++/sigc++.h>
+
 #include <vector>
 
 // To bring in nux::Geometry we first need the Rect header, then Utils.
@@ -33,7 +33,7 @@
 namespace unity
 {
 class WindowManager;
-typedef std::shared_ptr<WindowManager> WindowManagerPtr;
+using WindowManagerPtr = std::shared_ptr<WindowManager>;
 
 // This function is used by the static Default method on the WindowManager
 // class, and uses link time to make sure there is a function available.
@@ -47,7 +47,7 @@ class WindowManager : public debug::Introspectable
     // initialization so the things that require it get a usable implementation
 
     public:
-    virtual ~WindowManager() {}
+    ~WindowManager() override = default;
 
     enum class FocusVisibility {
         OnlyVisible,
@@ -59,31 +59,31 @@ class WindowManager : public debug::Introspectable
 
     static WindowManager &Default();
 
-    virtual unsigned long GetActiveWindow() const                        = 0;
-    virtual std::vector<unsigned long> GetWindowsInStackingOrder() const = 0;
+    [[nodiscard]] virtual unsigned long GetActiveWindow() const                        = 0;
+    [[nodiscard]] virtual std::vector<unsigned long> GetWindowsInStackingOrder() const = 0;
 
-    virtual int MonitorGeometryIn(nux::Geometry const &geo) const = 0;
-    virtual bool IsTopWindowFullscreenOnMonitorWithMouse() const  = 0;
+    [[nodiscard]] virtual int MonitorGeometryIn(nux::Geometry const &geo) const = 0;
+    [[nodiscard]] virtual bool IsTopWindowFullscreenOnMonitorWithMouse() const  = 0;
 
-    virtual bool IsWindowMaximized(unsigned long window_id) const             = 0;
-    virtual bool IsWindowVerticallyMaximized(unsigned long window_id) const   = 0;
-    virtual bool IsWindowHorizontallyMaximized(unsigned long window_id) const = 0;
-    virtual bool IsWindowFullscreen(unsigned long window_id) const            = 0;
-    virtual bool IsWindowDecorated(unsigned long window_id) const             = 0;
-    virtual bool IsWindowOnCurrentDesktop(unsigned long window_id) const      = 0;
-    virtual bool IsWindowObscured(unsigned long window_id) const              = 0;
-    virtual bool IsWindowMapped(unsigned long window_id) const                = 0;
-    virtual bool IsWindowVisible(unsigned long window_id) const               = 0;
-    virtual bool IsWindowOnTop(unsigned long window_id) const                 = 0;
-    virtual bool IsWindowShaded(unsigned long window_id) const                = 0;
-    virtual bool IsWindowClosable(unsigned long window_id) const              = 0;
-    virtual bool IsWindowMinimized(unsigned long window_id) const             = 0;
-    virtual bool IsWindowMinimizable(unsigned long window_id) const           = 0;
-    virtual bool IsWindowMaximizable(unsigned long window_id) const           = 0;
-    virtual bool HasWindowDecorations(unsigned long window_id) const          = 0;
+    [[nodiscard]] virtual bool IsWindowMaximized(unsigned long window_id) const             = 0;
+    [[nodiscard]] virtual bool IsWindowVerticallyMaximized(unsigned long window_id) const   = 0;
+    [[nodiscard]] virtual bool IsWindowHorizontallyMaximized(unsigned long window_id) const = 0;
+    [[nodiscard]] virtual bool IsWindowFullscreen(unsigned long window_id) const            = 0;
+    [[nodiscard]] virtual bool IsWindowDecorated(unsigned long window_id) const             = 0;
+    [[nodiscard]] virtual bool IsWindowOnCurrentDesktop(unsigned long window_id) const      = 0;
+    [[nodiscard]] virtual bool IsWindowObscured(unsigned long window_id) const              = 0;
+    [[nodiscard]] virtual bool IsWindowMapped(unsigned long window_id) const                = 0;
+    [[nodiscard]] virtual bool IsWindowVisible(unsigned long window_id) const               = 0;
+    [[nodiscard]] virtual bool IsWindowOnTop(unsigned long window_id) const                 = 0;
+    [[nodiscard]] virtual bool IsWindowShaded(unsigned long window_id) const                = 0;
+    [[nodiscard]] virtual bool IsWindowClosable(unsigned long window_id) const              = 0;
+    [[nodiscard]] virtual bool IsWindowMinimized(unsigned long window_id) const             = 0;
+    [[nodiscard]] virtual bool IsWindowMinimizable(unsigned long window_id) const           = 0;
+    [[nodiscard]] virtual bool IsWindowMaximizable(unsigned long window_id) const           = 0;
+    [[nodiscard]] virtual bool HasWindowDecorations(unsigned long window_id) const          = 0;
 
     virtual void ShowDesktop()         = 0;
-    virtual bool InShowDesktop() const = 0;
+    [[nodiscard]] virtual bool InShowDesktop() const = 0;
 
     virtual void ShowActionMenu(unsigned long, unsigned long, unsigned button,
                                 nux::Point2D<float> const &)      = 0;
@@ -104,62 +104,62 @@ class WindowManager : public debug::Introspectable
     virtual void RestackBelow(unsigned long window_id, unsigned long sibiling_id) = 0;
 
     virtual void TerminateScale()              = 0;
-    virtual bool IsScaleActive() const         = 0;
-    virtual bool IsScaleActiveForGroup() const = 0;
+    [[nodiscard]] virtual bool IsScaleActive() const         = 0;
+    [[nodiscard]] virtual bool IsScaleActiveForGroup() const = 0;
 
     virtual void InitiateExpo()       = 0;
     virtual void TerminateExpo()      = 0;
-    virtual bool IsExpoActive() const = 0;
+    [[nodiscard]] virtual bool IsExpoActive() const = 0;
 
-    virtual bool IsWallActive() const = 0;
+    [[nodiscard]] virtual bool IsWallActive() const = 0;
 
-    virtual bool IsAnyWindowMoving() const = 0;
+    [[nodiscard]] virtual bool IsAnyWindowMoving() const = 0;
 
     virtual void FocusWindowGroup(std::vector<unsigned long> const &windows, FocusVisibility,
                                   int monitor = -1, bool only_top_win = true) = 0;
     virtual bool ScaleWindowGroup(std::vector<unsigned long> const &windows, int state, bool force)
         = 0;
 
-    virtual bool IsScreenGrabbed() const         = 0;
-    virtual bool IsViewPortSwitchStarted() const = 0;
+    [[nodiscard]] virtual bool IsScreenGrabbed() const         = 0;
+    [[nodiscard]] virtual bool IsViewPortSwitchStarted() const = 0;
 
     virtual void MoveResizeWindow(unsigned long window_id, nux::Geometry geometry) = 0;
     virtual void StartMove(unsigned long window_id, int x, int y)                  = 0;
     virtual void UnGrabMousePointer(unsigned long, int button, int x, int y)       = 0;
 
-    virtual int GetWindowMonitor(unsigned long window_id) const                    = 0;
-    virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const         = 0;
-    virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const    = 0;
-    virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const = 0;
-    virtual nux::Geometry GetScreenGeometry() const                                = 0;
-    virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id = 0) const   = 0;
+    [[nodiscard]] virtual int GetWindowMonitor(unsigned long window_id) const                    = 0;
+    [[nodiscard]] virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const         = 0;
+    [[nodiscard]] virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const    = 0;
+    [[nodiscard]] virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const = 0;
+    [[nodiscard]] virtual nux::Geometry GetScreenGeometry() const                                = 0;
+    [[nodiscard]] virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id = 0) const   = 0;
 
-    virtual uint64_t GetWindowActiveNumber(unsigned long window_id) const = 0;
+    [[nodiscard]] virtual uint64_t GetWindowActiveNumber(unsigned long window_id) const = 0;
 
     virtual void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo) = 0;
 
     virtual void CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any)
         = 0;
 
-    virtual int WorkspaceCount() const = 0;
+    [[nodiscard]] virtual int WorkspaceCount() const = 0;
 
-    virtual nux::Point2D<float> GetCurrentViewport() const       = 0;
+    [[nodiscard]] virtual nux::Point2D<float> GetCurrentViewport() const       = 0;
     virtual void SetCurrentViewport(nux::Point2D<float> const &) = 0;
     virtual void SetViewportSize(int horizontal, int vertical)   = 0;
-    virtual int GetViewportHSize() const                         = 0;
-    virtual int GetViewportVSize() const                         = 0;
+    [[nodiscard]] virtual int GetViewportHSize() const                         = 0;
+    [[nodiscard]] virtual int GetViewportVSize() const                         = 0;
 
     virtual bool SaveInputFocus()    = 0;
     virtual bool RestoreInputFocus() = 0;
 
-    virtual std::string GetWindowName(unsigned long window_id) const = 0;
-    virtual bool IsOnscreenKeyboard(unsigned long window_id) const   = 0;
+    [[nodiscard]] virtual std::string GetWindowName(unsigned long window_id) const = 0;
+    [[nodiscard]] virtual bool IsOnscreenKeyboard(unsigned long window_id) const   = 0;
 
-    virtual std::string GetStringProperty(unsigned long, unsigned long) const                 = 0;
+    [[nodiscard]] virtual std::string GetStringProperty(unsigned long, unsigned long) const                 = 0;
     virtual void SetCardinalProperty(unsigned long, unsigned long, std::vector<long> const &) = 0;
-    virtual std::vector<long> GetCardinalProperty(unsigned long, unsigned long) const         = 0;
+    [[nodiscard]] virtual std::vector<long> GetCardinalProperty(unsigned long, unsigned long) const         = 0;
 
-    virtual unsigned long GetCachedCursor(unsigned int cursor_name) const = 0;
+    [[nodiscard]] virtual unsigned long GetCachedCursor(unsigned int cursor_name) const = 0;
 
     // Nux Modifiers, Nux Keycode (= X11 KeySym)
     nux::Property<std::pair<unsigned, unsigned> > close_window_key;
@@ -198,8 +198,8 @@ class WindowManager : public debug::Introspectable
     nux::SimpleSignal<void(int(int))> viewport_layout_changed;
 
     protected:
-    std::string GetName() const;
-    virtual void AddProperties(debug::IntrospectionData &introspection) = 0;
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &introspection) override = 0;
 };
 
 }

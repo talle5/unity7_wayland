@@ -18,10 +18,11 @@
  */
 
 #include "IntrospectableWrappers.h"
+#include <string>
+#include "IntrospectionData.h"
 
-namespace unity
-{
-namespace debug
+
+namespace unity::debug
 {
 
 ResultWrapper::ResultWrapper(dash::Result const& result, nux::Geometry const& geo)
@@ -54,4 +55,4 @@ void ResultWrapper::UpdateGeometry(nux::Geometry const& geo)
 }
 
 }
-}
+

@@ -34,10 +34,10 @@ class QuicklistMenuItemSeparator : public QuicklistMenuItem
     virtual bool GetSelectable();
 
     protected:
-    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
     std::string GetName() const;
 
-    virtual void SetScale(double);
+    void SetScale(double) override;
     virtual void UpdateTexture(nux::CairoGraphics &, double width, double height);
 
     private:

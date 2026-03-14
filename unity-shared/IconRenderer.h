@@ -26,9 +26,8 @@
 
 #include "AbstractIconRenderer.h"
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 class IconTextureSource;
@@ -40,9 +39,9 @@ public:
 
   void PreprocessIcons(std::list<RenderArg>& args, nux::Geometry const& target_window);
 
-  void RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& arg, nux::Geometry const& anchor_geo, nux::Geometry const& owner_geo);
+  void RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& arg, nux::Geometry const& anchor_geo, nux::Geometry const& owner_geo) override;
 
-  void SetTargetSize(int tile_size, int image_size, int spacing);
+  void SetTargetSize(int tile_size, int image_size, int spacing) override;
 
 protected:
   void RenderElement(nux::GraphicsEngine& GfxContext,
@@ -80,9 +79,9 @@ protected:
                                          float Fovy);
 
 private:
-  int icon_size;
-  int image_size;
-  int spacing;
+  int icon_size{0};
+  int image_size{0};
+  int spacing{0};
 
   struct TexturesPool;
   std::shared_ptr<TexturesPool> textures_;
@@ -92,7 +91,7 @@ private:
 };
 
 }
-}
+
 
 #endif // ICONRENDERER_H
 

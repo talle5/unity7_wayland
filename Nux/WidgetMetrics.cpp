@@ -1,6 +1,7 @@
 
 
 #include "WidgetMetrics.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 
 namespace nux
 {

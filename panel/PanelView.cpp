@@ -18,10 +18,18 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include "../Nux/HLayout.h"
 
+#include <GLES2/gl2.h>
 #include <UnityCore/GLibWrapper.h>
+#include <string>
+#include <cstdint>
 
+#include "PanelMenuView.h"
+#include "PanelTray.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "PanelIndicatorEntryView.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"
 #include "unity-shared/TextureCache.h"
@@ -34,9 +42,8 @@
 
 #include "PanelView.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 namespace
 {
@@ -716,5 +723,5 @@ PanelView::HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
     return ui::EdgeBarrierSubscriber::Result::NEEDS_RELEASE;
 }
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+

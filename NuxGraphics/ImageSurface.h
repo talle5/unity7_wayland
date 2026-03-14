@@ -6,16 +6,16 @@ namespace nux
 class ImageSurface
 {
     private:
-    int m_width, m_height;
-    GLenum m_format;
+    int m_width{0}, m_height{0};
+    GLenum m_format{GL_RGBA};
 
     public:
-    ImageSurface() : m_width(0), m_height(0), m_format(GL_RGBA) {}
+    ImageSurface()  {}
 
 
-    int GetWidth() const { return m_width; }
-    int GetHeight() const { return m_height; }
-    GLenum GetFormat() const { return m_format; }
+    [[nodiscard]] int GetWidth() const { return m_width; }
+    [[nodiscard]] int GetHeight() const { return m_height; }
+    [[nodiscard]] GLenum GetFormat() const { return m_format; }
 
 
 

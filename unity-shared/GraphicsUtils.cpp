@@ -20,9 +20,8 @@
 #include "GraphicsUtils.h"
 #include "../NuxGraphics/GLTextureResourceManager.h"
 
-namespace unity
-{
-namespace graphics
+
+namespace unity::graphics
 {
 
 std::stack<std::shared_ptr<nux::IOpenGLBaseTexture>> rendering_stack;
@@ -85,4 +84,4 @@ void ClearGeometry(nux::Geometry const& geo, nux::RGBA const& color)
 
 
 }
-}
+

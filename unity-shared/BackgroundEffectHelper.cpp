@@ -278,7 +278,7 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(b
     texxform__bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
     texxform__bg.uoffset = ((float)larger_blur_geometry.x) / monitor_width;
     texxform__bg.voffset
-        = ((float)monitor_height - larger_blur_geometry.y - larger_blur_geometry.height)
+        = (static_cast<float>(monitor_height) - larger_blur_geometry.y - larger_blur_geometry.height)
           / monitor_height;
 
     bool support_frag = gpu_device->GetGpuInfo().Support_ARB_Fragment_Shader();
@@ -379,8 +379,8 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(b
         // Returns a smaller blur region (minus blur radius).
         texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
         texxform.flip_v_coord = true;
-        texxform.uoffset      = dleft / (float)buffer_width;
-        texxform.voffset      = dbottom / (float)buffer_height;
+        texxform.uoffset      = dleft / static_cast<float>(buffer_width);
+        texxform.voffset      = dbottom / static_cast<float>(buffer_height);
         graphics_engine->QRP_GetCopyTexture(blur_geometry_.width, blur_geometry_.height,
                                             blur_texture_, resized_texture, texxform,
                                             nux::color::White);

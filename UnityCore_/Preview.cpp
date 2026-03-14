@@ -20,21 +20,15 @@
  */
 
 
+#include <string>
 #include <unity-protocol.h>
 
 #include "Preview.h"
-#include "Scope.h"
 
-#include "ApplicationPreview.h"
-#include "GenericPreview.h"
-#include "MusicPreview.h"
-#include "MoviePreview.h"
-#include "PaymentPreview.h"
-#include "SocialPreview.h"
+#include "ScopeProxyInterface.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.preview");
 
@@ -105,16 +99,16 @@ public:
   Impl(Preview* owner, glib::Object<GObject> const& proto_obj);
 
   void SetupGetters();
-  std::string get_renderer_name() const { return renderer_name_; };
-  std::string get_title() const { return title_; };
-  std::string get_subtitle() const { return subtitle_; };
-  std::string get_description() const { return description_; };
-  unity::glib::Object<GIcon> get_image() const { return image_; };
-  std::string get_image_source_uri() const { return image_source_uri_; };
-  ActionPtrList const& get_actions() const { return actions_list_; };
-  InfoHintPtrList const& get_info_hints() const { return info_hint_list_; };
+  [[nodiscard]] std::string get_renderer_name() const { return renderer_name_; };
+  [[nodiscard]] std::string get_title() const { return title_; };
+  [[nodiscard]] std::string get_subtitle() const { return subtitle_; };
+  [[nodiscard]] std::string get_description() const { return description_; };
+  [[nodiscard]] unity::glib::Object<GIcon> get_image() const { return image_; };
+  [[nodiscard]] std::string get_image_source_uri() const { return image_source_uri_; };
+  [[nodiscard]] ActionPtrList const& get_actions() const { return actions_list_; };
+  [[nodiscard]] InfoHintPtrList const& get_info_hints() const { return info_hint_list_; };
 
-  Scope* get_parent_scope() const { return parent_scope_; };
+  [[nodiscard]] Scope* get_parent_scope() const { return parent_scope_; };
   bool set_parent_scope(Scope* scope)
   {
     parent_scope_ = scope;
@@ -218,9 +212,7 @@ Preview::Preview(glib::Object<GObject> const& proto_obj)
 {
 }
 
-Preview::~Preview()
-{
-}
+Preview::~Preview() {}
 
 Preview::ActionPtrList const& Preview::GetActions() const
 {
@@ -242,7 +234,7 @@ Preview::InfoHintPtrList const& Preview::GetInfoHints() const
   return pimpl->get_info_hints();
 }
 
-void Preview::PerformAction(std::string const& id, glib::HintsMap const& hints, ActivateCallback const& callback, GCancellable* cancellable) const
+void Preview::PerformAction(std::string const& id, std::map<std::string, Variant> const& hints, ActivateCallback const& callback, GCancellable* cancellable) const
 {
   ActionPtr action = GetActionById(id);
 
@@ -268,5 +260,5 @@ void Preview::PerformAction(std::string const& id, glib::HintsMap const& hints, 
   }
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

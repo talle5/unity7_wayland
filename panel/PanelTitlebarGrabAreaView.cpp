@@ -21,15 +21,19 @@
  */
 
 #include "PanelTitlebarGrabAreaView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DecorationStyle.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
+#include <cstdlib>
+#include <string>
 
 namespace unity
 {
 PanelTitlebarGrabArea::PanelTitlebarGrabArea()
-    : InputArea(NUX_TRACKER_LOCATION), grab_cursor_(None), grab_started_(false),
-      mouse_down_button_(0)
+    : InputArea(NUX_TRACKER_LOCATION), grab_cursor_(None)
+      
 {
     EnableDoubleClick(true);
 

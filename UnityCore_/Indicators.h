@@ -24,9 +24,8 @@
 
 #include "Indicator.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 class Indicators, boost::noncopyable
@@ -98,6 +97,6 @@ class Indicators, boost::noncopyable
 };
 
 }
-}
+
 
 #endif // INDICATOR_OBJECT_FACTORY_H

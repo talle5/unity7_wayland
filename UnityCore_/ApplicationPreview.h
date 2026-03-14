@@ -27,18 +27,17 @@
 
 #include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ApplicationPreview : public Preview
 {
     public:
-    typedef std::shared_ptr<ApplicationPreview> Ptr;
+    using Ptr = std::shared_ptr<ApplicationPreview>;
 
     ApplicationPreview(unity::glib::Object<GObject> const &proto_obj);
-    ~ApplicationPreview();
+    ~ApplicationPreview() override;
 
     nux::Property<std::string> last_update;
     nux::Property<std::string> copyright;
@@ -53,6 +52,6 @@ class ApplicationPreview : public Preview
 };
 
 }
-}
+
 
 #endif

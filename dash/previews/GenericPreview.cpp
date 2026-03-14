@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
@@ -31,13 +32,10 @@
 #include "../Nux/AbstractButton.h"
 
 #include "GenericPreview.h"
-#include "PreviewInfoHintWidget.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -63,9 +61,7 @@ GenericPreview::GenericPreview(dash::Preview::Ptr preview_model)
   scale.changed.connect([this](auto const([this](auto const&... args) { GenericPreview::UpdateScale(args...); })... args) { GenericPreview::UpdateScale(args...); });
 }
 
-GenericPreview::~GenericPreview()
-{
-}
+GenericPreview::~GenericPreview() {}
 
 void GenericPreview::Draw(nux::GraphicsEngine& gfx_engine, bool force_draw)
 {
@@ -277,5 +273,5 @@ void GenericPreview::UpdateScale(double scale)
 
 
 }
-}
-}
+
+

@@ -19,6 +19,8 @@
 
 
 #include "UBusWrapper.h"
+#include "UBusServer.h"
+#include <string>
 
 namespace unity
 {
@@ -26,9 +28,7 @@ namespace unity
 // initialize the global static ptr
 std::unique_ptr<UBusServer> UBusManager::server(new UBusServer());
 
-UBusManager::UBusManager()
-{
-}
+UBusManager::UBusManager() {}
 
 UBusManager::~UBusManager()
 {
@@ -40,7 +40,7 @@ UBusManager::~UBusManager()
 }
 
 unsigned UBusManager::RegisterInterest(std::string const& interest_name,
-                                       UBusCallback const& slot)
+                                       std::function<void(glib::Variant const&)> const& slot)
 {
   unsigned c_id = server->RegisterInterest(interest_name, slot);
 

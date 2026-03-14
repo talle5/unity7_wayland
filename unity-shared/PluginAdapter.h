@@ -46,10 +46,10 @@ class MultiActionList
 
     void AddNewAction(std::string const &name, CompAction *, bool primary);
     void RemoveAction(std::string const &name);
-    bool HasPrimary() const;
+    [[nodiscard]] bool HasPrimary() const;
 
     private:
-    CompAction *GetAction(std::string const &name) const;
+    [[nodiscard]] CompAction *GetAction(std::string const &name) const;
 
     CompAction *primary_action_;
     std::unordered_map<std::string, CompAction *> actions_;

@@ -40,8 +40,10 @@
 #include "LensDBusTestRunner.h"
 
 
-#define WIDTH 972
-#define HEIGHT 452
+enum {
+WIDTH = 972,
+HEIGHT = 452
+};
 
 using namespace unity;
 using namespace unity::dash;
@@ -113,7 +115,7 @@ protected:
     gfx_engine.PopClippingRectangle();
   }
 
-   typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+   using LayerPtr = ;
   LayerPtr bg_layer_;
 };
 
@@ -121,7 +123,7 @@ class TestRunner :  public previews::ScopeDBusTestRunner
 {
 public:
   TestRunner(std::string const& search_string);
-  ~TestRunner ();
+  ~TestRunner () override;
 
   static void InitWindowThread (nux::NThread* thread, void* InitData);
   void Init ();
@@ -170,8 +172,7 @@ TestRunner::TestRunner (std::string const& search_string)
 }
 
 TestRunner::~TestRunner ()
-{
-}
+= default;
 
 void TestRunner::Init ()
 {
@@ -227,7 +228,7 @@ void TestRunner::NavLeft()
 
 void TestRunner::InitWindowThread(nux::NThread* thread, void* InitData)
 {
-  TestRunner *self =  (TestRunner *) InitData;
+  auto *self =  static_cast<TestRunner *>(InitData);
   self->Init ();
 }
 

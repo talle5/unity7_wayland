@@ -19,13 +19,19 @@
  *
  */
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Button.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/UnitySettings.h"
+#include <string>
+#include <GLES2/gl2.h>
 #include "FilterBasicButton.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -194,5 +200,5 @@ std::string const& FilterBasicButton::GetLabel() const
   return label_;
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

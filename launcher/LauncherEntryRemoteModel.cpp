@@ -20,8 +20,10 @@
 
 
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
 
 #include "LauncherEntryRemoteModel.h"
+#include "LauncherEntryRemote.h"
 
 namespace unity
 {
@@ -39,8 +41,7 @@ DECLARE_LOGGER(logger, "unity.launcher.entry.remote.model");
  * with Unity.
  */
 LauncherEntryRemoteModel::LauncherEntryRemoteModel()
-  : _launcher_entry_dbus_signal_id(0)
-  , _dbus_name_owner_changed_signal_id(0)
+   
 {
   glib::Error error;
 

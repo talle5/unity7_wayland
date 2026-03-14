@@ -23,18 +23,15 @@
 #include <glib.h>
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-#include "FilterBasicButton.h"
-#include "FilterGenreButton.h"
-#include "FilterGenreWidget.h"
-#include "FilterRatingsButton.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/VLayout.h"
 #include "FilterRatingsWidget.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -105,5 +102,5 @@ void FilterRatingsWidget::ClearRedirectedRenderChildArea()
         graphics::ClearGeometry(ratings_->GetGeometry());
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

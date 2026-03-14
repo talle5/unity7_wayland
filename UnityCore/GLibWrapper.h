@@ -29,9 +29,8 @@
 #include <glib.h>
 #include <glib-object.h>
 
-namespace unity
-{
-    namespace glib
+
+    namespace unity::glib
     {
         struct AddRef
         {
@@ -60,7 +59,7 @@ namespace unity
             T* RawPtr() const;
             // Release ownership of the object. No unref will occur.
             T* Release();
-            bool IsType(GType type) const;
+            [[nodiscard]] bool IsType(GType type) const;
 
         private:
             T* object_;
@@ -102,7 +101,7 @@ namespace unity
             operator GError*();
 
             operator bool() const;
-            std::string Message() const;
+            [[nodiscard]] std::string Message() const;
 
         private:
             GError* error_;
@@ -123,7 +122,7 @@ namespace unity
             operator char*();
             operator std::string();
             gchar* Value();
-            std::string Str() const;
+            [[nodiscard]] std::string Str() const;
 
         private:
             gchar* string_;
@@ -137,7 +136,7 @@ namespace unity
         class Cancellable
         {
         public:
-            typedef std::shared_ptr<Cancellable> Ptr;
+            using Ptr = std::shared_ptr<Cancellable>;
 
             Cancellable();
             ~Cancellable();
@@ -145,8 +144,8 @@ namespace unity
             operator GCancellable*();
             operator Object<GCancellable>();
 
-            Object<GCancellable> Get() const;
-            bool IsCancelled() const;
+            [[nodiscard]] Object<GCancellable> Get() const;
+            [[nodiscard]] bool IsCancelled() const;
             bool IsCancelled(glib::Error& error) const;
             void Cancel();
             void Reset();
@@ -274,7 +273,7 @@ namespace unity
             return G_TYPE_CHECK_INSTANCE_TYPE(object_, type) != FALSE;
         }
     }
-}
+
 
 namespace std
 {

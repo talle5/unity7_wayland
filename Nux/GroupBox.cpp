@@ -1,6 +1,7 @@
 
 
 #include "GroupBox.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 )
 #include "../NuxGraphics/GraphicsEngine.h"
@@ -22,7 +23,7 @@ namespace nux
         SetCaption("");
     }
 
-    GroupBox::~GroupBox() = default;
+    GroupBox::~GroupBox() {}
 
     void GroupBox::Draw(GraphicsEngine & graphics_engine, bool)
     {

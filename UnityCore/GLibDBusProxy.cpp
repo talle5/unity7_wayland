@@ -21,20 +21,20 @@
 
 #include "GLibDBusProxy.h"
 
+#include <functional>
+#include <cstddef>
 #include <memory>
-#include <unordered_map>
+#include <string>
 
-#include <vector>
 
-#include "GLibSignal.h"
 #include "GLibSource.h"
 #include "GLibWrapper.h"
+#include "Variant.h"
 
 #include <gio/gunixfdlist.h>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 DECLARE_LOGGER(logger, "unity.glib.dbus.proxy");
 
@@ -48,8 +48,8 @@ using std::string;
 class DBusProxy::Impl
 {
     public:
-    typedef std::vector<ReplyCallback> Callbacks;
-    typedef std::unordered_map<string, Callbacks> SignalHandlers;
+    using Callbacks = ;
+    using SignalHandlers = ;
 
     Impl(DBusProxy *owner, string const &name, string const &object_path,
          string const &interface_name, GBusType bus_type, GDBusProxyFlags flags);
@@ -71,7 +71,7 @@ class DBusProxy::Impl
 
     void Connect(string const &signal_name, ReplyCallback const &callback);
     void DisconnectSignal(string const &signal_name);
-    bool IsConnected() const;
+    [[nodiscard]] bool IsConnected() const;
 
     void OnProxyNameOwnerChanged(GDBusProxy *, GParamSpec *);
     void OnProxySignal(GDBusProxy *proxy, const char *, const char *, GVariant *);
@@ -102,7 +102,7 @@ class DBusProxy::Impl
     glib::Signal<void, GDBusProxy *, const char *, const char *, GVariant *> g_signal_connection_;
     glib::Signal<void, GDBusProxy *, GVariant *, GStrv> g_property_signal_;
     glib::Signal<void, GDBusProxy *, GParamSpec *> name_owner_signal_;
-    glib::Source::UniquePtr reconnect_timeout_;
+    std::unique_ptr<Source>reconnect_timeout_;
     nux::SimpleSignal<void()> proxy_acquired;
 
     SignalHandlers signal_handlers_;
@@ -141,7 +141,7 @@ bool DBusProxy::Impl::IsConnected() const { return connected_; }
 
 void DBusProxy::Impl::OnProxyConnectCallback(GObject *source, GAsyncResult *res, gpointer impl)
 {
-    DBusProxy::Impl *self = static_cast<DBusProxy::Impl *>(impl);
+    auto *self = static_cast<DBusProxy::Impl *>(impl);
 
     glib::Error error;
     glib::Object<GDBusProxy> proxy(g_dbus_proxy_new_for_bus_finish(res, &error));
@@ -342,7 +342,7 @@ void DBusProxy::Impl::Call(string const &method_name, GVariant *parameters,
         return;
     }
 
-    CallData *data    = new CallData();
+    auto *data    = new CallData();
     data->callback    = callback;
     data->method_name = method_name;
 
@@ -375,7 +375,7 @@ void DBusProxy::Impl::CallWithUnixFdList(string const &method_name, GVariant *pa
         return;
     }
 
-    CallData *data    = new CallData();
+    auto *data    = new CallData();
     data->callback    = callback;
     data->method_name = method_name;
 
@@ -604,4 +604,4 @@ void DBusProxy::DisconnectSignal(std::string const &signal_name)
 bool DBusProxy::IsConnected() const { return pimpl->IsConnected(); }
 
 }
-}
+

@@ -22,9 +22,8 @@
 
 #include "ResultView.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class CoverflowResultView : public ResultView
@@ -33,7 +32,7 @@ class CoverflowResultView : public ResultView
 
 public:
   CoverflowResultView(NUX_FILE_LINE_DECL);
-  ~CoverflowResultView();
+  ~CoverflowResultView() override;
 
   virtual void SetModelRenderer(ResultRenderer* renderer);
 
@@ -43,9 +42,9 @@ public:
   virtual void Activate(LocalResult const& local_result, int index, ActivateType type);
 
 protected:
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual long ComputeContentSize();
+  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+  long ComputeContentSize() override;
 
 
 private:
@@ -54,6 +53,6 @@ private:
 };
 
 }
-}
+
 
 #endif

@@ -33,7 +33,7 @@ TextureLayer::TextureLayer(std::shared_ptr<IOpenGLBaseTexture> device_texture, T
     : m_color(color0), m_blend_color(blend_color)
 {
 }
-TextureLayer::~TextureLayer() = default;
+TextureLayer::~TextureLayer() {}
 void TextureLayer::Renderlayer(GraphicsEngine &graphics_engine) {}
 AbstractPaintLayer *TextureLayer::Clone() const { return new TextureLayer(*this); }
 std::shared_ptr<IOpenGLBaseTexture> TextureLayer::GetDeviceTexture() { return nullptr; }

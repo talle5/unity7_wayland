@@ -30,17 +30,17 @@ class GnomeFileManager : public FileManager
 {
 public:
   static FileManager::Ptr Get();
-  ~GnomeFileManager();
+  ~GnomeFileManager() override;
 
   void Open(std::string const& uri, uint64_t timestamp);
   void OpenTrash(uint64_t timestamp);
 
   void CopyFiles(std::set<std::string> const& uris, std::string const& dest, uint64_t timestamp);
-  bool TrashFile(std::string const& uri);
+  bool TrashFile(std::string const& uri) override;
   void EmptyTrash(uint64_t timestamp);
 
-  WindowList WindowsForLocation(std::string const& location) const;
-  std::string LocationForWindow(ApplicationWindowPtr const&) const;
+  [[nodiscard]] WindowList WindowsForLocation(std::string const& location) const;
+  [[nodiscard]] std::string LocationForWindow(ApplicationWindowPtr const&) const override;
 
 private:
   GnomeFileManager();

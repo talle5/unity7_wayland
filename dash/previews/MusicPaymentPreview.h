@@ -39,11 +39,9 @@ class StaticCairoText;
 class VLayout;
 }
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 class CoverArt;
 class PreviewInfoHintWidget;
@@ -51,13 +49,13 @@ class PreviewInfoHintWidget;
 class MusicPaymentPreview : public PaymentPreview
 {
 public:
-  typedef std::shared_ptr<MusicPaymentPreview> Ptr;
+  using Ptr = ;
   
 
   MusicPaymentPreview(dash::Preview::Ptr preview_model);
 
 private:
-  void LoadActions();
+  void LoadActions() override;
 
 protected:
   // key used to find the correct info hint
@@ -73,26 +71,26 @@ protected:
   static const std::string PURCHASE_ALBUM_ACTION;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
-  nux::Layout* GetTitle();
-  nux::Layout* GetPrice();
-  nux::Layout* GetBody();
+  nux::Layout* GetTitle() override;
+  nux::Layout* GetPrice() override;
+  nux::Layout* GetBody() override;
   nux::Layout* GetFormLabels();
   nux::Layout* GetFormFields();
   nux::Layout* GetFormActions();
-  nux::Layout* GetFooter();
+  nux::Layout* GetFooter() override;
 
   const std::string GetErrorMessage(GVariant *dict);
 
   void OnActionActivated(ActionButton* button, std::string const& id);
   void OnActionLinkActivated(ActionLink* link, std::string const& id);
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale) override;
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
-  void PreLayoutManagement();
+  void PreLayoutManagement() override;
 
 protected:
   // content elements
@@ -124,12 +122,12 @@ protected:
   // lock texture
   std::shared_ptr<IconTexture> lock_texture_;
 
-  typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+  using LayerPtr = ;
   LayerPtr details_bg_layer_;
 };
 
 }
-}
-}
+
+
 
 #endif // MUSIC_PAYMENT_PREVIEW_H

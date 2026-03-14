@@ -22,8 +22,9 @@
 
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/Variant.h>
+#include <string>
 
-#include "DecorationStyle.h"
+#include "EMConverter.h"
 #include "MultiMonitor.h"
 #include "UScreen.h"
 #include "UnitySettings.h"
@@ -103,10 +104,7 @@ class Settings::Impl
           ubuntu_ui_settings_(g_settings_new(UBUNTU_UI_SETTINGS.c_str())),
           desktop_ui_settings_(g_settings_new(UBUNTU_DESKTOP_UI_SETTINGS.c_str())),
           remote_content_settings_(g_settings_new(REMOTE_CONTENT_SETTINGS.c_str())),
-          launcher_sizes_(monitors::MAX, DEFAULT_LAUNCHER_SIZE),
-          cached_launcher_position_(LauncherPosition::LEFT),
-          cached_form_factor_(FormFactor::DESKTOP), cursor_scale_(1.0),
-          cached_double_click_activate_(true), remote_content_enabled_(true)
+          launcher_sizes_(monitors::MAX, DEFAULT_LAUNCHER_SIZE) 
     {
         InitializeLowGfx();
 
@@ -359,7 +357,7 @@ class Settings::Impl
         parent_->gestures_changed.emit();
     }
 
-    FormFactor GetFormFactor() const { return cached_form_factor_; }
+    [[nodiscard]] FormFactor GetFormFactor() const { return cached_form_factor_; }
 
     bool SetFormFactor(FormFactor factor)
     {
@@ -367,9 +365,9 @@ class Settings::Impl
         return false;
     }
 
-    bool GetDoubleClickActivate() const { return cached_double_click_activate_; }
+    [[nodiscard]] bool GetDoubleClickActivate() const { return cached_double_click_activate_; }
 
-    LauncherPosition GetLauncherPosition() const { return cached_launcher_position_; }
+    [[nodiscard]] LauncherPosition GetLauncherPosition() const { return cached_launcher_position_; }
 
     bool SetLauncherPosition(LauncherPosition launcherPosition)
     {
@@ -378,10 +376,10 @@ class Settings::Impl
         return false;
     }
 
-    DesktopType GetDesktopType() const
+    [[nodiscard]] DesktopType GetDesktopType() const
     { return static_cast<DesktopType>(g_settings_get_enum(usettings_, DESKTOP_TYPE.c_str())); }
 
-    bool GetPamCheckAccountType() const
+    [[nodiscard]] bool GetPamCheckAccountType() const
     { return g_settings_get_boolean(usettings_, PAM_CHECK_ACCOUNT_TYPE.c_str()); }
 
     void UpdateTextScaleFactor()
@@ -393,7 +391,7 @@ class Settings::Impl
     void UpdateCursorScaleFactor()
     { cursor_scale_ = g_settings_get_double(ui_settings_, CURSOR_SCALE_FACTOR.c_str()); }
 
-    EMConverter::Ptr const &em(int monitor) const
+    [[nodiscard]] EMConverter::Ptr const &em(int monitor) const
     {
         if (monitor < 0 || monitor >= (int)monitors::MAX) {
             LOG_ERROR(logger) << "Invalid monitor index: " << monitor
@@ -529,7 +527,7 @@ class Settings::Impl
         }
     }
 
-    bool GetRemoteContentEnabled() const { return remote_content_enabled_; }
+    [[nodiscard]] bool GetRemoteContentEnabled() const { return remote_content_enabled_; }
 
     Settings *parent_;
     glib::Object<GSettings> usettings_;
@@ -541,15 +539,15 @@ class Settings::Impl
     glib::Object<GSettings> ubuntu_ui_settings_;
     glib::Object<GSettings> desktop_ui_settings_;
     glib::Object<GSettings> remote_content_settings_;
-    glib::Source::UniquePtr changing_desktop_settings_timeout_;
+    std::unique_ptr<Source>changing_desktop_settings_timeout_;
     glib::SignalManager signals_;
     std::vector<EMConverter::Ptr> em_converters_;
     std::vector<int> launcher_sizes_;
-    LauncherPosition cached_launcher_position_;
-    FormFactor cached_form_factor_;
-    double cursor_scale_;
-    bool cached_double_click_activate_;
-    bool remote_content_enabled_;
+    LauncherPosition cached_launcher_position_{LauncherPosition::LEFT};
+    FormFactor cached_form_factor_{FormFactor::DESKTOP};
+    double cursor_scale_{1.0};
+    bool cached_double_click_activate_{true};
+    bool remote_content_enabled_{true};
 };
 
 //

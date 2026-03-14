@@ -29,20 +29,20 @@ namespace unity
 {
 
 struct StandaloneWindow : sigc::trackable {
-    typedef std::shared_ptr<StandaloneWindow> Ptr;
+    using Ptr = ;
     StandaloneWindow(unsigned long xid);
 
     private:
     unsigned long xid;
 
     public:
-    unsigned long Xid() const { return xid; }
+    [[nodiscard]] unsigned long Xid() const { return xid; }
 
     std::string name;
     nux::Property<nux::Geometry> geo;
     nux::Size deco_sizes[4];
-    unsigned current_desktop;
-    unsigned monitor;
+    unsigned current_desktop{0};
+    unsigned monitor{0};
     uint64_t active_number;
     nux::Property<bool> active;
     nux::Property<bool> mapped;
@@ -69,31 +69,31 @@ class StandaloneWindowManager : public WindowManager
     public:
     StandaloneWindowManager();
 
-    virtual unsigned long GetActiveWindow() const;
-    std::vector<unsigned long> GetWindowsInStackingOrder() const override;
+    [[nodiscard]] virtual unsigned long GetActiveWindow() const;
+    [[nodiscard]] std::vector<unsigned long> GetWindowsInStackingOrder() const override;
 
-    virtual int MonitorGeometryIn(nux::Geometry const &geo) const override;
-    virtual bool IsTopWindowFullscreenOnMonitorWithMouse() const override;
+    [[nodiscard]] int MonitorGeometryIn(nux::Geometry const &geo) const override;
+    [[nodiscard]] bool IsTopWindowFullscreenOnMonitorWithMouse() const override;
 
-    virtual bool IsWindowMaximized(unsigned long window_id) const;
-    virtual bool IsWindowVerticallyMaximized(unsigned long window_id) const;
-    virtual bool IsWindowHorizontallyMaximized(unsigned long window_id) const;
-    virtual bool IsWindowFullscreen(unsigned long window_id) const;
-    virtual bool IsWindowDecorated(unsigned long window_id) const;
-    virtual bool IsWindowOnCurrentDesktop(unsigned long window_id) const;
-    virtual bool IsWindowObscured(unsigned long window_id) const;
-    virtual bool IsWindowMapped(unsigned long window_id) const;
-    virtual bool IsWindowVisible(unsigned long window_id) const;
-    virtual bool IsWindowOnTop(unsigned long window_id) const;
-    virtual bool IsWindowShaded(unsigned long window_id) const;
-    virtual bool IsWindowClosable(unsigned long window_id) const;
-    virtual bool IsWindowMinimized(unsigned long window_id) const;
-    virtual bool IsWindowMinimizable(unsigned long window_id) const;
-    virtual bool IsWindowMaximizable(unsigned long window_id) const;
-    virtual bool HasWindowDecorations(unsigned long) const;
+    [[nodiscard]] virtual bool IsWindowMaximized(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowVerticallyMaximized(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowHorizontallyMaximized(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowFullscreen(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowDecorated(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowOnCurrentDesktop(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowObscured(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowMapped(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowVisible(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowOnTop(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowShaded(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowClosable(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowMinimized(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowMinimizable(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsWindowMaximizable(unsigned long window_id) const;
+    [[nodiscard]] virtual bool HasWindowDecorations(unsigned long) const;
 
     virtual void ShowDesktop();
-    virtual bool InShowDesktop() const;
+    [[nodiscard]] virtual bool InShowDesktop() const;
 
     virtual void ShowActionMenu(unsigned long, unsigned long, unsigned button,
                                 nux::Point2D<float> const &)
@@ -116,65 +116,65 @@ class StandaloneWindowManager : public WindowManager
     void RestackBelow(unsigned long window_id, unsigned long sibiling_id) override;
 
     virtual void TerminateScale();
-    virtual bool IsScaleActive() const;
-    virtual bool IsScaleActiveForGroup() const;
+    [[nodiscard]] virtual bool IsScaleActive() const;
+    [[nodiscard]] virtual bool IsScaleActiveForGroup() const;
 
     virtual void InitiateExpo();
     virtual void TerminateExpo();
-    virtual bool IsExpoActive() const;
+    [[nodiscard]] virtual bool IsExpoActive() const;
 
-    virtual bool IsWallActive() const;
+    [[nodiscard]] virtual bool IsWallActive() const;
 
     void SetIsAnyWindowMoving(bool is_any_window_moving);
-    virtual bool IsAnyWindowMoving() const override;
+    [[nodiscard]] bool IsAnyWindowMoving() const override;
 
     virtual void FocusWindowGroup(std::vector<unsigned long> const &windows, FocusVisibility,
                                   int monitor = -1, bool only_top_win = true);
     virtual bool ScaleWindowGroup(std::vector<unsigned long> const &windows, int state,
                                   bool force);
 
-    virtual bool IsScreenGrabbed() const;
-    virtual bool IsViewPortSwitchStarted() const;
+    [[nodiscard]] virtual bool IsScreenGrabbed() const;
+    [[nodiscard]] virtual bool IsViewPortSwitchStarted() const;
 
     virtual void MoveResizeWindow(unsigned long window_id, nux::Geometry geometry);
     virtual void StartMove(unsigned long window_id, int x, int y);
     virtual void UnGrabMousePointer(unsigned long, int button, int x, int y) {}
 
-    virtual int GetWindowMonitor(unsigned long window_id) const;
-    virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const;
-    virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const;
-    virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const;
-    virtual nux::Geometry GetScreenGeometry() const;
-    virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual int GetWindowMonitor(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const;
+    [[nodiscard]] virtual nux::Geometry GetScreenGeometry() const;
+    [[nodiscard]] virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id) const;
 
-    virtual uint64_t GetWindowActiveNumber(unsigned long window_id) const;
+    [[nodiscard]] virtual uint64_t GetWindowActiveNumber(unsigned long window_id) const;
 
     virtual void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo);
 
     virtual void CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any);
 
-    virtual int WorkspaceCount() const;
+    [[nodiscard]] virtual int WorkspaceCount() const;
 
     void SetCurrentViewport(nux::Point2D<float> const &) override;
-    nux::Point2D<float> GetCurrentViewport() const override;
+    [[nodiscard]] nux::Point2D<float> GetCurrentViewport() const override;
     void SetViewportSize(int horizontal, int vertical);
-    int GetViewportHSize() const override;
-    int GetViewportVSize() const override;
+    [[nodiscard]] int GetViewportHSize() const override;
+    [[nodiscard]] int GetViewportVSize() const override;
 
     virtual bool SaveInputFocus();
     virtual bool RestoreInputFocus();
 
-    virtual std::string GetWindowName(unsigned long window_id) const;
-    virtual bool IsOnscreenKeyboard(unsigned long window_id) const;
-    virtual std::string GetStringProperty(unsigned long window_id, unsigned long) const;
+    [[nodiscard]] virtual std::string GetWindowName(unsigned long window_id) const;
+    [[nodiscard]] virtual bool IsOnscreenKeyboard(unsigned long window_id) const;
+    [[nodiscard]] virtual std::string GetStringProperty(unsigned long window_id, unsigned long) const;
     virtual void SetCardinalProperty(unsigned long window_id, unsigned long,
                                      std::vector<long> const &);
-    virtual std::vector<long> GetCardinalProperty(unsigned long window_id, unsigned long) const;
+    [[nodiscard]] virtual std::vector<long> GetCardinalProperty(unsigned long window_id, unsigned long) const;
 
     // Mock functions
-    StandaloneWindow::Ptr GetWindowByXid(unsigned long window_id) const;
+    [[nodiscard]] StandaloneWindow::Ptr GetWindowByXid(unsigned long window_id) const;
     void AddStandaloneWindow(StandaloneWindow::Ptr const &window);
-    std::list<StandaloneWindow::Ptr> GetStandaloneWindows() const;
+    [[nodiscard]] std::list<StandaloneWindow::Ptr> GetStandaloneWindows() const;
 
     void SetScaleActive(bool scale_active);
     void SetScaleActiveForGroup(bool scale_active_for_group);
@@ -183,7 +183,7 @@ class StandaloneWindowManager : public WindowManager
 
     void SetWorkareaGeometry(nux::Geometry const &geo);
 
-    unsigned long GetCachedCursor(unsigned int cursor_name) const;
+    [[nodiscard]] unsigned long GetCachedCursor(unsigned int cursor_name) const;
 
     void ResetStatus();
 
@@ -191,12 +191,12 @@ class StandaloneWindowManager : public WindowManager
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
-    bool expo_state_;
-    bool in_show_desktop_;
-    bool scale_active_;
-    bool scale_active_for_group_;
-    bool is_any_window_moving_;
-    unsigned current_desktop_;
+    bool expo_state_{false};
+    bool in_show_desktop_{false};
+    bool scale_active_{false};
+    bool scale_active_for_group_{false};
+    bool is_any_window_moving_{false};
+    unsigned current_desktop_{0};
     nux::Size viewport_size_;
     nux::Point2D<float> current_vp_;
     nux::Geometry workarea_geo_;

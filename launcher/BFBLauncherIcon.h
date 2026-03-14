@@ -28,9 +28,8 @@
 #include "SimpleLauncherIcon.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class BFBLauncherIcon : public SimpleLauncherIcon
@@ -39,7 +38,7 @@ class BFBLauncherIcon : public SimpleLauncherIcon
 public:
   BFBLauncherIcon();
 
-  virtual nux::RGBA BackgroundColor() const;
+  [[nodiscard]] virtual nux::RGBA BackgroundColor() const;
   virtual nux::RGBA GlowColor();
 
   void ActivateLauncherIcon(ActionArg arg);
@@ -47,7 +46,7 @@ public:
 
 protected:
   MenuItemsVector GetMenus();
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
 
 private:
   void OnOverlayShown(GVariant *data, bool visible);
@@ -57,12 +56,12 @@ private:
 
   nux::RGBA background_color_;
   // dash::GSettingsScopesReader::Ptr reader_;
-  LauncherHideMode launcher_hide_mode_;
+  LauncherHideMode launcher_hide_mode_{LAUNCHER_HIDE_NEVER};
   UBusManager ubus_manager_;
   glib::SignalManager signals_;
 };
 
 }
-}
+
 
 #endif // UNITYSHELL_BFBLAUNCHERICON_H

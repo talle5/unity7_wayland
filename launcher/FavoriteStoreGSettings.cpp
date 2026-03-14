@@ -19,9 +19,9 @@
  */
 
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
 
 #include "FavoriteStoreGSettings.h"
-#include "FavoriteStorePrivate.h"
 
 /**
  * Internally the favorite store keeps the full path to the application, but
@@ -30,9 +30,8 @@
  * directories, the full path is saved in the settings.
  */
 
-namespace unity
-{
-namespace internal
+
+namespace unity::internal
 {
 DECLARE_LOGGER(logger, "unity.favorite.store.gsettings");
 
@@ -43,7 +42,7 @@ const std::string SETTINGS_KEY  = "favorites";
 }
 
 FavoriteStoreGSettings::FavoriteStoreGSettings()
-    : ignore_signals_(false), settings_(g_settings_new(SETTINGS_NAME.c_str()))
+    :  settings_(g_settings_new(SETTINGS_NAME.c_str()))
 {
     favorites_changed_.Connect(settings_, "changed::" + SETTINGS_KEY,
                                [this](GSettings *, gchar *) { Changed(); });
@@ -219,5 +218,5 @@ int FavoriteStoreGSettings::FavoritePosition(std::string const &icon_uri) const
     return -1;
 }
 
-} // namespace internal
-} // namespace unity
+} // namespace unity::internal
+

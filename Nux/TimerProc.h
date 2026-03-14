@@ -7,7 +7,7 @@
 #include <list>
 #include <memory>
 
-#include <sigc++/sigc++.h>
+
 
 namespace nux
 {

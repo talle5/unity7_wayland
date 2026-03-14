@@ -24,19 +24,19 @@
 #include <UnityCore/GLibSource.h>
 #include <UnityCore/GLibWrapper.h>
 #include <gtkmm-4.0/gtkmm.h>
-#include <unordered_map>
+#include <string>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 #include "InputMonitor.h"
 #include "MenuManager.h"
 #include "RawPixel.h"
-#include "SigcSlotHash.h"
 #include "UScreen.h"
 #include "UnitySettings.h"
 #include "WindowManager.h"
 
-namespace unity
-{
-namespace menu
+
+namespace unity::menu
 {
 namespace
 {
@@ -56,8 +56,7 @@ using namespace indicator;
 
 struct Manager::Impl : sigc::trackable {
     Impl(Manager *parent, Indicators::Ptr const &indicators, key::Grabber::Ptr const &grabber)
-        : parent_(parent), indicators_(indicators), key_grabber_(grabber), show_now_window_(0),
-          last_pointer_time_(0), settings_(g_settings_new(SETTINGS_NAME.c_str()))
+        : parent_(parent), indicators_(indicators), key_grabber_(grabber),  settings_(g_settings_new(SETTINGS_NAME.c_str()))
     {
         for (auto const &indicator : indicators_->GetIndicators())
             AddIndicator(indicator);
@@ -373,11 +372,11 @@ struct Manager::Impl : sigc::trackable {
     Indicators::Ptr indicators_;
     AppmenuIndicator::Ptr appmenu_;
     key::Grabber::Ptr key_grabber_;
-    unsigned long show_now_window_;
+    unsigned long show_now_window_{0};
     std::string active_menubar_;
     PositionTracker active_tracker_;
     nux::Point2D<float> tracked_pointer_pos_;
-    unsigned long last_pointer_time_;
+    unsigned long last_pointer_time_{0};
     glib::Source::Ptr pointer_movement_timeout_;
     connection::Manager appmenu_connections_;
     connection::Wrapper active_win_conn_;
@@ -412,4 +411,4 @@ bool Manager::UnregisterTracker(std::string const &menubar, PositionTracker cons
 { return impl_->UnregisterTracker(menubar, cb); }
 
 } // menu namespace
-} // unity namespace
+// unity namespace

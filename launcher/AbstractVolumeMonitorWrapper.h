@@ -28,19 +28,18 @@
 
 #include <UnityCore/GLibWrapper.h>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class AbstractVolumeMonitorWrapper
 {
     public:
-    typedef std::shared_ptr<AbstractVolumeMonitorWrapper> Ptr;
+    using Ptr = std::shared_ptr<AbstractVolumeMonitorWrapper>;
     typedef std::list<glib::Object<GVolume> > VolumeList;
 
-    AbstractVolumeMonitorWrapper() = default;
-    virtual ~AbstractVolumeMonitorWrapper() {};
+    AbstractVolumeMonitorWrapper() {}
+    virtual ~AbstractVolumeMonitorWrapper() {}
 
     // Makes VolumeMonitorWrapper uncopyable
     AbstractVolumeMonitorWrapper(AbstractVolumeMonitorWrapper const &)            = delete;
@@ -54,6 +53,6 @@ class AbstractVolumeMonitorWrapper
 };
 
 }
-}
+
 
 #endif

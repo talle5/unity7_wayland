@@ -21,20 +21,22 @@
 #include "../Nux/BaseWindow.h"
 #include "../Nux/Button.h"
 #include "../Nux/HLayout.h"
-#include "../Nux/TextureArea.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/WindowCompositor.h"
 #include "../Nux/WindowThread.h"
 
 #include "../NuxGraphics/GraphicsEngine.h"
 
+#include "CairoBaseWindow.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/CairoTexture.h"
 
 #include "QuicklistMenuItem.h"
-#include "QuicklistMenuItemCheckmark.h"
-#include "QuicklistMenuItemLabel.h"
-#include "QuicklistMenuItemRadio.h"
-#include "QuicklistMenuItemSeparator.h"
 #include "QuicklistView.h"
 
 #include "unity-shared/DecorationStyle.h"
@@ -46,6 +48,8 @@
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
+#include <cstddef>
+#include <string>
 
 namespace unity
 {
@@ -64,10 +68,8 @@ const RawPixel OFFSET_CORRECTION       = -1_em;
 }
 
 QuicklistView::QuicklistView(int monitor)
-    : CairoBaseWindow(monitor), _anchorX(0), _anchorY(0), _labelText("QuicklistView 1234567890"),
-      _top_size(TOP_SIZE), _padding(decoration::Style::Get()->ActiveShadowRadius()),
-      _mouse_down(false), _enable_quicklist_for_testing(false), _restore_input_focus(false),
-      _cairo_text_has_changed(true), _current_item_index(-1)
+    : CairoBaseWindow(monitor),  _labelText("QuicklistView 1234567890"),
+      _top_size(TOP_SIZE), _padding(decoration::Style::Get()->ActiveShadowRadius()) 
 {
     SetGeometry(nux::Geometry(0, 0, 1, 1));
 

@@ -35,7 +35,7 @@ inline void to_lower(std::string& s)
 // Alternativa ao boost::algorithm::starts_with
 inline bool starts_with(std::string const& full, std::string const& start)
 {
-    return full.compare(0, start.length(), start) == 0;
+    return full.starts_with(start);
 }
 
 namespace unity
@@ -43,8 +43,8 @@ namespace unity
     class IconLoader
     {
     public:
-        typedef action::handle Handle;
-        typedef std::function<void(std::string const&, int, int, glib::Object<GdkPixbuf> const&)> IconLoaderCallback;
+        using Handle = ;
+        using IconLoaderCallback = std::function<void(std::string const&, int, int, glib::Object<GdkPixbuf> const&)>;
 
         IconLoader();
         ~IconLoader();

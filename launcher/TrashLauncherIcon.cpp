@@ -23,14 +23,16 @@
 
 #include <glib/gi18n-lib.h>
 
+#include "DndData.h"
+#include "LauncherIcon.h"
 #include "unity-shared/DesktopApplicationManager.h"
 #include "unity-shared/GnomeFileManager.h"
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
 // #include <zeitgeist.h>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -186,5 +188,5 @@ void TrashLauncherIcon::OnAcceptDrop(DndData const &dnd_data)
 
 std::string TrashLauncherIcon::GetName() const { return "TrashLauncherIcon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

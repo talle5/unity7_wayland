@@ -38,9 +38,8 @@ class VLayout;
 class StaticCairoText;
 }
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 class ActionButton;
 
@@ -54,28 +53,28 @@ class PreviewContainer;
 class Preview : public nux::View, public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<Preview> Ptr;
+    using Ptr = ;
 
     Preview(dash::Preview::Ptr preview_model);
-    virtual ~Preview();
+    ~Preview() override;
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     static previews::Preview::Ptr PreviewForModel(dash::Preview::Ptr model);
 
-    nux::SimpleSignal<void()> request_close() const;
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const;
 
-    virtual nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                        unsigned long special_keys_state);
-    virtual nux::Area *KeyNavIteration(nux::KeyNavDirection direction);
+    nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
+                                        unsigned long special_keys_state) override;
+    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
 
     nux::Property<double> scale;
 
     protected:
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) {}
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) {}
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override {}
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override {}
 
     virtual void OnActionActivated(ActionButton *button, std::string const &id);
 
@@ -83,7 +82,7 @@ class Preview : public nux::View, public debug::Introspectable
     virtual void OnNavigateInComplete() {}
     virtual void OnNavigateOut() {}
 
-    virtual bool AcceptKeyNavFocus() { return false; }
+    bool AcceptKeyNavFocus() override { return false; }
 
     virtual void SetupViews() = 0;
 
@@ -116,7 +115,7 @@ class Preview : public nux::View, public debug::Introspectable
     std::shared_ptr<StaticCairoText> description_;
     std::shared_ptr<PreviewInfoHintWidget> preview_info_hints_;
 
-    typedef std::unique_ptr<nux::AbstractPaintLayer> LayerPtr;
+    using LayerPtr = ;
 
     friend class PreviewContent;
 
@@ -127,6 +126,6 @@ class Preview : public nux::View, public debug::Introspectable
 
 }
 }
-}
+
 
 #endif // PREVIEW_H

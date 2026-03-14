@@ -2,6 +2,7 @@
 
 #include "ActionItem.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "InputArea.h"
@@ -21,7 +22,7 @@ ActionItem::ActionItem(const char *label, int UserValue)
     SetLabel(label);
 }
 
-ActionItem::~ActionItem() = default;
+ActionItem::~ActionItem() {}
 
 void ActionItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, InputArea &area,
                                 bool is_highlighted, bool )

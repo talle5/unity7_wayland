@@ -22,11 +22,9 @@
 #include <string>
 #include <map>
 
-namespace unity
-{
-namespace dash
-{
-namespace impl
+
+
+namespace unity::dash::impl
 {
 
 struct ScopeFilter
@@ -37,8 +35,8 @@ struct ScopeFilter
 
 ScopeFilter parse_scope_uri(std::string const& uri);
 
-} // namespace impl
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::impl
+
+
 
 #endif

@@ -21,9 +21,16 @@
 
 #include "../Nux/WindowCompositor.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/UnitySettings.h"
+#include <memory>
+#include <GLES2/gl2.h>
 #include "CairoBaseWindow.h"
 
 namespace unity

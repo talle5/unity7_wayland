@@ -60,20 +60,20 @@ class StaticCairoText : public nux::View, public unity::debug::Introspectable
 
     StaticCairoText(std::string const &text);
     StaticCairoText(std::string const &text, bool escape_text);
-    ~StaticCairoText();
+    ~StaticCairoText() override;
 
-    void PreLayoutManagement();
+    void PreLayoutManagement() override;
 
-    long PostLayoutManagement(long layoutResult);
+    long PostLayoutManagement(long layoutResult) override;
 
-    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
 
-    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
 
     // public API
     void SetText(std::string const &text, bool escape_text = false);
     void SetTextAlpha(unsigned int alpha);
-    void SetTextColor(nux::RGBA const &textColor);
+    void SetTextColor(nux::RGBA const &textColor) override;
     void SetTextEllipsize(EllipsizeState state);
     void SetTextAlignment(AlignState state);
     void SetTextVerticalAlignment(AlignState state);
@@ -87,17 +87,17 @@ class StaticCairoText : public nux::View, public unity::debug::Introspectable
     void SetLines(int maximum_lines);
     void SetLineSpacing(float line_spacing);
 
-    std::string GetText() const;
-    nux::RGBA GetTextColor() const;
+    [[nodiscard]] std::string GetText() const;
+    [[nodiscard]] nux::RGBA GetTextColor() const override;
 
-    int GetLineCount() const;
-    int GetBaseline() const;
+    [[nodiscard]] int GetLineCount() const;
+    [[nodiscard]] int GetBaseline() const;
 
     void GetTextExtents(int &width, int &height) const;
-    nux::Size GetTextExtents() const;
+    [[nodiscard]] nux::Size GetTextExtents() const;
 
     void SetScale(double);
-    double GetScale() const;
+    [[nodiscard]] double GetScale() const;
 
     nux::SimpleSignal<void(StaticCairoText *)> sigTextChanged;
     nux::SimpleSignal<void(StaticCairoText *)> sigTextColorChanged;
@@ -105,21 +105,21 @@ class StaticCairoText : public nux::View, public unity::debug::Introspectable
 
     void SetAcceptKeyNavFocus(bool accept);
 
-    void SetMaximumSize(int w, int h);
-    void SetMaximumWidth(int w);
+    void SetMaximumSize(int w, int h) override;
+    void SetMaximumWidth(int w) override;
 
     static std::string GetEscapedText(std::string const &text);
 
     protected:
     // Key navigation
-    virtual bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
 
     std::vector<unsigned> GetTextureStartIndices();
     std::vector<unsigned> GetTextureEndIndices();
 
     // From debug::Introspectable
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
     private:
     struct Impl;

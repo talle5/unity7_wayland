@@ -23,14 +23,19 @@
 
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
-#include <math.h>
+#include <array>
+#include <cstddef>
+#include <cairo/cairo.h>
+#include <cmath>
+#include <string>
+#include <memory>
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "GtkUtils.h"
-#include "ThemeSettings.h"
 
-namespace unity
-{
-namespace decoration
+
+namespace unity::decoration
 {
 namespace
 {
@@ -55,9 +60,9 @@ const int DEFAULT_TITLE_FADING_PIXELS = 35;
 const int DEFAULT_GLOW_SIZE = 10;
 const nux::RGBA DEFAULT_GLOW_COLOR(221, 72, 20);
 
-const std::array<std::string, size_t(WindowButtonType::Size)> WBUTTON_NAMES
+const std::array<std::string, static_cast<size_t>(WindowButtonType::Size)> WBUTTON_NAMES
     = {"close", "minimize", "unmaximize", "maximize"};
-const std::array<std::string, size_t(WidgetState::Size)> WBUTTON_STATES
+const std::array<std::string, static_cast<size_t>(WidgetState::Size)> WBUTTON_STATES
     = {"",           "_focused_prelight",   "_focused_pressed",  "_unfocused",
        "_unfocused", "_unfocused_prelight", "_unfocused_pressed"};
 
@@ -163,8 +168,7 @@ struct Style::Impl {
         : parent_(parent), ctx_(gtk_style_context_new()),
           settings_(g_settings_new(SETTINGS_NAME.c_str())),
           usettings_(g_settings_new(UNITY_SETTINGS_NAME.c_str())),
-          title_pango_ctx_(gdk_pango_context_get()), menu_item_pango_ctx_(gdk_pango_context_get()),
-          title_alignment_(0), title_indent_(0), title_fade_(0)
+          title_pango_ctx_(gdk_pango_context_get()), menu_item_pango_ctx_(gdk_pango_context_get()) 
     {
         std::shared_ptr<GtkWidgetPath> widget_path(gtk_widget_path_new(), gtk_widget_path_free);
         gtk_widget_path_append_type(widget_path.get(), unity_decoration_get_type());
@@ -287,7 +291,7 @@ struct Style::Impl {
     void UpdateMenuItemPangoContext(std::string const &font)
     { UpdatePangoContext(menu_item_pango_ctx_, font); }
 
-    inline std::string const &GetBorderClass(Side side) { return BORDER_CLASSES[unsigned(side)]; }
+    inline std::string const &GetBorderClass(Side side) { return BORDER_CLASSES[static_cast<unsigned>(side)]; }
 
     template <typename TYPE> inline TYPE GetProperty(std::string const &property)
     {
@@ -308,7 +312,7 @@ struct Style::Impl {
         return value;
     }
 
-    WMAction WMActionFromString(std::string const &action) const
+    [[nodiscard]] WMAction WMActionFromString(std::string const &action) const
     {
         if (action == "toggle-shade")
             return WMAction::TOGGLE_SHADE;
@@ -330,7 +334,7 @@ struct Style::Impl {
         return WMAction::NONE;
     }
 
-    WMAction WindowManagerAction(WMEvent event) const
+    [[nodiscard]] WMAction WindowManagerAction(WMEvent event) const
     {
         std::string action_setting;
 
@@ -396,9 +400,9 @@ struct Style::Impl {
         gtk_style_context_restore(ctx_);
     }
 
-    std::string WindowButtonFile(WindowButtonType type, WidgetState state) const
+    [[nodiscard]] std::string WindowButtonFile(WindowButtonType type, WidgetState state) const
     {
-        auto base_filename    = WBUTTON_NAMES[unsigned(type)] + WBUTTON_STATES[unsigned(state)];
+        auto base_filename    = WBUTTON_NAMES[static_cast<unsigned>(type)] + WBUTTON_STATES[static_cast<unsigned>(state)];
         auto const &file_path = parent_->ThemedFilePath(base_filename);
 
         if (!file_path.empty())
@@ -638,9 +642,9 @@ struct Style::Impl {
     decoration::Border input_edges_;
     decoration::Border radius_;
     nux::RGBA glow_color_;
-    float title_alignment_;
-    unsigned title_indent_;
-    unsigned title_fade_;
+    float title_alignment_{0};
+    unsigned title_indent_{0};
+    unsigned title_fade_{0};
     unsigned glow_size_;
 };
 
@@ -765,4 +769,4 @@ nux::Size Style::MenuItemNaturalSize(std::string const &text)
 }
 
 } // decoration namespace
-} // unity namespace
+// unity namespace

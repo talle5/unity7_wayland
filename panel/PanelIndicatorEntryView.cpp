@@ -18,13 +18,20 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
+#include <GLES2/gl2.h>
 #include <UnityCore/GLibWrapper.h>
 
+#include <cmath>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
 #include "PanelIndicatorEntryView.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"

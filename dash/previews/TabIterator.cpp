@@ -23,11 +23,9 @@
 
 #include "TabIterator.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 void TabIterator::Remove(nux::InputArea* area)
@@ -166,7 +164,7 @@ nux::Area* TabIterator::KeyNavIteration(nux::KeyNavDirection direction)
 
 } // previews
 
-} // dash
+// dash
 
-} // unity
+// unity
 

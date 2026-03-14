@@ -6,7 +6,7 @@
 namespace nux
 {
 
-Validator::Validator() : _regexp(0) = default;
+Validator::Validator() : _regexp(0) {}
 
 Validator::~Validator()
 {

@@ -22,15 +22,16 @@
 #include <UnityCore/DesktopUtilities.h>
 
 #include "ApplicationLauncherIcon.h"
-#include "FavoriteStore.h"
+#include "AbstractLauncherIcon.h"
+#include "WindowedLauncherIcon.h"
 #include "unity-shared/DesktopApplicationManager.h"
 
 #include <glib/gi18n-lib.h>
 #include <gio/gdesktopappinfo.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -840,5 +841,5 @@ void ApplicationLauncherIcon::AddProperties(debug::IntrospectionData& introspect
                .add("desktop_id", app_->desktop_id());
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

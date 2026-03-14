@@ -22,12 +22,22 @@
 #include "../Nux/PaintLayer.h"
 #include "../NuxGraphics/GraphicsEngine.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
 #include "DashStyle.h"
 #include "unity-shared/BackgroundEffectHelper.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
+#include <memory>
+#include <string>
+#include <GLES2/gl2.h>
 
 namespace unity
 {
@@ -98,7 +108,7 @@ class OverlayRendererImpl
 
     // temporary variable that stores the number of backgrounds we have rendered
     int bgs;
-    bool visible;
+    bool visible{false};
 
     OverlayRenderer *parent;
 
@@ -123,7 +133,7 @@ class OverlayRendererImpl
 };
 
 OverlayRendererImpl::OverlayRendererImpl(OverlayRenderer *parent_)
-    : visible(false), parent(parent_)
+    :  parent(parent_)
 {
     parent->scale = Settings::Instance().em()->DPIScale();
     parent->scale.changed.connect(sigc::hide([this](auto const([this](auto const &...args) {
@@ -323,17 +333,17 @@ void OverlayRendererImpl::RenderInverseMask_ASM(
 
     CHECKGL(glEnableVertexAttribArrayARB(VertexLocation));
     CHECKGL(
-        glVertexAttribPointerARB((GLuint)VertexLocation, 4, GL_FLOAT, GL_FALSE, 48, VtxBuffer));
+        glVertexAttribPointerARB(static_cast<GLuint>(VertexLocation), 4, GL_FLOAT, GL_FALSE, 48, VtxBuffer));
 
     if (TextureCoord0Location != -1) {
         CHECKGL(glEnableVertexAttribArrayARB(TextureCoord0Location));
-        CHECKGL(glVertexAttribPointerARB((GLuint)TextureCoord0Location, 4, GL_FLOAT, GL_FALSE, 48,
+        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(TextureCoord0Location), 4, GL_FLOAT, GL_FALSE, 48,
                                          VtxBuffer + 4));
     }
 
     if (VertexColorLocation != -1) {
         CHECKGL(glEnableVertexAttribArrayARB(VertexColorLocation));
-        CHECKGL(glVertexAttribPointerARB((GLuint)VertexColorLocation, 4, GL_FLOAT, GL_FALSE, 48,
+        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(VertexColorLocation), 4, GL_FLOAT, GL_FALSE, 48,
                                          VtxBuffer + 8));
     }
 
@@ -436,22 +446,22 @@ void OverlayRendererImpl::RenderInverseMask_GLSL(
 
     int VPMatrixLocation   = ShaderProg->GetUniformLocationARB("ViewProjectionMatrix");
     nux::Matrix4 MVPMatrix = gfx_context.GetOpenGLModelViewProjectionMatrix();
-    ShaderProg->SetUniformLocMatrix4fv((GLint)VPMatrixLocation, 1, false,
+    ShaderProg->SetUniformLocMatrix4fv(static_cast<GLint>(VPMatrixLocation), 1, false,
                                        (GLfloat *)&(MVPMatrix.m));
 
     CHECKGL(glEnableVertexAttribArrayARB(VertexLocation));
     CHECKGL(
-        glVertexAttribPointerARB((GLuint)VertexLocation, 4, GL_FLOAT, GL_FALSE, 48, VtxBuffer));
+        glVertexAttribPointerARB(static_cast<GLuint>(VertexLocation), 4, GL_FLOAT, GL_FALSE, 48, VtxBuffer));
 
     if (TextureCoord0Location != -1) {
         CHECKGL(glEnableVertexAttribArrayARB(TextureCoord0Location));
-        CHECKGL(glVertexAttribPointerARB((GLuint)TextureCoord0Location, 4, GL_FLOAT, GL_FALSE, 48,
+        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(TextureCoord0Location), 4, GL_FLOAT, GL_FALSE, 48,
                                          VtxBuffer + 4));
     }
 
     if (VertexColorLocation != -1) {
         CHECKGL(glEnableVertexAttribArrayARB(VertexColorLocation));
-        CHECKGL(glVertexAttribPointerARB((GLuint)VertexColorLocation, 4, GL_FLOAT, GL_FALSE, 48,
+        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(VertexColorLocation), 4, GL_FLOAT, GL_FALSE, 48,
                                          VtxBuffer + 8));
     }
 

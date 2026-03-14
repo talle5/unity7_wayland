@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/CoverArt.h"
@@ -31,14 +32,10 @@
 #include "../Nux/AbstractButton.h"
 
 #include "MoviePreview.h"
-#include "PreviewInfoHintWidget.h"
-#include "PreviewRatingsWidget.h"
- 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -61,9 +58,7 @@ MoviePreview::MoviePreview(dash::Preview::Ptr preview_model)
   SetupViews();
 }
 
-MoviePreview::~MoviePreview()
-{
-}
+MoviePreview::~MoviePreview() {}
 
 std::string MoviePreview::GetName() const
 {
@@ -297,6 +292,6 @@ void MoviePreview::UpdateScale(double scale)
     actions_layout_->SetLeftAndRightPadding(0, style.GetDetailsRightMargin().CP(scale));
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

@@ -20,7 +20,7 @@ class Rect
     {
     }
 
-    Rect(const Rect &r) = default;
+    Rect(const Rect &r) {}
 
     Rect(Rect &&r) : Rect() { swap(*this, r); }
 
@@ -35,7 +35,7 @@ class Rect
 
     bool operator!=(const Rect &r) const { return !(*this == r); }
 
-    bool Isnullptr() const { return ((width == 0) || (height == 0)); }
+    [[nodiscard]] bool Isnullptr() const { return ((width == 0) || (height == 0)); }
 
     void Set(int px, int py, int w, int h)
     {
@@ -57,19 +57,19 @@ class Rect
         height = h;
     }
 
-    bool IsInside(const Point2D<float> &p) const
+    [[nodiscard]] bool IsInside(const Point2D<float> &p) const
     { return ((x <= p.x) && (x + width > p.x) && (y <= p.y) && (y + height > p.y)); }
 
-    bool IsPointInside(int x_, int y_) const
+    [[nodiscard]] bool IsPointInside(int x_, int y_) const
     { return ((x <= x_) && (x + width > x_) && (y <= y_) && (y + height > y_)); }
 
-    bool IsIntersecting(const Rect &r) const
+    [[nodiscard]] bool IsIntersecting(const Rect &r) const
     {
         return !((r.x > x + width) || (r.x + r.width < x) || (r.y > y + height)
                  || (r.y + r.height < y));
     }
 
-    Rect Intersect(const Rect &r) const
+    [[nodiscard]] Rect Intersect(const Rect &r) const
     {
 
         if (IsIntersecting(r)) {
@@ -96,7 +96,7 @@ class Rect
         }
     }
 
-    Rect GetExpand(int dx, int dy) const
+    [[nodiscard]] Rect GetExpand(int dx, int dy) const
     {
         Rect r = Rect(x - dx, y - dy, width + 2 * dx, height + 2 * dy);
 
@@ -119,10 +119,10 @@ class Rect
                 this->height - rhs.height};
     }
 
-    Rect operator*(float scalar)
+    Rect operator*(float scalar) const
     {
-        return Rect(this->x * scalar, this->y * scalar, this->width * scalar,
-                    this->height * scalar);
+        return {static_cast<int>(this->x * scalar), static_cast<int>(this->y * scalar), static_cast<int>(this->width * scalar),
+                    static_cast<int>(this->height * scalar)};
     }
 
     std::ostream &operator<<(std::ostream &os)
@@ -131,12 +131,12 @@ class Rect
                   << " height: " << this->height;
     }
 
-    int GetWidth() const { return width; }
-    int GetHeight() const { return height; }
+    [[nodiscard]] int GetWidth() const { return width; }
+    [[nodiscard]] int GetHeight() const { return height; }
 
-    Point2D<float> GetCenter() const { return Point2D<float>(x + width / 2, y + height / 2); }
+    [[nodiscard]] Point2D<float> GetCenter() const { return Point2D<float>(x + width / 2, y + height / 2); }
 
-    Point2D<float> GetPosition() const { return Point2D<float>(x, y); }
+    [[nodiscard]] Point2D<float> GetPosition() const { return Point2D<float>(x, y); }
 
     void SetWidth(int w) { width = w; }
     void SetHeight(int h) { height = h; }

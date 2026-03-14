@@ -31,9 +31,8 @@
 #include "FilterBasicButton.h"
 #include "FilterExpanderLabel.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterMultiRangeButton;
@@ -41,13 +40,13 @@ class FilterMultiRangeButton;
 class FilterMultiRangeWidget : public FilterExpanderLabel
 {
 
-    typedef std::shared_ptr<FilterMultiRangeButton> FilterMultiRangeButtonPtr;
+    using FilterMultiRangeButtonPtr = std::shared_ptr<FilterMultiRangeButton>;
 
     public:
     FilterMultiRangeWidget(NUX_FILE_LINE_PROTO);
 
     void SetFilter(Filter::Ptr const &filter);
-    std::string GetFilterType();
+    std::string GetFilterType() override;
 
     protected:
     void InitTheme();
@@ -62,7 +61,7 @@ class FilterMultiRangeWidget : public FilterExpanderLabel
     void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                        unsigned long key_flags);
 
-    void ClearRedirectedRenderChildArea();
+    void ClearRedirectedRenderChildArea() override;
 
     private:
     void OnAllActivated(nux::View *view);
@@ -90,6 +89,6 @@ class FilterMultiRangeWidget : public FilterExpanderLabel
 };
 
 } // unityshell dash
-} // unityshell unity
+// unityshell unity
 
 #endif // UNITYSHELL_FILTERMULTIRANGE_H

@@ -39,7 +39,7 @@ public:
   ~UBusManager();
 
   unsigned RegisterInterest(std::string const& interest_name,
-                            UBusCallback const& slot);
+                            std::function<void(glib::Variant const&)> const& slot);
   void UnregisterInterest(unsigned connection_id);
   static void SendMessage(std::string const& message_name,
                           glib::Variant const& args = glib::Variant(),

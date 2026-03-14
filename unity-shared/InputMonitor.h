@@ -23,9 +23,8 @@
 #include <memory>
 #include <sigc++/slot.h>
 
-namespace unity
-{
-namespace input
+
+namespace unity::input
 {
 enum class Events : unsigned {
     NONE    = 0,
@@ -39,7 +38,7 @@ enum class Events : unsigned {
 class Monitor
 {
     public:
-    typedef sigc::slot<void, XEvent const &> EventCallback;
+    using EventCallback = ;
 
     static Monitor &Get();
 
@@ -49,7 +48,7 @@ class Monitor
     bool RegisterClient(Events, EventCallback const &);
     bool UnregisterClient(EventCallback const &);
 
-    Events RegisteredEvents(EventCallback const &) const;
+    [[nodiscard]] Events RegisteredEvents(EventCallback const &) const;
 
     private:
     Monitor(Monitor const &)            = delete;
@@ -60,6 +59,6 @@ class Monitor
 };
 
 } // input namespace
-} // unity namespace
+// unity namespace
 
 #endif // __UNITY_INPUT_MONITOR__

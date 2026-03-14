@@ -21,9 +21,9 @@ class AbstractPaintLayer
         PaintLayer_ImageStyle,
     };
 
-    AbstractPaintLayer() = default;
+    AbstractPaintLayer() {}
 
-    virtual ~AbstractPaintLayer() = default;
+    virtual ~AbstractPaintLayer() {}
 
     [[nodiscard]] virtual AbstractPaintLayer *Clone() const = 0;
 
@@ -31,7 +31,7 @@ class AbstractPaintLayer
 
     void SetGeometry(const Geometry &geo) { geometry_ = geo; }
 
-    Geometry const &GetGeometry() const { return geometry_; }
+    [[nodiscard]] Geometry const &GetGeometry() const { return geometry_; }
 
     void SetModelViewMatrix(const Matrix4 &mat) { model_view_matrix_ = mat; }
 

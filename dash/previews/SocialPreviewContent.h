@@ -31,17 +31,15 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class SocialPreviewContent : public nux::View, public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<SocialPreviewContent> Ptr;
+    using Ptr = ;
 
     SocialPreviewContent(std::string const &text);
 
@@ -49,7 +47,7 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
 
     void SetText(std::string const &text);
 
-    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
     protected:
     virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
@@ -64,7 +62,7 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
     void DrawBubble(cairo_t *cr, double line_width, double radius, double x, double y,
                     double width, double height, double tailPosition, double tailWidth);
 
-    virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -72,14 +70,14 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
 
     std::shared_ptr<StaticCairoText> text_;
 
-    typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
+    using NuxCairoPtr = ;
     NuxCairoPtr cr_bubble_;
 
     PreviewContainer preview_container_;
 };
 
 }
-}
-}
+
+
 
 #endif // SOCIAL_PREVIEW_CONTENT_H

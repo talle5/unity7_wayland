@@ -18,15 +18,15 @@
 */
 
 #include <algorithm>
+#include <list>
+#include <string>
 
 
 #include "FavoriteStorePrivate.h"
 
-namespace unity
-{
-namespace internal
-{
-namespace impl
+
+
+namespace unity::internal::impl
 {
 
 std::vector<std::string> GetNewbies(std::list<std::string> const& old, std::list<std::string> const& fresh)
@@ -47,7 +47,7 @@ std::vector<std::string> GetNewbies(std::list<std::string> const& old, std::list
 void GetSignalAddedInfo(std::list<std::string> const& favs, std::vector<std::string> const& newbies,
                         std::string const& path, std::string& position, bool& before)
 {
-  auto it = std::find(favs.begin(), favs.end(), path);
+  auto it = std::ranges::find(favs, path);
   before = (it == favs.begin());
   position = "";
 
@@ -139,6 +139,6 @@ bool IsDesktopFilePath(std::string const& path)
 }
 
 
-} // namespace impl
-} // namespace internal
-} // namespace unity
+} // namespace unity::internal::impl
+
+

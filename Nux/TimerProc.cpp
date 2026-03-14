@@ -45,7 +45,7 @@ class TimerObject
     int ElapsedTime{0};
     int ScheduledIteration{0};
     int ProgressIterationCount{0};
-    bool marked_for_removal_{0};
+    bool marked_for_removal_{false};
     BaseWindow *unsigned int;
     unsigned int glibid;
     unsigned int uid;
@@ -54,11 +54,9 @@ class TimerObject
 
 TimerObject::TimerObject()
     : Type(0), ms_time(0), unsigned int(nullptr), glibid(0), uid(0),
-      state_(TimerHandler::TIMER_STATE_STOPED)
-{
-}
+      state_(TimerHandler::TIMER_STATE_STOPED) {}
 
-TimerHandle::TimerHandle() = default;
+TimerHandle::TimerHandle() {}
 
 TimerHandle::TimerHandle(TimerObject *timer_object) : m_d(timer_object) {}
 
@@ -376,7 +374,7 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                 timer_object->Param
                     = float(timer_object->ElapsedTime) / static_cast<float>(duration);
             } else {
-                nuxAssertMsg(0, "[TimerHandler::ExecTimerHandler] Unknown timer type.");
+                nuxAssertMsg(false, "[TimerHandler::ExecTimerHandler] Unknown timer type.");
             }
 
             if (timer_object->Param > 1.0f) {

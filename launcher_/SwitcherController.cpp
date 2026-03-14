@@ -16,10 +16,16 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
-#include <math.h>
+#include <cstddef>
+#include <cstdint>
+#include <cmath>
+#include <string>
 
 #include "../Nux/HLayout.h"
 
+#include "SwitcherView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IconRenderer.h"
 #include "unity-shared/UBusMessages.h"
@@ -60,8 +66,7 @@ Controller::Controller(WindowCreator const &create_window)
       detail_mode([this] { return detail_mode_; }),
       first_selection_mode(FirstSelectionMode::LAST_ACTIVE_VIEW), show_desktop_disabled(false),
       mouse_disabled(false), timeout_length(0), detail_on_timeout(true),
-      detail_timeout_length(500), initial_detail_timeout_length(1500), visible_(false),
-      monitor_(0), detail_mode_(DetailMode::TAB_NEXT_WINDOW),
+      detail_timeout_length(500), initial_detail_timeout_length(1500), 
       impl_(new Controller::Impl(this, 20, create_window))
 {
 }
@@ -199,7 +204,7 @@ void Controller::AddProperties(debug::IntrospectionData &introspection)
 Controller::Impl::Impl(Controller *obj, unsigned int load_timeout,
                        Controller::WindowCreator const &create_window)
     : construct_timeout_(load_timeout), obj_(obj), create_window_(create_window),
-      icon_renderer_(std::make_shared<ui::IconRenderer>()), main_layout_(nullptr),
+      icon_renderer_(std::make_shared<ui::IconRenderer>()), 
       fade_animator_(Settings::Instance().low_gfx() ? 0 : FADE_DURATION)
 {
     WindowManager::Default().average_color.changed.connect(

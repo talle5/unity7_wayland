@@ -33,11 +33,11 @@ class XWindowManager : public WindowManager
     void StartMove(unsigned long window_id, int x, int y);
     void UnGrabMousePointer(unsigned long, int button, int x, int y);
 
-    std::string GetWindowName(unsigned long window_id) const;
-    bool IsOnscreenKeyboard(unsigned long window_id) const;
-    std::string GetStringProperty(unsigned long window_id, unsigned long atom) const;
+    [[nodiscard]] std::string GetWindowName(unsigned long window_id) const;
+    [[nodiscard]] bool IsOnscreenKeyboard(unsigned long window_id) const;
+    [[nodiscard]] std::string GetStringProperty(unsigned long window_id, unsigned long atom) const;
     void SetCardinalProperty(unsigned long, unsigned long, std::vector<long> const &);
-    std::vector<long> GetCardinalProperty(unsigned long, unsigned long) const;
+    [[nodiscard]] std::vector<long> GetCardinalProperty(unsigned long, unsigned long) const;
 };
 
 }

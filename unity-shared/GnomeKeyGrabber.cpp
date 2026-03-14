@@ -18,13 +18,15 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
+#include "GnomeKeyGrabber.h"
 #include "GnomeKeyGrabberImpl.h"
+#include "KeyGrabber.h"
+#include <cstddef>
 
 
 
-namespace unity
-{
-namespace key
+
+namespace unity::key
 {
 DECLARE_LOGGER(logger, "unity.key.gnome.grabber");
 
@@ -356,14 +358,13 @@ void GnomeGrabber::Impl::UpdateWhitelist()
 
 GnomeGrabber::GnomeGrabber()
   : impl_(new Impl(this))
-{}
+= default;
 
 GnomeGrabber::GnomeGrabber(TestMode const& dummy)
   : impl_(new Impl(this, true))
 {}
 
-GnomeGrabber::~GnomeGrabber()
-{}
+GnomeGrabber::~GnomeGrabber() {}
 
 CompAction::Vector& GnomeGrabber::GetActions()
 {
@@ -385,5 +386,5 @@ bool GnomeGrabber::RemoveAction(uint32_t action_id)
   return impl_->RemoveActionByID(action_id);
 }
 
-} // namespace key
-} // namespace unity
+} // namespace unity::key
+

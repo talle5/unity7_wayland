@@ -48,15 +48,15 @@ class SearchBar : public unity::debug::Introspectable, public nux::View
 {
 
     public:
-    typedef std::shared_ptr<SearchBar> Ptr;
+    using Ptr = std::shared_ptr<SearchBar>;
     SearchBar(NUX_FILE_LINE_PROTO);
     SearchBar(bool show_filter_hint);
 
     void ForceLiveSearch();
     void SetSearchFinished();
 
-    nux::TextEntry *text_entry() const;
-    nux::View *show_filters() const;
+    [[nodiscard]] nux::TextEntry *text_entry() const;
+    [[nodiscard]] nux::View *show_filters() const;
 
     nux::Property<std::string> search_string;
     nux::Property<std::string> search_hint;
@@ -76,8 +76,8 @@ class SearchBar : public unity::debug::Introspectable, public nux::View
     void UpdateFont();
     void OnSearchHintChanged();
 
-    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     void OnMouseButtonDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void OnEndKeyFocus();
@@ -93,9 +93,9 @@ class SearchBar : public unity::debug::Introspectable, public nux::View
     bool set_search_string(std::string const &string);
     bool show_filter_hint_;
 
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
-    bool AcceptKeyNavFocus();
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
+    bool AcceptKeyNavFocus() override;
 
     bool ShouldBeHighlighted();
     void UpdateSearchBarSize();
@@ -121,8 +121,8 @@ class SearchBar : public unity::debug::Introspectable, public nux::View
     int last_height_;
 
     glib::SignalManager sig_manager_;
-    glib::Source::UniquePtr live_search_timeout_;
-    glib::Source::UniquePtr start_spinner_timeout_;
+    std::unique_ptr<Source>live_search_timeout_;
+    std::unique_ptr<Source>start_spinner_timeout_;
 
     SearchBarSpinner *spinner_;
 };

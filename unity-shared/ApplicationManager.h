@@ -36,9 +36,9 @@ class Application;
 class ApplicationManager;
 class ApplicationWindow;
 class ApplicationSubject;
-typedef std::shared_ptr<Application> ApplicationPtr;
-typedef std::shared_ptr<ApplicationWindow> ApplicationWindowPtr;
-typedef std::shared_ptr<ApplicationSubject> ApplicationSubjectPtr;
+using ApplicationPtr = std::shared_ptr<Application>;
+using ApplicationWindowPtr = std::shared_ptr<ApplicationWindow>;
+using ApplicationSubjectPtr = std::shared_ptr<ApplicationSubject>;
 
 typedef std::vector<ApplicationPtr> ApplicationList;
 typedef std::vector<ApplicationWindowPtr> WindowList;
@@ -64,17 +64,17 @@ enum class WindowType {
 class ApplicationWindow
 {
     public:
-    virtual ~ApplicationWindow() = default;
+    virtual ~ApplicationWindow() {}
 
-    virtual WindowType type() const         = 0;
-    virtual unsigned long window_id() const = 0;
+    [[nodiscard]] virtual WindowType type() const         = 0;
+    [[nodiscard]] virtual unsigned long window_id() const = 0;
 
     // It is possible for this to be null, especially in situations where
     // the application is starting up or shutting down.
-    virtual ApplicationPtr application() const = 0;
+    [[nodiscard]] virtual ApplicationPtr application() const = 0;
     // Returns true if we made a best effort at focusing the window, or
     // false if this was not possible for some reason (like a missing window_id).
-    virtual bool Focus() const = 0;
+    [[nodiscard]] virtual bool Focus() const = 0;
     // Closes the window, or the browser tab if a webapp.
     virtual void Quit() const = 0;
 
@@ -99,28 +99,28 @@ class ApplicationWindow
 class Application
 {
     public:
-    virtual ~Application() = default;
+    virtual ~Application() {}
 
-    virtual AppType type() const = 0;
+    [[nodiscard]] virtual AppType type() const = 0;
 
     // A string representation of the object.
-    virtual std::string repr() const = 0;
+    [[nodiscard]] virtual std::string repr() const = 0;
 
-    virtual WindowList const &GetWindows() const           = 0;
-    virtual bool OwnsWindow(unsigned long window_id) const = 0;
+    [[nodiscard]] virtual WindowList const &GetWindows() const           = 0;
+    [[nodiscard]] virtual bool OwnsWindow(unsigned long window_id) const = 0;
 
-    virtual std::vector<std::string> GetSupportedMimeTypes() const = 0;
+    [[nodiscard]] virtual std::vector<std::string> GetSupportedMimeTypes() const = 0;
 
-    virtual ApplicationWindowPtr GetFocusableWindow() const     = 0;
+    [[nodiscard]] virtual ApplicationWindowPtr GetFocusableWindow() const     = 0;
     virtual void Focus(bool show_on_visible, int monitor) const = 0;
     // Calls quit on all the Windows for this application.
     virtual void Quit() const = 0;
 
-    virtual bool CreateLocalDesktopFile() const = 0;
+    [[nodiscard]] virtual bool CreateLocalDesktopFile() const = 0;
 
     virtual void LogEvent(ApplicationEventType, ApplicationSubjectPtr const &) const = 0;
 
-    virtual std::string desktop_id() const = 0;
+    [[nodiscard]] virtual std::string desktop_id() const = 0;
 
     virtual bool operator==(Application const &other) const
     { return (!desktop_id().empty() && (desktop_id() == other.desktop_id())); }
@@ -152,7 +152,7 @@ class Application
 class ApplicationSubject
 {
     public:
-    virtual ~ApplicationSubject() = default;
+    virtual ~ApplicationSubject() {}
 
     nux::Property<std::string> uri;
     nux::Property<std::string> origin;
@@ -179,18 +179,18 @@ class ApplicationSubject
 class ApplicationManager
 {
     public:
-    virtual ~ApplicationManager() = default;
+    virtual ~ApplicationManager() {}
 
     static ApplicationManager &Default();
 
-    virtual ApplicationPtr GetUnityApplication() const                                         = 0;
-    virtual ApplicationPtr GetActiveApplication() const                                        = 0;
-    virtual ApplicationWindowPtr GetActiveWindow() const                                       = 0;
-    virtual ApplicationPtr GetApplicationForDesktopFile(std::string const &desktop_file) const = 0;
-    virtual ApplicationList GetRunningApplications() const                                     = 0;
-    virtual WindowList GetWindowsForMonitor(int monitor = -1) const                            = 0;
-    virtual ApplicationPtr GetApplicationForWindow(unsigned long xid) const                    = 0;
-    virtual ApplicationWindowPtr GetWindowForId(unsigned long xid) const                       = 0;
+    [[nodiscard]] virtual ApplicationPtr GetUnityApplication() const                                         = 0;
+    [[nodiscard]] virtual ApplicationPtr GetActiveApplication() const                                        = 0;
+    [[nodiscard]] virtual ApplicationWindowPtr GetActiveWindow() const                                       = 0;
+    [[nodiscard]] virtual ApplicationPtr GetApplicationForDesktopFile(std::string const &desktop_file) const = 0;
+    [[nodiscard]] virtual ApplicationList GetRunningApplications() const                                     = 0;
+    [[nodiscard]] virtual WindowList GetWindowsForMonitor(int monitor = -1) const                            = 0;
+    [[nodiscard]] virtual ApplicationPtr GetApplicationForWindow(unsigned long xid) const                    = 0;
+    [[nodiscard]] virtual ApplicationWindowPtr GetWindowForId(unsigned long xid) const                       = 0;
     virtual void FocusWindowGroup(WindowList const &, bool show_on_visible, int monitor) const = 0;
 
     nux::SimpleSignal<void(ApplicationPtr const &)> application_started;

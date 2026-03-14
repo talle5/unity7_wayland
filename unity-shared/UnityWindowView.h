@@ -26,13 +26,12 @@
 
 #include "Introspectable.h"
 #include "UnityWindowStyle.h"
-#include <sigc++/sigc++.h>
+
 
 #include "../NuxCore/ModernSignals.h"
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 class UnityWindowView : public debug::Introspectable, public nux::View
@@ -47,7 +46,7 @@ class UnityWindowView : public debug::Introspectable, public nux::View
     nux::Property<double> scale;
 
     UnityWindowView(NUX_FILE_LINE_PROTO);
-    virtual ~UnityWindowView();
+    ~UnityWindowView() override;
 
     bool SetLayout(nux::Layout *layout) override;
     nux::Layout *GetLayout() override;
@@ -73,8 +72,8 @@ class UnityWindowView : public debug::Introspectable, public nux::View
     void ReloadCloseButtonTexture();
 
     // Introspectable methods
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
     private:
     friend class TestUnityWindowView;
@@ -92,6 +91,6 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 };
 
 }
-}
+
 
 #endif

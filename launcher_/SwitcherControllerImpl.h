@@ -33,9 +33,8 @@
 #include "../Nux/WindowCompositor.h"
 #include "../NuxCore/Animation.h"
 
-namespace unity
-{
-namespace switcher
+
+namespace unity::switcher
 {
 
 struct Controller::Impl {
@@ -64,19 +63,19 @@ struct Controller::Impl {
 
     void NextDetailRow();
     void PrevDetailRow();
-    bool HasNextDetailRow() const;
-    bool HasPrevDetailRow() const;
+    [[nodiscard]] bool HasNextDetailRow() const;
+    [[nodiscard]] bool HasPrevDetailRow() const;
 
     bool IsDetailViewShown();
     void SetDetail(bool detail, unsigned int min_windows = 1);
 
     void SelectFirstItem();
 
-    virtual SwitcherView::Ptr GetView() const;
-    ui::LayoutWindow::Vector const &ExternalRenderTargets() const;
+    [[nodiscard]] virtual SwitcherView::Ptr GetView() const;
+    [[nodiscard]] ui::LayoutWindow::Vector const &ExternalRenderTargets() const;
 
-    int StartIndex() const;
-    Selection GetCurrentSelection() const;
+    [[nodiscard]] int StartIndex() const;
+    [[nodiscard]] Selection GetCurrentSelection() const;
 
     nux::SimpleSignal<void()> view_built;
 
@@ -101,7 +100,7 @@ struct Controller::Impl {
     Controller::WindowCreator create_window_;
     MockableBaseWindow::Ptr view_window_;
     ui::AbstractIconRenderer::Ptr icon_renderer_;
-    nux::HLayout *main_layout_;
+    nux::HLayout *main_layout_{nullptr};
     nux::animation::AnimateValue<double> fade_animator_;
 
     UBusManager ubus_manager_;
@@ -109,6 +108,6 @@ struct Controller::Impl {
 };
 
 }
-}
+
 
 #endif // SWITCHERCONTROLLERIMPL_H

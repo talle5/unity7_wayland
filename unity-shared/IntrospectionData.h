@@ -2,9 +2,8 @@
 #include <glib.h>
 #include <string>
 
-namespace unity
-{
-namespace debug
+
+namespace unity::debug
 {
 
 class IntrospectionData
@@ -19,5 +18,4 @@ class IntrospectionData
     GVariant *Get() { return nullptr; }
 };
 
-}
 }

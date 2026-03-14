@@ -31,11 +31,11 @@ namespace unity
 class Thumbnailer
 {
     public:
-    typedef std::shared_ptr<Thumbnailer> Ptr;
+    using Ptr = std::shared_ptr<Thumbnailer>;
 
     virtual ~Thumbnailer() {}
 
-    virtual std::string GetName() const = 0;
+    [[nodiscard]] virtual std::string GetName() const = 0;
 
     virtual bool Run(int size, std::string const &input_file, std::string &output_file,
                      std::string &error_hint) = 0;
@@ -44,10 +44,10 @@ class Thumbnailer
 class ThumbnailNotifier
 {
     public:
-    typedef std::shared_ptr<ThumbnailNotifier> Ptr;
+    using Ptr = std::shared_ptr<ThumbnailNotifier>;
 
     void Cancel();
-    bool IsCancelled() const;
+    [[nodiscard]] bool IsCancelled() const;
 
     nux::SimpleSignal<void(std::string)> ready;
     nux::SimpleSignal<void(std::string)> error;

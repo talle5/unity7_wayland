@@ -2,6 +2,7 @@
 
 #include "TabView.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Layout.h"
 #include "Rect.h"
 #include <string>

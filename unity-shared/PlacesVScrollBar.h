@@ -22,9 +22,8 @@
 
 #include "../Nux/VScrollBar.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class PlacesVScrollBar : public nux::VScrollBar
@@ -47,7 +46,7 @@ private:
   std::shared_ptr<nux::IOpenGLBaseTexture> slider_texture_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // PLACES_VSCROLLBAR_H

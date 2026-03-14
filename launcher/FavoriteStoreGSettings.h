@@ -29,9 +29,8 @@
 
 // An abstract object that facilitates getting and modifying the list of favorites
 // Use GetDefault () to get the correct store for the session
-namespace unity
-{
-namespace internal
+
+namespace unity::internal
 {
 
 class FavoriteStoreGSettings : public FavoriteStore
@@ -39,12 +38,12 @@ class FavoriteStoreGSettings : public FavoriteStore
 public:
   FavoriteStoreGSettings();
 
-  virtual FavoriteList const& GetFavorites() const;
+  [[nodiscard]] virtual FavoriteList const& GetFavorites() const;
   virtual void AddFavorite(std::string const& desktop_path, int position);
   virtual void RemoveFavorite(std::string const& desktop_path);
   virtual void MoveFavorite(std::string const& desktop_path, int position);
-  virtual bool IsFavorite(std::string const& icon_uri) const;
-  virtual int FavoritePosition(std::string const& icon_uri) const;
+  [[nodiscard]] virtual bool IsFavorite(std::string const& icon_uri) const;
+  [[nodiscard]] virtual int FavoritePosition(std::string const& icon_uri) const;
   virtual void SetFavorites(FavoriteList const& desktop_paths);
   void SaveFavorites(FavoriteList const& favorites, bool ignore = true);
 
@@ -54,12 +53,12 @@ private:
   void FillList();
 
   FavoriteList favorites_;
-  bool ignore_signals_;
+  bool ignore_signals_{false};
   glib::Object<GSettings> settings_;
   glib::Signal<void, GSettings*, gchar*> favorites_changed_;
 };
 
 }
-}
+
 
 #endif // FAVORITE_STORE_GSETTINGS_H

@@ -22,9 +22,8 @@
 
 
 
-namespace unity
-{
-namespace graphics
+
+namespace unity::graphics
 {
 
 void PushOffscreenRenderTarget(std::shared_ptr<nux::IOpenGLBaseTexture> const& texture);
@@ -33,6 +32,6 @@ void PopOffscreenRenderTarget();
 void ClearGeometry(nux::Geometry const& geo, nux::RGBA const& color = nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f));
 
 }
-}
+
 
 #endif // UNITY_GRAPHICS_ADAPTER

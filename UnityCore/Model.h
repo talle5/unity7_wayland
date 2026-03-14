@@ -30,9 +30,8 @@
 #include "GLibWrapper.h"
 #include "ModelRowAdaptor.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum ModelType { REMOTE, REMOTE_SHARED, LOCAL, UNATTACHED };
@@ -94,8 +93,8 @@ template <class RowAdaptor> class Model, boost::noncopyable
     RowAdaptor cached_adaptor3_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #include "Model-inl.h"
 

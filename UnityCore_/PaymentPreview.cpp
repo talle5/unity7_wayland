@@ -17,13 +17,14 @@
  * Authored by: Manuel de la Pena <manuel.delapena@canonical.com>
  */
 
+#include <string>
 #include <unity-protocol.h>
 
 #include "PaymentPreview.h"
+#include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class PaymentPreview::Impl
@@ -36,12 +37,12 @@ public:
 
   // getters for the data properties
 
-  std::string get_header() const { return header_; };
-  std::string get_email() const { return email_; };
-  std::string get_payment_method() const { return payment_method_; };
-  std::string get_purchase_prize() const { return purchase_prize_; };
-  std::string get_purchase_type() const { return purchase_type_; };
-  PreviewType get_preview_type() const { return preview_type_; };
+  [[nodiscard]] std::string get_header() const { return header_; };
+  [[nodiscard]] std::string get_email() const { return email_; };
+  [[nodiscard]] std::string get_payment_method() const { return payment_method_; };
+  [[nodiscard]] std::string get_purchase_prize() const { return purchase_prize_; };
+  [[nodiscard]] std::string get_purchase_type() const { return purchase_type_; };
+  [[nodiscard]] PreviewType get_preview_type() const { return preview_type_; };
 
   // getters for the lables
 
@@ -113,10 +114,8 @@ PaymentPreview::PaymentPreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-PaymentPreview::~PaymentPreview()
-{
-}
+PaymentPreview::~PaymentPreview() {}
 
 
 }
-}
+

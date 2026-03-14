@@ -24,9 +24,8 @@
 
 #include "GLibWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -39,9 +38,7 @@ namespace
 }
 
 ScopeData::ScopeData()
-: visible(true)
-{
-}
+: visible(true) {}
 
 ScopeData::Ptr ScopeData::ReadProtocolDataForId(std::string const& scope_id, glib::Error& error)
 {
@@ -88,5 +85,4 @@ ScopeData::Ptr ScopeData::ReadProtocolDataForId(std::string const& scope_id, gli
   return data;
 }
 
-}
 }

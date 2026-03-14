@@ -20,15 +20,11 @@
 
 #include "PanelController.h"
 
-#include "../Nux/BaseWindow.h"
-#include <vector>
 
-#include "PanelView.h"
 #include "unity-shared/UScreen.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 
 const char *window_title = "unity-panel";
@@ -226,5 +222,5 @@ std::string Controller::GetName() const { return "PanelController"; }
 void Controller::AddProperties(debug::IntrospectionData &introspection)
 { introspection.add("opacity", pimpl->opacity()); }
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+

@@ -22,9 +22,8 @@
 
 #include "ScopeProxyInterface.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ScopeProxy : public ScopeProxyInterface
@@ -36,11 +35,11 @@ public:
   virtual void ConnectProxy();
   virtual void DisconnectProxy();
 
-  virtual void Search(std::string const& search_hint, glib::HintsMap const& hints, SearchCallback const& callback, GCancellable* cancellable);
+  virtual void Search(std::string const& search_hint, std::map<std::string, Variant> const& hints, SearchCallback const& callback, GCancellable* cancellable);
 
-  virtual void Activate(LocalResult const& result, uint activate_type, glib::HintsMap const& hints, ActivateCallback const& callback, GCancellable* cancellable);
+  virtual void Activate(LocalResult const& result, uint activate_type, std::map<std::string, Variant> const& hints, ActivateCallback const& callback, GCancellable* cancellable);
 
-  Results::Ptr GetResultsForCategory(unsigned category) const;
+  [[nodiscard]] Results::Ptr GetResultsForCategory(unsigned category) const;
 
 private:
   class Impl;
@@ -49,7 +48,7 @@ private:
   friend class TestScopeProxy;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_SCOPE_PROXY_H

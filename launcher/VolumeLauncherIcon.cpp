@@ -19,15 +19,22 @@
  */
 
 #include <UnityCore/GLibSignal.h>
+#include <functional>
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n-lib.h>
+#include <sstream>
+#include <string>
 
-#include "FavoriteStore.h"
+#include "DevicesSettings.h"
+#include "DeviceNotificationDisplay.h"
+#include "Volume.h"
+#include "StorageLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "VolumeLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 //
@@ -36,7 +43,7 @@ namespace launcher
 class VolumeLauncherIcon::Impl
 {
     public:
-    typedef glib::Signal<void, DbusmenuMenuitem *, unsigned> ItemSignal;
+    using ItemSignal = ;
 
     Impl(Volume::Ptr const &volume, DevicesSettings::Ptr const &devices_settings,
          DeviceNotificationDisplay::Ptr const &notification, FileManager::Ptr const &fm,
@@ -85,7 +92,7 @@ class VolumeLauncherIcon::Impl
         parent_->Remove();
     }
 
-    bool CanEject() const { return volume_->CanBeEjected(); }
+    [[nodiscard]] bool CanEject() const { return volume_->CanBeEjected(); }
 
     void EjectAndShowNotification()
     {
@@ -101,7 +108,7 @@ class VolumeLauncherIcon::Impl
         volume_->Eject();
     }
 
-    bool CanStop() const { return volume_->CanBeStopped(); }
+    [[nodiscard]] bool CanStop() const { return volume_->CanBeStopped(); }
 
     void StopDrive() { volume_->StopDrive(); }
 
@@ -366,7 +373,7 @@ class VolumeLauncherIcon::Impl
         menu.push_back(menu_item);
     }
 
-    std::string GetRemoteUri() const
+    [[nodiscard]] std::string GetRemoteUri() const
     {
         auto const &identifier = volume_->GetIdentifier();
 
@@ -456,5 +463,5 @@ void VolumeLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 //
 std::string VolumeLauncherIcon::GetName() const { return "VolumeLauncherIcon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

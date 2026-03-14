@@ -19,22 +19,31 @@
 
 #include "TextInput.h"
 
+#include <GLES2/gl2.h>
+#include <cairo/cairo.h>
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
+#include <memory>
+#include <sstream>
 
 #include "../Nux/HLayout.h"
 #include "../Nux/LayeredLayout.h"
-#include "../Nux/VLayout.h"
 
-#include "CairoTexture.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/TextEntry.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "DashStyle.h"
 #include "IMTextEntry.h"
 #include "IconTexture.h"
+#include "IntrospectionData.h"
 #include "PreviewStyle.h"
 #include "RawPixel.h"
+#include "SearchBarSpinner.h"
 #include "StaticCairoText.h"
 #include "TextureCache.h"
-#include "ThemeSettings.h"
 #include "UnitySettings.h"
 
 namespace unity

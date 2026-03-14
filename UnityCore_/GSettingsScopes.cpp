@@ -19,11 +19,11 @@
 
 #include "GSettingsScopes.h"
 
-#include "Scope.h"
+#include <string>
+#include "ScopeData.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.gsettingsscopereader");
 
@@ -42,7 +42,7 @@ public:
   void LoadScopes();
 
   GSettingsScopesReader* owner_;
-  bool loaded_;
+  bool loaded_{false};
 
   glib::Object<GSettings> settings_;
   glib::Signal<void, GSettings*, gchar*> scopes_changed;
@@ -69,8 +69,8 @@ public:
 
 GSettingsScopesReader::Impl::Impl(GSettingsScopesReader* owner)
 : owner_(owner)
-, loaded_(false)
-, settings_(g_settings_new(SETTINGS_NAME.c_str()))
+, 
+ settings_(g_settings_new(SETTINGS_NAME.c_str()))
 {
   auto change_func = [this] (GSettings*, gchar*)
   {
@@ -125,8 +125,7 @@ void GSettingsScopesReader::Impl::LoadScopes()
 
 GSettingsScopesReader::GSettingsScopesReader()
 : pimpl(new Impl(this))
-{
-}
+= default;
 
 void GSettingsScopesReader::LoadScopes()
 {
@@ -163,9 +162,6 @@ GSettingsScopesReader::Ptr GSettingsScopesReader::GetDefault()
 
 GSettingsScopes::GSettingsScopes()
 : Scopes(GSettingsScopesReader::GetDefault())
-{
+= default;
 
-}
-
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash

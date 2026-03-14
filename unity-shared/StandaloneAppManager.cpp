@@ -17,13 +17,15 @@
  * Authored by: Tim Penhey <tim.penhey@canonical.com>
  */
 
+#include <cstdlib>
+#include <cstddef>
 #include <iostream>
-#include <vector>
+#include <string>
 
 
 #include <glib.h>
 #include <gtkmm-4.0/gtkmm.h>
-#include <signal.h>
+#include <csignal>
 
 #include "UnityCore/GLibSource.h"
 #include "unity-shared/ApplicationManager.h"

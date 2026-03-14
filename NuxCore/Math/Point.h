@@ -67,8 +67,7 @@ template<typename T>
   }
 
   template<typename T>
-  Point3D<T>::~Point3D()
-  = default;
+  Point3D<T>::~Point3D() {}
 
   template<typename T>
   Point3D<T>::Point3D (const Point3D &Pt)

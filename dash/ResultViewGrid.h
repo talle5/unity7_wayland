@@ -28,9 +28,8 @@
 #include "ResultView.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 // will order its elements in to a grid that expands horizontally before vertically
@@ -47,8 +46,8 @@ class ResultViewGrid : public ResultView
 
     nux::SimpleSignal<void()> selection_change;
 
-    virtual int GetSelectedIndex() const;
-    virtual void SetSelectedIndex(int index);
+    [[nodiscard]] int GetSelectedIndex() const override;
+    void SetSelectedIndex(int index) override;
 
     virtual unsigned GetIndexAtPosition(int x, int y);
 
@@ -56,7 +55,7 @@ class ResultViewGrid : public ResultView
 
     virtual void RenderResultTexture(ResultViewTexture::Ptr const &result_texture);
 
-    virtual void GetResultDimensions(int &rows, int &columns);
+    void GetResultDimensions(int &rows, int &columns) override;
 
     protected:
     void MouseMove(int x, int y, int dx, int dy, unsigned long button_flags,
@@ -70,20 +69,20 @@ class ResultViewGrid : public ResultView
     virtual const char *DndSourceGetDataForType(const char *type, int *size, int *format);
     virtual void DndSourceDragFinished(nux::DndAction result);
 
-    virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
-                                 const char *character);
-    virtual bool AcceptKeyNavFocus();
-    virtual nux::Area *KeyNavIteration(nux::KeyNavDirection direction);
+    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                 const char *character) override;
+    bool AcceptKeyNavFocus() override;
+    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
     virtual void OnKeyNavFocusChange(nux::Area *area, bool has_focus,
                                      nux::KeyNavDirection direction);
     void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state,
                    const char *character, unsigned short key_repeat_count);
 
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual long ComputeContentSize();
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    long ComputeContentSize() override;
 
-    virtual void UpdateRenderTextures();
+    void UpdateRenderTextures() override;
 
     virtual void AddResult(Result const &result);
     virtual void RemoveResult(Result const &result);
@@ -94,7 +93,7 @@ class ResultViewGrid : public ResultView
                                      int index);
 
     private:
-    typedef std::tuple<int, int> ResultListBounds;
+    using ResultListBounds = std::tuple<int, int>;
     ResultListBounds GetVisableResults();
 
     void DrawRow(nux::GraphicsEngine &GfxContext, ResultListBounds const &visible_bounds,
@@ -133,12 +132,12 @@ class ResultViewGrid : public ResultView
     int extra_horizontal_spacing_;
 
     UBusManager ubus_;
-    glib::Source::UniquePtr lazy_load_source_;
-    glib::Source::UniquePtr results_changed_idle_;
-    glib::Source::UniquePtr activate_timer_;
+    std::unique_ptr<Source>lazy_load_source_;
+    std::unique_ptr<Source>results_changed_idle_;
+    std::unique_ptr<Source>activate_timer_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_RESULTVIEWGRID_H

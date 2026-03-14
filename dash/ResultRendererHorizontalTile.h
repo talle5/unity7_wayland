@@ -27,9 +27,8 @@
 
 #include "ResultRendererTile.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 // Initially unowned object
@@ -39,7 +38,7 @@ public:
   
 
   ResultRendererHorizontalTile(NUX_FILE_LINE_PROTO);
-  virtual ~ResultRendererHorizontalTile() {}
+  ~ResultRendererHorizontalTile() override = default;
 
   virtual void Render(nux::GraphicsEngine& GfxContext,
                       Result& row,
@@ -49,7 +48,7 @@ public:
                       nux::RGBA const& color,
                       float saturate);
 
-  virtual nux::NBitmapData* GetDndImage(Result const& row) const;
+  [[nodiscard]] virtual nux::NBitmapData* GetDndImage(Result const& row) const;
 
 protected:
   virtual void LoadText(Result const& row);
@@ -64,5 +63,5 @@ private:
 };
 
 }
-}
+
 #endif // RESULTRENDERERHORIZONTALTILE_H

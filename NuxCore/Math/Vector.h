@@ -123,7 +123,7 @@ template <typename T> class Vec3
         z = 0;
     }
 
-    ~Vec3() = default;
+    ~Vec3() {}
 
     Vec3(const T &fx, const T &fy, const T &fz)
     {
@@ -220,13 +220,13 @@ template <typename T> class Vec3
 
     const T &operator[](int i) const { return *(&x + i); }
 
-    T Length() const { return sqrt(x * x + y * y + z * z); }
+    [[nodiscard]] T Length() const { return sqrt(x * x + y * y + z * z); }
 
-    T LengthSquared() const { return (x * x + y * y + z * z); }
+    [[nodiscard]] T LengthSquared() const { return (x * x + y * y + z * z); }
 
-    T DotProduct(const Vec3<T> &v) const { return x * v.x + y * v.y + z * v.z; }
+    [[nodiscard]] T DotProduct(const Vec3<T> &v) const { return x * v.x + y * v.y + z * v.z; }
 
-    Vec3<T> CrossProduct(const Vec3<T> &v) const
+    [[nodiscard]] Vec3<T> CrossProduct(const Vec3<T> &v) const
     { return Vec3<T>(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
 
     void Normalize()

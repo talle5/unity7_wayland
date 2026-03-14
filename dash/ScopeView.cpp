@@ -22,20 +22,29 @@
 #include "../Nux/HScrollBar.h"
 #include "../Nux/VScrollBar.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "FilterBar.h"
+#include "ResultView.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "PlacesGroup.h"
+#include "ResultViewGrid.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 
-#include "ResultRendererHorizontalTile.h"
-#include "ResultRendererTile.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/OverlayScrollView.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace dash
+#include <utility>
+#include <sstream>
+
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.scopeview");
 DECLARE_LOGGER(focus_logger, "unity.dash.scopeview.focus");
@@ -53,7 +62,7 @@ class ScopeScrollView : public dash::ScrollView
 {
     public:
     ScopeScrollView(NUX_FILE_LINE_DECL)
-        : ScrollView(NUX_FILE_LINE_PARAM), right_area_(nullptr), up_area_(nullptr)
+        : ScrollView(NUX_FILE_LINE_PARAM) 
     {
         OnVisibleChanged.connect([this](nux::Area * /*area*/, bool visible) {
             if (m_horizontal_scrollbar_enable)
@@ -94,7 +103,7 @@ class ScopeScrollView : public dash::ScrollView
     void EnableScrolling(bool enable_scrolling)
     { _vscrollbar->SetInputEventSensitivity(enable_scrolling); }
 
-    nux::VScrollBar *GetScrollbar() const { return _vscrollbar; }
+    [[nodiscard]] nux::VScrollBar *GetScrollbar() const { return _vscrollbar; }
 
     protected:
     // This is so we can break the natural key navigation path.
@@ -111,8 +120,8 @@ class ScopeScrollView : public dash::ScrollView
     }
 
     private:
-    nux::Area *right_area_;
-    nux::Area *up_area_;
+    nux::Area *right_area_{nullptr};
+    nux::Area *up_area_{nullptr};
 };
 
 ScopeView::ScopeView(Scope::Ptr const &scope, nux::Area *show_filters)
@@ -528,7 +537,7 @@ void ScopeView::OnCategoryAdded(Category const &category)
      * of the group into the layout */
     scroll_layout_->AddView(group.get(), 0, nux::MinorDimensionPosition::MINOR_POSITION_START,
                             nux::MinorDimensionSize::MINOR_SIZE_FULL, 100.0f,
-                            (nux::LayoutPosition)view_index);
+                            static_cast<nux::LayoutPosition>(view_index));
 
     //////////////////////////////////////////////////
     // Update current focus category position && result index
@@ -649,7 +658,7 @@ void ScopeView::QueueReinitializeFilterCategoryModels(unsigned int start_categor
     }
 
     if (last_good_filter_model_ == -1
-        || static_cast<int>(start_category_index) < last_good_filter_model_) {
+        || std::cmp_less(start_category_index, last_good_filter_model_)) {
         last_good_filter_model_ = static_cast<int>(start_category_index);
     }
     if (!fix_filter_models_idle_) {
@@ -705,7 +714,7 @@ void ScopeView::OnResultAdded(Result const &result)
 
     counts_[category_views_[result.category_index]]++;
     // make sure we don't display the no-results-hint if we do have results
-    CheckNoResults(glib::HintsMap());
+    CheckNoResults(std::map<std::string, Variant>());
 
     QueueCategoryCountsCheck();
 }
@@ -722,18 +731,18 @@ void ScopeView::OnResultRemoved(Result const &result)
 
     counts_[category_views_[result.category_index]]--;
     // make sure we don't display the no-results-hint if we do have results
-    CheckNoResults(glib::HintsMap());
+    CheckNoResults(std::map<std::string, Variant>());
 
     QueueCategoryCountsCheck();
 }
 
-void ScopeView::CheckNoResults(glib::HintsMap const &hints)
+void ScopeView::CheckNoResults(std::map<std::string, Variant> const &hints)
 {
     gint count = scope_->results() ? scope_->results()->count() : 0;
 
     if (count == 0) {
         std::stringstream markup;
-        glib::HintsMap::const_iterator it;
+        std::map<std::string, Variant>::const_iterator it;
 
         it = hints.find("no-results-hint");
         markup << "<span size='larger' weight='bold'>";
@@ -843,7 +852,7 @@ bool ScopeView::PerformSearch(std::string const &search_query, SearchCallback co
 
         scope_->Search(
             search_query,
-            [this, callback](std::string const &search_string, glib::HintsMap const &hints,
+            [this, callback](std::string const &search_string, std::map<std::string, Variant> const &hints,
                              glib::Error const &err) {
                 if (err && !scope_connected_) {
                     // if we've failed a search due to connection issue, we need to try again when
@@ -1192,4 +1201,4 @@ void ScopeView::PopResultFocus(const char *reason)
 }
 
 }
-}
+

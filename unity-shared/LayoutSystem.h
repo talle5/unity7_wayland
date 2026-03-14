@@ -21,21 +21,20 @@
 #define UNITYSHELL_LAYOUTSYSTEM_H
 
 #include <memory>
-#include <sigc++/sigc++.h>
+
 
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/WindowManager.h"
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 class LayoutWindow : public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<LayoutWindow> Ptr;
-    typedef std::vector<LayoutWindow::Ptr> Vector;
+    using Ptr = std::shared_ptr<LayoutWindow>;
+    using Vector = ;
 
     LayoutWindow(unsigned long xid);
 
@@ -45,16 +44,16 @@ class LayoutWindow : public debug::Introspectable
 
     nux::Geometry geo;
     nux::Geometry result;
-    unsigned decoration_height;
+    unsigned decoration_height{0};
 
-    bool selected;
+    bool selected{false};
     float aspect_ratio;
-    float scale;
-    float alpha;
+    float scale{1.0f};
+    float alpha{0.0f};
 
     protected:
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 };
 
@@ -70,7 +69,7 @@ class LayoutSystem
                        nux::Geometry &final_bounds);
     void LayoutWindowsNearest(LayoutWindow::Vector &windows, nux::Geometry const &max_bounds,
                               nux::Geometry &final_bounds);
-    std::vector<int> GetRowSizes(LayoutWindow::Vector const &windows,
+    [[nodiscard]] std::vector<int> GetRowSizes(LayoutWindow::Vector const &windows,
                                  nux::Geometry const &max_bounds) const;
 
     protected:
@@ -82,16 +81,16 @@ class LayoutSystem
     nux::Geometry CompressAndPadRow(LayoutWindow::Vector const &windows,
                                     nux::Geometry const &max_bounds);
 
-    nux::Size GridSizeForWindows(LayoutWindow::Vector const &windows,
+    [[nodiscard]] nux::Size GridSizeForWindows(LayoutWindow::Vector const &windows,
                                  nux::Geometry const &max_bounds) const;
 
-    std::vector<LayoutWindow::Vector> GetRows(LayoutWindow::Vector const &windows,
+    [[nodiscard]] std::vector<LayoutWindow::Vector> GetRows(LayoutWindow::Vector const &windows,
                                               nux::Geometry const &max_bounds) const;
 
     nux::Geometry ScaleBoxIntoBox(nux::Geometry const &bounds, nux::Geometry const &box);
 };
 
 }
-}
+
 
 #endif // UNITYSHELL_LAYOUTSYSTEM_H

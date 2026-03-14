@@ -18,13 +18,14 @@
  *              Michal Hruby <michal.hruby@canonical.com>
  */
 
+#include <string>
 #include <unity-protocol.h>
 
 #include "MoviePreview.h"
+#include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class MoviePreview::Impl
@@ -33,9 +34,9 @@ public:
   Impl(MoviePreview* owner, glib::Object<GObject> const& proto_obj);
 
   void SetupGetters();
-  std::string get_year() const { return year_; };
-  float get_rating() const { return rating_; };
-  unsigned int get_num_ratings() const { return num_ratings_; };
+  [[nodiscard]] std::string get_year() const { return year_; };
+  [[nodiscard]] float get_rating() const { return rating_; };
+  [[nodiscard]] unsigned int get_num_ratings() const { return num_ratings_; };
 
   MoviePreview* owner_;
 
@@ -74,9 +75,7 @@ MoviePreview::MoviePreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-MoviePreview::~MoviePreview()
-{
-}
+MoviePreview::~MoviePreview() {}
 
 }
-}
+

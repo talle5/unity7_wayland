@@ -22,11 +22,14 @@
 
 #include "ResultRendererHorizontalTile.h"
 
+#include <cstddef>
 #include <sstream>
 
 #include <pango/pangocairo.h>
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
+#include "ResultRendererTile.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/TextureCache.h"
 #include "unity-shared/RawPixel.h"

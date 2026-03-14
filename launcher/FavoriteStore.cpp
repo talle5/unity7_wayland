@@ -20,9 +20,9 @@
 
 
 #include <glib.h>
+#include <string>
 
 #include "FavoriteStore.h"
-#include "FavoriteStorePrivate.h"
 
 namespace unity
 {

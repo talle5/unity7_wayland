@@ -24,37 +24,36 @@
 #include "StorageLauncherIcon.h"
 #include "DeviceLauncherSection.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class FileManagerLauncherIcon : public ApplicationLauncherIcon, public StorageLauncherIcon
 {
 public:
-  typedef std::shared_ptr<FileManagerLauncherIcon> Ptr;
+  using Ptr = std::shared_ptr<FileManagerLauncherIcon>;
 
   FileManagerLauncherIcon(ApplicationPtr const&, DeviceLauncherSection::Ptr const&, FileManager::Ptr const& = nullptr);
 
-  bool IsUserVisible() const override;
+  [[nodiscard]] bool IsUserVisible() const override;
 
 protected:
   WindowList WindowsOnViewport() override;
   WindowList WindowsForMonitor(int monitor) override;
 
 private:
-  WindowList GetManagedWindows() const override;
-  WindowList GetStorageWindows() const override;
+  [[nodiscard]] WindowList GetManagedWindows() const override;
+  [[nodiscard]] WindowList GetStorageWindows() const override;
   void Focus(ActionArg arg) override;
   void Quit() const override;
   bool OnShouldHighlightOnDrag(DndData const& dnd_data) override;
 
-  bool IsLocationManaged(std::string const&) const;
+  [[nodiscard]] bool IsLocationManaged(std::string const&) const;
 
   DeviceLauncherSection::Ptr devices_;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif // FILEMANAGER_LAUNCHER_ICON_H

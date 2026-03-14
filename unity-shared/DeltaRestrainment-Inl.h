@@ -25,15 +25,14 @@
 #include "../NuxCore/Point.h"
 #include "../NuxCore/Rect.h"
 
-namespace unity
-{
-namespace util
+
+namespace unity::util
 {
 void restrainDelta(int &dx, int &dy, const nux::Geometry &rect,
                    const nux::Point2D<float> &currentPoint);
 
 void applyDelta(int dx, int dy, int &x, int &y);
 }
-}
+
 
 #endif

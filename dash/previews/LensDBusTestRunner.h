@@ -24,17 +24,15 @@
 #include "DBusTestRunner.h"
 #include "UnityCore/ScopeProxyInterface.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class ScopeDBusTestRunner : public DBusTestRunner
 {
     public:
-    typedef std::map<std::string, unity::glib::Variant> Hints;
+    using Hints = ;
 
     ScopeDBusTestRunner(std::string const &dbus_name, std::string const &dbus_path,
                         std::string const &interface_name)
@@ -51,9 +49,9 @@ class ScopeDBusTestRunner : public DBusTestRunner
         { ScopeDBusTestRunner::ResultsModelUpdated(args...); });
     }
 
-    virtual ~ScopeDBusTestRunner() {}
+    ~ScopeDBusTestRunner() override = default;
 
-    void OnProxyConnectionChanged()
+    void OnProxyConnectionChanged() override
     {
         DBusTestRunner::OnProxyConnectionChanged();
 
@@ -242,8 +240,8 @@ class ScopeDBusTestRunner : public DBusTestRunner
     GVariant *results_variant_;
 };
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+
 
 #endif // LENSDBUSTESTRUNNER_H

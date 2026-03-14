@@ -25,9 +25,8 @@
 #include <dee.h>
 #include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 /* RowAdaptors represent a row of a Model<RowAdaptorType> in a form that's easily
@@ -49,18 +48,18 @@ namespace dash
 class RowAdaptorBase
 {
 public:
-  RowAdaptorBase(DeeModel* model=0, DeeModelIter* iter=0, DeeModelTag* tag=0);
+  RowAdaptorBase(DeeModel* model=nullptr, DeeModelIter* iter=nullptr, DeeModelTag* tag=nullptr);
   RowAdaptorBase(RowAdaptorBase const& other);
   virtual ~RowAdaptorBase();
 
   RowAdaptorBase& operator=(RowAdaptorBase const& other);
 
-  virtual std::string GetStringAt(int position) const;
-  virtual bool GetBoolAt(int position) const;
-  virtual int GetIntAt(int position) const;
-  virtual unsigned int GetUIntAt(int position) const;
-  virtual float GetFloatAt(int position) const;
-  virtual glib::Variant GetVariantAt(int position) const;
+  [[nodiscard]] virtual std::string GetStringAt(int position) const;
+  [[nodiscard]] virtual bool GetBoolAt(int position) const;
+  [[nodiscard]] virtual int GetIntAt(int position) const;
+  [[nodiscard]] virtual unsigned int GetUIntAt(int position) const;
+  [[nodiscard]] virtual float GetFloatAt(int position) const;
+  [[nodiscard]] virtual glib::Variant GetVariantAt(int position) const;
 
   void SetTarget(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag);
 
@@ -74,7 +73,7 @@ public:
 
 protected:
   virtual void set_model_tag(gpointer value);
-  virtual gpointer get_model_tag() const;
+  [[nodiscard]] virtual gpointer get_model_tag() const;
 
   DeeModel* model_;
   DeeModelIter* iter_;
@@ -82,7 +81,7 @@ protected:
 };
 
 }
-}
+
 
 #include "ModelRowAdaptor-inl.h"
 

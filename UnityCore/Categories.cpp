@@ -19,10 +19,10 @@
  */
 
 #include "Categories.h"
+#include "Model.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 Categories::Categories()
@@ -38,4 +38,4 @@ Categories::Categories(ModelType model_type)
 }
 
 }
-}
+

@@ -41,10 +41,10 @@ class QuicklistMenuItem : public nux::View, public debug::Introspectable
 {
 
     public:
-    typedef std::shared_ptr<QuicklistMenuItem> Ptr;
+    using Ptr = std::shared_ptr<QuicklistMenuItem>;
 
     QuicklistMenuItem(QuicklistMenuItemType type, glib::Object<DbusmenuMenuitem> const &item);
-    virtual ~QuicklistMenuItem();
+    ~QuicklistMenuItem() override;
 
     QuicklistMenuItemType GetItemType() const;
     virtual std::string GetLabel() const;
@@ -113,8 +113,8 @@ class QuicklistMenuItem : public nux::View, public debug::Introspectable
     void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                        unsigned long key_flags);
 
-    void PreLayoutManagement();
-    long PostLayoutManagement(long layoutResult);
+    void PreLayoutManagement() override;
+    long PostLayoutManagement(long layoutResult) override;
 
     // virtual void UpdateTexture(nux::CairoGraphics&, double width, double height) = 0;
     // void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);

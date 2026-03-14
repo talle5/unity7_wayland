@@ -17,20 +17,25 @@
  */
 
 #include "ScopeBar.h"
+#include <GLES2/gl2.h>
 #include <glib/gstdio.h>
+#include <string>
 
 #include "../Nux/HLayout.h"
-#include "../Nux/LayeredLayout.h"
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "ScopeBarIcon.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -84,7 +89,7 @@ void ScopeBar::SetupLayout()
 
 void ScopeBar::AddScope(Scope::Ptr const &scope)
 {
-    ScopeBarIcon *icon = new ScopeBarIcon(scope->id, scope->icon_hint, scope->name);
+    auto *icon = new ScopeBarIcon(scope->id, scope->icon_hint, scope->name);
 
     icon->SetVisible(scope->visible);
     icon->scale = scale();
@@ -268,4 +273,4 @@ std::string ScopeBar::GetActiveScopeId() const
 }
 
 }
-}
+

@@ -32,9 +32,8 @@
 
 #include "UnityCore/GLibWrapper.h"
 
-namespace unity
-{
-namespace json
+
+namespace unity::json
 {
 
 class Parser
@@ -66,8 +65,8 @@ class Parser
                            std::map<std::string, T> const &mapping, std::vector<T> &values) const;
 
     private:
-    JsonObject *GetNodeObject(std::string const &node_name) const;
-    JsonArray *GetArray(std::string const &node_name, std::string const &member_name) const;
+    [[nodiscard]] JsonObject *GetNodeObject(std::string const &node_name) const;
+    [[nodiscard]] JsonArray *GetArray(std::string const &node_name, std::string const &member_name) const;
 
     private:
     glib::Object<JsonParser> parser_;
@@ -109,6 +108,6 @@ void Parser::ReadMappedString(std::string const &node_name, std::string const &m
 }
 
 }
-}
+
 
 #endif

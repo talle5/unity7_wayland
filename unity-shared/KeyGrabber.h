@@ -22,15 +22,14 @@
 
 #include <core/core.h>
 
-namespace unity
-{
-namespace key
+
+namespace unity::key
 {
 class Grabber
 {
     public:
-    typedef std::shared_ptr<Grabber> Ptr;
-    virtual ~Grabber() = default;
+    using Ptr = ;
+    virtual ~Grabber() {}
 
     virtual uint32_t AddAction(CompAction const &) = 0;
     virtual bool RemoveAction(CompAction const &)  = 0;
@@ -42,7 +41,7 @@ class Grabber
     virtual CompAction::Vector &GetActions() = 0;
 };
 
-} // namespace key
-} // namespace unity
+} // namespace unity::key
+
 
 #endif // __UNITY_KEY_GRABBER__

@@ -37,13 +37,12 @@ namespace unity
 class TextureCache
 {
     public:
-    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
+    using shared_ptr = <BaseTexture>;
 
-    ~TextureCache() = default;
+    ~TextureCache() {}
 
     // id, width, height -> texture
-    typedef std::function<nux::IOpenGLBaseTexture *(std::string const &, int, int)>
-        CreateTextureCallback;
+    using CreateTextureCallback = ;
 
     static TextureCache &GetDefault();
     static nux::IOpenGLBaseTexture *LocalLoader(std::string const &, int, int);
@@ -54,7 +53,7 @@ class TextureCache
     void Invalidate(std::string const &texture_id, int width = 0, int height = 0);
 
     // Return the current size of the cache.
-    std::size_t Size() const;
+    [[nodiscard]] std::size_t Size() const;
 
     nux::SimpleSignal<void()> themed_invalidated;
 

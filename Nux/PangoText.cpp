@@ -1,3 +1,4 @@
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 
 
@@ -5,6 +6,7 @@
 #include "cairo/cairo.h"
 #include "pango/pango.h"
 #include "pango/pangocairo.h"
+#include <cstring>
 #include <string>
 
 #include "PangoText.h"

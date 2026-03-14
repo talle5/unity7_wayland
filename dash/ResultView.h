@@ -43,7 +43,7 @@ namespace dash
 {
 
 struct ResultViewTexture {
-    typedef std::shared_ptr<ResultViewTexture> Ptr;
+    using Ptr = ;
 
     unsigned int category_index;
     nux::Geometry abs_geo;
@@ -57,14 +57,14 @@ class ResultView : public nux::View, public debug::Introspectable
     enum class ActivateType { DIRECT, PREVIEW };
 
     ResultView(NUX_FILE_LINE_DECL);
-    virtual ~ResultView();
+    ~ResultView() override;
 
     void SetModelRenderer(ResultRenderer *renderer);
     void SetResultsModel(Results::Ptr const &results);
 
     unsigned int GetIndexForLocalResult(LocalResult const &);
     LocalResult GetLocalResultForIndex(unsigned int);
-    ActivateType GetLocalResultActivateType(LocalResult const &) const;
+    [[nodiscard]] ActivateType GetLocalResultActivateType(LocalResult const &) const;
 
     nux::Property<bool> expanded;
     nux::Property<int> results_per_row;
@@ -76,12 +76,12 @@ class ResultView : public nux::View, public debug::Introspectable
 
     nux::SimpleSignal<void(LocalResult const &(ActivateType(GVariant *)))> ResultActivated;
 
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     ResultIterator GetIteratorAtRow(unsigned row);
     void AddProperties(debug::IntrospectionData &);
     IntrospectableList GetIntrospectableChildren();
 
-    virtual int GetSelectedIndex() const;
+    [[nodiscard]] virtual int GetSelectedIndex() const;
     virtual void SetSelectedIndex(int index);
 
     virtual void Activate(LocalResult const &local_result, int index, ActivateType type) = 0;
@@ -92,8 +92,8 @@ class ResultView : public nux::View, public debug::Introspectable
     virtual void GetResultDimensions(int &rows, int &columns);
 
     protected:
-    virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    virtual void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     virtual void UpdateRenderTextures();
 

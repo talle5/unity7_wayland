@@ -28,7 +28,7 @@ namespace unity
 class LauncherHoverMachine
 {
     public:
-    typedef enum {
+    using HoverQuirk = enum {
         DEFAULT             = 0,
         LAUNCHER_HIDDEN     = 1 << 0,
         MOUSE_OVER_LAUNCHER = 1 << 1,
@@ -37,7 +37,7 @@ class LauncherHoverMachine
         KEY_NAV_ACTIVE      = 1 << 4,
         LAUNCHER_IN_ACTION  = 1 << 5,
         PLACES_VISIBLE      = 1 << 6,
-    } HoverQuirk;
+    };
 
     LauncherHoverMachine();
 
@@ -53,11 +53,11 @@ class LauncherHoverMachine
     void SetShouldHover(bool value);
     bool EmitShouldHoverChanged();
 
-    bool _should_hover;
-    bool _latest_emit_should_hover;
-    HoverQuirk _quirks;
+    bool _should_hover{false};
+    bool _latest_emit_should_hover{false};
+    HoverQuirk _quirks{DEFAULT};
 
-    glib::Source::UniquePtr _hover_changed_emit_idle;
+    std::unique_ptr<Source>_hover_changed_emit_idle;
 };
 
 } // unity namespace

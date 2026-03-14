@@ -2,10 +2,10 @@
 
 #include "RGBValuator.h"
 
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 #include <string>
 #include <sstream>

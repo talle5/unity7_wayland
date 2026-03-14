@@ -24,7 +24,7 @@
 #include "ApplicationManager.h"
 #include <memory>
 #include <set>
-#include <sigc++/sigc++.h>
+
 #include <string>
 #include <vector>
 
@@ -34,10 +34,10 @@ namespace unity
 class FileManager
 {
     public:
-    typedef std::shared_ptr<FileManager> Ptr;
+    using Ptr = std::shared_ptr<FileManager>;
 
-    FileManager()          = default;
-    virtual ~FileManager() = default;
+    FileManager() {}
+    virtual ~FileManager() {}
 
     virtual void Open(std::string const &uri, uint64_t timestamp = 0)         = 0;
     virtual void OpenTrash(uint64_t timestamp)                                = 0;
@@ -45,8 +45,8 @@ class FileManager
                            uint64_t timestamp = 0)                            = 0;
     virtual bool TrashFile(std::string const &uri)                            = 0;
     virtual void EmptyTrash(uint64_t timestamp = 0)                           = 0;
-    virtual WindowList WindowsForLocation(std::string const &location) const  = 0;
-    virtual std::string LocationForWindow(ApplicationWindowPtr const &) const = 0;
+    [[nodiscard]] virtual WindowList WindowsForLocation(std::string const &location) const  = 0;
+    [[nodiscard]] virtual std::string LocationForWindow(ApplicationWindowPtr const &) const = 0;
 
     nux::SimpleSignal<void()> locations_changed;
 

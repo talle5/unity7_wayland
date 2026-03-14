@@ -31,7 +31,7 @@ public:
   void HandleNewMouseDelta(int dx, int dy);
   void ResetState();
 
-  unsigned int AmountOfDirectionsChanged() const;
+  [[nodiscard]] unsigned int AmountOfDirectionsChanged() const;
 
 private:
   enum DeltaState
@@ -43,9 +43,9 @@ private:
     UP    = 1 << 4
   };
 
-  bool HasState(DeltaState const& state) const;
+  [[nodiscard]] bool HasState(DeltaState const& state) const;
 
-  unsigned int delta_state_;
+  unsigned int delta_state_{DeltaState::NONE};
 };
 
 }

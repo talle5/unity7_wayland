@@ -21,19 +21,17 @@
 #include "Scope.h"
 #include "ConnectionManager.h"
 #include "MiscUtils.h"
-#include "ScopeProxy.h"
 #include "GLibSource.h"
 
 #include <unity-protocol.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.scope");
 
 GQuark
-g_scope_error_quark (void)
+g_scope_error_quark ()
 {
   return g_quark_from_static_string ("g-scope-error-quark");
 }
@@ -45,11 +43,11 @@ public:
 
   void Init();
 
-  void Activate(LocalResult const& result, guint action_type, glib::HintsMap const& hints, ActivateCallback const& callback, GCancellable* cancellable);
-  void OnActivateResultReply(LocalResult const& result, ScopeHandledType handled_type, glib::HintsMap const& hints, glib::Error const& error);
+  void Activate(LocalResult const& result, guint action_type, std::map<std::string, Variant> const& hints, ActivateCallback const& callback, GCancellable* cancellable);
+  void OnActivateResultReply(LocalResult const& result, ScopeHandledType handled_type, std::map<std::string, Variant> const& hints, glib::Error const& error);
 
-  void Preview(LocalResult const& result, glib::HintsMap const& hints, PreviewCallback const& callback, GCancellable* cancellable);
-  void OnPreviewReply(LocalResult const& result, ScopeHandledType handled, glib::HintsMap const& hints, glib::Error const& error, PreviewCallback const& callback);
+  void Preview(LocalResult const& result, std::map<std::string, Variant> const& hints, PreviewCallback const& callback, GCancellable* cancellable);
+  void OnPreviewReply(LocalResult const& result, ScopeHandledType handled, std::map<std::string, Variant> const& hints, glib::Error const& error, PreviewCallback const& callback);
 
   DeeFilter* GetFilterForCategory(unsigned category, DeeFilter* filter)  const;
 
@@ -96,7 +94,7 @@ void Scope::Impl::Init()
   signals_conn_.Add(utils::ConnectProperties(owner_->results_dirty, proxy_->results_dirty));
 }
 
-void Scope::Impl::Activate(LocalResult const& result, guint action_type, glib::HintsMap const& hints, ActivateCallback const& callback, GCancellable* cancellable)
+void Scope::Impl::Activate(LocalResult const& result, guint action_type, std::map<std::string, Variant> const& hints, ActivateCallback const& callback, GCancellable* cancellable)
 {
   if (!proxy_)
     return;
@@ -104,7 +102,7 @@ void Scope::Impl::Activate(LocalResult const& result, guint action_type, glib::H
   proxy_->Activate(result,
                    action_type,
                    hints,
-                   [this, callback] (LocalResult const& result, ScopeHandledType handled_type, glib::HintsMap const& hints, glib::Error const& error) {
+                   [this, callback] (LocalResult const& result, ScopeHandledType handled_type, std::map<std::string, Variant> const& hints, glib::Error const& error) {
       if (callback)
         callback(result, handled_type, error);
       OnActivateResultReply(result, handled_type, hints, error);
@@ -112,7 +110,7 @@ void Scope::Impl::Activate(LocalResult const& result, guint action_type, glib::H
     cancellable);
 }
 
-void Scope::Impl::OnActivateResultReply(LocalResult const& result, ScopeHandledType handled, glib::HintsMap const& hints, glib::Error const& error)
+void Scope::Impl::OnActivateResultReply(LocalResult const& result, ScopeHandledType handled, std::map<std::string, Variant> const& hints, glib::Error const& error)
 {
   LOG_DEBUG(logger) << "Activation reply (handled:" << handled << ", error: " << (error ? "true" : "false") << ") for " <<  result.uri;
 
@@ -143,7 +141,7 @@ void Scope::Impl::OnActivateResultReply(LocalResult const& result, ScopeHandledT
   }
 }
 
-void Scope::Impl::Preview(LocalResult const& result, glib::HintsMap const& hints, PreviewCallback const& callback, GCancellable* cancellable)
+void Scope::Impl::Preview(LocalResult const& result, std::map<std::string, Variant> const& hints, PreviewCallback const& callback, GCancellable* cancellable)
 {
   if (!proxy_)
     return;
@@ -151,13 +149,13 @@ void Scope::Impl::Preview(LocalResult const& result, glib::HintsMap const& hints
   proxy_->Activate(result,
                    UNITY_PROTOCOL_ACTION_TYPE_PREVIEW_RESULT,
                    hints,
-                   [this, callback] (LocalResult const& result, ScopeHandledType handled_type, glib::HintsMap const& hints, glib::Error const& error) {
+                   [this, callback] (LocalResult const& result, ScopeHandledType handled_type, std::map<std::string, Variant> const& hints, glib::Error const& error) {
                       OnPreviewReply(result, handled_type, hints, error, callback);
                    },
                    cancellable);
 }
 
-void Scope::Impl::OnPreviewReply(LocalResult const& result, ScopeHandledType handled, glib::HintsMap const& hints, glib::Error const& error, PreviewCallback const& callback)
+void Scope::Impl::OnPreviewReply(LocalResult const& result, ScopeHandledType handled, std::map<std::string, Variant> const& hints, glib::Error const& error, PreviewCallback const& callback)
 {
   LOG_DEBUG(logger) << "Activation reply (handled:" << handled << ", error: " << (error ? "true" : "false") << ") for " <<  result.uri;
 
@@ -230,10 +228,10 @@ void Scope::Connect()
 
 void Scope::Search(std::string const& search_hint, SearchCallback const& callback, GCancellable* cancellable)
 {
-  Search(search_hint, glib::HintsMap(), callback, cancellable);
+  Search(search_hint, std::map<std::string, Variant>(), callback, cancellable);
 }
 
-void Scope::Search(std::string const& search_hint, glib::HintsMap const& hints, SearchCallback const& callback, GCancellable* cancellable)
+void Scope::Search(std::string const& search_hint, std::map<std::string, Variant> const& hints, SearchCallback const& callback, GCancellable* cancellable)
 {
   if (!pimpl->proxy_)
     return;
@@ -243,17 +241,17 @@ void Scope::Search(std::string const& search_hint, glib::HintsMap const& hints, 
 
 void Scope::Activate(LocalResult const& result, ActivateCallback const& callback, GCancellable* cancellable)
 {
-  pimpl->Activate(result, UNITY_PROTOCOL_ACTION_TYPE_ACTIVATE_RESULT, glib::HintsMap(), callback, cancellable);
+  pimpl->Activate(result, UNITY_PROTOCOL_ACTION_TYPE_ACTIVATE_RESULT, std::map<std::string, Variant>(), callback, cancellable);
 }
 
 void Scope::Preview(LocalResult const& result, PreviewCallback const& callback, GCancellable* cancellable)
 {
-  pimpl->Preview(result, glib::HintsMap(), callback, cancellable);
+  pimpl->Preview(result, std::map<std::string, Variant>(), callback, cancellable);
 }
 
 void Scope::ActivatePreviewAction(Preview::ActionPtr const& action,
                                   LocalResult const& result,
-                                  glib::HintsMap const& hints,
+                                  std::map<std::string, Variant> const& hints,
                                   ActivateCallback const& callback,
                                   GCancellable* cancellable)
 {
@@ -276,14 +274,14 @@ void Scope::ActivatePreviewAction(Preview::ActionPtr const& action,
 
         if (callback)
           callback(preview_result, ScopeHandledType::NOT_HANDLED, glib::Error());
-        pimpl->OnActivateResultReply(preview_result, ScopeHandledType::NOT_HANDLED, glib::HintsMap(), glib::Error());
+        pimpl->OnActivateResultReply(preview_result, ScopeHandledType::NOT_HANDLED, std::map<std::string, Variant>(), glib::Error());
       }
       return false;
     });
     return;
   }
 
-  glib::HintsMap tmp_hints = hints;
+  std::map<std::string, Variant> tmp_hints = hints;
   tmp_hints["preview-action-id"] = action->id;
   pimpl->Activate(result, UNITY_PROTOCOL_ACTION_TYPE_PREVIEW_ACTION, tmp_hints, callback, cancellable);
 }
@@ -302,5 +300,5 @@ ScopeProxyInterface::Ptr Scope::CreateProxyInterface() const
 }
 
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

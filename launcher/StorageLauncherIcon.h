@@ -23,9 +23,8 @@
 #include "WindowedLauncherIcon.h"
 #include "unity-shared/FileManager.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class StorageLauncherIcon : public virtual WindowedLauncherIcon
@@ -35,8 +34,8 @@ public:
 
 protected:
   void UpdateStorageWindows();
-  WindowList GetManagedWindows() const override;
-  virtual WindowList GetStorageWindows() const = 0;
+  [[nodiscard]] WindowList GetManagedWindows() const override;
+  [[nodiscard]] virtual WindowList GetStorageWindows() const = 0;
 
   bool OnShouldHighlightOnDrag(DndData const& dnd_data) override;
 
@@ -49,7 +48,7 @@ protected:
   connection::Manager windows_connections_;
 };
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+
 
 #endif // STORAGE_LAUNCHER_ICON_H

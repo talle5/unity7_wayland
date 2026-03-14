@@ -26,17 +26,16 @@
 #include "ModelIterator.h"
 #include "Result.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
-typedef ModelIterator<Result> ResultIterator;
+using ResultIterator = ModelIterator<Result>;
 
 class Results : public Model<Result>
 {
     public:
-    typedef std::shared_ptr<Results> Ptr;
+    using Ptr = std::shared_ptr<Results>;
 
     Results();
     Results(ModelType model_type);
@@ -50,6 +49,6 @@ class Results : public Model<Result>
 };
 
 }
-}
+
 
 #endif

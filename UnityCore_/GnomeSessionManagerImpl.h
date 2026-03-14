@@ -25,9 +25,8 @@
 #include "GLibDBusProxy.h"
 #include "GLibDBusServer.h"
 
-namespace unity
-{
-namespace session
+
+namespace unity::session
 {
 
 namespace shell
@@ -73,23 +72,23 @@ struct GnomeManager::Impl
 
   GnomeManager* manager_;
   bool test_mode_;
-  bool can_shutdown_;
-  bool can_suspend_;
-  bool can_hibernate_;
+  bool can_shutdown_{true};
+  bool can_suspend_{false};
+  bool can_hibernate_{false};
 
-  shell::Action pending_action_;
+  shell::Action pending_action_{shell::Action::NONE};
   glib::DBusServer shell_server_;
   glib::DBusObject::Ptr shell_object_;
-  glib::DBusProxy::Ptr login_proxy_;
-  glib::DBusProxy::Ptr presence_proxy_;
-  glib::DBusProxy::Ptr dm_proxy_;
-  glib::DBusProxy::Ptr dm_seat_proxy_;
+  std::shared_ptr<DBusProxy> login_proxy_;
+  std::shared_ptr<DBusProxy> presence_proxy_;
+  std::shared_ptr<DBusProxy> dm_proxy_;
+  std::shared_ptr<DBusProxy> dm_seat_proxy_;
 
   glib::Cancellable cancellable_;
-  int open_sessions_;
+  int open_sessions_{0};
 };
 
-} // namespace session
-} // namespace unity
+} // namespace unity::session
+
 
 #endif //UNITY_GNOME_SESSION_MANAGER_IMPL_H

@@ -37,7 +37,7 @@ class ToolButton : public View
     void DrawContent(GraphicsEngine &GfxContext, bool force_draw) override;
 
     private:
-    ActionItem *m_ActionItem{0};
+    ActionItem *m_ActionItem{nullptr};
     IOpenGLBaseTexture *m_Texture;
 };
 

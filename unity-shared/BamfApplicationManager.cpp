@@ -29,9 +29,11 @@ DECLARE_LOGGER(logger, "unity.appmanager.desktop.bamf");
 #define BAMF_IS_APPLICATION(x) (false)
 #define BAMF_IS_WINDOW(x)      (false)
 #define BAMF_IS_TAB(x)         (false)
-#define BAMF_WINDOW_MAXIMIZED  (1)
+enum {
+BAMF_WINDOW_MAXIMIZED =  (1)
+};
 
-typedef enum {
+using BamfWindowType = enum {
     BAMF_WINDOW_NORMAL,
     BAMF_WINDOW_DESKTOP,
     BAMF_WINDOW_DOCK,
@@ -40,7 +42,7 @@ typedef enum {
     BAMF_WINDOW_MENU,
     BAMF_WINDOW_UTILITY,
     BAMF_WINDOW_SPLASHSCREEN
-} BamfWindowType;
+};
 
 static inline const char *bamf_view_get_name(void *) { return ""; }
 static inline const char *bamf_view_get_icon(void *) { return ""; }
@@ -76,9 +78,8 @@ static inline void *bamf_matcher_get_window_for_xid(void *, unsigned long) { ret
 static inline GList *bamf_matcher_get_applications(void *) { return nullptr; }
 static inline GList *bamf_matcher_get_window_stack_for_monitor(void *, int) { return nullptr; }
 
-namespace unity
-{
-namespace bamf
+
+namespace unity::bamf
 {
 namespace
 {
@@ -749,5 +750,5 @@ void Manager::OnViewClosed(BamfMatcher *matcher, BamfView *view)
     /* No removal here, it's done inside views, as 'closed' signal arrives later */
 }
 
-} // namespace bamf
-} // namespace unity
+} // namespace unity::bamf
+

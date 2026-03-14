@@ -18,11 +18,12 @@
  */
 
 #include "Track.h"
+#include "ModelRowAdaptor.h"
+#include <cstddef>
 #include <sigc++/bind.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 Track::Track(DeeModel* model,
@@ -58,9 +59,9 @@ void Track::SetupGetters()
 std::size_t Track::get_index() const
 {
   if (!model_)
-    return unsigned(-1);
+    return static_cast<unsigned>(-1);
   return dee_model_get_position(model_, iter_);
 }
 
 }
-}
+

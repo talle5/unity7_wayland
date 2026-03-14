@@ -24,15 +24,14 @@
 #include <memory>
 #include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class DeviceNotificationDisplay : private boost::noncopyable
 {
 public:
-  typedef std::shared_ptr<DeviceNotificationDisplay> Ptr;
+  using Ptr = std::shared_ptr<DeviceNotificationDisplay>;
 
   virtual ~DeviceNotificationDisplay() {}
 
@@ -40,6 +39,6 @@ public:
 };
 
 }
-}
+
 
 #endif

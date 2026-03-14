@@ -7,7 +7,7 @@
 #include "KineticScrollingEnums.h"
 #include "KineticScrollingTickSource.h"
 #include <memory>
-#include <sigc++/sigc++.h>
+
 
 namespace nux
 {
@@ -31,7 +31,7 @@ class KineticScroller
         SetupTickSource();
     }
 
-    virtual ~KineticScroller() = default;
+    virtual ~KineticScroller() {}
 
     void SetViewportSize(int width, int height)
     {

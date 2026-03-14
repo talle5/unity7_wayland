@@ -18,13 +18,14 @@
  *              Michal Hruby <michal.hruby@canonical.com>
  */
 
+#include <string>
 #include <unity-protocol.h>
 
 #include "ApplicationPreview.h"
+#include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class ApplicationPreview::Impl
@@ -37,8 +38,8 @@ public:
   std::string get_copyright() { return copyright_; };
   std::string get_license() { return license_; };
   glib::Object<GIcon> get_app_icon() { return app_icon_; };
-  float get_rating() const { return rating_; };
-  unsigned int get_num_ratings() const { return num_ratings_; };
+  [[nodiscard]] float get_rating() const { return rating_; };
+  [[nodiscard]] unsigned int get_num_ratings() const { return num_ratings_; };
 
   ApplicationPreview* owner_;
 
@@ -94,9 +95,7 @@ ApplicationPreview::ApplicationPreview(unity::glib::Object<GObject> const& proto
 {
 }
 
-ApplicationPreview::~ApplicationPreview()
-{
-}
+ApplicationPreview::~ApplicationPreview() {}
 
 }
-}
+

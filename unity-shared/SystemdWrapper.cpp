@@ -20,6 +20,7 @@
 #include "SystemdWrapper.h"
 
 #include <UnityCore/GLibDBusProxy.h>
+#include <string>
 
 namespace unity
 {
@@ -79,8 +80,7 @@ SystemdWrapper::SystemdWrapper(SystemdWrapper::TestMode const& tm)
   : pimpl_(new Impl(true))
 {}
 
-SystemdWrapper::~SystemdWrapper()
-{}
+SystemdWrapper::~SystemdWrapper() {}
 
 void SystemdWrapper::Start(std::string const& name)
 {

@@ -33,29 +33,27 @@ namespace unity
 class StaticCairoText;
 }
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class PreviewInfoHintWidget : public nux::View, public debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<PreviewInfoHintWidget> Ptr;
+    using Ptr = ;
 
     PreviewInfoHintWidget(dash::Preview::Ptr preview_model, int icon_size);
 
     nux::Property<double> scale;
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     void PreLayoutManagement();
 
-    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
     protected:
     virtual void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
@@ -83,8 +81,8 @@ class PreviewInfoHintWidget : public nux::View, public debug::Introspectable
     void UpdateScale(double scale);
 };
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+
 
 #endif // PREVIEWINFOHINTWIDGET_H

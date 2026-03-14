@@ -49,7 +49,7 @@ class BaseWindow : public View
     [[nodiscard]] bool IsModal() const;
     [[nodiscard]] bool IsVisible() const;
 
-    virtual void SetGeometry(const Geometry &geo);
+    void SetGeometry(const Geometry &geo) override;
 
     void SetConfigureNotifyCallback(ConfigureNotifyCallback Callback, void *Data);
 

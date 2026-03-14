@@ -18,10 +18,12 @@
  */
 
 #include "LayoutSystem.h"
+#include <cstdlib>
+#include <limits>
+#include <string>
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 LayoutSystem::LayoutSystem() : spacing(8), max_row_height(400) {}
@@ -139,7 +141,7 @@ nux::Geometry LayoutSystem::LayoutRow(LayoutWindow::Vector const &row,
         combined_width += window->geo.width * scalar;
     }
 
-    float global_scalar = std::min(1.0f, unpadded_bounds.width / (float)combined_width);
+    float global_scalar = std::min(1.0f, unpadded_bounds.width / static_cast<float>(combined_width));
 
     int x = unpadded_bounds.x;
     int y = unpadded_bounds.y;
@@ -287,9 +289,8 @@ void LayoutSystem::LayoutGridWindows(LayoutWindow::Vector const &windows,
 }
 
 LayoutWindow::LayoutWindow(unsigned long xid)
-    : xid(xid), geo(WindowManager::Default().GetWindowGeometry(xid)), decoration_height(0),
-      selected(false), aspect_ratio(geo.width / static_cast<float>(geo.height)), scale(1.0f),
-      alpha(0.0f)
+    : xid(xid), geo(WindowManager::Default().GetWindowGeometry(xid)),  aspect_ratio(geo.width / static_cast<float>(geo.height))
+      
 {
 }
 
@@ -314,4 +315,4 @@ void LayoutWindow::AddProperties(debug::IntrospectionData &introspection)
 { introspection.add(result); }
 
 }
-}
+

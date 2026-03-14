@@ -1,11 +1,12 @@
 
 
 #include "ClientArea.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "Area.h"
 #include "IOpenGLFrameBufferObject.h"
 #include "View.h"
 #include "WidgetMetrics.h"
-#include <GL/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -24,7 +25,7 @@ ClientArea::ClientArea() : View()
     key_down.connect([this](auto const([this](auto const&... args) { ClientArea::RecvKeyEvent(args...); })... args) { ClientArea::RecvKeyEvent(args...); });
 }
 
-ClientArea::~ClientArea() = default;
+ClientArea::~ClientArea() {}
 
 void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
 {

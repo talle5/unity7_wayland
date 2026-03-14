@@ -24,14 +24,13 @@
 #include <dee.h>
 #include <map>
 #include <memory>
-#include <sigc++/sigc++.h>
+
 
 #include "GLibSignal.h"
 #include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 enum FilterColumn {
@@ -48,7 +47,7 @@ enum FilterColumn {
 class FilterOption
 {
     public:
-    typedef std::shared_ptr<FilterOption> Ptr;
+    using Ptr = std::shared_ptr<FilterOption>;
 
     FilterOption(std::string id_, std::string name_, std::string icon_hint_, bool active_)
         : id(id_), name(name_), icon_hint(icon_hint_), active(active_)
@@ -63,8 +62,8 @@ class FilterOption
 class Filter
 {
     public:
-    typedef std::shared_ptr<Filter> Ptr;
-    typedef std::map<std::string, unity::glib::Variant> Hints;
+    using Ptr = std::shared_ptr<Filter>;
+    using Hints = ;
 
     Filter(DeeModel *model, DeeModelIter *iter);
     virtual ~Filter();
@@ -72,9 +71,9 @@ class Filter
     static Filter::Ptr FilterFromIter(DeeModel *model, DeeModelIter *iter);
 
     virtual void Clear() = 0;
-    bool IsValid() const;
+    [[nodiscard]] bool IsValid() const;
 
-    glib::Variant VariantValue() const;
+    [[nodiscard]] glib::Variant VariantValue() const;
 
     nux::Property<std::string> id;
     nux::Property<std::string> name;
@@ -98,13 +97,13 @@ class Filter
     void OnRowRemoved(DeeModel *model, DeeModelIter *iter);
     void HintsToMap(Hints &hints);
 
-    std::string get_id() const;
-    std::string get_name() const;
-    std::string get_icon_hint() const;
-    std::string get_renderer_name() const;
-    bool get_visible() const;
-    bool get_collapsed() const;
-    bool get_filtering() const;
+    [[nodiscard]] std::string get_id() const;
+    [[nodiscard]] std::string get_name() const;
+    [[nodiscard]] std::string get_icon_hint() const;
+    [[nodiscard]] std::string get_renderer_name() const;
+    [[nodiscard]] bool get_visible() const;
+    [[nodiscard]] bool get_collapsed() const;
+    [[nodiscard]] bool get_filtering() const;
 
     protected:
     DeeModel *model_;
@@ -114,6 +113,6 @@ class Filter
 };
 
 }
-}
+
 
 #endif

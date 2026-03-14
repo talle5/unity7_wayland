@@ -19,18 +19,19 @@
 
 #include <cmath>
 #include "RawPixel.h"
+#include "EMConverter.h"
 
 namespace unity
 {
 
-RawPixel operator"" _em(long double pixel)
+RawPixel operator""_em(long double pixel)
 {
-  return RawPixel(pixel);
+  return {pixel};
 }
 
-RawPixel operator"" _em(unsigned long long pixel)
+RawPixel operator""_em(unsigned long long pixel)
 {
-  return RawPixel(pixel);
+  return {pixel};
 }
 
 RawPixel::RawPixel(double raw_pixel)

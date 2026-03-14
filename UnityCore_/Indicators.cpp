@@ -19,12 +19,10 @@
  */
 
 #include "Indicators.h"
-#include "AppmenuIndicator.h"
 #include "services/panel-service-private.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 struct Indicators::Impl
@@ -200,5 +198,5 @@ Entry::Ptr Indicators::Impl::GetEntry(std::string const& entry_id)
 }
 
 
-} // namespace indicator
-} // namespace unity
+} // namespace unity::indicator
+

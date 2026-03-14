@@ -43,32 +43,32 @@ namespace unity::ui
         };
 
         IconTextureSource();
-        virtual ~IconTextureSource() = default;
+        virtual ~IconTextureSource() {}
 
         std::vector<nux::Vec4<float>>& GetTransform(TransformIndex index, int monitor);
 
-        nux::Point3 const& LastRenderCenter(int monitor) const;
-        nux::Point3 const& LastLogicalCenter(int monitor) const;
-        nux::Vec3<float> const& LastRotation(int monitor) const;
+        [[nodiscard]] nux::Point3 const& LastRenderCenter(int monitor) const;
+        [[nodiscard]] nux::Point3 const& LastLogicalCenter(int monitor) const;
+        [[nodiscard]] nux::Vec3<float> const& LastRotation(int monitor) const;
         void RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical);
         void RememberRotation(int monitor, nux::Vec3<float> const& rotation);
 
         void RememberSkip(int monitor, bool skip);
-        bool WasSkipping(int monitor) const;
+        [[nodiscard]] bool WasSkipping(int monitor) const;
 
         void RememberEmblem(int monitor, bool has_emblem);
-        bool HadEmblem(int monitor) const;
+        [[nodiscard]] bool HadEmblem(int monitor) const;
 
         void RememberCount(int monitor, unsigned count);
-        unsigned LastCount(int monitor) const;
+        [[nodiscard]] unsigned LastCount(int monitor) const;
 
-        virtual nux::RGBA BackgroundColor() const = 0;
+        [[nodiscard]] virtual nux::RGBA BackgroundColor() const = 0;
         virtual nux::RGBA GlowColor() = 0;
         virtual nux::IOpenGLBaseTexture* TextureForSize(int size) = 0;
 
-        virtual unsigned Count() const;
+        [[nodiscard]] virtual unsigned Count() const;
         virtual nux::IOpenGLBaseTexture* CountTexture(double scale);
-        virtual nux::IOpenGLBaseTexture* Emblem() const;
+        [[nodiscard]] virtual nux::IOpenGLBaseTexture* Emblem() const;
 
     private:
         void ResetLastCount();

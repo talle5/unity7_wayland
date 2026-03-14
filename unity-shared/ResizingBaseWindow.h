@@ -37,8 +37,8 @@ public:
    * A function for adjusting the input window geometry relative to the
    * displayed window geometry in some way.
    */
-  typedef std::function<nux::Geometry (nux::Geometry const&)> GeometryAdjuster;
-  typedef std::shared_ptr<ResizingBaseWindow> Ptr;
+  using GeometryAdjuster = std::function<nux::Geometry (nux::Geometry const&)>;
+  using Ptr = std::shared_ptr<ResizingBaseWindow>;
 
 public:
   /**
@@ -50,7 +50,7 @@ public:
   ResizingBaseWindow(char const* window_name,
                      GeometryAdjuster const& input_adjustment);
 
-  virtual ~ResizingBaseWindow() {}
+  ~ResizingBaseWindow() override = default;
 
   /**
    * Recalculates the input window geometry.
@@ -63,7 +63,7 @@ public:
    * Sets the base window and input window geometry.
    * @param[in] geometry The new window geometry.
    */
-  virtual void SetGeometry(const nux::Geometry &geometry);
+  void SetGeometry(const nux::Geometry &geometry) override;
 
 private:
   GeometryAdjuster input_adjustment_;

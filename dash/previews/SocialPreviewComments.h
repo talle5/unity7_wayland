@@ -30,27 +30,25 @@
 #include "unity-shared/StaticCairoText.h"
 #include <UnityCore/SocialPreview.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class SocialPreviewComments : public nux::View, public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<SocialPreviewComments> Ptr;
+    using Ptr = ;
 
     SocialPreviewComments(dash::Preview::Ptr preview_model);
 
     nux::Property<double> scale;
 
-    nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
 
     protected:
-    typedef std::shared_ptr<StaticCairoText> StaticCairoTextPtr;
-    typedef std::pair<StaticCairoTextPtr, StaticCairoTextPtr> Comment;
+    using StaticCairoTextPtr = ;
+    using Comment = ;
     std::list<Comment> comments_;
 
     dash::Preview::Ptr preview_model_;
@@ -63,7 +61,7 @@ class SocialPreviewComments : public nux::View, public unity::debug::Introspecta
 
     void SetupViews();
 
-    virtual std::string GetName() const;
+    [[nodiscard]] virtual std::string GetName() const;
     virtual void AddProperties(debug::IntrospectionData &);
 
     private:
@@ -71,7 +69,7 @@ class SocialPreviewComments : public nux::View, public unity::debug::Introspecta
 };
 
 }
-}
-}
+
+
 
 #endif // SOCIAL_PREVIEW_COMMENTS_H

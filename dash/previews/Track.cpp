@@ -29,11 +29,9 @@
 #include <unity-shared/PreviewStyle.h>
 #include <unity-shared/StaticCairoText.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -110,7 +108,7 @@ class TrackProgressLayer : public nux::AbstractPaintLayer
                                                    current_dest_blend_factor);
     }
 
-    virtual nux::AbstractPaintLayer *Clone() const { return new TrackProgressLayer(*this); }
+    [[nodiscard]] virtual nux::AbstractPaintLayer *Clone() const { return new TrackProgressLayer(*this); }
 
     private:
     nux::RGBA left_color_;
@@ -459,6 +457,6 @@ void Track::UpdateScale(double scale)
     QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namesapce unity
+} // namespace unity::dash::previews
+
+// namesapce unity

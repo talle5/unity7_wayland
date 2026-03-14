@@ -20,10 +20,10 @@
  */
 
 #include "FilterGenreButton.h"
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 
@@ -70,5 +70,5 @@ FilterOption::Ptr FilterGenreButton::GetFilter()
   return filter_;
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

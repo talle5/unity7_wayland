@@ -18,13 +18,14 @@
  *
  */
 
+#include <string>
 #include <unity-protocol.h>
 
 #include "SocialPreview.h"
+#include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class SocialPreview::Impl
@@ -37,7 +38,7 @@ public:
   std::string get_sender() { return sender_; };
   std::string get_content() { return content_; };
   glib::Object<GIcon> get_avatar() { return avatar_; };
-  CommentPtrList get_comments() const { return comments_list_; };
+  [[nodiscard]] CommentPtrList get_comments() const { return comments_list_; };
 
   SocialPreview* owner_;
 
@@ -97,9 +98,7 @@ SocialPreview::CommentPtrList SocialPreview::GetComments() const
 }
 
 
-SocialPreview::~SocialPreview()
-{
-}
+SocialPreview::~SocialPreview() {}
 
 }
-}
+

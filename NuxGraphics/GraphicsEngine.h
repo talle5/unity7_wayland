@@ -1,26 +1,16 @@
 #pragma once
 
-#include "../NuxCore/Math/Point.h"
-
-// 1. Saem as bibliotecas legadas, entram as do ecossistema Wayland/Mobile
 #include <EGL/egl.h>
-#include <GLES2/gl2.h> // Ou GLES2, dependendo de como os shaders do Nux estão escritos
-
-#include <list>
+#include <GLES2/gl2.h>
+#include <iostream>
+#include <string>
+#include "stb_image.h"
 
 namespace nux
 {
-    class Area;
-    class InputArea;
-    class InputAreaProximity;
-    class BaseWindow;
-
     class GraphicsEngine
     {
     private:
-        Point2D<float> m_mouse_position;
-
-        // Dados do Motor Gráfico (Entregues pelo MirAL)
         EGLDisplay m_egl_display = EGL_NO_DISPLAY;
         EGLContext m_egl_context = EGL_NO_CONTEXT;
         int m_screen_width = 0;
@@ -39,11 +29,6 @@ namespace nux
             return instance;
         }
 
-        // ==========================================================
-        // 1. INICIALIZAÇÃO VIA MIR
-        // ==========================================================
-
-        // O Mir vai chamar isto assim que a placa de vídeo estiver pronta
         void Initialize(EGLDisplay display, EGLContext context, int width, int height)
         {
             m_egl_display = display;
@@ -52,7 +37,7 @@ namespace nux
             m_screen_height = height;
 
             // Configura o Viewport inicial
-            SetViewport(0, 0, width, height);
+            SetViewport(width, height);
 
             // Aqui você pode inicializar shaders, carregar texturas do Launcher, etc.
         }
@@ -61,64 +46,16 @@ namespace nux
         {
             m_screen_width = width;
             m_screen_height = height;
-            SetViewport(0, 0, width, height);
+            SetViewport(width, height);
         }
 
-        // ==========================================================
-        // 2. INPUT (ALIMENTADO PELO MIR)
-        // ==========================================================
-
-        Point2D<float> GetMousePosition() const { return m_mouse_position; }
-
-        // O Mir vai intercetar o rato do Wayland e mandar para aqui
-        void UpdateMousePosition(float x, float y)
+        void SetViewport(int w, int h)
         {
-            m_mouse_position.x = x;
-            m_mouse_position.y = y;
-        }
-
-        InputArea* keyboard_focus_ = nullptr;
-        InputArea* mouse_focus_ = nullptr;
-        std::list<InputArea*> keyboard_grab_stack_;
-        std::list<InputAreaProximity*> area_proximities_;
-
-        // ==========================================================
-        // 3. O CORAÇÃO DA RENDERIZAÇÃO
-        // ==========================================================
-
-        void ComputeLayoutNow(Area* area)
-        {
-            if (area) {
-                // Atualiza a matemática do acordeão do Launcher, posições do Dash, etc.
-            }
-        }
-
-        void RenderCompositor(Area* root_view)
-        {
-            if (!root_view || m_egl_display == EGL_NO_DISPLAY)
-                return;
-
-            BeginFrame();
-
-            // Aqui o Nux vai percorrer a árvore de widgets (Area)
-            // e disparar os comandos glDrawArrays, etc.
-            // root_view->ProcessDraw();
-
-            EndFrame();
-        }
-
-        void SetViewport(int x, int y, int w, int h)
-        {
-            glViewport(x, y, w, h);
+            glViewport(0, 0, w, h);
         }
 
         void BeginFrame()
         {
-            // Limpa o ecrã para transparente (já que vamos desenhar por cima das janelas)
-            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-            // Ativa blend para sombras e transparências do Unity
             glEnable(GL_BLEND);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         }
@@ -130,9 +67,102 @@ namespace nux
             glDisable(GL_BLEND);
         }
 
-        // ==========================================================
-        // 4. CAPACIDADES DA GPU
-        // ==========================================================
+        void DrawTexture(GLuint texture_id, int x, int y, int w, int h)
+        {
+            if (texture_id == 0) return;
+
+            // Em OpenGL ES 2.0 puro precisamos de compilar shaders.
+            // Para mantermos o código simples agora e fazermos a janela aparecer,
+            // vamos inicializar um shader super rápido aqui se ele não existir.
+            static GLuint shader_program = 0;
+            if (shader_program == 0)
+            {
+                shader_program = CreateBasicShader();
+            }
+
+            glUseProgram(shader_program);
+
+            // 1. Configurar a matriz de projeção ortográfica (2D)
+            float left = 0.0f, right = m_screen_width;
+            float bottom = m_screen_height, top = 0.0f; // Y invertido, 0 no topo (estilo UI)
+            float near_z = -1.0f, far_z = 1.0f;
+            float ortho[16] = {
+                2.0f / (right - left), 0, 0, 0,
+                0, 2.0f / (top - bottom), 0, 0,
+                0, 0, -2.0f / (far_z - near_z), 0,
+                -(right + left) / (right - left), -(top + bottom) / (top - bottom),
+                -(far_z + near_z) / (far_z - near_z), 1.0f
+            };
+
+            GLint proj_loc = glGetUniformLocation(shader_program, "u_projection");
+            glUniformMatrix4fv(proj_loc, 1, GL_FALSE, ortho);
+
+            // 2. Configurar os vértices (um quadrado)
+            float vertices[] = {
+                (float)x, (float)y, 0.0f, 0.0f, // Canto sup esquerdo
+                (float)x, (float)(y + h), 0.0f, 1.0f, // Canto inf esquerdo
+                (float)(x + w), (float)y, 1.0f, 0.0f, // Canto sup direito
+                (float)(x + w), (float)(y + h), 1.0f, 1.0f // Canto inf direito
+            };
+
+            GLint pos_attr = glGetAttribLocation(shader_program, "a_position");
+            GLint tex_attr = glGetAttribLocation(shader_program, "a_texcoord");
+
+            glEnableVertexAttribArray(pos_attr);
+            glEnableVertexAttribArray(tex_attr);
+
+            glVertexAttribPointer(pos_attr, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), vertices);
+            glVertexAttribPointer(tex_attr, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), vertices + 2);
+
+            // 3. Desenhar
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, texture_id);
+            glUniform1i(glGetUniformLocation(shader_program, "u_texture"), 0);
+
+            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+            glDisableVertexAttribArray(pos_attr);
+            glDisableVertexAttribArray(tex_attr);
+        }
+
+        // Função auxiliar para compilar o shader necessário no Wayland/GLES2
+        static GLuint CreateBasicShader()
+        {
+            const char* vs_source =
+                "attribute vec2 a_position;\n"
+                "attribute vec2 a_texcoord;\n"
+                "uniform mat4 u_projection;\n"
+                "varying vec2 v_texcoord;\n"
+                "void main() {\n"
+                "  gl_Position = u_projection * vec4(a_position, 0.0, 1.0);\n"
+                "  v_texcoord = a_texcoord;\n"
+                "}\n";
+
+            const char* fs_source =
+                "precision mediump float;\n"
+                "varying vec2 v_texcoord;\n"
+                "uniform sampler2D u_texture;\n"
+                "void main() {\n"
+                "  gl_FragColor = texture2D(u_texture, v_texcoord);\n"
+                "}\n";
+
+            GLuint vs = glCreateShader(GL_VERTEX_SHADER);
+            glShaderSource(vs, 1, &vs_source, NULL);
+            glCompileShader(vs);
+
+            GLuint fs = glCreateShader(GL_FRAGMENT_SHADER);
+            glShaderSource(fs, 1, &fs_source, NULL);
+            glCompileShader(fs);
+
+            GLuint program = glCreateProgram();
+            glAttachShader(program, vs);
+            glAttachShader(program, fs);
+            glLinkProgram(program);
+
+            glDeleteShader(vs);
+            glDeleteShader(fs);
+            return program;
+        }
 
         // No mundo Wayland/ARM/Mobile, GLES2 ou 3 é o padrão
         bool IsGLES2() const { return true; }

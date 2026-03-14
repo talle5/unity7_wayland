@@ -25,15 +25,14 @@
 #include "Category.h"
 #include "Model.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class Categories : public Model<Category>
 {
     public:
-    typedef std::shared_ptr<Categories> Ptr;
+    using Ptr = std::shared_ptr<Categories>;
 
     Categories();
     Categories(ModelType model_type);
@@ -44,6 +43,6 @@ class Categories : public Model<Category>
 };
 
 }
-}
+
 
 #endif

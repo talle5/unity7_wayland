@@ -19,13 +19,14 @@
  */
 
 #include "ExpoLauncherIcon.h"
-#include "FavoriteStore.h"
+#include "AbstractLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 ExpoLauncherIcon::ExpoLauncherIcon() : SimpleLauncherIcon(IconType::EXPO)
@@ -100,7 +101,7 @@ AbstractLauncherIcon::MenuItemsVector ExpoLauncherIcon::GetMenus()
 {
     MenuItemsVector result;
     glib::Object<DbusmenuMenuitem> menu_item;
-    typedef glib::Signal<void, DbusmenuMenuitem *, int> ItemSignal;
+    using ItemSignal = ;
 
     auto &wm               = WindowManager::Default();
     int h_size             = wm.GetViewportHSize();
@@ -141,5 +142,5 @@ std::string ExpoLauncherIcon::GetName() const { return "ExpoLauncherIcon"; }
 std::string ExpoLauncherIcon::GetRemoteUri() const
 { return FavoriteStore::URI_PREFIX_UNITY + "expo-icon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

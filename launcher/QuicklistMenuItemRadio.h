@@ -34,7 +34,7 @@ class QuicklistMenuItemRadio : public QuicklistMenuItem
     protected:
     std::string GetName() const;
 
-    virtual std::string GetDefaultText() const;
+    std::string GetDefaultText() const override;
     virtual void UpdateTexture(nux::CairoGraphics &, double width, double height);
 };
 

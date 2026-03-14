@@ -23,11 +23,9 @@
 #include <list>
 #include <string>
 
-namespace unity
-{
-namespace internal
-{
-namespace impl
+
+
+namespace unity::internal::impl
 {
 
 std::vector<std::string> GetNewbies(std::list<std::string> const& old, std::list<std::string> const& fresh);
@@ -42,9 +40,9 @@ bool NeedToBeReordered(std::list<std::string> const& old, std::list<std::string>
 bool IsDesktopFilePath(std::string const& path);
 
 
-} // namespace impl
-} // namespace internal
-} // namespace unity
+} // namespace unity::internal::impl
+
+
 
 #endif
 

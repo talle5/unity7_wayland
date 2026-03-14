@@ -20,6 +20,7 @@
  */
 
 #include "unity-shared/CairoTexture.h"
+#include <string>
 #include "QuicklistMenuItemLabel.h"
 
 namespace unity

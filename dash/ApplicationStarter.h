@@ -29,7 +29,7 @@ namespace unity {
 class ApplicationStarter
 {
 public:
-  typedef std::shared_ptr<ApplicationStarter> Ptr;
+  using Ptr = std::shared_ptr<ApplicationStarter>;
 
   virtual ~ApplicationStarter() {}
 

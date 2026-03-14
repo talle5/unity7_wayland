@@ -25,13 +25,12 @@
 #include <UnityCore/AppmenuIndicator.h>
 #include <UnityCore/Indicators.h>
 
-namespace unity
-{
-namespace menu
+
+namespace unity::menu
 {
 
 struct any_true {
-    typedef bool result_type;
+    using result_type = bool;
     template <class IT> result_type operator()(IT it, IT end)
     {
         for (; it != end; ++it)
@@ -44,7 +43,7 @@ struct any_true {
 class Manager
 {
     public:
-    typedef std::shared_ptr<Manager> Ptr;
+    using Ptr = std::shared_ptr<Manager>;
 
     nux::Property<bool> show_menus;
     nux::Property<bool> menu_open;
@@ -62,13 +61,13 @@ class Manager
     Manager(indicator::Indicators::Ptr const &, key::Grabber::Ptr const &);
     virtual ~Manager();
 
-    bool HasAppMenu() const;
-    indicator::Indicators::Ptr const &Indicators() const;
-    indicator::AppmenuIndicator::Ptr const &AppMenu() const;
+    [[nodiscard]] bool HasAppMenu() const;
+    [[nodiscard]] indicator::Indicators::Ptr const &Indicators() const;
+    [[nodiscard]] indicator::AppmenuIndicator::Ptr const &AppMenu() const;
 
-    key::Grabber::Ptr const &KeyGrabber() const;
+    [[nodiscard]] key::Grabber::Ptr const &KeyGrabber() const;
 
-    typedef sigc::slot<void, int /*x*/, int /*y*/, double /*speed*/> PositionTracker;
+    using PositionTracker = ;
     bool RegisterTracker(std::string const &menubar, PositionTracker const &);
     bool UnregisterTracker(std::string const &menubar,
                            PositionTracker const & = PositionTracker());
@@ -87,6 +86,6 @@ class Manager
 };
 
 } // menu namespace
-} // unity namespace
+// unity namespace
 
 #endif // __UNITY_INDICATOR_MANAGER__

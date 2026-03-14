@@ -19,15 +19,18 @@
 
 #include "FileManagerLauncherIcon.h"
 
-#include <boost/algorithm/string.hpp>
 
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
 
+#include "DeviceLauncherSection.h"
+#include "ApplicationLauncherIcon.h"
+#include "AbstractLauncherIcon.h"
+#include "WindowedLauncherIcon.h"
 #include "unity-shared/GnomeFileManager.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -164,5 +167,5 @@ WindowList FileManagerLauncherIcon::WindowsForMonitor(int monitor)
 }
 
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

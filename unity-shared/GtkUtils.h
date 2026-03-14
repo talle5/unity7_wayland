@@ -21,14 +21,15 @@
 #define UNITY_GTK_UTILS
 
 #include <gtkmm-4.0/gtkmm.h>
-#include <sigc++/sigc++.h>
+
 
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
 
-namespace unity
-{
-namespace gtk
+#include <utility>
+
+
+namespace unity::gtk
 {
 
 template <typename TYPE> inline TYPE GetSettingValue(std::string const &name)
@@ -44,7 +45,7 @@ template <> inline std::string GetSettingValue(std::string const &name)
 template <typename TYPE> class Setting
 {
     public:
-    Setting(std::string const &name) : name_(name)
+    Setting(std::string name) : name_(std::move(name))
     {
         connection_.Connect(
             gtk_settings_get_default(), "notify::" + name_,
@@ -62,6 +63,6 @@ template <typename TYPE> class Setting
 };
 
 } // theme namespace
-} // gtk namespace
+// gtk namespace
 
 #endif // UNITY_GTK_UTILS

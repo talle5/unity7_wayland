@@ -23,6 +23,7 @@
 #include "PreviewContainer.h"
 #include "../Nux/HLayout.h"
 
+#include "Preview.h"
 #include "PreviewNavigator.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/DashStyle.h"
@@ -31,17 +32,17 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/TimeUtil.h"
 #include "unity-shared/UnitySettings.h"
-#include <boost/math/constants/constants.hpp>
+#include <string>
+#include <cstddef>
+#include <cmath>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 Navigation operator&(const Navigation lhs, const Navigation rhs)
-{ return Navigation(int(lhs) & int(rhs)); }
+{ return Navigation(static_cast<int>(lhs) & static_cast<int>(rhs)); }
 
 namespace
 {
@@ -55,9 +56,8 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
 {
     public:
     PreviewContent(PreviewContainer *const parent)
-        : scale(1.0), parent_(parent), progress_(0.0), curve_progress_(0.0), animating_(false),
-          waiting_preview_(false), rotation_(0.0), preview_initiate_count_(0), nav_complete_(0),
-          relative_nav_index_(0)
+        : scale(1.0), parent_(parent)
+          
     {
         geometry_changed.connect([this](nux::Area *, nux::Geometry &geo) {
             // Need to update the preview geometries when updating the container geo.
@@ -82,7 +82,7 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
     }
 
     // From debug::Introspectable
-    std::string GetName() const { return "PreviewContent"; }
+    [[nodiscard]] std::string GetName() const { return "PreviewContent"; }
 
     void AddProperties(debug::IntrospectionData &introspection)
     {
@@ -123,9 +123,9 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
 
     bool IsAnimating() { return animating_; }
 
-    int SwipeQueueSize() const { return push_preview_.size(); }
+    [[nodiscard]] int SwipeQueueSize() const { return push_preview_.size(); }
 
-    float GetAnimationProgress() const { return progress_; }
+    [[nodiscard]] float GetAnimationProgress() const { return progress_; }
 
     void UpdateAnimationProgress(float progress, float curve_progress)
     {
@@ -328,7 +328,7 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
         else if (current_preview_)
             return current_preview_->KeyNavIteration(direction);
 
-        return NULL;
+        return nullptr;
     }
 
     nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
@@ -362,23 +362,23 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
     std::queue<PreviewSwipe> push_preview_;
     PreviewSwipe swipe_;
 
-    float progress_;
-    float curve_progress_;
-    bool animating_;
+    float progress_{0.0};
+    float curve_progress_{0.0};
+    bool animating_{false};
     // wait animation
-    glib::Source::UniquePtr preview_wait_timer_;
-    glib::Source::UniquePtr _frame_timeout;
-    bool waiting_preview_;
+    std::unique_ptr<Source>preview_wait_timer_;
+    std::unique_ptr<Source>_frame_timeout;
+    bool waiting_preview_{false};
     std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
-    glib::Source::UniquePtr frame_timeout_;
+    std::unique_ptr<Source>frame_timeout_;
     nux::Matrix4 rotate_matrix_;
-    float rotation_;
+    float rotation_{0.0};
 
     // intropection data.
-    int preview_initiate_count_;
-    int nav_complete_;
-    int relative_nav_index_;
+    int preview_initiate_count_{0};
+    int nav_complete_{0};
+    int relative_nav_index_{0};
 };
 
 PreviewContainer::PreviewContainer(NUX_FILE_LINE_DECL)
@@ -668,6 +668,6 @@ void PreviewContainer::UpdateScale(double scale)
     QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

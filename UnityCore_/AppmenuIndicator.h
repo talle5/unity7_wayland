@@ -23,22 +23,21 @@
 #include "../NuxCore/ModernSignals.h"
 #include "Indicator.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 class AppmenuIndicator : public Indicator
 {
     public:
-    typedef std::shared_ptr<AppmenuIndicator> Ptr;
+    using Ptr = std::shared_ptr<AppmenuIndicator>;
 
     AppmenuIndicator(std::string const &name);
     ~AppmenuIndicator();
 
-    bool IsAppmenu() const override { return true; }
+    [[nodiscard]] bool IsAppmenu() const override { return true; }
     void Sync(Entries const &) override;
-    Entries const &GetEntriesForWindow(uint32_t parent_window) const;
+    [[nodiscard]] Entries const &GetEntriesForWindow(uint32_t parent_window) const;
 
     void ShowAppmenu(unsigned xid, int x, int y) const;
 
@@ -51,6 +50,6 @@ class AppmenuIndicator : public Indicator
 };
 
 }
-}
+
 
 #endif // UNITY_APPMENU_INDICATOR_H

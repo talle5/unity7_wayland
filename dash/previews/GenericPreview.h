@@ -27,24 +27,22 @@
 #include "Preview.h"
 #include "unity-shared/OverlayScrollView.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 class GenericPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<GenericPreview> Ptr;
+  using Ptr = ;
   
 
   GenericPreview(dash::Preview::Ptr preview_model);
-  ~GenericPreview();
+  ~GenericPreview() override;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 protected:
@@ -52,8 +50,8 @@ protected:
   virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
   virtual void PreLayoutManagement();
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale);
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
   nux::HLayout* image_data_layout_;
   nux::VLayout* preview_info_layout_;
@@ -63,7 +61,7 @@ protected:
 };
 
 }
-}
-}
+
+
 
 #endif // GENERICPREVIEW_H

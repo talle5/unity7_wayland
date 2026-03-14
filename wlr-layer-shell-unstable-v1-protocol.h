@@ -163,18 +163,22 @@ enum zwlr_layer_shell_v1_layer {
 };
 #endif /* ZWLR_LAYER_SHELL_V1_LAYER_ENUM */
 
-#define ZWLR_LAYER_SHELL_V1_GET_LAYER_SURFACE 0
-#define ZWLR_LAYER_SHELL_V1_DESTROY 1
+enum {
+ZWLR_LAYER_SHELL_V1_GET_LAYER_SURFACE = 0,
+ZWLR_LAYER_SHELL_V1_DESTROY = 1
+};
 
 
 /**
  * @ingroup iface_zwlr_layer_shell_v1
  */
-#define ZWLR_LAYER_SHELL_V1_GET_LAYER_SURFACE_SINCE_VERSION 1
+enum {
+ZWLR_LAYER_SHELL_V1_GET_LAYER_SURFACE_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_shell_v1
  */
-#define ZWLR_LAYER_SHELL_V1_DESTROY_SINCE_VERSION 3
+ZWLR_LAYER_SHELL_V1_DESTROY_SINCE_VERSION = 3
+};
 
 /** @ingroup iface_zwlr_layer_shell_v1 */
 static inline void
@@ -243,7 +247,7 @@ static inline void
 zwlr_layer_shell_v1_destroy(struct zwlr_layer_shell_v1 *zwlr_layer_shell_v1)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_shell_v1,
-			 ZWLR_LAYER_SHELL_V1_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_shell_v1), WL_MARSHAL_FLAG_DESTROY);
+			 ZWLR_LAYER_SHELL_V1_DESTROY, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_shell_v1), WL_MARSHAL_FLAG_DESTROY);
 }
 
 #ifndef ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ENUM
@@ -430,61 +434,67 @@ zwlr_layer_surface_v1_add_listener(struct zwlr_layer_surface_v1 *zwlr_layer_surf
 				     (void (**)(void)) listener, data);
 }
 
-#define ZWLR_LAYER_SURFACE_V1_SET_SIZE 0
-#define ZWLR_LAYER_SURFACE_V1_SET_ANCHOR 1
-#define ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE 2
-#define ZWLR_LAYER_SURFACE_V1_SET_MARGIN 3
-#define ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY 4
-#define ZWLR_LAYER_SURFACE_V1_GET_POPUP 5
-#define ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE 6
-#define ZWLR_LAYER_SURFACE_V1_DESTROY 7
-#define ZWLR_LAYER_SURFACE_V1_SET_LAYER 8
+enum {
+ZWLR_LAYER_SURFACE_V1_SET_SIZE = 0,
+ZWLR_LAYER_SURFACE_V1_SET_ANCHOR = 1,
+ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE = 2,
+ZWLR_LAYER_SURFACE_V1_SET_MARGIN = 3,
+ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY = 4,
+ZWLR_LAYER_SURFACE_V1_GET_POPUP = 5,
+ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE = 6,
+ZWLR_LAYER_SURFACE_V1_DESTROY = 7,
+ZWLR_LAYER_SURFACE_V1_SET_LAYER = 8
+};
 
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_CONFIGURE_SINCE_VERSION 1
+enum {
+ZWLR_LAYER_SURFACE_V1_CONFIGURE_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_CLOSED_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_CLOSED_SINCE_VERSION = 1
+};
 
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_SIZE_SINCE_VERSION 1
+enum {
+ZWLR_LAYER_SURFACE_V1_SET_SIZE_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_ANCHOR_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_SET_ANCHOR_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_MARGIN_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_SET_MARGIN_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_GET_POPUP_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_GET_POPUP_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_DESTROY_SINCE_VERSION 1
+ZWLR_LAYER_SURFACE_V1_DESTROY_SINCE_VERSION = 1,
 /**
  * @ingroup iface_zwlr_layer_surface_v1
  */
-#define ZWLR_LAYER_SURFACE_V1_SET_LAYER_SINCE_VERSION 2
+ZWLR_LAYER_SURFACE_V1_SET_LAYER_SINCE_VERSION = 2
+};
 
 /** @ingroup iface_zwlr_layer_surface_v1 */
 static inline void
@@ -524,7 +534,7 @@ static inline void
 zwlr_layer_surface_v1_set_size(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, uint32_t width, uint32_t height)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_SIZE, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, width, height);
+			 ZWLR_LAYER_SURFACE_V1_SET_SIZE, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, width, height);
 }
 
 /**
@@ -542,7 +552,7 @@ static inline void
 zwlr_layer_surface_v1_set_anchor(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, uint32_t anchor)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_ANCHOR, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, anchor);
+			 ZWLR_LAYER_SURFACE_V1_SET_ANCHOR, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, anchor);
 }
 
 /**
@@ -585,7 +595,7 @@ static inline void
 zwlr_layer_surface_v1_set_exclusive_zone(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, int32_t zone)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, zone);
+			 ZWLR_LAYER_SURFACE_V1_SET_EXCLUSIVE_ZONE, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, zone);
 }
 
 /**
@@ -603,7 +613,7 @@ static inline void
 zwlr_layer_surface_v1_set_margin(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, int32_t top, int32_t right, int32_t bottom, int32_t left)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_MARGIN, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, top, right, bottom, left);
+			 ZWLR_LAYER_SURFACE_V1_SET_MARGIN, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, top, right, bottom, left);
 }
 
 /**
@@ -626,7 +636,7 @@ static inline void
 zwlr_layer_surface_v1_set_keyboard_interactivity(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, uint32_t keyboard_interactivity)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, keyboard_interactivity);
+			 ZWLR_LAYER_SURFACE_V1_SET_KEYBOARD_INTERACTIVITY, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, keyboard_interactivity);
 }
 
 /**
@@ -644,7 +654,7 @@ static inline void
 zwlr_layer_surface_v1_get_popup(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, struct xdg_popup *popup)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_GET_POPUP, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, popup);
+			 ZWLR_LAYER_SURFACE_V1_GET_POPUP, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, popup);
 }
 
 /**
@@ -670,7 +680,7 @@ static inline void
 zwlr_layer_surface_v1_ack_configure(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, uint32_t serial)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, serial);
+			 ZWLR_LAYER_SURFACE_V1_ACK_CONFIGURE, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, serial);
 }
 
 /**
@@ -682,7 +692,7 @@ static inline void
 zwlr_layer_surface_v1_destroy(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), WL_MARSHAL_FLAG_DESTROY);
+			 ZWLR_LAYER_SURFACE_V1_DESTROY, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), WL_MARSHAL_FLAG_DESTROY);
 }
 
 /**
@@ -696,7 +706,7 @@ static inline void
 zwlr_layer_surface_v1_set_layer(struct zwlr_layer_surface_v1 *zwlr_layer_surface_v1, uint32_t layer)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) zwlr_layer_surface_v1,
-			 ZWLR_LAYER_SURFACE_V1_SET_LAYER, NULL, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, layer);
+			 ZWLR_LAYER_SURFACE_V1_SET_LAYER, nullptr, wl_proxy_get_version((struct wl_proxy *) zwlr_layer_surface_v1), 0, layer);
 }
 
 #ifdef  __cplusplus

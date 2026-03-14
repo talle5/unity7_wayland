@@ -28,7 +28,7 @@ namespace unity
 class UpstartWrapper
 {
 public:
-  typedef std::shared_ptr<UpstartWrapper> Ptr;
+  using Ptr = std::shared_ptr<UpstartWrapper>;
 
   UpstartWrapper();
   ~UpstartWrapper();

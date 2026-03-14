@@ -18,6 +18,7 @@
  */
 
 #include "CoverflowResultView.h"
+#include "ResultView.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/IconLoader.h"
@@ -29,7 +30,7 @@
 #include "../Nux/CoverflowItem.h"
 #include "../Nux/CoverflowModel.h"
 #include "../Nux/HLayout.h"
-#include "../Nux/View.h"
+#include <string>
 
 namespace unity
 {
@@ -43,7 +44,7 @@ class CoverflowResultItem : public nux::CoverflowItem
                         nux::CoverflowModel::Ptr model);
     virtual ~CoverflowResultItem();
 
-    std::shared_ptr<nux::IOpenGLBaseTexture> GetTexture() const;
+    [[nodiscard]] std::shared_ptr<nux::IOpenGLBaseTexture> GetTexture() const;
     virtual void Activate(int button);
 
     int Index();

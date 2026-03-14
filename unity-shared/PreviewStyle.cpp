@@ -22,15 +22,17 @@
 
 #include "PreviewStyle.h"
 
+#include <utility>
+
 #include "../Nux/PaintLayer.h"
 
 #include "unity-shared/ThemeSettings.h"
+#include <string>
+#include <GLES2/gl2.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.previews.style");
 namespace
@@ -45,7 +47,7 @@ typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 template <int default_size = -1> class LazyLoadTexture
 {
     public:
-    LazyLoadTexture(std::string const &texture_name) : texture_name_(texture_name) {}
+    LazyLoadTexture(std::string texture_name) : texture_name_(std::move(texture_name)) {}
 
     nux::IOpenGLBaseTexture *texture()
     {
@@ -220,7 +222,7 @@ RawPixel Style::GetPaymentFormSpace() const { return 5_em; }
 
 std::string Style::u1_warning_font() const { return "Ubuntu Bold 11.5"; }
 
-float Style::GetVideoImageAspectRatio() const { return float(540) / 380; }
+float Style::GetVideoImageAspectRatio() const { return static_cast<float>(540) / 380; }
 
 RawPixel Style::GetAvatarAreaWidth() const { return 100_em; }
 
@@ -268,6 +270,6 @@ nux::IOpenGLBaseTexture *Style::GetLockIcon() { return pimpl->lock_icon_.texture
 
 nux::IOpenGLBaseTexture *Style::GetWarningIcon() { return pimpl->warning_icon_texture_.texture(); }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

@@ -50,10 +50,10 @@ class ActionLink : public nux::AbstractButton, public debug::Introspectable
     void Activate() {}
     void Deactivate() {}
 
-    virtual bool AcceptKeyNavFocus() const { return true; }
+    [[nodiscard]] virtual bool AcceptKeyNavFocus() const { return true; }
 
-    std::string GetLabel() const;
-    std::string GetExtraText() const;
+    [[nodiscard]] std::string GetLabel() const;
+    [[nodiscard]] std::string GetExtraText() const;
 
     protected:
     std::shared_ptr<StaticCairoText> static_text_;
@@ -69,7 +69,7 @@ class ActionLink : public nux::AbstractButton, public debug::Introspectable
     void BuildLayout(std::string const &label);
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     // this methods/vars could be private but are protected to make testing
@@ -89,7 +89,7 @@ class ActionLink : public nux::AbstractButton, public debug::Introspectable
     StaticCairoText::UnderlineState underline_;
 
     private:
-    typedef std::unique_ptr<nux::CairoWrapper> NuxCairoPtr;
+    using NuxCairoPtr = ;
     void UpdateScale(double scale);
 };
 

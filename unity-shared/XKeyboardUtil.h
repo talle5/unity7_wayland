@@ -21,9 +21,8 @@
 #define UNITYSHARED_XKEYBOARDUTIL_H
 
 
-namespace unity
-{
-namespace keyboard
+
+namespace unity::keyboard
 {
 
 KeySym get_key_above_key_symbol(Display* display, KeySym key_symbol);
@@ -32,7 +31,7 @@ KeySym get_key_right_to_key_symbol(Display* display, KeySym key_symbol);
 KeySym get_key_left_to_key_symbol(Display* display, KeySym key_symbol);
 
 }
-}
+
 
 #endif // UNITYSHARED_XKEYBOARDUTIL_H
 

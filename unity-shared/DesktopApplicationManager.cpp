@@ -18,12 +18,13 @@
  */
 
 #include "DesktopApplicationManager.h"
+#include "ApplicationManager.h"
 
 #include <UnityCore/DesktopUtilities.h>
+#include <string>
 
-namespace unity
-{
-namespace desktop
+
+namespace unity::desktop
 {
 namespace
 {
@@ -226,5 +227,5 @@ ApplicationSubject::operator ZeitgeistSubject *() const
     return nullptr; // subject_;
 }
 
-} // namespace desktop
-} // namespace unity
+} // namespace unity::desktop
+

@@ -19,7 +19,6 @@
  */
 
 #include "PanelStyle.h"
-#include "CairoTexture.h"
 
 #include "unity-shared/DecorationStyle.h"
 #include "unity-shared/TextureCache.h"
@@ -27,9 +26,8 @@
 
 #include "MultiMonitor.h"
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 namespace
 {
@@ -274,7 +272,7 @@ std::shared_ptr<BaseTexture> Style::GetDashWindowButton(WindowButtonType type, W
         static const std::array<std::string, 4> states
             = {"", "_prelight", "_pressed", "_disabled"};
 
-        auto base_filename = names[unsigned(type)] + states[unsigned(state)];
+        auto base_filename = names[static_cast<unsigned>(type)] + states[static_cast<unsigned>(state)];
         auto const &file   = decoration::Style::Get()->ThemedFilePath(base_filename, {PKGDATADIR});
 
         if (file.empty())
@@ -300,5 +298,5 @@ std::string Style::GetFontDescription(PanelItem item)
     return std::string();
 }
 
-} // namespace panel
-} // namespace unity
+} // namespace unity::panel
+

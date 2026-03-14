@@ -18,9 +18,8 @@
 
 #include "PreviewStateMachine.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.preview.statemachine");
 
@@ -29,8 +28,7 @@ PreviewStateMachine::PreviewStateMachine()
   , left_results(-1)
   , right_results(-1)
   , stored_preview_(nullptr)
-  , requires_activation_(true)
-  , requires_new_position_(false)
+   
 {
   for (int pos = SplitPosition::START; pos != SplitPosition::END; pos++)
   {
@@ -41,9 +39,7 @@ PreviewStateMachine::PreviewStateMachine()
   right_results.changed.connect([this] (int value) { CheckPreviewRequirementsFulfilled();});
 }
 
-PreviewStateMachine::~PreviewStateMachine()
-{
-}
+PreviewStateMachine::~PreviewStateMachine() {}
 
 void PreviewStateMachine::ActivatePreview(Preview::Ptr preview)
 {
@@ -108,4 +104,4 @@ void PreviewStateMachine::CheckPreviewRequirementsFulfilled()
 }
 
 }
-}
+

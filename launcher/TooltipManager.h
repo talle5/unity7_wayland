@@ -26,9 +26,8 @@
 
 #include "AbstractLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class TooltipManager
@@ -45,12 +44,12 @@ private:
   void ResetTimer(AbstractLauncherIcon::Ptr const& icon_under_mouse);
   void StopTimer();
 
-  bool skip_timeout_;
+  bool skip_timeout_{false};
   AbstractLauncherIcon::Ptr icon_;
-  glib::Source::UniquePtr hover_timer_;
+  std::unique_ptr<Source>hover_timer_;
 };
 
 }
-}
+
 
 #endif

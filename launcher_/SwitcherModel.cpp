@@ -17,17 +17,17 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include <math.h>
+#include <cstddef>
+#include <cmath>
 
 #include "SwitcherModel.h"
 #include "unity-shared/WindowManager.h"
 #include <UnityCore/Variant.h>
 
-namespace unity
-{
+
 using launcher::AbstractLauncherIcon;
 
-namespace switcher
+namespace unity::switcher
 {
 namespace
 {
@@ -502,4 +502,4 @@ void SwitcherModel::Select(unsigned int index)
 }
 
 }
-}
+

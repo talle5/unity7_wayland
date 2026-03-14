@@ -18,13 +18,12 @@
  */
 
 #include "PluginAdapter.h"
-#include "CompizUtils.h"
-#include "DecorationStyle.h"
 #include "MultiMonitor.h"
-#include "UScreen.h"
-#include "UnitySettings.h"
+#include <cstddef>
 #include <gdk/gdkx.h>
 #include <glib.h>
+#include <memory>
+#include <string>
 
 
 #include "../NuxGraphics/XInputWindow.h"

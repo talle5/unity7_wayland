@@ -21,32 +21,31 @@
 #define UNITY_SESSION_MANAGER_H
 
 #include <memory>
-#include <sigc++/sigc++.h>
+
 
 #include "../NuxCore/ModernSignals.h"
 
-namespace unity
-{
-namespace session
+
+namespace unity::session
 {
 
 class Manager
 {
     public:
-    typedef std::shared_ptr<Manager> Ptr;
+    using Ptr = std::shared_ptr<Manager>;
 
-    Manager()          = default;
-    virtual ~Manager() = default;
+    Manager() {}
+    virtual ~Manager() {}
 
     nux::Property<bool> have_other_open_sessions;
     nux::Property<bool> is_locked;
     nux::Property<bool> is_session_active;
 
-    virtual std::string RealName() const                                              = 0;
-    virtual std::string UserName() const                                              = 0;
-    virtual std::string HostName() const                                              = 0;
+    [[nodiscard]] virtual std::string RealName() const                                              = 0;
+    [[nodiscard]] virtual std::string UserName() const                                              = 0;
+    [[nodiscard]] virtual std::string HostName() const                                              = 0;
     virtual void UserIconFile(std::function<void(std::string const &)> const &) const = 0;
-    virtual bool AutomaticLogin() const                                               = 0;
+    [[nodiscard]] virtual bool AutomaticLogin() const                                               = 0;
 
     virtual void ScreenSaverActivate()   = 0;
     virtual void ScreenSaverDeactivate() = 0;
@@ -59,11 +58,11 @@ class Manager
     virtual void Hibernate()             = 0;
     virtual void SwitchToGreeter()       = 0;
 
-    virtual bool CanLock() const       = 0;
-    virtual bool CanShutdown() const   = 0;
-    virtual bool CanSuspend() const    = 0;
-    virtual bool CanHibernate() const  = 0;
-    virtual bool HasInhibitors() const = 0;
+    [[nodiscard]] virtual bool CanLock() const       = 0;
+    [[nodiscard]] virtual bool CanShutdown() const   = 0;
+    [[nodiscard]] virtual bool CanSuspend() const    = 0;
+    [[nodiscard]] virtual bool CanHibernate() const  = 0;
+    [[nodiscard]] virtual bool HasInhibitors() const = 0;
 
     virtual void CancelAction() = 0;
 
@@ -85,7 +84,7 @@ class Manager
     nux::SimpleSignal<void()> cancel_requested;
 };
 
-} // namespace session
-} // namespace unity
+} // namespace unity::session
+
 
 #endif // UNITY_SESSION_MANAGER_H

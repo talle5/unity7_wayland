@@ -38,9 +38,8 @@
 #include "XdndManager.h"
 #include "unity-shared/UBusWrapper.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class Controller::Impl
@@ -152,6 +151,6 @@ class Controller::Impl
 };
 
 } // launcher namespace
-} // unity namespace
+// unity namespace
 
 #endif

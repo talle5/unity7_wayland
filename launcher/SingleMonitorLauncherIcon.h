@@ -22,9 +22,8 @@
 
 #include "SimpleLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class SingleMonitorLauncherIcon : public SimpleLauncherIcon
@@ -33,10 +32,10 @@ public:
   SingleMonitorLauncherIcon(IconType type, int monitor = -1);
 
 void SetMonitor(int monitor);
-int GetMonitor() const;
+[[nodiscard]] int GetMonitor() const;
 
 protected:
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 private:
@@ -46,6 +45,6 @@ private:
 };
 
 }
-}
+
 
 #endif // UNITYSHELL_SINGLE_MONITOR_LAUNCHER_ICON_H

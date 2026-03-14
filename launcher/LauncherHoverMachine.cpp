@@ -23,9 +23,7 @@ namespace unity
 {
 
 LauncherHoverMachine::LauncherHoverMachine()
-  : _should_hover(false)
-  , _latest_emit_should_hover(false)
-  , _quirks(DEFAULT)
+   
 {}
 
 /* == Quick Quirk Reference : please keep up to date ==
@@ -50,7 +48,7 @@ LauncherHoverMachine::EnsureHoverState()
     return;
   }
 
-  if (GetQuirk((HoverQuirk)(MOUSE_OVER_LAUNCHER | MOUSE_OVER_BFB |
+  if (GetQuirk(static_cast<HoverQuirk>(MOUSE_OVER_LAUNCHER | MOUSE_OVER_BFB |
                             KEY_NAV_ACTIVE | QUICKLIST_OPEN | LAUNCHER_IN_ACTION)))
     should_hover = true;
   else
@@ -87,9 +85,9 @@ LauncherHoverMachine::SetQuirk(LauncherHoverMachine::HoverQuirk quirk, bool acti
     return;
 
   if (active)
-    _quirks = (HoverQuirk)(_quirks | quirk);
+    _quirks = static_cast<HoverQuirk>(_quirks | quirk);
   else
-    _quirks = (HoverQuirk)(_quirks & ~quirk);
+    _quirks = static_cast<HoverQuirk>(_quirks & ~quirk);
 
   EnsureHoverState();
 }

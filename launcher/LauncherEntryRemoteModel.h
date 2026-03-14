@@ -21,7 +21,7 @@
 #define LAUNCHER_ENTRY_REMOTE_MODEL_H
 
 #include <gio/gio.h>
-#include <sigc++/sigc++.h>
+
 #include <unordered_map>
 
 #include "LauncherEntryRemote.h"
@@ -35,11 +35,11 @@ class LauncherEntryRemoteModel
     LauncherEntryRemoteModel();
     ~LauncherEntryRemoteModel();
 
-    unsigned int Size() const;
+    [[nodiscard]] unsigned int Size() const;
     LauncherEntryRemote::Ptr LookupByUri(std::string const &app_uri);
     LauncherEntryRemote::Ptr LookupByDesktopId(std::string const &desktop_id);
     LauncherEntryRemote::Ptr LookupByDesktopFile(std::string const &desktop_file_path);
-    std::list<std::string> GetUris() const;
+    [[nodiscard]] std::list<std::string> GetUris() const;
 
     nux::SimpleSignal<void(LauncherEntryRemote::Ptr const &)> entry_added;
     nux::SimpleSignal<void(LauncherEntryRemote::Ptr const &)> entry_removed;
@@ -60,8 +60,8 @@ class LauncherEntryRemoteModel
                                        gpointer user_data);
 
     glib::Object<GDBusConnection> _conn;
-    unsigned int _launcher_entry_dbus_signal_id;
-    unsigned int _dbus_name_owner_changed_signal_id;
+    unsigned int _launcher_entry_dbus_signal_id{0};
+    unsigned int _dbus_name_owner_changed_signal_id{0};
     std::unordered_map<std::string, LauncherEntryRemote::Ptr> _entries_by_uri;
 };
 

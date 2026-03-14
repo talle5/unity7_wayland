@@ -21,10 +21,11 @@
 #include "PanelIndicatorEntryDropdownView.h"
 #include "unity-shared/WindowManager.h"
 #include "unity-shared/PanelStyle.h"
+#include <string>
+#include <cstddef>
 
-namespace unity
-{
-namespace panel
+
+namespace unity::panel
 {
 using namespace indicator;
 
@@ -169,4 +170,4 @@ bool PanelIndicatorEntryDropdownView::ActivateChild(PanelIndicatorEntryView::Ptr
 }
 
 } // panel namespace
-} // unity namespace
+// unity namespace

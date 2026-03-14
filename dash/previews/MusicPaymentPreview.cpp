@@ -20,6 +20,10 @@
  *
  */
 
+#include "PaymentPreview.h"
+#include "ActionButton.h"
+#include "ActionLink.h"
+#include "Preview.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/PreviewStyle.h"
@@ -34,13 +38,11 @@
 #include "MusicPaymentPreview.h"
 #include "PreviewInfoHintWidget.h"
 
-#include "stdio.h"
+#include <cstdio>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -93,7 +95,7 @@ void MusicPaymentPreview::OnActionActivated(ActionButton *button, std::string co
     if (id == MusicPaymentPreview::PURCHASE_ALBUM_ACTION && preview_model_ && password_entry_) {
         // HACK: We need to think a better way to do this
         auto const &password = password_entry_->text_entry()->GetText();
-        glib::HintsMap hints{
+        std::map<std::string, Variant> hints{
             {MusicPaymentPreview::DATA_PASSWORD_KEY, glib::Variant(password)}
         };
         preview_model_->PerformAction(id, hints);
@@ -475,5 +477,5 @@ void MusicPaymentPreview::UpdateScale(double scale)
 }
 
 }
-}
-}
+
+

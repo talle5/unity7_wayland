@@ -19,11 +19,23 @@
 
 
 #include "DashView.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/VLayout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "ApplicationStarter.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/HLayout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/InputArea.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 #include "DashViewPrivate.h"
-#include "FilterExpanderLabel.h"
 #include "MultiMonitor.h"
 
-#include <math.h>
+#include <GLES2/gl2.h>
+#include <cstddef>
+#include <cmath>
 
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
@@ -32,7 +44,13 @@
 #include <UnityCore/GLibWrapper.h>
 #include <UnityCore/RadioOptionFilter.h>
 #include <UnityCore/PaymentPreview.h>
+#include <string>
+#include <memory>
 
+#include "previews/PreviewContainer.h"
+#include "ResultView.h"
+#include "ScopeView.h"
+#include "PlacesGroup.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/KeyboardUtil.h"
 #include "unity-shared/PreviewStyle.h"
@@ -40,9 +58,8 @@
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.view");
 namespace
@@ -69,7 +86,7 @@ class DashLayout: public nux::VLayout
 public:
   DashLayout(NUX_FILE_LINE_DECL)
     : nux::VLayout(NUX_FILE_LINE_PARAM)
-    , area_(nullptr)
+     
   {}
 
   void SetSpecialArea(nux::Area* area)
@@ -78,7 +95,7 @@ public:
   }
 
 protected:
-  nux::Area* KeyNavIteration(nux::KeyNavDirection direction)
+  nux::Area* KeyNavIteration(nux::KeyNavDirection direction) override
   {
     if (direction == nux::KEY_NAV_DOWN && area_ &&  area_->HasKeyFocus())
       return nullptr;
@@ -87,7 +104,7 @@ protected:
   }
 
 private:
-  nux::Area* area_;
+  nux::Area* area_{nullptr};
 };
 
 class DashContentView : public nux::View
@@ -98,10 +115,10 @@ public:
     SetRedirectRenderingToTexture(true);
   }
 
-  void Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
+  void Draw(nux::GraphicsEngine& graphics_engine, bool force_draw) override
   {}
 
-  void DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw)
+  void DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw) override
   {
     if (GetLayout())
       GetLayout()->ProcessDraw(graphics_engine, force_draw);
@@ -690,7 +707,7 @@ nux::Geometry DashView::GetBestFitGeometry(nux::Geometry const& for_geo)
 
   if (style.always_maximised)
   {
-    return nux::Geometry(0, vertical_offset, for_geo.width, for_geo.height - vertical_offset);
+    return {0, vertical_offset, for_geo.width, for_geo.height - vertical_offset};
   }
 
   int width = 0, height = 0;
@@ -720,7 +737,7 @@ nux::Geometry DashView::GetBestFitGeometry(nux::Geometry const& for_geo)
   width = std::min(width, for_geo.width); // launcher width is taken into account in for_geo.
   height = std::min(height, for_geo.height - vertical_offset); // panel height is not taken into account in for_geo.
 
-  return nux::Geometry(0, vertical_offset, width, height);
+  return {0, vertical_offset, width, height};
 }
 
 void DashView::Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
@@ -1382,7 +1399,7 @@ void DashView::OnScopeBarActivated(std::string const& id)
   QueueDraw();
 }
 
-void DashView::OnResultActivatedReply(LocalResult const& local_result, ScopeHandledType type, glib::HintsMap const& hints)
+void DashView::OnResultActivatedReply(LocalResult const& local_result, ScopeHandledType type, std::map<std::string, Variant> const& hints)
 {
   // We don't want to close the dash if there was another activation pending
   if (type == NOT_HANDLED)
@@ -1825,4 +1842,4 @@ nux::Geometry DashView::GetRenderAbsoluteGeometry() const
 }
 
 }
-}
+

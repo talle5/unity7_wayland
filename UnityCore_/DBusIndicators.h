@@ -22,9 +22,8 @@
 
 #include "Indicators.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 // Connects to the remote panel service (unity-panel-service) and translates
@@ -32,12 +31,12 @@ namespace indicator
 class DBusIndicators : public Indicators
 {
 public:
-  typedef std::shared_ptr<DBusIndicators> Ptr;
+  using Ptr = std::shared_ptr<DBusIndicators>;
 
   DBusIndicators();
   ~DBusIndicators();
 
-  std::vector<std::string> const& IconPaths() const;
+  [[nodiscard]] std::vector<std::string> const& IconPaths() const;
   void ShowEntriesDropdown(Indicator::Entries const&, Entry::Ptr const&, unsigned xid, int x, int y);
   void SyncGeometries(std::string const& name, EntryLocationMap const& locations);
   void CloseActiveEntry();
@@ -49,7 +48,7 @@ protected:
   virtual void OnShowAppMenu(unsigned int xid, int x, int y);
 
   DBusIndicators(std::string const& dbus_name);
-  bool IsConnected() const;
+  [[nodiscard]] bool IsConnected() const;
 
 private:
   class Impl;
@@ -62,6 +61,6 @@ struct LockScreenDBusIndicators : DBusIndicators
 };
 
 }
-}
+
 
 #endif

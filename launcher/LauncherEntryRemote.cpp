@@ -20,6 +20,9 @@
 
 #include "LauncherEntryRemote.h"
 #include <UnityCore/Variant.h>
+#include <string>
+#include <cstdint>
+#include <cstddef>
 
 
 namespace unity

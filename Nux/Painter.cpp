@@ -20,9 +20,9 @@
  */
 
 #include "Painter.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 #include "Colors.h"
-#include <epoxy/gl_generated.h>
 )
 
 #include "../NuxGraphics/GraphicsEngine.h"
@@ -69,7 +69,7 @@ namespace nux
         m_vertical_margin   = vertical_margin;
     }
 
-    GeometryPositioning::~GeometryPositioning() = default;
+    GeometryPositioning::~GeometryPositioning() {}
 
     Geometry ComputeGeometryPositioning(const Geometry &container_geo, const Geometry &content_geo,
                                         GeometryPositioning gctx)
@@ -125,7 +125,7 @@ namespace nux
             y_pos = container_geo.y + gctx.m_vertical_margin;
         }
 
-        return Geometry(x_pos, y_pos, w, h);
+        return {x_pos, y_pos, w, h};
     }
 
     InteractState::InteractState()
@@ -144,7 +144,7 @@ namespace nux
         is_disable  = disable;
     }
 
-    InteractState::~InteractState() = default;
+    InteractState::~InteractState() {}
 
     BasePainter::BasePainter(WindowThread * window_thread) : window_thread_(window_thread) {}
 
@@ -231,7 +231,7 @@ namespace nux
         }
 
         PaintTextureShape(graphics_engine, Geometry(x_pos, y_pos, tex_w, tex_h), texture, 0, 0, 0,
-                          0, 0);
+                          0, false);
     }
 
     ///////////////////

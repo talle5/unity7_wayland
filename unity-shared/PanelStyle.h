@@ -62,7 +62,7 @@ class Style
     std::shared_ptr<BaseTexture> GetDashWindowButton(WindowButtonType type, WindowState state, int monitor = 0);
     std::string GetFontDescription(PanelItem);
 
-    int PanelHeight(int monitor = 0) const;
+    [[nodiscard]] int PanelHeight(int monitor = 0) const;
 
     nux::SimpleSignal<void()> changed;
 

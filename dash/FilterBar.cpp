@@ -23,15 +23,17 @@
 #include "../Nux/VLayout.h"
 
 
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "FilterBar.h"
 #include "FilterExpanderLabel.h"
 #include "FilterFactory.h"
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -152,5 +154,5 @@ void FilterBar::AddProperties(debug::IntrospectionData& introspection)
   introspection.add(GetAbsoluteGeometry());
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

@@ -19,34 +19,39 @@
 */
 
 #include "IndicatorEntry.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 
+#include <cstdint>
+#include <algorithm>
 #include <iostream>
 #include <algorithm>
+#include <utility>
+#include <string>
+#include <vector>
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
-Entry::Entry(std::string const& id,
-             std::string const& name_hint,
+Entry::Entry(std::string  id,
+             std::string  name_hint,
              uint32_t parent_window,
-             std::string const& label,
+             std::string  label,
              bool label_sensitive,
              bool label_visible,
              int  image_type,
-             std::string const& image_data,
+             std::string  image_data,
              bool image_sensitive,
              bool image_visible,
              int priority)
-  : id_(id)
-  , name_hint_(name_hint)
+  : id_(std::move(id))
+  , name_hint_(std::move(name_hint))
   , parent_window_(parent_window)
-  , label_(label)
+  , label_(std::move(label))
   , label_visible_(label_visible)
   , label_sensitive_(label_sensitive)
   , image_type_(image_type)
-  , image_data_(image_data)
+  , image_data_(std::move(image_data))
   , image_visible_(image_visible)
   , image_sensitive_(image_sensitive)
   , priority_(priority)
@@ -54,9 +59,9 @@ Entry::Entry(std::string const& id,
   , active_(false)
 {}
 
-Entry::Entry(std::string const& id, std::string const& name_hint, uint32_t parent_window)
-  : id_(id)
-  , name_hint_(name_hint)
+Entry::Entry(std::string  id, std::string  name_hint, uint32_t parent_window)
+  : id_(std::move(id))
+  , name_hint_(std::move(name_hint))
   , parent_window_(parent_window)
   , label_visible_(false)
   , label_sensitive_(false)
@@ -242,7 +247,7 @@ void Entry::set_show_now(bool show_now)
 
 void Entry::add_parent(Entry::Ptr const& parent)
 {
-  if (!parent || std::find(parents_.begin(), parents_.end(), parent) != parents_.end())
+  if (!parent || std::ranges::find(parents_, parent) != parents_.end())
     return;
 
   bool was_empty = parents_.empty();
@@ -254,7 +259,7 @@ void Entry::add_parent(Entry::Ptr const& parent)
 
 void Entry::rm_parent(Entry::Ptr const& parent)
 {
-  auto it = std::find(parents_.begin(), parents_.end(), parent);
+  auto it = std::ranges::find(parents_, parent);
 
   if (it != parents_.end())
     parents_.erase(it);
@@ -299,5 +304,5 @@ std::ostream& operator<<(std::ostream& out, Entry const& e)
 }
 
 
-} // namespace indicator
-} // namespace unity
+} // namespace unity::indicator
+

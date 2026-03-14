@@ -19,8 +19,8 @@
  */
 
 #include "IMTextEntry.h"
-#include "WindowManager.h"
 #include <gtkmm-4.0/gtkmm.h>
+#include <string>
 
 namespace unity
 {
@@ -88,7 +88,7 @@ void IMTextEntry::Paste(bool primary)
 
   auto callback = [](GtkClipboard* clip, const char* text, gpointer user_data)
    {
-     IMTextEntry* self = static_cast<IMTextEntry*>(user_data);
+     auto* self = static_cast<IMTextEntry*>(user_data);
      if (text)
       self->InsertText(std::string(text));
    };

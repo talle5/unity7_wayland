@@ -18,12 +18,13 @@
  */
 
 #include "SpacerLauncherIcon.h"
+#include "SingleMonitorLauncherIcon.h"
 
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 SpacerLauncherIcon::SpacerLauncherIcon(int monitor)
@@ -36,5 +37,5 @@ SpacerLauncherIcon::SpacerLauncherIcon(int monitor)
 
 std::string SpacerLauncherIcon::GetName() const { return "SpacerLauncherIcon"; }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

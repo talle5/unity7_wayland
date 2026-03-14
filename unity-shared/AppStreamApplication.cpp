@@ -18,14 +18,15 @@
  */
 
 #include "AppStreamApplication.h"
+#include "ApplicationManager.h"
 
 #include <appstream-glib.h>
 
-#include <iostream>
+#include <string>
+#include <sstream>
 
-namespace unity
-{
-namespace appstream
+
+namespace unity::appstream
 {
 
 Application::Application(std::string const &appstream_id) : appstream_id_(appstream_id)
@@ -78,4 +79,4 @@ bool Application::CreateLocalDesktopFile() const { return false; }
 std::string Application::desktop_id() const { return ""; }
 
 }
-}
+

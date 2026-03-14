@@ -19,6 +19,8 @@
  */
 
 #include "GnomeFileManager.h"
+#include "ApplicationManager.h"
+#include "FileManager.h"
 
 #include <UnityCore/DesktopUtilities.h>
 #include <UnityCore/GLibDBusProxy.h>
@@ -26,6 +28,7 @@
 #include <UnityCore/GLibWrapper.h>
 #include <gdk/gdk.h>
 #include <gio/gio.h>
+#include <string>
 
 namespace unity
 {
@@ -53,7 +56,7 @@ struct GnomeFileManager::Impl {
         filemanager_proxy_.ConnectProperty("XUbuntuOpenLocationsXids", callback);
     }
 
-    glib::DBusProxy::Ptr NautilusOperationsProxy() const
+    [[nodiscard]] std::shared_ptr<DBusProxy> NautilusOperationsProxy() const
     {
         auto flags = static_cast<GDBusProxyFlags>(G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES
                                                   | G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS);
@@ -121,7 +124,7 @@ struct GnomeFileManager::Impl {
 
     GnomeFileManager *parent_;
     glib::DBusProxy filemanager_proxy_;
-    glib::Source::UniquePtr idle_;
+    std::unique_ptr<Source>idle_;
     std::map<unsigned long, std::string> opened_location_for_xid_;
 };
 
@@ -131,7 +134,7 @@ FileManager::Ptr GnomeFileManager::Get()
     return instance;
 }
 
-GnomeFileManager::GnomeFileManager() : impl_(new Impl(this)) {}
+GnomeFileManager::GnomeFileManager() : impl_(new Impl(this)) = default;
 
 GnomeFileManager::~GnomeFileManager() {}
 

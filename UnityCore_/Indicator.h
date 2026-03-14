@@ -28,9 +28,8 @@
 #include "ConnectionManager.h"
 #include "IndicatorEntry.h"
 
-namespace unity
-{
-namespace indicator
+
+namespace unity::indicator
 {
 
 class Indicator, boost::noncopyable
@@ -67,6 +66,6 @@ class Indicator, boost::noncopyable
 };
 
 }
-}
+
 
 #endif // UNITY_INDICATOR_H

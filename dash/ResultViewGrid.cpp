@@ -19,15 +19,26 @@
  * Authored by: Gordon Allott <gord.allott@canonical.com>
  *
  */
+#include <GLES2/gl2.h>
 #include <algorithm>
 
-#include "../Nux/VLayout.h"
 #include "../NuxGraphics/GdkGraphics.h"
-#include <boost/algorithm/string.hpp>
+#include <string>
+#include <cstddef>
+#include <cmath>
+#include <tuple>
+#include <utility>
 #include <unity-protocol.h>
 
 #include "ResultViewGrid.h"
-#include "math.h"
+#include "ResultView.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "ResultRenderer.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include <cmath>
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/RawPixel.h"
@@ -39,9 +50,8 @@
 
 DECLARE_LOGGER(logger, "unity.dash.results");
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 namespace
@@ -352,7 +362,7 @@ void ResultViewGrid::SizeReallocate()
     int items_per_row    = GetItemsPerRow();
     unsigned num_results = GetNumResults();
 
-    int total_rows   = std::ceil(num_results / (double)items_per_row);
+    int total_rows   = std::ceil(num_results / static_cast<double>(items_per_row));
     int total_height = 0;
 
     if (expanded) {
@@ -564,7 +574,7 @@ void ResultViewGrid::OnKeyNavFocusChange(nux::Area *area, bool has_focus,
             // focus is comming from the bottom. We want to focus the
             // first item (on the left) of the last row in this grid.
 
-            int total_rows  = std::ceil(num_results / (double)items_per_row);
+            int total_rows  = std::ceil(num_results / static_cast<double>(items_per_row));
             selected_index_ = items_per_row * (total_rows - 1);
         }
 
@@ -595,7 +605,7 @@ long ResultViewGrid::ComputeContentSize()
     return ResultView::ComputeContentSize();
 }
 
-typedef std::tuple<int, int> ResultListBounds;
+using ResultListBounds = std::tuple<int, int>;
 ResultListBounds ResultViewGrid::GetVisableResults()
 {
     int items_per_row    = GetItemsPerRow();
@@ -904,7 +914,7 @@ const char *ResultViewGrid::DndSourceGetDataForType(const char *type, int *size,
         return current_drag_result_.uri.c_str();
     } else {
         *size = 0;
-        return 0;
+        return nullptr;
     }
 }
 
@@ -919,7 +929,7 @@ void ResultViewGrid::SetSelectedIndex(int index)
         focused_result_ = LocalResult();
         index           = -1;
     } else {
-        if (index >= 0 && (unsigned)index >= num_results)
+        if (index >= 0 && std::cmp_greater_equal(index, num_results))
             index = num_results - 1;
 
         ResultIterator iter(GetIteratorAtRow(index));
@@ -1039,4 +1049,4 @@ void ResultViewGrid::UpdateResultWrapper(debug::ResultWrapper *wrapper, Result c
 }
 
 }
-}
+

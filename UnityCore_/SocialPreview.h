@@ -27,9 +27,8 @@
 
 #include "Preview.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class SocialPreview : public Preview
@@ -41,26 +40,26 @@ class SocialPreview : public Preview
         std::string content;
         std::string time;
 
-        Comment() {};
+        Comment() {}
         Comment(const gchar *id_, const gchar *display_name_, const gchar *content_,
                 const gchar *time_)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),
               content(content_ != NULL ? content_ : ""), time(time_ != NULL ? time_ : "") {};
     };
 
-    typedef std::shared_ptr<SocialPreview> Ptr;
-    typedef std::shared_ptr<Comment> CommentPtr;
-    typedef std::vector<CommentPtr> CommentPtrList;
+    using Ptr = std::shared_ptr<SocialPreview>;
+    using CommentPtr = std::shared_ptr<Comment>;
+    using CommentPtrList = ;
 
     SocialPreview(unity::glib::Object<GObject> const &proto_obj);
-    ~SocialPreview();
+    ~SocialPreview() override;
 
     nux::Property<std::string> sender;
     nux::Property<std::string> title;
     nux::Property<std::string> content;
     nux::Property<glib::Object<GIcon> > avatar;
 
-    CommentPtrList GetComments() const;
+    [[nodiscard]] CommentPtrList GetComments() const;
 
     private:
     class Impl;
@@ -68,6 +67,6 @@ class SocialPreview : public Preview
 };
 
 }
-}
+
 
 #endif

@@ -22,22 +22,21 @@
 
 #include "DevicesSettings.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class DevicesSettingsImp : public DevicesSettings
 {
 public:
-  typedef std::shared_ptr<DevicesSettingsImp> Ptr; 
+  using Ptr = std::shared_ptr<DevicesSettingsImp>; 
 
   DevicesSettingsImp();
-  virtual ~DevicesSettingsImp();
+  ~DevicesSettingsImp() override;
 
-  virtual bool IsABlacklistedDevice(std::string const& uuid) const;
-  virtual void TryToBlacklist(std::string const& uuid);
-  virtual void TryToUnblacklist(std::string const& uuid);
+  [[nodiscard]] bool IsABlacklistedDevice(std::string const& uuid) const override;
+  void TryToBlacklist(std::string const& uuid) override;
+  void TryToUnblacklist(std::string const& uuid) override;
 
 private:
   class Impl;
@@ -45,6 +44,6 @@ private:
 };
 
 }
-}
+
 
 #endif

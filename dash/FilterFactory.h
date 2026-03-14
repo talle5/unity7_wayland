@@ -25,9 +25,8 @@
 #include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterExpanderLabel;
@@ -38,8 +37,8 @@ public:
   FilterExpanderLabel* WidgetForFilter(Filter::Ptr const& filter);
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERFACTORY_H
 

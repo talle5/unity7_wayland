@@ -18,11 +18,10 @@
  */
 
 #include "GLibDBusNameWatcher.h"
-#include "GLibWrapper.h"
+#include <string>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 DBusNameWatcher::DBusNameWatcher(std::string const& name, GBusType bus_type, GBusNameWatcherFlags flags)
@@ -40,5 +39,5 @@ DBusNameWatcher::~DBusNameWatcher()
   g_bus_unwatch_name(watcher_id_);
 }
 
-} // namespace glib
-} // namespace unity
+} // namespace unity::glib
+

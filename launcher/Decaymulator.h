@@ -23,9 +23,8 @@
 #include "../NuxCore/ModernSignals.h"
 #include <UnityCore/GLibSource.h>
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 class Decaymulator
@@ -40,10 +39,10 @@ class Decaymulator
     void OnValueChanged(int value);
     bool OnDecayTimeout();
 
-    glib::Source::UniquePtr decay_timer_;
+    std::unique_ptr<Source>decay_timer_;
 };
 
 }
-}
+
 
 #endif

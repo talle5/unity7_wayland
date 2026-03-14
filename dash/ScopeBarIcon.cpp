@@ -17,11 +17,14 @@
  */
 
 #include "ScopeBarIcon.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/DashStyle.h"
+#include <string>
+#include <GLES2/gl2.h>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -35,7 +38,7 @@ double const DEFAULT_SCALE          = 1.0;
 
 ScopeBarIcon::ScopeBarIcon(std::string id_, std::string icon_hint, std::string name_)
     : IconTexture(icon_hint, TEXTURE_SIZE), id(id_), name(name_), active(false),
-      scale(DEFAULT_SCALE), inactive_opacity_(0.4f)
+      scale(DEFAULT_SCALE) 
 {
     SetMinMaxSize(FOCUS_OVERLAY_WIDTH.CP(scale()), FOCUS_OVERLAY_HEIGHT.CP(scale()));
 
@@ -125,4 +128,4 @@ void ScopeBarIcon::AddProperties(debug::IntrospectionData &wrapper)
 }
 
 }
-}
+

@@ -30,23 +30,22 @@ namespace unity
 {
 class IconTexture;
 
-namespace dash
-{
-namespace previews
+
+namespace dash::previews
 {
 class PreviewRatingsWidget;
 
 class ApplicationPreview : public Preview
 {
 public:
-  typedef std::shared_ptr<ApplicationPreview> Ptr;
+  using Ptr = ;
   
 
   ApplicationPreview(dash::Preview::Ptr preview_model);
-  ~ApplicationPreview();
+  ~ApplicationPreview() override;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 protected:
@@ -54,19 +53,19 @@ protected:
   virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
   virtual void PreLayoutManagement();
 
-  virtual void SetupViews();
+  void SetupViews() override;
   void UpdateScale(double scale) override;
 
 protected:
-  nux::VLayout* title_subtitle_layout_;
+  nux::VLayout* title_subtitle_layout_{nullptr};
   nux::HLayout* image_data_layout_;
   nux::HLayout* main_app_info_;
-  nux::VLayout* icon_layout_;
-  nux::VLayout* app_data_layout_;
-  nux::VLayout* app_updated_copywrite_layout_;
-  nux::VLayout* app_info_layout_;
+  nux::VLayout* icon_layout_{nullptr};
+  nux::VLayout* app_data_layout_{nullptr};
+  nux::VLayout* app_updated_copywrite_layout_{nullptr};
+  nux::VLayout* app_info_layout_{nullptr};
   ScrollView* app_info_scroll_;
-  nux::Layout* actions_layout_;
+  nux::Layout* actions_layout_{nullptr};
 
   std::shared_ptr<IconTexture> app_icon_;
   std::shared_ptr<PreviewRatingsWidget> app_rating_;
@@ -76,7 +75,7 @@ protected:
 };
 
 }
-}
+
 }
 
 #endif //APPLICATIONPREVIEW_H

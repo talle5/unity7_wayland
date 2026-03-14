@@ -25,10 +25,10 @@
 #include "DevicesSettingsImp.h"
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
+#include <string>
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 DECLARE_LOGGER(logger, "unity.device.settings");
 namespace
@@ -87,7 +87,7 @@ public:
     }
   }
 
-  bool IsABlacklistedDevice(std::string const& uuid) const
+  [[nodiscard]] bool IsABlacklistedDevice(std::string const& uuid) const
   {
     auto begin = std::begin(blacklist_);
     auto end = std::end(blacklist_);
@@ -125,10 +125,9 @@ public:
 
 DevicesSettingsImp::DevicesSettingsImp()
   : pimpl(new Impl(this))
-{}
+= default;
 
-DevicesSettingsImp::~DevicesSettingsImp()
-{}
+DevicesSettingsImp::~DevicesSettingsImp() {}
 
 bool DevicesSettingsImp::IsABlacklistedDevice(std::string const& uuid) const
 {
@@ -145,5 +144,5 @@ void DevicesSettingsImp::TryToUnblacklist(std::string const& uuid)
   pimpl->TryToUnblacklist(uuid);
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

@@ -19,18 +19,16 @@
  */
 
 #include <gdk/gdk.h>
-#include <string.h>
+#include <cstring>
 #include <cmath>
 
 
 
 
 #include "KeyboardUtil.h"
-#include "XKeyboardUtil.h"
 
-namespace unity
-{
-namespace keyboard
+
+namespace unity::keyboard
 {
 namespace
 {
@@ -54,18 +52,18 @@ public:
     BELOW
   };
 
-  KeyCode GetKeyCodeNearKeySymbol(KeySym key_symbol, Position) const;
-  KeySym GetNearKey(KeySym key_symbol, Position) const;
+  [[nodiscard]] KeyCode GetKeyCodeNearKeySymbol(KeySym key_symbol, Position) const;
+  [[nodiscard]] KeySym GetNearKey(KeySym key_symbol, Position) const;
 
 private:
-  bool CompareOffsets(int current_x, int current_y, int best_x, int best_y) const;
-  KeyCode ConvertKeyToKeycode(XkbKeyPtr key) const;
+  [[nodiscard]] bool CompareOffsets(int current_x, int current_y, int best_x, int best_y) const;
+  [[nodiscard]] KeyCode ConvertKeyToKeycode(XkbKeyPtr key) const;
 
   bool FindKeyInGeometry(XkbGeometryPtr, char *key_name, int& res_section, XkbBoundsRec&) const;
   bool FindKeyInVertical(Position, XkbGeometryPtr, int section, XkbBoundsRec const&, KeyCode&) const;
   bool FindKeyOnSides(Position, XkbGeometryPtr, int section_index, XkbBoundsRec const&, KeyCode &keycode) const;
 
-  XkbBoundsRec GetAbsoluteKeyBounds (XkbKeyPtr, XkbRowPtr, XkbSectionPtr, XkbGeometryPtr) const;
+  [[nodiscard]] XkbBoundsRec GetAbsoluteKeyBounds (XkbKeyPtr, XkbRowPtr, XkbSectionPtr, XkbGeometryPtr) const;
 
   Display *display_;
   XkbDescPtr keyboard_;
@@ -391,5 +389,5 @@ KeySym get_key_left_to_key_symbol(Display* display, KeySym key_symbol)
   return KeyboardUtil(display).GetNearKey(key_symbol, KeyboardUtil::Position::LEFT);
 }
 
-} // namespace keyboard
-} // namespace unity
+} // namespace unity::keyboard
+

@@ -18,9 +18,10 @@
  * licence you want, just take note that some compiz code is GPL and you will
  * not be able to re-use it if you want to use a different licence.
  */
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
 #include "DeltaRestrainment-Inl.h"
 #include <algorithm>
-#include <iostream>
 
 void unity::util::restrainDelta(int &dx, int &dy, nux::Geometry const &rect,
                                 nux::Point2D<float> const &currentPoint)

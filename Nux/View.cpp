@@ -2,15 +2,15 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxGraphics/Events.h"
 #include "Area.h"
-#include "../NuxGraphics/GraphicsEngine.h"
-#include "InputArea.h"
 #include "Layout.h"
 #include "../NuxCore/Rect.h"
 
 namespace nux
 {
 
-View::View() : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) {}
+View::View() : m_TextColor(1.0f, 1.0f, 1.0f, 1.0f), full_view_draw_cmd_(false)
+{
+}
 
 View::~View()
 {

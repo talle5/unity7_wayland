@@ -2,6 +2,7 @@
 
 #include "InputAreaProximity.h"
 #include "../NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "InputArea.h"
 
 #include "NuxCore/Logger.h"

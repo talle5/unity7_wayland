@@ -20,6 +20,8 @@
 #include "UpstartWrapper.h"
 
 #include <UnityCore/GLibDBusProxy.h>
+#include <cstdlib>
+#include <string>
 
 namespace unity
 {
@@ -67,8 +69,7 @@ UpstartWrapper::UpstartWrapper(UpstartWrapper::TestMode const& tm)
   : pimpl_(new Impl(true))
 {}
 
-UpstartWrapper::~UpstartWrapper()
-{}
+UpstartWrapper::~UpstartWrapper() {}
 
 void UpstartWrapper::Emit(std::string const& name)
 {

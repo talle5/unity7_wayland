@@ -27,9 +27,8 @@
 
 #include "NuxCore/ModernSignals.h"
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 /**
@@ -54,9 +53,8 @@ namespace glib
 class Source
 {
     public:
-    typedef std::shared_ptr<Source> Ptr;
-    typedef std::unique_ptr<Source> UniquePtr;
-    typedef std::function<bool()> Callback;
+    using Ptr = std::shared_ptr<Source>;
+    using Callback = std::function<bool()>;
 
     /**
      * This is an enum used for convenience, you can actually cast to this
@@ -71,14 +69,14 @@ class Source
     };
 
     virtual ~Source();
-    unsigned int Id() const;
+    [[nodiscard]] unsigned int Id() const;
 
     /**
      * This Run a source using the @callback function as Source's callback.
      * The method will return false if the source is already running, true otherwise.
      */
     bool Run(Callback const &callback);
-    bool IsRunning() const;
+    [[nodiscard]] bool IsRunning() const;
 
     /**
      * This removes a source, and stop it from being executed.
@@ -87,7 +85,7 @@ class Source
     void Remove();
 
     void SetPriority(Priority prio);
-    Priority GetPriority() const;
+    [[nodiscard]] Priority GetPriority() const;
 
     /**
      * The removed signal is emitted when the Source has been removed and so it
@@ -112,8 +110,8 @@ class Source
     static gboolean SourceCallback(gpointer data);
     static void DestroyCallback(gpointer data);
 
-    unsigned int source_id_;
-    CallBackData *callback_data_;
+    unsigned int source_id_{0};
+    CallBackData *callback_data_{nullptr};
 };
 
 /**
@@ -213,19 +211,18 @@ class SourceManager
     bool Remove(unsigned int id);
     void RemoveAll();
 
-    Source::Ptr GetSource(std::string const &nick) const;
-    Source::Ptr GetSource(unsigned int id) const;
+    [[nodiscard]] Source::Ptr GetSource(std::string const &nick) const;
+    [[nodiscard]] Source::Ptr GetSource(unsigned int id) const;
 
     protected: // For testing purposes
-    typedef std::unordered_map<std::string, Source::Ptr> SourcesMap;
-    SourcesMap sources_;
+    std::unordered_map<std::string, Source::Ptr> sources_;
 
     private:
     void OnSourceRemoved(unsigned int id);
-    void RemoveItem(SourcesMap::iterator it);
+    void RemoveItem(std::unordered_map<std::string, Source::Ptr>::iterator it);
 };
 
 } // glib namespace
-} // unity namespace
+// unity namespace
 
 #endif

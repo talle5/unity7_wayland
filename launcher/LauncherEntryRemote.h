@@ -23,7 +23,7 @@
 #include <UnityCore/GLibWrapper.h>
 #include <glib.h>
 #include <memory>
-#include <sigc++/sigc++.h>
+
 
 namespace unity
 {
@@ -37,21 +37,21 @@ namespace unity
 class LauncherEntryRemote: public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<LauncherEntryRemote> Ptr;
+    using Ptr = std::shared_ptr<LauncherEntryRemote>;
 
     LauncherEntryRemote(std::string const &dbus_name, GVariant *val);
 
-    std::string const &AppUri() const;
-    std::string const &DBusName() const;
-    std::string const &Emblem() const;
-    int32_t Count() const;
-    double Progress() const;
+    [[nodiscard]] std::string const &AppUri() const;
+    [[nodiscard]] std::string const &DBusName() const;
+    [[nodiscard]] std::string const &Emblem() const;
+    [[nodiscard]] int32_t Count() const;
+    [[nodiscard]] double Progress() const;
     // glib::Object<DbusmenuClient> const& Quicklist() const;
 
-    bool EmblemVisible() const;
-    bool CountVisible() const;
-    bool ProgressVisible() const;
-    bool Urgent() const;
+    [[nodiscard]] bool EmblemVisible() const;
+    [[nodiscard]] bool CountVisible() const;
+    [[nodiscard]] bool ProgressVisible() const;
+    [[nodiscard]] bool Urgent() const;
 
     /// Update this instance using details from another:
     void Update(LauncherEntryRemote::Ptr const &other);
@@ -61,7 +61,7 @@ class LauncherEntryRemote: public unity::debug::Introspectable
     void SetDBusName(std::string const &dbus_name);
 
     // from Introspectable:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     nux::SimpleSignal<void(LauncherEntryRemote * (std::string))>

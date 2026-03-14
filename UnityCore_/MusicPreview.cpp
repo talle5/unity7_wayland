@@ -21,13 +21,11 @@
 #include <unity-protocol.h>
 
 #include "MusicPreview.h"
+#include "Preview.h"
 #include "Tracks.h"
-#include "Scope.h"
-#include "PreviewPlayer.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class MusicPreview::Impl
@@ -61,9 +59,7 @@ MusicPreview::MusicPreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-MusicPreview::~MusicPreview()
-{
-}
+MusicPreview::~MusicPreview() {}
 
 Tracks::Ptr MusicPreview::GetTracksModel() const
 {
@@ -71,4 +67,4 @@ Tracks::Ptr MusicPreview::GetTracksModel() const
 }
 
 }
-}
+

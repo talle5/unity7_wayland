@@ -24,9 +24,8 @@
 
 #include "ModelRowAdaptor.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 /* This class represents a DeeModelIter for a CategoriesModel  */
@@ -44,14 +43,14 @@ class Category : public RowAdaptorBase
     nux::Property<std::string> renderer_name;
     nux::Property<std::size_t> index;
 
-    std::string GetContentType() const;
+    [[nodiscard]] std::string GetContentType() const;
 
     private:
     void SetupGetters();
-    std::size_t get_index() const;
+    [[nodiscard]] std::size_t get_index() const;
 };
 
 }
-}
+
 
 #endif

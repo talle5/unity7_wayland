@@ -2,24 +2,60 @@
 
 #include "Nux/View.h"
 #include <string>
+#include <vector>
+#include <memory>
+#include "AbstractLauncherIcon.h"
+#include "SimpleLauncherIcon.h"
 
-namespace unity {
-  namespace launcher {
-
-    class Launcher : public nux::View {
+namespace unity::launcher
+{
+    class Launcher : public nux::View
+    {
+        std::vector<AbstractLauncherIcon::Ptr> icons_;
     public:
-      Launcher();
-      ~Launcher() override = default;
+        Launcher()
+        {
+            View::SetGeometry(nux::Geometry(0, 0, 64, 768));
+        }
 
-      // Mantemos o nome original para o UnityCore o reconhecer
-      std::string GetName() const;
+        ~Launcher() override = default;
 
-      // A função de desenho fica vazia, porque o GTK4 (no main.cpp) assumiu esse papel!
-      void Draw(nux::GraphicsEngine& graphics_engine, bool force_draw) override;
+        std::string GetName() const
+        {
+            return "Launcher";
+        }
 
-    private:
-      // No futuro, teremos aqui uma lista de "LauncherIcons"
+        void Add(AbstractLauncherIcon::Ptr const& icon)
+        {
+            icons_.push_back(icon);
+        }
+
+        void Draw(nux::GraphicsEngine& engine, bool force)
+        {
+            // Itera sobre todos os ícones e desenha-os
+            for (auto const& icon : icons_)
+            {
+                // Como não temos um método Draw na base, mas temos na SimpleLauncherIcon,
+                // vamos tentar fazer um cast para o tipo que sabemos que desenha.
+                // No futuro, devíamos ter um virtual Draw na AbstractLauncherIcon.
+                auto simple_icon = std::dynamic_pointer_cast<SimpleLauncherIcon>(icon);
+                if (simple_icon)
+                {
+                    simple_icon->DrawContent(engine, force);
+                }
+            }
+        }
+
+        // Adicionando SetGeometry e ComputeContentSize pois eles são usados no UnityShell.h
+        void SetGeometry(const nux::Geometry& geo) override
+        {
+            View::SetGeometry(geo);
+        }
+
+        long ComputeContentSize() override
+        {
+            // Implementação mínima
+            return 0;
+        }
     };
-
-  } // namespace launcher
-} // namespace unity
+} // namespace unity::launcher

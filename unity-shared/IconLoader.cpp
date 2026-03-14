@@ -18,10 +18,14 @@
 
 #include "IconLoader.h"
 
+#include <memory>
+#include <cstddef>
+#include <cstdlib>
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
-#include <queue>
 #include <sstream>
+#include <string>
+#include <utility>
 #include <unity-protocol.h>
 
 #include <UnityCore/GLibSource.h>
@@ -72,7 +76,7 @@ class IconLoader::Impl
     };
 
     struct IconLoaderTask {
-        typedef std::shared_ptr<IconLoaderTask> Ptr;
+        using Ptr = std::shared_ptr<IconLoaderTask>;
 
         IconLoaderRequestType type;
         std::string data;
@@ -83,18 +87,18 @@ class IconLoader::Impl
         Handle handle;
         Impl *impl;
         glib::Object<GtkIconInfo> icon_info;
-        bool no_cache;
+        bool no_cache{false};
         Handle helper_handle;
         std::list<IconLoaderTask::Ptr> shadow_tasks;
         glib::Object<GdkPixbuf> result;
         glib::Error error;
         glib::SourceManager idles;
 
-        IconLoaderTask(IconLoaderRequestType type_, std::string const &data_, int max_width_,
-                       int max_height_, std::string const &key_, IconLoaderCallback const &slot_,
+        IconLoaderTask(IconLoaderRequestType type_, std::string data_, int max_width_,
+                       int max_height_, std::string key_, IconLoaderCallback const &slot_,
                        Handle handle_, Impl *self_)
-            : type(type_), data(data_), max_width(max_width_), max_height(max_height_), key(key_),
-              slot(slot_), handle(handle_), impl(self_), no_cache(false), helper_handle(0)
+            : type(type_), data(std::move(data_)), max_width(max_width_), max_height(max_height_), key(std::move(key_)),
+              slot(slot_), handle(handle_), impl(self_),  helper_handle(0)
         {
         }
 
@@ -297,8 +301,8 @@ class IconLoader::Impl
                 pango_layout_set_font_description(layout, desc.get());
                 pango_layout_set_alignment(layout, PANGO_ALIGN_CENTER);
 
-                double belt_w = static_cast<double>(pixbuf_width - SHADOW_SIDE_PADDING * 2);
-                double belt_h = static_cast<double>(pixbuf_height - SHADOW_BOTTOM_PADDING);
+                auto belt_w = static_cast<double>(pixbuf_width - SHADOW_SIDE_PADDING * 2);
+                auto belt_h = static_cast<double>(pixbuf_height - SHADOW_BOTTOM_PADDING);
 
                 double max_text_width = belt_w;
                 if (has_emblem) {
@@ -757,8 +761,8 @@ class IconLoader::Impl
     bool no_load_;
     GtkIconTheme *theme_; // Not owned.
     Handle handle_counter_;
-    glib::Source::UniquePtr idle_;
-    glib::Source::UniquePtr coalesce_timeout_;
+    std::unique_ptr<Source>idle_;
+    std::unique_ptr<Source>coalesce_timeout_;
     connection::Wrapper theme_changed_;
 };
 
@@ -1022,7 +1026,7 @@ bool IconLoader::Impl::Iteration()
     return !queue_empty;
 }
 
-IconLoader::IconLoader() : pimpl(new Impl()) {}
+IconLoader::IconLoader() : pimpl(new Impl()) = default;
 
 IconLoader::~IconLoader() {}
 

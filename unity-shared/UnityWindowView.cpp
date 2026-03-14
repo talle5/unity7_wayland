@@ -19,14 +19,19 @@
  */
 
 #include "UnityWindowView.h"
-#include "../Nux/VLayout.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "IntrospectionData.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
+#include <string>
+#include <memory>
 
-namespace unity
-{
-namespace ui
+
+namespace unity::ui
 {
 
 UnityWindowView::UnityWindowView(NUX_FILE_LINE_DECL)
@@ -444,4 +449,4 @@ void UnityWindowView::AddProperties(debug::IntrospectionData &introspection)
 }
 
 }
-}
+

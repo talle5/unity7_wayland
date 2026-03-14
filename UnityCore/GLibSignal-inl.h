@@ -21,9 +21,8 @@
 #ifndef UNITY_GLIB_SIGNAL_INL_H
 #define UNITY_GLIB_SIGNAL_INL_H
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 template <typename R, typename G, typename... Ts>
@@ -68,6 +67,6 @@ SignalBase::Ptr SignalManager::Add(G object, std::string const& signal_name, typ
 }
 
 }
-}
+
 
 #endif

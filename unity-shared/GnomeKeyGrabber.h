@@ -22,15 +22,14 @@
 
 #include "KeyGrabber.h"
 
-namespace unity
-{
-namespace key
+
+namespace unity::key
 {
 class GnomeGrabber : public Grabber
 {
 public:
   GnomeGrabber();
-  virtual ~GnomeGrabber();
+  ~GnomeGrabber() override;
 
   uint32_t AddAction(CompAction const&) override;
   bool RemoveAction(CompAction const&) override;
@@ -47,7 +46,7 @@ private:
   std::unique_ptr<Impl> impl_;
 };
 
-} // namespace key
-} // namespace unity
+} // namespace unity::key
+
 
 #endif // __GNOME_KEY_GRABBER_H__

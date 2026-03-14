@@ -20,6 +20,7 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
 #include <UnityCore/SocialPreview.h>
@@ -29,11 +30,9 @@
 
 #include "SocialPreviewComments.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -188,5 +187,5 @@ void SocialPreviewComments::AddProperties(debug::IntrospectionData& introspectio
 }
 
 }
-}
-}
+
+

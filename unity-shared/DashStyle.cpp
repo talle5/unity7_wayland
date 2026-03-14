@@ -20,10 +20,12 @@
 
 #include "DashStyle.h"
 
-#include <cmath>
-#include <map>
+#include <GL/gl.h>
+#include <cstddef>
+#include <cstdlib>
+#include <cstring>
 #include <string>
-#include <vector>
+#include <utility>
 
 #include <gdk/gdk.h>
 #include <glib.h>
@@ -32,22 +34,19 @@
 
 #include "../NuxCore/color/Color.h"
 
-#include "../NuxGraphics/ImageSurface.h"
 
 #include "../Nux/PaintLayer.h"
 #include <UnityCore/GLibWrapper.h>
 
-#include "CairoTexture.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
 #include "JSONParser.h"
 #include "TextureCache.h"
-#include "ThemeSettings.h"
 #include "UnitySettings.h"
 
 #define DASH_WIDGETS_FILE UNITY_DATADIR "/themes/dash-widgets.json"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 DECLARE_LOGGER(logger, "unity.dash.style");
 namespace
@@ -62,18 +61,18 @@ void cairo_set_source_rgba(cairo_t *cr, nux::RGBA const &color)
 
 inline double _align(double val, bool odd = true)
 {
-    double fract = val - (int)val;
+    double fract = val - static_cast<int>(val);
 
     if (odd) {
         // for strokes with an odd line-width
         if (fract != 0.5f)
-            return (double)((int)val + 0.5f);
+            return static_cast<double>(static_cast<int>(val) + 0.5f);
         else
             return val;
     } else {
         // for strokes with an even line-width
         if (fract != 0.0f)
-            return (double)((int)val);
+            return static_cast<double>(static_cast<int>(val));
         else
             return val;
     }
@@ -91,7 +90,7 @@ template <typename T> inline void get_actual_cairo_size(cairo_t *cr, T *width, T
 class LazyLoadTexture
 {
     public:
-    LazyLoadTexture(std::string const &filename, int size = -1);
+    LazyLoadTexture(std::string filename, int size = -1);
     std::shared_ptr<BaseTexture> const &texture();
 
     private:
@@ -189,8 +188,8 @@ struct Style::Impl : sigc::trackable {
 
     nux::RGBA text_color_;
 
-    int text_width_;
-    int text_height_;
+    int text_width_{0};
+    int text_height_{0};
 
     LazyLoadTexture category_texture_;
     LazyLoadTexture category_texture_no_filters_;
@@ -214,8 +213,7 @@ Style::Impl::Impl(Style *owner)
     : owner_(owner), button_label_border_color_(STATES), button_label_border_size_(STATES),
       button_label_text_color_(STATES), button_label_fill_color_(STATES),
       button_label_overlay_opacity_(STATES), button_label_overlay_mode_(STATES),
-      button_label_blur_size_(STATES), text_color_(nux::color::White), text_width_(0),
-      text_height_(0), category_texture_("category_gradient"),
+      button_label_blur_size_(STATES), text_color_(nux::color::White),  category_texture_("category_gradient"),
       category_texture_no_filters_("category_gradient_no_refine"), dash_shine_("dash_sheen"),
       information_texture_("information_icon"), refine_gradient_corner_("refine_gradient_corner"),
       refine_gradient_dash_("refine_gradient_dash"),
@@ -1305,13 +1303,13 @@ void Style::Impl::DrawOverlay(cairo_t *cr, double opacity, BlendMode mode, int b
         return;
 
     cairo_surface_t *target   = NULL;
-    const unsigned char *data = NULL;
+    const unsigned char *data = nullptr;
     int width                 = 0;
     int height                = 0;
     double w_scale            = 0;
     double h_scale            = 0;
     int stride                = 0;
-    unsigned char *buffer     = NULL;
+    unsigned char *buffer     = nullptr;
     cairo_surface_t *surface  = NULL;
     cairo_t *blurred_cr       = NULL;
     cairo_operator_t old      = CAIRO_OPERATOR_CLEAR;
@@ -1325,7 +1323,7 @@ void Style::Impl::DrawOverlay(cairo_t *cr, double opacity, BlendMode mode, int b
     cairo_format_t format = cairo_image_surface_get_format(target);
 
     // get buffer
-    buffer = (unsigned char *)calloc(1, height * stride);
+    buffer = static_cast<unsigned char *>(calloc(1, height * stride));
     if (!buffer)
         return;
 
@@ -1978,8 +1976,8 @@ RawPixel Style::GetCategorySeparatorRightPadding() const { return 15; }
 namespace
 {
 
-LazyLoadTexture::LazyLoadTexture(std::string const &filename, int size)
-    : filename_(filename), size_(size)
+LazyLoadTexture::LazyLoadTexture(std::string filename, int size)
+    : filename_(std::move(filename)), size_(size)
 {
     TextureCache::GetDefault().themed_invalidated.connect(
         [this](auto const&...args) {
@@ -2005,5 +2003,5 @@ void LazyLoadTexture::UnloadTexture() { texture_ = nullptr; }
 
 } // anon namespace
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

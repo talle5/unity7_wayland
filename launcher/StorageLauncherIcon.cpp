@@ -18,10 +18,11 @@
  */
 
 #include "StorageLauncherIcon.h"
+#include "AbstractLauncherIcon.h"
+#include "WindowedLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 StorageLauncherIcon::StorageLauncherIcon(AbstractLauncherIcon::IconType icon_type, FileManager::Ptr const& fm)
@@ -110,5 +111,5 @@ bool StorageLauncherIcon::OnShouldHighlightOnDrag(DndData const& dnd_data)
   return false;
 }
 
-} // namespace launcher
-} // namespace unity
+} // namespace unity::launcher
+

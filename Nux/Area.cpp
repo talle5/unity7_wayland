@@ -3,6 +3,8 @@
 #include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/Events.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Vector.h"
 #include "BaseWindow.h"
 #include "InputArea.h"
 #include "Layout.h"
@@ -19,11 +21,9 @@ namespace nux
 // const int AREA_MAX_HEIGHT       = 9999;
 
 Area::Area()
-    : redirect_rendering_to_texture_(false), update_backup_texture_(false),
-      present_redirected_view_(false),
+    : 
       geometry_(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT),
-      min_size_(AREA_MIN_WIDTH, AREA_MIN_HEIGHT), max_size_(AREA_MAX_WIDTH, AREA_MAX_HEIGHT),
-      minor_axis_position_(), minor_axis_size_(), minor_axis_size_scale_(0), layout_done_(false)
+      min_size_(AREA_MIN_WIDTH, AREA_MIN_HEIGHT), max_size_(AREA_MAX_WIDTH, AREA_MAX_HEIGHT) 
 
 {
     visible_      = true;
@@ -216,7 +216,7 @@ void Area::SetScaleFactor(unsigned int sf) { scale_factor_ = sf; }
 bool Area::SetParentObject(Area *parent)
 {
     if (parent == nullptr) {
-        nuxAssertMsg(0, "[Area::SetParentObject] Invalid parent obejct.");
+        nuxAssertMsg(false, "[Area::SetParentObject] Invalid parent obejct.");
         return false;
     }
 
@@ -334,8 +334,8 @@ bool Area::ReconfigureParentLayoutOnGeometryChange()
 { return on_geometry_change_reconfigure_parent_layout_; }
 
 void Area::ReconfigureParentLayout(Area *area)
-{ nux::GraphicsEngine::GetPtr().ComputeLayoutNow(this); }
-
+// { nux::GraphicsEngine::GetPtr().ComputeLayoutNow(this); }
+ {}
 void Area::RequestBottomUpLayoutComputation(Area *bo_initiator)
 {
     if (parent_area_ && parent_area_->IsLayout()) {
@@ -640,9 +640,10 @@ bool Area::IsMousePointerInside() const
 {
     Geometry geo = GetAbsoluteGeometry();
     // Agora pegamos a posição que o GTK informou ao nosso motor unificado
-    Point2D<float> position = nux::GraphicsEngine::GetPtr().GetMousePosition();
-
-    return geo.IsInside(position);
+    // Point2D<float> position = nux::GraphicsEngine::GetPtr().GetMousePosition();
+    //
+    // return geo.IsInside(position);
+    return true;
 }
 
 bool Area::RedirectRenderingToTexture() const { return redirect_rendering_to_texture_; }

@@ -27,35 +27,34 @@
 #include "DeviceNotificationDisplay.h"
 #include "Volume.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class VolumeImp : public Volume
 {
 public:
-  typedef std::shared_ptr<VolumeImp> Ptr;
+  using Ptr = std::shared_ptr<VolumeImp>;
 
   VolumeImp(glib::Object<GVolume> const&);
-  virtual ~VolumeImp();
+  ~VolumeImp() override;
 
-  virtual bool CanBeEjected() const;
-  virtual bool CanBeFormatted() const;
-  virtual bool CanBeRemoved() const;
-  virtual bool CanBeStopped() const;
-  virtual std::string GetName() const;
-  virtual std::string GetIconName() const;
-  virtual std::string GetIdentifier() const;
-  virtual std::string GetUnixDevicePath() const;
-  virtual std::string GetUri() const;
-  virtual bool HasSiblings() const;
-  virtual bool IsMounted() const;
+  [[nodiscard]] bool CanBeEjected() const override;
+  [[nodiscard]] bool CanBeFormatted() const override;
+  [[nodiscard]] bool CanBeRemoved() const override;
+  [[nodiscard]] bool CanBeStopped() const override;
+  [[nodiscard]] std::string GetName() const override;
+  [[nodiscard]] std::string GetIconName() const override;
+  [[nodiscard]] std::string GetIdentifier() const override;
+  [[nodiscard]] std::string GetUnixDevicePath() const override;
+  [[nodiscard]] std::string GetUri() const override;
+  [[nodiscard]] bool HasSiblings() const override;
+  [[nodiscard]] bool IsMounted() const override;
 
-  virtual void Eject();
-  virtual void Mount();
-  virtual void StopDrive();
-  virtual void Unmount();
+  void Eject() override;
+  void Mount() override;
+  void StopDrive() override;
+  void Unmount() override;
 
 private:
   class Impl;
@@ -63,6 +62,6 @@ private:
 };
 
 }
-}
+
 
 #endif

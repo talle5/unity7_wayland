@@ -247,8 +247,7 @@
 				14,
 				15,
 				16,
-				17,
-				18
+				17
 			]
 		}
 	],
@@ -710,7 +709,13 @@
 				14,
 				15,
 				16,
-				17,
+				17
+			]
+		},
+		{
+			"name" : "Header Files",
+			"sourceIndexes" : 
+			[
 				18
 			]
 		}
@@ -721,24 +726,6 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"path" : "nux_client.cpp",
-			"sourceGroupIndex" : 0
-		},
-		{
-			"backtrace" : 1,
-			"compileGroupIndex" : 0,
-			"path" : "launcher/Launcher.cpp",
-			"sourceGroupIndex" : 0
-		},
-		{
-			"backtrace" : 1,
-			"compileGroupIndex" : 0,
-			"path" : "launcher/AbstractLauncherIcon.cpp",
-			"sourceGroupIndex" : 0
-		},
-		{
-			"backtrace" : 1,
-			"compileGroupIndex" : 0,
-			"path" : "launcher/SimpleLauncherIcon.cpp",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -781,6 +768,12 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"path" : "UnityCore/GLibSource.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "UnityCore/GLibWrapper.cpp",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -830,6 +823,17 @@
 			"compileGroupIndex" : 0,
 			"path" : "Nux/WidgetMetrics.cpp",
 			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Nux/PaintLayer.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "UnityShell.h",
+			"sourceGroupIndex" : 1
 		}
 	],
 	"type" : "EXECUTABLE"

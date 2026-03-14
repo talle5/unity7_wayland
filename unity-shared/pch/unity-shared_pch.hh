@@ -28,6 +28,6 @@
 #include <memory>
 
 
-#include <sigc++/sigc++.h>
+
 
 #include <boost/algorithm/string.hpp>

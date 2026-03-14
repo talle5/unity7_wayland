@@ -144,9 +144,9 @@ class MenuPage : public View
 
     int GetActionItemIndex(ActionItem *action) const;
 
-    [[nodiscard]] virtual Geometry GetAbsoluteGeometry() const;
+    [[nodiscard]] Geometry GetAbsoluteGeometry() const override;
 
-    [[nodiscard]] virtual Geometry GetRootGeometry() const;
+    [[nodiscard]] Geometry GetRootGeometry() const override;
 
     protected:
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
@@ -182,7 +182,7 @@ class MenuPage : public View
 
     public:
     long ComputeContentSize() override;
-    virtual void SetGeometry(const Geometry &geo);
+    void SetGeometry(const Geometry &geo) override;
 
     friend class MenuBar;
 };

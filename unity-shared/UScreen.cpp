@@ -18,8 +18,9 @@
 
 #include "UScreen.h"
 
-#include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/GraphicsDisplay.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include <string>
 
 namespace unity
 {
@@ -28,8 +29,8 @@ DECLARE_LOGGER(logger, "unity.screen");
 UScreen* UScreen::default_screen_ = nullptr;
 
 UScreen::UScreen()
-  : primary_(0)
-  , screen_(gdk_screen_get_default(), glib::AddRef())
+  : 
+   screen_(gdk_screen_get_default(), glib::AddRef())
   , proxy_("org.freedesktop.login1",
            "/org/freedesktop/login1",
            "org.freedesktop.login1.Manager",

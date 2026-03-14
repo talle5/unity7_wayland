@@ -29,7 +29,7 @@ namespace unity
 
 // An abstract object that facilitates getting and modifying the list of favorites
 // Use GetDefault () to get the correct store for the session
-typedef std::list<std::string> FavoriteList;
+using FavoriteList = ;
 
 class FavoriteStore, boost::noncopyable
 {

@@ -1,5 +1,8 @@
 #include "Layout.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "Area.h"
 #include "View.h"
 
 namespace nux

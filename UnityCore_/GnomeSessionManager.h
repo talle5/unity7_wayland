@@ -22,41 +22,40 @@
 
 #include "SessionManager.h"
 
-namespace unity
-{
-namespace session
+
+namespace unity::session
 {
 
 class GnomeManager : public Manager
 {
 public:
   GnomeManager();
-  ~GnomeManager();
+  ~GnomeManager() override;
 
-  std::string RealName() const;
-  std::string UserName() const;
-  std::string HostName() const;
-  void UserIconFile(std::function<void(std::string const&)> const&) const;
-  bool AutomaticLogin() const;
+  [[nodiscard]] std::string RealName() const override;
+  [[nodiscard]] std::string UserName() const override;
+  [[nodiscard]] std::string HostName() const override;
+  void UserIconFile(std::function<void(std::string const&)> const&) const override;
+  [[nodiscard]] bool AutomaticLogin() const override;
 
-  void ScreenSaverActivate();
-  void ScreenSaverDeactivate();
-  void LockScreen();
-  void PromptLockScreen();
-  void Logout();
-  void Reboot();
-  void Shutdown();
-  void Suspend();
-  void Hibernate();
-  void SwitchToGreeter();
+  void ScreenSaverActivate() override;
+  void ScreenSaverDeactivate() override;
+  void LockScreen() override;
+  void PromptLockScreen() override;
+  void Logout() override;
+  void Reboot() override;
+  void Shutdown() override;
+  void Suspend() override;
+  void Hibernate() override;
+  void SwitchToGreeter() override;
 
-  bool CanLock() const;
-  bool CanShutdown() const;
-  bool CanSuspend() const;
-  bool CanHibernate() const;
-  bool HasInhibitors() const;
+  [[nodiscard]] bool CanLock() const override;
+  [[nodiscard]] bool CanShutdown() const override;
+  [[nodiscard]] bool CanSuspend() const override;
+  [[nodiscard]] bool CanHibernate() const override;
+  [[nodiscard]] bool HasInhibitors() const override;
 
-  void CancelAction();
+  void CancelAction() override;
 
   struct Impl;
 protected:
@@ -67,7 +66,7 @@ private:
   std::unique_ptr<Impl> impl_;
 };
 
-} // namespace session
-} // namespace unity
+} // namespace unity::session
+
 
 #endif //UNITY_GNOME_SESSION_MANAGER_H

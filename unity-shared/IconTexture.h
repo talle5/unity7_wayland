@@ -45,7 +45,7 @@ class IconTexture : public nux::TextureArea, public unity::debug::Introspectable
     IconTexture(nux::IOpenGLBaseTexture *texture, unsigned width, unsigned height);
 
     IconTexture(std::string const &icon_name, unsigned int size, bool defer_icon_loading = false);
-    virtual ~IconTexture();
+    ~IconTexture() override;
 
     void SetByIconName(std::string const &icon_name, unsigned int size);
     void SetByFilePath(std::string const &file_path, unsigned int size);
@@ -72,16 +72,16 @@ class IconTexture : public nux::TextureArea, public unity::debug::Introspectable
 
     protected:
     // Key navigation
-    virtual bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
     bool _accept_key_nav_focus;
 
-    std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
     virtual bool DoCanFocus();
     glib::Object<GdkPixbuf> _pixbuf_cached;
 
     protected:
-    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw);
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
     private:
     nux::IOpenGLBaseTexture *CreateTextureCallback(std::string const &texid, int width,

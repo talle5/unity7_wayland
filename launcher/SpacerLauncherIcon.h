@@ -22,9 +22,8 @@
 
 #include "SingleMonitorLauncherIcon.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 
 class SpacerLauncherIcon : public SingleMonitorLauncherIcon
@@ -33,10 +32,10 @@ public:
   SpacerLauncherIcon(int monitor);
 
 protected:
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
 };
 
 }
-}
+
 
 #endif // TRASHLAUNCHERICON_H

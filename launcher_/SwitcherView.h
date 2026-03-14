@@ -46,11 +46,11 @@ class SwitcherView : public ui::UnityWindowView
 {
 
     public:
-    typedef std::shared_ptr<SwitcherView> Ptr;
+    using Ptr = ;
 
     SwitcherView(ui::AbstractIconRenderer::Ptr const &);
 
-    ui::LayoutWindow::Vector const &ExternalTargets() const;
+    [[nodiscard]] ui::LayoutWindow::Vector const &ExternalTargets() const;
 
     void SetModel(SwitcherModel::Ptr model);
     SwitcherModel::Ptr GetModel();
@@ -69,8 +69,8 @@ class SwitcherView : public ui::UnityWindowView
 
     // Returns the index of the icon at the given position, in window coordinates.
     // If there's no icon there, -1 is returned.
-    int IconIndexAt(int x, int y) const;
-    int DetailIconIdexAt(int x, int y) const;
+    [[nodiscard]] int IconIndexAt(int x, int y) const;
+    [[nodiscard]] int DetailIconIdexAt(int x, int y) const;
 
     /* void; int icon_index */
     nux::SimpleSignal<void(int)> switcher_mouse_move;
@@ -87,7 +87,7 @@ class SwitcherView : public ui::UnityWindowView
 
     protected:
     // Introspectable methods
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
     IntrospectableList GetIntrospectableChildren();
 
@@ -148,7 +148,7 @@ class SwitcherView : public ui::UnityWindowView
     void StartAnimation();
     void SaveLast();
 
-    bool CheckMouseInsideBackground(int x, int y) const;
+    [[nodiscard]] bool CheckMouseInsideBackground(int x, int y) const;
     void MouseHandlingBackToNormal();
 
     SwitcherModel::Ptr model_;

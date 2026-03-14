@@ -27,11 +27,9 @@
 #include "unity-shared/PreviewStyle.h"
 #include <UnityCore/Track.h>
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -150,6 +148,6 @@ void Tracks::UpdateScale(double scale)
   QueueDraw();
 }
 
-} // namespace previews
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash::previews
+
+

@@ -20,16 +20,15 @@
 #include "GLibSource.h"
 #include <cstdint>
 #include <ranges>
+#include <string>
 
-namespace unity
-{
-namespace glib
+
+namespace unity::glib
 {
 
 Source::Source()
   : source_(nullptr)
-  , source_id_(0)
-  , callback_data_(nullptr)
+   
 {}
 
 Source::~Source()
@@ -186,8 +185,7 @@ void Idle::Init(Priority prio)
 }
 
 
-SourceManager::SourceManager()
-{}
+SourceManager::SourceManager() {}
 
 SourceManager::~SourceManager()
 {
@@ -363,7 +361,7 @@ void SourceManager::RemoveAll()
     RemoveItem(it++);
 }
 
-void SourceManager::RemoveItem(SourcesMap::iterator it)
+void SourceManager::RemoveItem(std::unordered_map<std::string, Source::Ptr>::iterator it)
 {
   auto source = it->second;
   source->Remove();
@@ -396,4 +394,4 @@ Source::Ptr SourceManager::GetSource(std::string const& nick) const
 }
 
 }
-}
+

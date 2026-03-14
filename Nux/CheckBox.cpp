@@ -2,7 +2,7 @@
 
 #include "CheckBox.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractCheckedButton.h"
 #include "AbstractPaintLayer.h"
 
@@ -16,7 +16,7 @@ namespace nux
 
 CheckBox::CheckBox(const std::string &str, bool state) : AbstractCheckedButton(str, state) {}
 
-CheckBox::~CheckBox() = default;
+CheckBox::~CheckBox() {}
 
 void CheckBox::Draw(GraphicsEngine &graphics_engine, bool)
 {

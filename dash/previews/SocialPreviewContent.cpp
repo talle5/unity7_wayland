@@ -21,17 +21,16 @@
  *
  */
 
+#include "Preview.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/PreviewStyle.h"
 #include "../Nux/Layout.h"
 
 #include "SocialPreviewContent.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 
 namespace
@@ -193,13 +192,13 @@ void SocialPreviewContent::RedrawBubble(nux::Geometry const& geom, cairo_t* cr, 
 
 inline double _align(double val, bool odd=true)
 {
-  double fract = val - (int) val;
+  double fract = val - static_cast<int>(val);
 
   if (odd)
   {
     // for strokes with an odd line-width
     if (fract != 0.5f)
-      return (double) ((int) val + 0.5f);
+      return static_cast<double>(static_cast<int>(val) + 0.5f);
     else
       return val;
   }
@@ -207,7 +206,7 @@ inline double _align(double val, bool odd=true)
   {
     // for strokes with an even line-width
     if (fract != 0.0f)
-      return (double) ((int) val);
+      return static_cast<double>(static_cast<int>(val));
     else
       return val;
   }
@@ -233,7 +232,7 @@ void SocialPreviewContent::DrawBubble(cairo_t* cr,
   cairo_surface_set_device_scale(surface, scale(), scale());
   cairo_set_line_width(cr, line_width);
 
-  bool odd = line_width != double((int)line_width);
+  bool odd = line_width != static_cast<double>(static_cast<int>(line_width));
 
   // top-left, right of the corner
   cairo_move_to(cr, _align (x + radius, odd), _align (y, odd));
@@ -327,5 +326,5 @@ void SocialPreviewContent::UpdateScale(double scale)
 }
 
 }
-}
-}
+
+

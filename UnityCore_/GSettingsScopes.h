@@ -21,20 +21,19 @@
 
 #include "Scopes.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class GSettingsScopesReader : public ScopesReader
 {
 public:
-  typedef std::shared_ptr<GSettingsScopesReader> Ptr;
+  using Ptr = std::shared_ptr<GSettingsScopesReader>;
   GSettingsScopesReader();
 
   virtual void LoadScopes();
-  virtual ScopeDataList const& GetScopesData() const;
-  virtual ScopeData::Ptr GetScopeDataById(std::string const& scope_id) const;
+  [[nodiscard]] virtual ScopeDataList const& GetScopesData() const;
+  [[nodiscard]] virtual ScopeData::Ptr GetScopeDataById(std::string const& scope_id) const;
 
   static GSettingsScopesReader::Ptr GetDefault();
 
@@ -50,7 +49,7 @@ public:
   GSettingsScopes();
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_GSETTINGS_SCOPES_H

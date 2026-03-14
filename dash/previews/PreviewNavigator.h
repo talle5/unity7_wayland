@@ -31,22 +31,21 @@ namespace unity
 {
 class IconTexture;
 
-namespace dash
-{
-namespace previews
+
+namespace dash::previews
 {
 
 class PreviewNavigator : public debug::Introspectable, public nux::View
 {
 
     public:
-    typedef std::shared_ptr<PreviewNavigator> Ptr;
+    using Ptr = ;
     PreviewNavigator(Orientation direction);
 
     void SetEnabled(bool enabled);
 
     // From debug::Introspectable
-    std::string GetName() const;
+    [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
     nux::SimpleSignal<void()> activated;
@@ -78,8 +77,8 @@ class PreviewNavigator : public debug::Introspectable, public nux::View
     VisualState visual_state_;
 };
 
-} // namespace previews
-} // namespace dash
+} // namespace dash::previews
+
 } // namespace unity
 
 #endif // PREVIEWNAVIGATOR_H

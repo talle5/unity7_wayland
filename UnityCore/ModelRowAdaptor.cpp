@@ -18,10 +18,11 @@
  */
 
 #include "ModelRowAdaptor.h"
+#include <string>
+#include "Variant.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 RowAdaptorBase::RowAdaptorBase(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag)
   : model_(model)
@@ -36,9 +37,7 @@ RowAdaptorBase::RowAdaptorBase(RowAdaptorBase const& other)
   tag_ = other.tag_;
 }
 
-RowAdaptorBase::~RowAdaptorBase()
-{
-}
+RowAdaptorBase::~RowAdaptorBase() {}
 
 RowAdaptorBase& RowAdaptorBase::operator=(RowAdaptorBase const& other)
 {
@@ -70,7 +69,7 @@ std::string RowAdaptorBase::GetStringAt(int position) const
 bool RowAdaptorBase::GetBoolAt(int position) const
 {
   if (!model_ || !iter_)
-    return 0;
+    return false;
   return dee_model_get_bool(model_, iter_, position);
 }
 
@@ -113,4 +112,4 @@ gpointer RowAdaptorBase::get_model_tag() const
 }
 
 }
-}
+

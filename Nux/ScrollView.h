@@ -73,8 +73,8 @@ class ScrollView : public View
     protected:
     void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
     void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
-    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type);
+    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                     NuxEventType event_type) override;
 
     void RecvMouseWheel(int x, int y, int wheel_delta, long button_flags, unsigned long key_flags);
 

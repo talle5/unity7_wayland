@@ -21,12 +21,19 @@
  */
 
 #include "FilterExpanderLabel.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 namespace
 {
@@ -43,9 +50,7 @@ const char *const FONT_EXPANDER_LABEL = "Ubuntu 13"; // 17px = 13
 }
 
 FilterExpanderLabel::FilterExpanderLabel(std::string const &label, NUX_FILE_LINE_DECL)
-    : nux::View(NUX_FILE_LINE_PARAM), scale(DEFAULT_SCALE), expanded(true), layout_(nullptr),
-      top_bar_layout_(nullptr), expander_view_(nullptr), expander_layout_(nullptr),
-      right_hand_contents_(nullptr), cairo_label_(nullptr)
+    : nux::View(NUX_FILE_LINE_PARAM), scale(DEFAULT_SCALE), expanded(true),  expander_view_(nullptr),  cairo_label_(nullptr)
 {
     scale.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::UpdateScale(args...); })... args) { FilterExpanderLabel::UpdateScale(args...); });
     expanded.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::DoExpandChange(args...); })... args) { FilterExpanderLabel::DoExpandChange(args...); });
@@ -281,5 +286,5 @@ void FilterExpanderLabel::AddProperties(debug::IntrospectionData &introspection)
         .add("content-has-focus", content_has_focus);
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

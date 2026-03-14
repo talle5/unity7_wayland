@@ -30,9 +30,8 @@
 #include "FilterFactory.h"
 #include "unity-shared/Introspectable.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class FilterExpanderLabel;
@@ -52,12 +51,12 @@ public:
   void ClearFilters();
 
 protected:
-  virtual bool AcceptKeyNavFocus();
-  virtual void Draw(nux::GraphicsEngine& GfxContext, bool force_draw);
-  virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
+  bool AcceptKeyNavFocus() override;
+  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+  void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
   // Introspection
-  virtual std::string GetName() const;
+  [[nodiscard]] virtual std::string GetName() const;
   virtual void AddProperties(debug::IntrospectionData&);
 
 private:
@@ -68,8 +67,8 @@ private:
   std::map<Filter::Ptr, FilterExpanderLabel*> filter_map_;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITYSHELL_FILTERBAR_H
 

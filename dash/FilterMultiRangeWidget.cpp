@@ -21,17 +21,20 @@
  */
 
 #include "FilterMultiRangeWidget.h"
-#include "FilterBasicButton.h"
-#include "FilterMultiRangeButton.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 
 #include <glib.h>
 #include <glib/gi18n-lib.h>
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 FilterMultiRangeWidget::FilterMultiRangeWidget(NUX_FILE_LINE_DECL)
@@ -403,5 +406,5 @@ void FilterMultiRangeWidget::ClearRedirectedRenderChildArea()
     }
 }
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+

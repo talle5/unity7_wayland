@@ -20,9 +20,11 @@
  */
 
 #include "StandaloneWindowManager.h"
-#include "UScreen.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include <cstdint>
 #include <glib.h>
-#include <sstream>
+#include <string>
 
 // Entirely stubs for now, unless we need this functionality at some point
 
@@ -31,7 +33,7 @@ namespace unity
 
 StandaloneWindow::StandaloneWindow(unsigned long xid)
     : xid(xid), name("StandaloneWindow " + std::to_string(xid)), geo(nux::Geometry(0, 0, 10, 10)),
-      current_desktop(0), monitor(0), active_number(0), active(false), mapped(true), visible(true),
+       active_number(0), active(false), mapped(true), visible(true),
       v_maximized(false), h_maximized(false), minimized(false), shaded(false), decorated(true),
       has_decorations(true), on_top(false), closable(true), minimizable(true), maximizable(true)
 {
@@ -69,8 +71,7 @@ StandaloneWindow::StandaloneWindow(unsigned long xid)
 WindowManagerPtr create_window_manager() { return WindowManagerPtr(new StandaloneWindowManager); }
 
 StandaloneWindowManager::StandaloneWindowManager()
-    : expo_state_(false), in_show_desktop_(false), scale_active_(false),
-      scale_active_for_group_(false), is_any_window_moving_(false), current_desktop_(0),
+    : 
       viewport_size_(2, 2)
 {
 }
@@ -434,7 +435,7 @@ nux::Geometry StandaloneWindowManager::GetWindowGeometry(unsigned long window_id
     if (window)
         return window->geo;
 
-    return nux::Geometry(0, 0, 1, 1);
+    return {0, 0, 1, 1};
 }
 
 nux::Geometry StandaloneWindowManager::GetWindowSavedGeometry(unsigned long window_id) const
@@ -443,11 +444,11 @@ nux::Geometry StandaloneWindowManager::GetWindowSavedGeometry(unsigned long wind
     if (window)
         return window->geo;
 
-    return nux::Geometry();
+    return {};
 }
 
 nux::Geometry StandaloneWindowManager::GetScreenGeometry() const
-{ return nux::Geometry(0, 0, 1024, 768); }
+{ return {0, 0, 1024, 768}; }
 
 nux::Geometry StandaloneWindowManager::GetWorkAreaGeometry(unsigned long window_id) const
 { return workarea_geo_; }

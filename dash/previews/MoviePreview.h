@@ -26,25 +26,23 @@
 #include "Preview.h"
 #include "unity-shared/OverlayScrollView.h"
 
-namespace unity
-{
-namespace dash
-{
-namespace previews
+
+
+namespace unity::dash::previews
 {
 class PreviewRatingsWidget;
 
 class MoviePreview : public Preview
 {
 public:
-  typedef std::shared_ptr<MoviePreview> Ptr;
+  using Ptr = ;
   
 
   MoviePreview(dash::Preview::Ptr preview_model);
-  ~MoviePreview();
+  ~MoviePreview() override;
 
   // From debug::Introspectable
-  std::string GetName() const;
+  [[nodiscard]] std::string GetName() const;
   void AddProperties(debug::IntrospectionData&);
 
 protected:
@@ -52,11 +50,11 @@ protected:
   virtual void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw);
   virtual void PreLayoutManagement();
 
-  virtual void OnNavigateOut();
-  virtual void OnNavigateInComplete();
+  void OnNavigateOut() override;
+  void OnNavigateInComplete() override;
 
-  virtual void SetupViews();
-  virtual void UpdateScale(double scale);
+  void SetupViews() override;
+  void UpdateScale(double scale) override;
 
 protected:
   std::shared_ptr<PreviewRatingsWidget> rating_;
@@ -68,7 +66,7 @@ protected:
 };
 
 }
-}
-}
+
+
 
 #endif // MOVIEPREVIEW_H

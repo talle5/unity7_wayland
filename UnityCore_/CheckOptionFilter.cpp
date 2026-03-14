@@ -18,10 +18,12 @@
  */
 
 #include "CheckOptionFilter.h"
+#include "Filter.h"
+#include <cstddef>
+#include <string>
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 CheckOptionFilter::CheckOptionFilter(DeeModel* model, DeeModelIter* iter)
@@ -55,9 +57,9 @@ void CheckOptionFilter::Update(Filter::Hints& hints)
 
   g_variant_get(options_variant, "a(sssb)", &options_iter);
 
-  char *id = NULL;
-  char *name = NULL;
-  char *icon_hint = NULL;
+  char *id = nullptr;
+  char *name = nullptr;
+  char *icon_hint = nullptr;
   gboolean active = false;
 
   for (auto option: options_)
@@ -134,4 +136,4 @@ void CheckOptionFilter::UpdateState()
 
 
 }
-}
+

@@ -35,4 +35,4 @@
 #include <dee.h>
 #include <gio/gio.h>
 #include <glib.h>
-#include <sigc++/sigc++.h>
+

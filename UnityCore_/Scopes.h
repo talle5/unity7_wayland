@@ -25,12 +25,11 @@
 
 #include "Scope.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
-typedef std::vector<ScopeData::Ptr> ScopeDataList;
+using ScopeDataList = ;
 
 class ScopesReader, boost::noncopyable
 {
@@ -90,7 +89,7 @@ class Scopes, boost::noncopyable
     friend class TestScope;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_SCOPES_H

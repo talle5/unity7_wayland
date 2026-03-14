@@ -29,9 +29,8 @@
 
 struct _GtkStyleContext;
 
-namespace unity
-{
-namespace decoration
+
+namespace unity::decoration
 {
 
 enum class Side : unsigned {
@@ -87,7 +86,7 @@ struct Border {
 class Style
 {
     public:
-    typedef std::shared_ptr<Style> Ptr;
+    using Ptr = std::shared_ptr<Style>;
 
     static Style::Ptr const &Get();
     ~Style();
@@ -98,35 +97,35 @@ class Style
     nux::Property<unsigned> grab_wait;
     nux::Property<double> font_scale;
 
-    decoration::Border const &Border() const;
-    decoration::Border const &InputBorder() const;
-    decoration::Border const &CornerRadius() const;
-    decoration::Border Padding(Side, WidgetState ws = WidgetState::NORMAL) const;
+    [[nodiscard]] decoration::Border const &Border() const;
+    [[nodiscard]] decoration::Border const &InputBorder() const;
+    [[nodiscard]] decoration::Border const &CornerRadius() const;
+    [[nodiscard]] decoration::Border Padding(Side, WidgetState ws = WidgetState::NORMAL) const;
 
-    nux::Point2D<float> ShadowOffset() const;
-    nux::RGBA ActiveShadowColor() const;
-    unsigned ActiveShadowRadius() const;
-    nux::RGBA InactiveShadowColor() const;
-    unsigned InactiveShadowRadius() const;
+    [[nodiscard]] nux::Point2D<float> ShadowOffset() const;
+    [[nodiscard]] nux::RGBA ActiveShadowColor() const;
+    [[nodiscard]] unsigned ActiveShadowRadius() const;
+    [[nodiscard]] nux::RGBA InactiveShadowColor() const;
+    [[nodiscard]] unsigned InactiveShadowRadius() const;
 
-    unsigned GlowSize() const;
-    nux::RGBA const &GlowColor() const;
+    [[nodiscard]] unsigned GlowSize() const;
+    [[nodiscard]] nux::RGBA const &GlowColor() const;
 
-    Alignment TitleAlignment() const;
-    float TitleAlignmentValue() const;
-    int TitleIndent() const;
-    nux::Size TitleNaturalSize(std::string const &);
-    nux::Size MenuItemNaturalSize(std::string const &);
+    [[nodiscard]] Alignment TitleAlignment() const;
+    [[nodiscard]] float TitleAlignmentValue() const;
+    [[nodiscard]] int TitleIndent() const;
+    Side TitleNaturalSize(std::string const &);
+    Side MenuItemNaturalSize(std::string const &);
 
-    std::string ThemedFilePath(std::string const &basename,
+    [[nodiscard]] std::string ThemedFilePath(std::string const &basename,
                                std::vector<std::string> const &extra_folders = {}) const;
 
-    std::string WindowButtonFile(WindowButtonType, WidgetState) const;
+    [[nodiscard]] std::string WindowButtonFile(WindowButtonType, WidgetState) const;
     void DrawWindowButton(WindowButtonType, WidgetState, cairo_t *, double width, double height);
 
-    WMAction WindowManagerAction(WMEvent) const;
-    int DoubleClickMaxDistance() const;
-    int DoubleClickMaxTimeDelta() const;
+    [[nodiscard]] WMAction WindowManagerAction(WMEvent) const;
+    [[nodiscard]] int DoubleClickMaxDistance() const;
+    [[nodiscard]] int DoubleClickMaxTimeDelta() const;
 
     void DrawSide(Side, WidgetState, cairo_t *, double width, double height);
     void DrawTitle(std::string const &, WidgetState, cairo_t *, double width, double height,
@@ -146,6 +145,6 @@ class Style
 };
 
 } // decoration namespace
-} // unity namespace
+// unity namespace
 
 #endif

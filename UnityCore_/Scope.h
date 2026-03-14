@@ -26,19 +26,18 @@
 #include "Result.h"
 #include "ScopeProxyInterface.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 #define G_SCOPE_ERROR g_scope_error_quark()
 
-typedef enum {
+using GScopeError = enum {
     G_SCOPE_ERROR_NO_ACTIVATION_HANDLER = (1 << 0),
     G_SCOPE_ERROR_INVALID_PREVIEW       = (1 << 1)
-} GScopeError;
+};
 
-GQuark g_scope_error_quark(void);
+GQuark g_scope_error_quark();
 
 class Scope, boost::noncopyable
 {
@@ -79,7 +78,7 @@ class Scope, boost::noncopyable
 
     virtual void Search(std::string const &search_hint, SearchCallback const &callback = nullptr,
                         GCancellable *cancellable = nullptr);
-    virtual void Search(std::string const &search_hint, glib::HintsMap const &,
+    virtual void Search(std::string const &search_hint, std::map<std::string, Variant> const &,
                         SearchCallback const &callback = nullptr,
                         GCancellable *cancellable      = nullptr);
 
@@ -92,12 +91,12 @@ class Scope, boost::noncopyable
                          GCancellable *cancellable = nullptr);
 
     virtual void ActivatePreviewAction(
-        Preview::ActionPtr const &action, LocalResult const &result, glib::HintsMap const &hints,
+        Preview::ActionPtr const &action, LocalResult const &result, std::map<std::string, Variant> const &hints,
         ActivateCallback const &callback = nullptr, GCancellable *cancellable = nullptr);
 
     virtual Results::Ptr GetResultsForCategory(unsigned category) const;
 
-    nux::SimpleSignal<void(LocalResult const &(ScopeHandledType(glib::HintsMap const &)))>
+    nux::SimpleSignal<void(LocalResult const &(ScopeHandledType(std::map<std::string, Variant> const &)))>
         activated;
     nux::SimpleSignal<void(LocalResult const &(Preview::Ptr const &))> preview_ready;
 
@@ -111,7 +110,7 @@ class Scope, boost::noncopyable
     friend class TestScope;
 };
 
-} // namespace dash
-} // namespace unity
+} // namespace unity::dash
+
 
 #endif // UNITY_SCOPE_H

@@ -30,7 +30,7 @@
 namespace unity
 {
 
-typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
+using shared_ptr = <BaseTexture>;
 
 // Create a texture from the CairoGraphics object.
 //

@@ -25,15 +25,14 @@
 #include "Model.h"
 #include "Track.h"
 
-namespace unity
-{
-namespace dash
+
+namespace unity::dash
 {
 
 class Tracks : public Model<Track>
 {
     public:
-    typedef std::shared_ptr<Tracks> Ptr;
+    using Ptr = std::shared_ptr<Tracks>;
 
     Tracks();
     Tracks(ModelType model_type);
@@ -49,6 +48,6 @@ class Tracks : public Model<Track>
 };
 
 }
-}
+
 
 #endif

@@ -19,11 +19,11 @@
  */
 
 #include "TooltipManager.h"
+#include "AbstractLauncherIcon.h"
 #include "unity-shared/UnitySettings.h"
 
-namespace unity
-{
-namespace launcher
+
+namespace unity::launcher
 {
 namespace
 {
@@ -31,7 +31,7 @@ const unsigned int TOOLTIPS_SHOW_TIMEOUT_LENGTH = 500;
 }
 
 TooltipManager::TooltipManager()
-  : skip_timeout_(false)
+   
 {}
 
 void TooltipManager::MouseMoved(AbstractLauncherIcon::Ptr const& icon_under_mouse)
@@ -105,4 +105,4 @@ void TooltipManager::StopTimer()
 }
 
 }
-}
+
