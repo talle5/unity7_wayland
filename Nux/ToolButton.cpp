@@ -15,7 +15,7 @@ namespace nux
 
 ToolButton::ToolButton(const char *BitmapFilename) : View()
 {
-    m_Texture = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+    m_Texture = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
 
     if (BitmapFilename)
         m_Texture->Update(BitmapFilename);

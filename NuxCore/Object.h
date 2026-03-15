@@ -6,18 +6,18 @@
 
 namespace nux
 {
-class Object
-{
-    public:
-    Object() {}
-    virtual ~Object() {}
+// class Object
+// {
+//     public:
+//     Object() {}
+//     virtual ~Object() {}
 
 
-    virtual const char *GetTypeName() const { return "Object"; }
+//     virtual const char *GetTypeName() const { return "Object"; }
 
 
-    const char * GetName() const { return "NuxObject"; }
-};
+//     const char * GetName() const { return "NuxObject"; }
+// };
 
 template <typename Derived> class GlobalObject
 {

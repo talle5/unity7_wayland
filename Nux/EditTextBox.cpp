@@ -4,8 +4,8 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 
 #include "../NuxCore/NuxCore.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "EditTextBox.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
 #include "KeyboardHandler.h"
 
 #include "Rect.h"
@@ -106,7 +106,7 @@ EditTextBox::~EditTextBox()
 void EditTextBox::ScrollTimerInterrupt(void *)
 {
     Geometry base      = GetGeometry();
-    const Event &event = nux::GraphicsEngine::GetPtr().GetCurrentEvent();
+    const Event &event = nux::GraphicsEngine::GetInstance().GetCurrentEvent();
 
     int X = event.x;
     m_KeyboardHandler.CaretAutoScroll(event.x, event.y, base);

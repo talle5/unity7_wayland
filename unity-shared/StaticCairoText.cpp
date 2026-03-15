@@ -30,19 +30,18 @@
 
 #include "../NuxCore/Size.h"
 
-
-#include <memory>
 #include <limits>
+#include <memory>
 #include <pango/pangocairo.h>
 
 #include <UnityCore/GLibWrapper.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "../Nux/Area.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "UnitySettings.h"
 
 using namespace nux;
@@ -59,7 +58,7 @@ struct StaticCairoText::Impl : sigc::trackable {
 
     struct CacheTexture {
         using Ptr = std::shared_ptr<CacheTexture>;
-        CacheTexture() :  length((unsigned)std::string::npos) {}
+        CacheTexture() : length((unsigned)std::string::npos) {}
 
         unsigned start_index{0};
         unsigned length;
@@ -98,7 +97,7 @@ struct StaticCairoText::Impl : sigc::trackable {
     int font_size_           = -1;
     PangoWeight font_weight_ = (PangoWeight)-1;
 
-    std::list<std::shared_ptr<BaseTexture>> textures2D_;
+    std::list<std::shared_ptr<BaseTexture> > textures2D_;
 
     Size pre_layout_size_;
 
@@ -111,8 +110,7 @@ struct StaticCairoText::Impl : sigc::trackable {
 };
 
 StaticCairoText::Impl::Impl(StaticCairoText *parent, std::string const &text)
-    : parent_(parent), 
-      text_(text), text_color_(color::White) 
+    : parent_(parent), text_(text), text_color_(color::White)
 {
     auto font_changed_cb = sigc::hide([this](auto const([this](auto const &...args) {
         Impl::OnFontChanged(args...);

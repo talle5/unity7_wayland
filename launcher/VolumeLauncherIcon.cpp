@@ -25,14 +25,13 @@
 #include <sstream>
 #include <string>
 
-#include "DevicesSettings.h"
 #include "DeviceNotificationDisplay.h"
-#include "Volume.h"
-#include "StorageLauncherIcon.h"
-#include "SimpleLauncherIcon.h"
+#include "DevicesSettings.h"
 #include "LauncherIcon.h"
+#include "SimpleLauncherIcon.h"
+#include "StorageLauncherIcon.h"
+#include "Volume.h"
 #include "VolumeLauncherIcon.h"
-
 
 namespace unity::launcher
 {
@@ -127,13 +126,13 @@ class VolumeLauncherIcon::Impl
         }
     }
 
-    void OpenInFileManager(uint64_t timestamp)
+    void OpenInFileManager(unsigned long timestamp)
     {
         DoActionWhenMounted(
             [this, timestamp] { file_manager_->Open(volume_->GetUri(), timestamp); });
     }
 
-    void CopyFilesToVolume(std::set<std::string> const &files, uint64_t timestamp)
+    void CopyFilesToVolume(std::set<std::string> const &files, unsigned long timestamp)
     {
         DoActionWhenMounted([this, files, timestamp] {
             file_manager_->CopyFiles(files, volume_->GetUri(), timestamp);
@@ -464,4 +463,3 @@ void VolumeLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 std::string VolumeLauncherIcon::GetName() const { return "VolumeLauncherIcon"; }
 
 } // namespace unity::launcher
-

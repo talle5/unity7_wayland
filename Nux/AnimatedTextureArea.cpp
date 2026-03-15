@@ -11,11 +11,17 @@ AnimatedTextureArea::AnimatedTextureArea() : View(), m_UserTexture(0)
 {
     SetMinMaxSize(32, 32);
 
-    mouse_down.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::RecvMouseDown(args...); })... args) { AnimatedTextureArea::RecvMouseDown(args...); });
-    mouse_drag.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::RecvMouseDrag(args...); })... args) { AnimatedTextureArea::RecvMouseDrag(args...); });
+    mouse_down.connect([this](auto const([this](auto const &...args) {
+        AnimatedTextureArea::RecvMouseDown(args...);
+    })... args) { AnimatedTextureArea::RecvMouseDown(args...); });
+    mouse_drag.connect([this](auto const([this](auto const &...args) {
+        AnimatedTextureArea::RecvMouseDrag(args...);
+    })... args) { AnimatedTextureArea::RecvMouseDrag(args...); });
 
     m_TimerFunctor = new TimerFunctor();
-    m_TimerFunctor->tick.connect([this](auto const([this](auto const&... args) { AnimatedTextureArea::TimerNextFrame(args...); })... args) { AnimatedTextureArea::TimerNextFrame(args...); });
+    m_TimerFunctor->tick.connect([this](auto const([this](auto const &...args) {
+        AnimatedTextureArea::TimerNextFrame(args...);
+    })... args) { AnimatedTextureArea::TimerNextFrame(args...); });
 }
 
 AnimatedTextureArea::~AnimatedTextureArea()
@@ -26,7 +32,7 @@ AnimatedTextureArea::~AnimatedTextureArea()
     m_TimerFunctor = nullptr;
 }
 
-void AnimatedTextureArea::Draw(GraphicsEngine &graphics_engine, bool )
+void AnimatedTextureArea::Draw(GraphicsEngine &graphics_engine, bool)
 {
     if (m_UserTexture) {
         GetPainter().PaintBackground(graphics_engine, GetGeometry());
@@ -39,10 +45,7 @@ void AnimatedTextureArea::Draw(GraphicsEngine &graphics_engine, bool )
         graphics_engine.GetRenderStates().SetBlend(false);
     }
 }
-void AnimatedTextureArea::DrawContent(GraphicsEngine & ,
-                                      bool )
-{
-}
+void AnimatedTextureArea::DrawContent(GraphicsEngine &, bool) {}
 
 void AnimatedTextureArea::SetTexture(TextureFrameAnimation *t)
 {
@@ -50,24 +53,18 @@ void AnimatedTextureArea::SetTexture(TextureFrameAnimation *t)
 
     if (m_UserTexture) {
         std::shared_ptr<CachedTextureFrameAnimation> Texture
-            = nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->CacheResource(m_UserTexture);
-        std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture
-            = Texture->m_Texture;
-        std::shared_ptr<IOpenGLBaseTexture> Texture2D
-            = Texture->m_Texture;
+            = nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->CacheResource(m_UserTexture);
+        std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture = Texture->m_Texture;
+        std::shared_ptr<IOpenGLBaseTexture> Texture2D           = Texture->m_Texture;
 
         AnimatedTexture->SetFiltering(GL_LINEAR, GL_LINEAR);
         AnimatedTexture->SetWrap(GL_CLAMP, GL_CLAMP, GL_CLAMP);
     }
 }
 
-void AnimatedTextureArea::RecvMouseDown(int x, int y, long ,
-                                        long )
-{ sigMouseDown.emit(x, y); }
+void AnimatedTextureArea::RecvMouseDown(int x, int y, long, long) { sigMouseDown.emit(x, y); }
 
-void AnimatedTextureArea::RecvMouseDrag(int x, int y, int , int ,
-                                        unsigned long ,
-                                        unsigned long )
+void AnimatedTextureArea::RecvMouseDrag(int x, int y, int, int, unsigned long, unsigned long)
 { sigMouseDrag.emit(x, y); }
 
 void AnimatedTextureArea::StartAnimation()
@@ -88,15 +85,13 @@ void AnimatedTextureArea::StopAnimation()
     }
 }
 
-void AnimatedTextureArea::TimerNextFrame(void * )
+void AnimatedTextureArea::TimerNextFrame(void *)
 {
     if (m_UserTexture) {
         std::shared_ptr<CachedTextureFrameAnimation> Texture
-            = nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->CacheResource(m_UserTexture);
-        std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture
-            = Texture->m_Texture;
-        std::shared_ptr<IOpenGLBaseTexture> Texture2D
-            = Texture->m_Texture;
+            = nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->CacheResource(m_UserTexture);
+        std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture = Texture->m_Texture;
+        std::shared_ptr<IOpenGLBaseTexture> Texture2D           = Texture->m_Texture;
 
         AnimatedTexture->PresentNextFrame();
         m_TimerHandler = GetTimer().AddOneShotTimer(41, m_TimerFunctor, 0);

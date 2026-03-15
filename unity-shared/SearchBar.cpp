@@ -22,17 +22,17 @@
 #include "../Nux/TextEntry.h"
 #include "../Nux/VLayout.h"
 
-#include <cairo/cairo.h>
 #include <GLES2/gl2.h>
+#include <cairo/cairo.h>
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
+#include "../Nux/AbstractButton.h"
+#include "../Nux/Area.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "DashStyle.h"
 #include "GraphicsUtils.h"
 #include "IMTextEntry.h"

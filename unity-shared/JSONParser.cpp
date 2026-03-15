@@ -19,156 +19,133 @@
  */
 
 #include "JSONParser.h"
-#include <string>
+#include "../NuxCore/color/Color.h"
 #include <cstddef>
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
-
-
-
+#include <string>
 
 namespace unity::json
 {
 DECLARE_LOGGER(logger, "unity.json");
 
-Parser::Parser()
-  : root_(nullptr) {}
+Parser::Parser() : root_(nullptr) {}
 
-bool Parser::Open(std::string const& filename)
+bool Parser::Open(std::string const &filename)
 {
-  glib::Error error;
-  parser_ = json_parser_new();
-  gboolean result = json_parser_load_from_file(parser_, filename.c_str(), &error);
-  if (!result)
-  {
-    LOG_WARN(logger) << "Failure: " << error;
-    return false;
-  }
+    glib::Error error;
+    parser_         = json_parser_new();
+    gboolean result = json_parser_load_from_file(parser_, filename.c_str(), &error);
+    if (!result) {
+        LOG_WARN(logger) << "Failure: " << error;
+        return false;
+    }
 
-  root_ = json_parser_get_root(parser_); // not ref'ed
+    root_ = json_parser_get_root(parser_); // not ref'ed
 
-  if (JSON_NODE_TYPE(root_) != JSON_NODE_OBJECT)
-  {
-    LOG_WARN(logger) << "Root node is not an object, fail.  It's an: "
-                     << json_node_type_name(root_);
-    return false;
-  }
-  return true;
+    if (JSON_NODE_TYPE(root_) != JSON_NODE_OBJECT) {
+        LOG_WARN(logger) << "Root node is not an object, fail.  It's an: "
+                         << json_node_type_name(root_);
+        return false;
+    }
+    return true;
 }
 
-JsonObject* Parser::GetNodeObject(std::string const& node_name) const
+JsonObject *Parser::GetNodeObject(std::string const &node_name) const
 {
-  if (!root_)
+    if (!root_)
+        return nullptr;
+
+    JsonObject *object = json_node_get_object(root_);
+    JsonNode *node     = json_object_get_member(object, node_name.c_str());
+    return json_node_get_object(node);
+}
+
+JsonArray *Parser::GetArray(std::string const &node_name, std::string const &member_name) const
+{
+    JsonObject *object = GetNodeObject(node_name);
+    if (object)
+        return json_object_get_array_member(object, member_name.c_str());
     return nullptr;
-
-  JsonObject* object = json_node_get_object(root_);
-  JsonNode* node = json_object_get_member(object, node_name.c_str());
-  return json_node_get_object(node);
 }
 
-JsonArray* Parser::GetArray(std::string const& node_name,
-                            std::string const& member_name) const
+void Parser::ReadInt(std::string const &node_name, std::string const &member_name,
+                     int &value) const
 {
-  JsonObject* object = GetNodeObject(node_name);
-  if (object)
-    return json_object_get_array_member(object, member_name.c_str());
-  return nullptr;
+    JsonObject *object = GetNodeObject(node_name);
+
+    if (!object)
+        return;
+
+    value = json_object_get_int_member(object, member_name.c_str());
 }
 
-
-void Parser::ReadInt(std::string const& node_name,
-                     std::string const& member_name,
-                     int& value) const
+void Parser::ReadInts(std::string const &node_name, std::string const &member_name,
+                      std::vector<int> &values) const
 {
-  JsonObject* object = GetNodeObject(node_name);
+    JsonArray *array = GetArray(node_name, member_name);
 
-  if (!object)
-    return;
+    if (!array)
+        return;
 
-  value = json_object_get_int_member(object, member_name.c_str());
+    std::size_t size = std::min<size_t>(json_array_get_length(array), values.size());
+    for (std::size_t i = 0; i < size; ++i)
+        values[i] = json_array_get_int_element(array, i);
 }
 
-void Parser::ReadInts(std::string const& node_name,
-                      std::string const& member_name,
-                      std::vector<int>& values) const
+void Parser::ReadDouble(std::string const &node_name, std::string const &member_name,
+                        double &value) const
 {
-  JsonArray* array = GetArray(node_name, member_name);
+    JsonObject *object = GetNodeObject(node_name);
 
-  if (!array)
-    return;
+    if (!object)
+        return;
 
-  std::size_t size = std::min<size_t>(json_array_get_length(array),
-                                      values.size());
-  for (std::size_t i = 0; i < size; ++i)
-    values[i] = json_array_get_int_element(array, i);
+    value = json_object_get_double_member(object, member_name.c_str());
 }
 
-void Parser::ReadDouble(std::string const& node_name,
-                        std::string const& member_name,
-                        double& value) const
+void Parser::ReadDoubles(std::string const &node_name, std::string const &member_name,
+                         std::vector<double> &values) const
 {
-  JsonObject* object = GetNodeObject(node_name);
+    JsonArray *array = GetArray(node_name, member_name);
 
-  if (!object)
-    return;
+    if (!array)
+        return;
 
-  value = json_object_get_double_member(object, member_name.c_str());
+    std::size_t size = std::min<size_t>(json_array_get_length(array), values.size());
+    for (std::size_t i = 0; i < size; ++i)
+        values[i] = json_array_get_double_element(array, i);
 }
 
-void Parser::ReadDoubles(std::string const& node_name,
-                         std::string const& member_name,
-                         std::vector<double>& values) const
+void Parser::ReadColor(std::string const &node_name, std::string const &member_name,
+                       std::string const &opacity_name, nux::RGBA &color) const
 {
-  JsonArray* array = GetArray(node_name, member_name);
+    JsonObject *object = GetNodeObject(node_name);
 
-  if (!array)
-    return;
+    if (!object)
+        return;
 
-  std::size_t size = std::min<size_t>(json_array_get_length(array),
-                                      values.size());
-  for (std::size_t i = 0; i < size; ++i)
-    values[i] = json_array_get_double_element(array, i);
+    color = nux::RGBA(
+        glib::gchar_to_string(json_object_get_string_member(object, member_name.c_str())));
+    color.alpha = json_object_get_double_member(object, opacity_name.c_str());
 }
 
-void Parser::ReadColor(std::string const& node_name,
-                       std::string const& member_name,
-                       std::string const& opacity_name,
-                       nux::RGBA& color) const
+void Parser::ReadColors(std::string const &node_name, std::string const &member_name,
+                        std::string const &opacity_name, std::vector<nux::RGBA> &colors) const
 {
-  JsonObject* object = GetNodeObject(node_name);
+    JsonArray *array = GetArray(node_name, member_name);
+    if (!array)
+        return;
 
-  if (!object)
-    return;
+    std::size_t size = std::min<size_t>(json_array_get_length(array), colors.size());
+    for (std::size_t i = 0; i < size; ++i) {
+        colors[i] = nux::RGBA(glib::gchar_to_string(json_array_get_string_element(array, i)));
+    }
 
-  color = nux::RGBA(glib::gchar_to_string(json_object_get_string_member(object, member_name.c_str())));
-  color.alpha = json_object_get_double_member(object, opacity_name.c_str());
+    array = GetArray(node_name, opacity_name);
+    if (!array)
+        return;
+    size = std::min<size_t>(json_array_get_length(array), colors.size());
+    for (std::size_t i = 0; i < size; ++i)
+        colors[i].alpha = json_array_get_double_element(array, i);
 }
-
-void Parser::ReadColors(std::string const& node_name,
-                        std::string const& member_name,
-                        std::string const& opacity_name,
-                        std::vector<nux::RGBA>& colors) const
-{
-  JsonArray* array = GetArray(node_name, member_name);
-  if (!array)
-    return;
-
-  std::size_t size = std::min<size_t>(json_array_get_length(array),
-                                      colors.size());
-  for (std::size_t i = 0; i < size; ++i)
-  {
-    colors[i] = nux::RGBA(glib::gchar_to_string(json_array_get_string_element(array, i)));
-  }
-
-  array = GetArray(node_name, opacity_name);
-  if (!array)
-    return;
-  size = std::min<size_t>(json_array_get_length(array),
-                          colors.size());
-  for (std::size_t i = 0; i < size; ++i)
-    colors[i].alpha = json_array_get_double_element(array, i);
-}
-
-
 
 } // namespace unity::json
-

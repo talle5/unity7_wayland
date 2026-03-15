@@ -23,17 +23,16 @@
 
 #include "../Nux/HLayout.h"
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "../Nux/Area.h"
+#include "../Nux/PaintLayer.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "ScopeBarIcon.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"
-
 
 namespace unity::dash
 {
@@ -273,4 +272,3 @@ std::string ScopeBar::GetActiveScopeId() const
 }
 
 }
-

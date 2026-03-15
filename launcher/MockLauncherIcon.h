@@ -28,15 +28,12 @@
 
 #include <gtkmm-4.0/gtkmm.h>
 
-
-
 #include "unity-shared/ApplicationManager.h"
 #include "unity-shared/TimeUtil.h"
 #include <UnityCore/GLibWrapper.h>
 
 #include "AbstractLauncherIcon.h"
 #include "MultiMonitor.h"
-
 
 namespace unity::launcher
 {
@@ -66,10 +63,10 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     public:
     MockLauncherIcon(IconType type = IconType::APPLICATION)
-        :  type_(type), sort_priority_(DefaultPriority(type)), quirks_(monitors::MAX),
+        : type_(type), sort_priority_(DefaultPriority(type)), quirks_(monitors::MAX),
           quirk_progress_(monitors::MAX,
                           decltype(quirk_progress_)::value_type(unsigned(Quirk::LAST), 0.0f)),
-          remote_uri_("fake") 
+          remote_uri_("fake")
     {
         tooltip_text = "Mock Icon";
         position     = Position::FLOATING;
@@ -192,7 +189,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     void RemoveEntryRemote(LauncherEntryRemote::Ptr const &remote) override {}
 
-    uint64_t SwitcherPriority() override { return 0; }
+    unsigned long SwitcherPriority() override { return 0; }
 
     [[nodiscard]] bool GetQuirk(Quirk quirk, int monitor = -1) const override
     {
@@ -334,6 +331,5 @@ class MockLauncherIcon : public AbstractLauncherIcon
 };
 
 }
-
 
 #endif // MOCKLAUNCHERICON_H

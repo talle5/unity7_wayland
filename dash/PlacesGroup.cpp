@@ -19,7 +19,6 @@
  *
  */
 
-
 #include "PlacesGroup.h"
 
 #include <GLES2/gl2.h>
@@ -29,14 +28,14 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/color/Color.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"
@@ -679,4 +678,3 @@ void PlacesGroup::SetCurrentFocus(glib::Variant const &variant)
 }
 
 } // namespace unity::dash
-

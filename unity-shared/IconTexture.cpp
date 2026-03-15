@@ -17,8 +17,8 @@
  * Authored by: Gordon Allott <gord.allott@canonical.com>
  */
 
-#include <cstddef>
 #include <GLES2/gl2.h>
+#include <cstddef>
 #include <glib.h>
 #include <gtkmm-4.0/gtkmm.h>
 #include <limits>
@@ -28,8 +28,8 @@
 #include <UnityCore/GLibWrapper.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "IconLoader.h"
 #include "IconTexture.h"
 
@@ -43,7 +43,8 @@ const char *const DEFAULT_ICON = "text-x-preview";
 
 using namespace unity;
 
-IconTexture::IconTexture(std::shared_ptr<BaseTexture> const &texture, unsigned width, unsigned height)
+IconTexture::IconTexture(std::shared_ptr<BaseTexture> const &texture, unsigned width,
+                         unsigned height)
     : TextureArea(NUX_TRACKER_LOCATION), _accept_key_nav_focus(false),
       _size(std::max(width, height)), _texture_cached(texture), _texture_size(width, height),
       _loading(false), _opacity(1.0f), _handle(0), _draw_mode(DrawMode::NORMAL)
@@ -59,7 +60,8 @@ IconTexture::IconTexture(std::shared_ptr<BaseTexture> const &texture)
 {
 }
 
-IconTexture::IconTexture(nux::IOpenGLBaseTexture *texture) : IconTexture(std::shared_ptr<BaseTexture>(texture))
+IconTexture::IconTexture(nux::IOpenGLBaseTexture *texture)
+    : IconTexture(std::shared_ptr<BaseTexture>(texture))
 {
 }
 
@@ -223,10 +225,11 @@ void IconTexture::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
             texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);
             texxform.SetFilter(nux::TEXFILTER_LINEAR, nux::TEXFILTER_LINEAR);
 
-            GfxContext.QRP_1Tex(geo.x + (static_cast<float>(geo.GetWidth() - imageDest.GetWidth()) / 2),
-                                geo.y + (static_cast<float>(geo.GetHeight() - imageDest.GetHeight()) / 2),
-                                imageDest.width, imageDest.height,
-                                _texture_cached.get()->GetDeviceTexture(), texxform, col);
+            GfxContext.QRP_1Tex(
+                geo.x + (static_cast<float>(geo.GetWidth() - imageDest.GetWidth()) / 2),
+                geo.y + (static_cast<float>(geo.GetHeight() - imageDest.GetHeight()) / 2),
+                imageDest.width, imageDest.height, _texture_cached.get()->GetDeviceTexture(),
+                texxform, col);
         } else {
             texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
             texxform.SetWrap(nux::TEXWRAP_CLAMP_TO_BORDER, nux::TEXWRAP_CLAMP_TO_BORDER);

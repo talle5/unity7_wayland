@@ -1,8 +1,8 @@
 
 
 #include "ClientArea.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
 #include "Area.h"
 #include "IOpenGLFrameBufferObject.h"
 #include "View.h"
@@ -18,20 +18,27 @@ ClientArea::ClientArea() : View()
     m_FrameBufferObject   = std::make_shared<IOpenGLFrameBufferObject>();
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, 4 * PRACTICAL_WIDGET_HEIGHT);
 
-    mouse_down.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseDown(args...); })... args) { ClientArea::RecvMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseUp(args...); })... args) { ClientArea::RecvMouseUp(args...); });
-    mouse_drag.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseDrag(args...); })... args) { ClientArea::RecvMouseDrag(args...); });
-    mouse_move.connect([this](auto const([this](auto const&... args) { ClientArea::RecvMouseMove(args...); })... args) { ClientArea::RecvMouseMove(args...); });
-    key_down.connect([this](auto const([this](auto const&... args) { ClientArea::RecvKeyEvent(args...); })... args) { ClientArea::RecvKeyEvent(args...); });
+    mouse_down.connect([this](auto const([this](auto const &...args) {
+        ClientArea::RecvMouseDown(args...);
+    })... args) { ClientArea::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const &...args) {
+        ClientArea::RecvMouseUp(args...);
+    })... args) { ClientArea::RecvMouseUp(args...); });
+    mouse_drag.connect([this](auto const([this](auto const &...args) {
+        ClientArea::RecvMouseDrag(args...);
+    })... args) { ClientArea::RecvMouseDrag(args...); });
+    mouse_move.connect([this](auto const([this](auto const &...args) {
+        ClientArea::RecvMouseMove(args...);
+    })... args) { ClientArea::RecvMouseMove(args...); });
+    key_down.connect([this](auto const([this](auto const &...args) {
+        ClientArea::RecvKeyEvent(args...);
+    })... args) { ClientArea::RecvKeyEvent(args...); });
 }
 
 ClientArea::~ClientArea() {}
 
 void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
 {
-
-
-
 
     unsigned int current_alpha_blend;
     unsigned int current_src_blend_factor;
@@ -51,8 +58,6 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
         m_ctx.width  = width;
         m_ctx.height = height;
 
-
-
         Rect A = graphics_engine.GetClippingRegion();
         Rect B = Rect(m_ctx.x, m_ctx.y, m_ctx.width, m_ctx.height);
         Rect C = A.Intersect(B);
@@ -62,21 +67,21 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
         m_ctx.width_clipregion  = C.GetWidth();
         m_ctx.height_clipregion = C.GetHeight();
 
-
-
-
         if (m_FrameBufferObject.get() == nullptr) {
 
-            m_FrameBufferObject = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateFrameBufferObject();
+            m_FrameBufferObject
+                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateFrameBufferObject();
         }
 
         if (!m_MainColorRT.IsValid() || (m_MainColorRT->GetWidth() != width)
             || (m_MainColorRT->GetHeight() != height)) {
 
-            m_MainColorRT = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableDeviceTexture(
-                width, height, 1, BITFMT_R8G8B8A8);
-            m_MainDepthRT = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableDeviceTexture(
-                width, height, 1, BITFMT_D24S8);
+            m_MainColorRT
+                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableDeviceTexture(
+                    width, height, 1, BITFMT_R8G8B8A8);
+            m_MainDepthRT
+                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableDeviceTexture(
+                    width, height, 1, BITFMT_D24S8);
         }
 
         m_FrameBufferObject->FormatFrameBufferObject(width, height, BITFMT_R8G8B8A8);
@@ -97,7 +102,6 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
         prev_fbo_->ApplyClippingRegion();
     }
 
-
     graphics_engine.ApplyModelViewMatrix();
     graphics_engine.SetOrthographicProjectionMatrix(prev_viewport_.width, prev_viewport_.height);
     graphics_engine.SetViewport(prev_viewport_.x, prev_viewport_.y, prev_viewport_.width,
@@ -114,10 +118,9 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
         texxform0.uwrap = TEXWRAP_CLAMP;
         texxform0.vwrap = TEXWRAP_CLAMP;
         texxform0.FlipVCoord(true);
-        nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->QRP_1Tex(x, y, w, h, m_MainColorRT, texxform0,
-                                                            RGB(color::White));
+        nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->QRP_1Tex(x, y, w, h, m_MainColorRT,
+                                                                    texxform0, RGB(color::White));
     }
-
 
     graphics_engine.GetRenderStates().SetBlend(current_alpha_blend, current_src_blend_factor,
                                                current_dest_blend_factor);

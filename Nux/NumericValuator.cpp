@@ -1,9 +1,9 @@
 
 
 #include "NumericValuator.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/color/Color.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "AbstractPaintLayer.h"
 #include "EditTextBox.h"
 #include "HLayout.h"

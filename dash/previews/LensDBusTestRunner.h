@@ -24,8 +24,6 @@
 #include "DBusTestRunner.h"
 #include "UnityCore/ScopeProxyInterface.h"
 
-
-
 namespace unity::dash::previews
 {
 
@@ -130,7 +128,7 @@ class ScopeDBusTestRunner : public DBusTestRunner
     void OnSearchFinished(GVariant *parameters)
     {
         Hints hints;
-        uint64_t reply_seqnum;
+        unsigned long reply_seqnum;
         reply_seqnum = ExtractModelSeqnum(parameters);
         if (results_->seqnum < reply_seqnum) {
             // wait for the end-transaction signal
@@ -147,7 +145,7 @@ class ScopeDBusTestRunner : public DBusTestRunner
         search_finished.emit(hints);
     }
 
-    void ResultsModelUpdated(uint64_t begin_seqnum, uint64_t end_seqnum)
+    void ResultsModelUpdated(unsigned long begin_seqnum, unsigned long end_seqnum)
     {
         if (results_variant_ != NULL && end_seqnum >= ExtractModelSeqnum(results_variant_)) {
             glib::Variant dict(results_variant_, glib::StealRef());
@@ -216,16 +214,16 @@ class ScopeDBusTestRunner : public DBusTestRunner
     nux::SimpleSignal<void(Hints const &)> search_finished;
 
     protected:
-    uint64_t ExtractModelSeqnum(GVariant *parameters)
+    unsigned long ExtractModelSeqnum(GVariant *parameters)
     {
         GVariant *dict;
         unsigned long seqnum64;
-        uint64_t seqnum = 0;
+        unsigned long seqnum = 0;
 
         dict = g_variant_get_child_value(parameters, 0);
         if (dict) {
             if (g_variant_lookup(dict, "model-seqnum", "t", &seqnum64)) {
-                seqnum = static_cast<uint64_t>(seqnum64);
+                seqnum = static_cast<unsigned long>(seqnum64);
             }
 
             g_variant_unref(dict);
@@ -241,7 +239,5 @@ class ScopeDBusTestRunner : public DBusTestRunner
 };
 
 } // namespace unity::dash::previews
-
-
 
 #endif // LENSDBUSTESTRUNNER_H

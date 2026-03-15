@@ -28,25 +28,26 @@ namespace unity
 
 class GnomeFileManager : public FileManager
 {
-public:
-  static FileManager::Ptr Get();
-  ~GnomeFileManager() override;
+    public:
+    static FileManager::Ptr Get();
+    ~GnomeFileManager() override;
 
-  void Open(std::string const& uri, uint64_t timestamp);
-  void OpenTrash(uint64_t timestamp);
+    void Open(std::string const &uri, unsigned long timestamp);
+    void OpenTrash(unsigned long timestamp);
 
-  void CopyFiles(std::set<std::string> const& uris, std::string const& dest, uint64_t timestamp);
-  bool TrashFile(std::string const& uri) override;
-  void EmptyTrash(uint64_t timestamp);
+    void CopyFiles(std::set<std::string> const &uris, std::string const &dest,
+                   unsigned long timestamp);
+    bool TrashFile(std::string const &uri) override;
+    void EmptyTrash(unsigned long timestamp);
 
-  [[nodiscard]] WindowList WindowsForLocation(std::string const& location) const;
-  [[nodiscard]] std::string LocationForWindow(ApplicationWindowPtr const&) const override;
+    [[nodiscard]] WindowList WindowsForLocation(std::string const &location) const;
+    [[nodiscard]] std::string LocationForWindow(ApplicationWindowPtr const &) const override;
 
-private:
-  GnomeFileManager();
+    private:
+    GnomeFileManager();
 
-  struct Impl;
-  std::unique_ptr<Impl> impl_;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 }

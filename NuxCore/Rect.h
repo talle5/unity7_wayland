@@ -20,7 +20,7 @@ class Rect
     {
     }
 
-    Rect(const Rect &r) {}
+    Rect(const Rect &r) = default;
 
     Rect(Rect &&r) : Rect() { swap(*this, r); }
 

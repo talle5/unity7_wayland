@@ -26,12 +26,11 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "../Nux/Area.h"
 #include "FilterGenreButton.h"
 #include "FilterGenreWidget.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
-
 
 namespace unity::dash
 {
@@ -42,7 +41,7 @@ const RawPixel CHILDREN_SPACE_SMALLER = 10_em;
 }
 
 FilterGenre::FilterGenre(int columns, NUX_FILE_LINE_DECL)
-    : FilterExpanderLabel(_("Categories"), NUX_FILE_LINE_PARAM) 
+    : FilterExpanderLabel(_("Categories"), NUX_FILE_LINE_PARAM)
 {
     InitTheme();
 
@@ -165,4 +164,3 @@ void FilterGenre::ClearRedirectedRenderChildArea()
 }
 
 } // namespace unity::dash
-

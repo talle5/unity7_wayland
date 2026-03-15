@@ -22,31 +22,29 @@
 
 #include "SimpleLauncherIcon.h"
 
-
 namespace unity::launcher
 {
 
 class DesktopLauncherIcon : public SimpleLauncherIcon
 {
-public:
-  DesktopLauncherIcon();
+    public:
+    DesktopLauncherIcon();
 
-  void SetShowInSwitcher(bool show_in_switcher);
-  bool ShowInSwitcher(bool current) override;
+    void SetShowInSwitcher(bool show_in_switcher);
+    bool ShowInSwitcher(bool current) override;
 
-protected:
-  void ActivateLauncherIcon(ActionArg arg);
-  uint64_t SwitcherPriority() override;
-  [[nodiscard]] std::string GetName() const;
-  [[nodiscard]] std::string GetRemoteUri() const;
+    protected:
+    void ActivateLauncherIcon(ActionArg arg);
+    unsigned long SwitcherPriority() override;
+    [[nodiscard]] std::string GetName() const;
+    [[nodiscard]] std::string GetRemoteUri() const;
 
-private:
-  void UpdateTooltipText();
+    private:
+    void UpdateTooltipText();
 
-  bool show_in_switcher_{true};
+    bool show_in_switcher_{true};
 };
 
 }
-
 
 #endif // DESKTOPLAUNCHERICON_H

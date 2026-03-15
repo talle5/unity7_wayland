@@ -213,7 +213,7 @@ std::shared_ptr<IOpenGLBaseTexture> TextLoader::CreateTexture()
 
     IOpenGLBaseTexture *rasterized_text_texture = nullptr;
 
-    rasterized_text_texture = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+    rasterized_text_texture = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
     rasterized_text_texture->Update(bitmap);
 
     result = rasterized_text_texture;

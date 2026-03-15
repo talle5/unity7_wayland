@@ -11,7 +11,7 @@ namespace nux
 class SpinBoxDouble : public SpinBox_Logic
 {
     public:
-    SpinBoxDouble(double Value = 0, double Step = 1, double MinValue = 0, double MaxValue = 100, );
+    SpinBoxDouble(double Value = 0, double Step = 1, double MinValue = 0, double MaxValue = 100);
     virtual ~SpinBoxDouble();
 
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);

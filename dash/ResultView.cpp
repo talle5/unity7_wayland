@@ -20,394 +20,352 @@
  *
  */
 
-
 #include "ResultView.h"
 
 #include <GLES2/gl2.h>
 #include <cstddef>
 #include <string>
 
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "ResultRenderer.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/GraphicsUtils.h"
+#include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/UnitySettings.h"
-
 
 namespace unity::dash
 {
 
 namespace
 {
-  double const DEFAULT_SCALE = 1.0;
+double const DEFAULT_SCALE = 1.0;
 }
 
-
-
 ResultView::ResultView(NUX_FILE_LINE_DECL)
-  : View(NUX_FILE_LINE_PARAM)
-  , expanded(true)
-  , desaturation_progress(0.0)
-  , enable_texture_render(false)
-  , scale(DEFAULT_SCALE)
-  , renderer_(nullptr)
-  , cached_result_(nullptr, nullptr, nullptr)
-  , default_click_activation_(ActivateType::PREVIEW)
+    : View(NUX_FILE_LINE_PARAM), expanded(true), desaturation_progress(0.0),
+      enable_texture_render(false), scale(DEFAULT_SCALE), renderer_(nullptr),
+      cached_result_(nullptr, nullptr, nullptr), default_click_activation_(ActivateType::PREVIEW)
 {
-  expanded.changed.connect([this](bool value)
-  {
-    QueueRelayout();
-    NeedRedraw();
-  });
+    expanded.changed.connect([this](bool value) {
+        QueueRelayout();
+        NeedRedraw();
+    });
 
-  desaturation_progress.changed.connect([this](float value)
-  {
-    NeedRedraw();
-  });
+    desaturation_progress.changed.connect([this](float value) { NeedRedraw(); });
 
-  default_click_activation.SetGetterFunction([this] {
-    if (Settings::Instance().double_click_activate())
-      return default_click_activation_;
-    return ActivateType::DIRECT;
-  });
+    default_click_activation.SetGetterFunction([this] {
+        if (Settings::Instance().double_click_activate())
+            return default_click_activation_;
+        return ActivateType::DIRECT;
+    });
 
-  default_click_activation.SetSetterFunction([this] (ActivateType at) {
-    if (default_click_activation_ != at)
-    {
-      default_click_activation_ = at;
-      return true;
-    }
-    return false;
-  });
+    default_click_activation.SetSetterFunction([this](ActivateType at) {
+        if (default_click_activation_ != at) {
+            default_click_activation_ = at;
+            return true;
+        }
+        return false;
+    });
 
-  Settings::Instance().font_scaling.changed.connect([this](auto const([this](auto const&... args) { ResultView::UpdateFontScale(args...); })... args) { ResultView::UpdateFontScale(args...); });
-  enable_texture_render.changed.connect([this](auto const([this](auto const&... args) { ResultView::OnEnableRenderToTexture(args...); })... args) { ResultView::OnEnableRenderToTexture(args...); });
-  scale.changed.connect([this](auto const([this](auto const&... args) { ResultView::UpdateScale(args...); })... args) { ResultView::UpdateScale(args...); });
+    Settings::Instance().font_scaling.changed.connect(
+        [this](auto const([this](auto const &...args) {
+            ResultView::UpdateFontScale(args...);
+        })... args) { ResultView::UpdateFontScale(args...); });
+    enable_texture_render.changed.connect([this](auto const([this](auto const &...args) {
+        ResultView::OnEnableRenderToTexture(args...);
+    })... args) { ResultView::OnEnableRenderToTexture(args...); });
+    scale.changed.connect([this](auto const([this](auto const &...args) {
+        ResultView::UpdateScale(args...);
+    })... args) { ResultView::UpdateScale(args...); });
 }
 
 ResultView::~ResultView()
 {
-  for( auto wrapper: introspectable_children_)
-  {
-    delete wrapper.second;
-  }
-  introspectable_children_.clear();
+    for (auto wrapper : introspectable_children_) {
+        delete wrapper.second;
+    }
+    introspectable_children_.clear();
 
-  for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it)
-  {
-    renderer_->Unload(*it);
-  }
+    for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it) {
+        renderer_->Unload(*it);
+    }
 
-  renderer_->UnReference();
+    renderer_->UnReference();
 }
 
 void ResultView::UpdateScale(double scale)
 {
-  if (renderer_)
-  {
-    renderer_->scale = scale;
+    if (renderer_) {
+        renderer_->scale = scale;
 
-    for (auto const& result : *result_model_)
-      renderer_->ReloadResult(result);
+        for (auto const &result : *result_model_)
+            renderer_->ReloadResult(result);
 
-    QueueDraw();
-  }
+        QueueDraw();
+    }
 }
 
 void ResultView::UpdateFontScale(double scale)
 {
-  if (renderer_)
-  {
-    for (auto const& result : *result_model_)
-      renderer_->ReloadResult(result);
+    if (renderer_) {
+        for (auto const &result : *result_model_)
+            renderer_->ReloadResult(result);
 
-    QueueDraw();
-  }
+        QueueDraw();
+    }
 }
 
-void ResultView::SetModelRenderer(ResultRenderer* renderer)
+void ResultView::SetModelRenderer(ResultRenderer *renderer)
 {
-  if (renderer_ != nullptr)
-    renderer_->UnReference();
+    if (renderer_ != nullptr)
+        renderer_->UnReference();
 
-  renderer_ = renderer;
-  renderer->NeedsRedraw.connect([this]()
-  {
+    renderer_ = renderer;
+    renderer->NeedsRedraw.connect([this]() { NeedRedraw(); });
+    renderer_->SinkReference();
+
     NeedRedraw();
-  });
-  renderer_->SinkReference();
-
-  NeedRedraw();
 }
 
-void ResultView::AddResult(Result const& result)
+void ResultView::AddResult(Result const &result)
 {
-  renderer_->Preload(result);
+    renderer_->Preload(result);
 
-  NeedRedraw();
+    NeedRedraw();
 }
 
-void ResultView::RemoveResult(Result const& result)
+void ResultView::RemoveResult(Result const &result) { renderer_->Unload(result); }
+
+void ResultView::SetResultsModel(Results::Ptr const &result_model)
 {
-  renderer_->Unload(result);
+    // cleanup
+    if (result_model_) {
+        result_connections_.Clear();
+
+        for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it)
+            RemoveResult(*it);
+    }
+
+    result_model_ = result_model;
+
+    if (result_model_) {
+        result_connections_.Add(
+            result_model_->result_added.connect([this](auto const([this](auto const &...args) {
+                ResultView::AddResult(args...);
+            })... args) { ResultView::AddResult(args...); }));
+        result_connections_.Add(
+            result_model_->result_removed.connect([this](auto const([this](auto const &...args) {
+                ResultView::RemoveResult(args...);
+            })... args) { ResultView::RemoveResult(args...); }));
+    }
 }
 
-void ResultView::SetResultsModel(Results::Ptr const& result_model)
-{
-  // cleanup
-  if (result_model_)
-  {
-    result_connections_.Clear();
+int ResultView::GetSelectedIndex() const { return -1; }
 
-    for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it)
-      RemoveResult(*it);
-  }
-
-  result_model_ = result_model;
-
-  if (result_model_)
-  {
-    result_connections_.Add(result_model_->result_added.connect([this](auto const([this](auto const&... args) { ResultView::AddResult(args...); })... args) { ResultView::AddResult(args...); }));
-    result_connections_.Add(result_model_->result_removed.connect([this](auto const([this](auto const&... args) { ResultView::RemoveResult(args...); })... args) { ResultView::RemoveResult(args...); }));
-  }
-}
-
-int ResultView::GetSelectedIndex() const
-{
-  return -1;
-}
-
-void ResultView::SetSelectedIndex(int index)
-{  
-}
+void ResultView::SetSelectedIndex(int index) {}
 
 unsigned ResultView::GetNumResults()
 {
-  if (result_model_)
-    return result_model_->count();
+    if (result_model_)
+        return result_model_->count();
 
-  return 0;
+    return 0;
 }
 
 ResultIterator ResultView::GetIteratorAtRow(unsigned row)
 {
-  DeeModelIter* iter = NULL;
-  if (result_model_)
-  {
-    if (result_model_->model())
-    {
-      iter = row > 0 ? dee_model_get_iter_at_row(result_model_->model(), row) :
-        dee_model_get_first_iter(result_model_->model());
-      
-      return ResultIterator(result_model_->model(), iter, result_model_->GetTag());
+    DeeModelIter *iter = NULL;
+    if (result_model_) {
+        if (result_model_->model()) {
+            iter = row > 0 ? dee_model_get_iter_at_row(result_model_->model(), row)
+                           : dee_model_get_first_iter(result_model_->model());
+
+            return ResultIterator(result_model_->model(), iter, result_model_->GetTag());
+        }
     }
-  }
-  return ResultIterator(glib::Object<DeeModel>());
+    return ResultIterator(glib::Object<DeeModel>());
 }
 
-unsigned int ResultView::GetIndexForLocalResult(LocalResult const& local_result)
+unsigned int ResultView::GetIndexForLocalResult(LocalResult const &local_result)
 {
-  unsigned int index = 0;
-  for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it)
-  {
-    if ((*it).uri == local_result.uri)
-      break;
+    unsigned int index = 0;
+    for (ResultIterator it(GetIteratorAtRow(0)); !it.IsLast(); ++it) {
+        if ((*it).uri == local_result.uri)
+            break;
 
-    index++;
-  }
+        index++;
+    }
 
-  return index;
+    return index;
 }
 
 LocalResult ResultView::GetLocalResultForIndex(unsigned int index)
 {
-  if (index >= GetNumResults())
-    return LocalResult();
+    if (index >= GetNumResults())
+        return LocalResult();
 
-  return LocalResult(*GetIteratorAtRow(index));
+    return LocalResult(*GetIteratorAtRow(index));
 }
 
-ResultView::ActivateType ResultView::GetLocalResultActivateType(LocalResult const& result) const
+ResultView::ActivateType ResultView::GetLocalResultActivateType(LocalResult const &result) const
 {
-  if (boost::starts_with(result.uri, "x-unity-no-preview"))
-    return ActivateType::DIRECT;
+    if (boost::starts_with(result.uri, "x-unity-no-preview"))
+        return ActivateType::DIRECT;
 
-  return ActivateType::PREVIEW;
+    return ActivateType::PREVIEW;
 }
 
-void ResultView::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
-{}
+void ResultView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw) {}
 
-void ResultView::DrawContent(nux::GraphicsEngine& GfxContent, bool force_draw)
+void ResultView::DrawContent(nux::GraphicsEngine &GfxContent, bool force_draw)
 {
-  nux::Geometry base = GetGeometry();
-  GfxContent.PushClippingRectangle(base);
+    nux::Geometry base = GetGeometry();
+    GfxContent.PushClippingRectangle(base);
 
-  if (GetCompositionLayout())
-    GetCompositionLayout()->ProcessDraw(GfxContent, force_draw);
+    if (GetCompositionLayout())
+        GetCompositionLayout()->ProcessDraw(GfxContent, force_draw);
 
-  GfxContent.PopClippingRectangle();
+    GfxContent.PopClippingRectangle();
 }
 
 void ResultView::OnEnableRenderToTexture(bool enable_render_to_texture)
 {
-  if (!enable_render_to_texture)
-  {
-    result_textures_.clear();
-  }
+    if (!enable_render_to_texture) {
+        result_textures_.clear();
+    }
 }
 
-std::vector<ResultViewTexture::Ptr> const& ResultView::GetResultTextureContainers()
+std::vector<ResultViewTexture::Ptr> const &ResultView::GetResultTextureContainers()
 {
-  UpdateRenderTextures();
-  return result_textures_;
+    UpdateRenderTextures();
+    return result_textures_;
 }
 
-void ResultView::RenderResultTexture(ResultViewTexture::Ptr const& result_texture)
+void ResultView::RenderResultTexture(ResultViewTexture::Ptr const &result_texture)
 {
-  // Do we need to re-create the texture?
-  if (!result_texture->texture.IsValid() ||
-       result_texture->texture->GetWidth() != GetWidth() ||
-       result_texture->texture->GetHeight() != GetHeight())
-  {
-    result_texture->texture = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableDeviceTexture(GetHeight(),
-                                                                                                         GetWidth(),
-                                                                                                         1,
-                                                                                                         nux::BITFMT_R8G8B8A8);
+    // Do we need to re-create the texture?
+    if (!result_texture->texture.IsValid() || result_texture->texture->GetWidth() != GetWidth()
+        || result_texture->texture->GetHeight() != GetHeight()) {
+        result_texture->texture
+            = nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableDeviceTexture(
+                GetHeight(), GetWidth(), 1, nux::BITFMT_R8G8B8A8);
 
-    if (!result_texture->texture.IsValid())
-      return;
-  }
+        if (!result_texture->texture.IsValid())
+            return;
+    }
 
-  nux::GetPainter().PushBackgroundStack();
+    nux::GetPainter().PushBackgroundStack();
 
-  graphics::PushOffscreenRenderTarget(result_texture->texture);
+    graphics::PushOffscreenRenderTarget(result_texture->texture);
 
-  // clear the texture.
-  CHECKGL(glClearColor(0.0f, 0.0f, 0.0f, 0.0f));
-  CHECKGL(glClear(GL_COLOR_BUFFER_BIT));
+    // clear the texture.
+    CHECKGL(glClearColor(0.0f, 0.0f, 0.0f, 0.0f));
+    CHECKGL(glClear(GL_COLOR_BUFFER_BIT));
 
-  nux::GraphicsEngine& graphics_engine(nux::GetWindowThread()->GetGraphicsEngine());
-  nux::Geometry offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
-  graphics_engine.PushModelViewMatrix(nux::Matrix4::TRANSLATE(-offset_rect.x, -offset_rect.y, 0));
+    nux::GraphicsEngine &graphics_engine(nux::GetWindowThread()->GetGraphicsEngine());
+    nux::Geometry offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
+    graphics_engine.PushModelViewMatrix(
+        nux::Matrix4::TRANSLATE(-offset_rect.x, -offset_rect.y, 0));
 
-  ProcessDraw(graphics_engine, true);
+    ProcessDraw(graphics_engine, true);
 
-  graphics_engine.PopModelViewMatrix();
-  graphics::PopOffscreenRenderTarget();
+    graphics_engine.PopModelViewMatrix();
+    graphics::PopOffscreenRenderTarget();
 
-  nux::GetPainter().PopBackgroundStack();
+    nux::GetPainter().PopBackgroundStack();
 }
 
 void ResultView::UpdateRenderTextures()
 {
-  if (!enable_texture_render)
-    return;
+    if (!enable_texture_render)
+        return;
 
-  nux::Geometry root_geo(GetAbsoluteGeometry());
+    nux::Geometry root_geo(GetAbsoluteGeometry());
 
-  if (result_textures_.size() > 0)
-  {
-    ResultViewTexture::Ptr const& result_texture = result_textures_[0];
-    result_texture->abs_geo.x = root_geo.x;
-    result_texture->abs_geo.y = root_geo.y;
-    result_texture->abs_geo.width = GetWidth();
-    result_texture->abs_geo.height = GetHeight();
-  }
-  else
-  {
-    ResultViewTexture::Ptr result_texture(new ResultViewTexture);
-    result_texture->abs_geo = root_geo;
-    result_texture->row_index = 0;
-    result_textures_.push_back(result_texture);
-  }
+    if (result_textures_.size() > 0) {
+        ResultViewTexture::Ptr const &result_texture = result_textures_[0];
+        result_texture->abs_geo.x                    = root_geo.x;
+        result_texture->abs_geo.y                    = root_geo.y;
+        result_texture->abs_geo.width                = GetWidth();
+        result_texture->abs_geo.height               = GetHeight();
+    } else {
+        ResultViewTexture::Ptr result_texture(new ResultViewTexture);
+        result_texture->abs_geo   = root_geo;
+        result_texture->row_index = 0;
+        result_textures_.push_back(result_texture);
+    }
 }
 
-std::string ResultView::GetName() const
+std::string ResultView::GetName() const { return "ResultView"; }
+
+void ResultView::GetResultDimensions(int &rows, int &columns)
 {
-  return "ResultView";
+    columns = results_per_row;
+    rows    = result_model_ ? ceil(static_cast<double>(result_model_->count())
+                                   / static_cast<double>(std::max(1, columns)))
+                            : 0.0;
 }
 
-void ResultView::GetResultDimensions(int& rows, int& columns)
-{
-  columns = results_per_row;
-  rows = result_model_ ? ceil(static_cast<double>(result_model_->count()) / static_cast<double>(std::max(1, columns))) : 0.0;
-}
-
-void ResultView::AddProperties(debug::IntrospectionData& introspection)
-{
-  introspection
-    .add("expanded", expanded);
-}
+void ResultView::AddProperties(debug::IntrospectionData &introspection)
+{ introspection.add("expanded", expanded); }
 
 debug::Introspectable::IntrospectableList ResultView::GetIntrospectableChildren()
 {
-  // Because the children are in fact wrappers for the results, we can't just re-crate them every time the
-  // GetIntrospectableChildren is called; otherwise result property introspection will not work correctly (objects change each time this is called).
-  // Therefore, we need to be a bit more clever, and acculumate and cache the wrappers.
+    // Because the children are in fact wrappers for the results, we can't just re-crate them every
+    // time the GetIntrospectableChildren is called; otherwise result property introspection will
+    // not work correctly (objects change each time this is called). Therefore, we need to be a bit
+    // more clever, and acculumate and cache the wrappers.
 
-  // clear children (no delete).
-  RemoveAllChildren();
+    // clear children (no delete).
+    RemoveAllChildren();
 
-  std::set<std::string> existing_results;
-  // re-create list of children.
-  int index = 0;
-  if (result_model_)
-  {
-    for (ResultIterator iter(result_model_->model()); !iter.IsLast(); ++iter)
-    {
-      Result const& result = *iter;
+    std::set<std::string> existing_results;
+    // re-create list of children.
+    int index = 0;
+    if (result_model_) {
+        for (ResultIterator iter(result_model_->model()); !iter.IsLast(); ++iter) {
+            Result const &result = *iter;
 
-      debug::ResultWrapper* result_wrapper = nullptr;
-      auto map_iter = introspectable_children_.find(result.uri);
-      // Create new result.
-      if (map_iter == introspectable_children_.end())
-      {
-        result_wrapper = CreateResultWrapper(result, index);
-        introspectable_children_[result.uri] = result_wrapper;
-      }
-      else
-      {
-        result_wrapper = map_iter->second;
-        UpdateResultWrapper(result_wrapper, result, index);
-      }
+            debug::ResultWrapper *result_wrapper = nullptr;
+            auto map_iter                        = introspectable_children_.find(result.uri);
+            // Create new result.
+            if (map_iter == introspectable_children_.end()) {
+                result_wrapper                       = CreateResultWrapper(result, index);
+                introspectable_children_[result.uri] = result_wrapper;
+            } else {
+                result_wrapper = map_iter->second;
+                UpdateResultWrapper(result_wrapper, result, index);
+            }
 
-      AddChild(result_wrapper);
+            AddChild(result_wrapper);
 
-      existing_results.insert(result.uri);
-      index++;
+            existing_results.insert(result.uri);
+            index++;
+        }
     }
-  }
 
-  // Delete old children.
-  auto child_iter = introspectable_children_.begin();
-  for (; child_iter != introspectable_children_.end(); )
-  {
-    if (existing_results.find(child_iter->first) == existing_results.end())
-    {
-      // delete and remove the child from the map.
-      delete child_iter->second;
-      child_iter = introspectable_children_.erase(child_iter);
+    // Delete old children.
+    auto child_iter = introspectable_children_.begin();
+    for (; child_iter != introspectable_children_.end();) {
+        if (existing_results.find(child_iter->first) == existing_results.end()) {
+            // delete and remove the child from the map.
+            delete child_iter->second;
+            child_iter = introspectable_children_.erase(child_iter);
+        } else {
+            ++child_iter;
+        }
     }
-    else
-    {
-      ++child_iter;
-    }
-  }
 
-  return debug::Introspectable::GetIntrospectableChildren();
+    return debug::Introspectable::GetIntrospectableChildren();
 }
 
-debug::ResultWrapper* ResultView::CreateResultWrapper(Result const& result, int index)
-{
-  return new debug::ResultWrapper(result);
-}
+debug::ResultWrapper *ResultView::CreateResultWrapper(Result const &result, int index)
+{ return new debug::ResultWrapper(result); }
 
-void ResultView::UpdateResultWrapper(debug::ResultWrapper* wrapper, Result const& result, int index)
+void ResultView::UpdateResultWrapper(debug::ResultWrapper *wrapper, Result const &result,
+                                     int index)
 {
 }
 
 }
-

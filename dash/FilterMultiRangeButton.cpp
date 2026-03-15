@@ -19,19 +19,17 @@
  *
  */
 
-
 #include "FilterMultiRangeButton.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/ToggleButton.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
+#include "../Nux/AbstractButton.h"
+#include "../Nux/Area.h"
+#include "../Nux/ToggleButton.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/color/Color.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
-#include <utility>
-#include <string>
 #include <GLES2/gl2.h>
-
+#include <string>
+#include <utility>
 
 namespace unity::dash
 {
@@ -266,4 +264,3 @@ void FilterMultiRangeButton::Draw(nux::GraphicsEngine &GfxContext, bool force_dr
 }
 
 } // namespace unity::dash
-

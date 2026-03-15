@@ -18,18 +18,17 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-
 #include <GLES2/gl2.h>
 #include <UnityCore/GLibWrapper.h>
-#include <string>
 #include <cstdint>
+#include <string>
 
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "PanelIndicatorEntryView.h"
 #include "PanelMenuView.h"
 #include "PanelTray.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "PanelIndicatorEntryView.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"
 #include "unity-shared/TextureCache.h"
@@ -41,7 +40,6 @@
 #include "PanelIndicatorsView.h"
 
 #include "PanelView.h"
-
 
 namespace unity::panel
 {
@@ -58,15 +56,26 @@ PanelView::PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &menus
       opacity_(1.0f), monitor_(0), stored_dash_width_(0), bg_effect_helper_(this)
 {
     auto &wm = WindowManager::Default();
-    panel::Style::Instance().changed.connect(
-        [this](auto const([this](auto const&... args) { PanelView::ForceUpdateBackground(args...); })... args) { PanelView::ForceUpdateBackground(args...); });
-    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { PanelView::Resize(args...); })... args) { PanelView::Resize(args...); });
+    panel::Style::Instance().changed.connect([this](auto const([this](auto const &...args) {
+        PanelView::ForceUpdateBackground(args...);
+    })... args) { PanelView::ForceUpdateBackground(args...); });
+    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const &...args) {
+        PanelView::Resize(args...);
+    })... args) { PanelView::Resize(args...); });
     Settings::Instance().low_gfx.changed.connect(
-        sigc::hide([this](auto const([this](auto const&... args) { PanelView::OnLowGfxChanged(args...); })... args) { PanelView::OnLowGfxChanged(args...); }));
+        sigc::hide([this](auto const([this](auto const &...args) {
+            PanelView::OnLowGfxChanged(args...);
+        })... args) { PanelView::OnLowGfxChanged(args...); }));
 
-    wm.average_color.changed.connect([this](auto const([this](auto const&... args) { PanelView::OnBackgroundUpdate(args...); })... args) { PanelView::OnBackgroundUpdate(args...); });
-    wm.initiate_spread.connect([this](auto const([this](auto const&... args) { PanelView::OnSpreadInitiate(args...); })... args) { PanelView::OnSpreadInitiate(args...); });
-    wm.terminate_spread.connect([this](auto const([this](auto const&... args) { PanelView::OnSpreadTerminate(args...); })... args) { PanelView::OnSpreadTerminate(args...); });
+    wm.average_color.changed.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnBackgroundUpdate(args...);
+    })... args) { PanelView::OnBackgroundUpdate(args...); });
+    wm.initiate_spread.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnSpreadInitiate(args...);
+    })... args) { PanelView::OnSpreadInitiate(args...); });
+    wm.terminate_spread.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnSpreadTerminate(args...);
+    })... args) { PanelView::OnSpreadTerminate(args...); });
 
     bg_layer_.reset(new nux::ColorLayer(nux::RGBA(0xff595853), true));
 
@@ -107,16 +116,30 @@ PanelView::PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &menus
     for (auto const &object : remote_->GetIndicators())
         OnObjectAdded(object);
 
-    remote_->on_object_added.connect([this](auto const([this](auto const&... args) { PanelView::OnObjectAdded(args...); })... args) { PanelView::OnObjectAdded(args...); });
-    remote_->on_object_removed.connect([this](auto const([this](auto const&... args) { PanelView::OnObjectRemoved(args...); })... args) { PanelView::OnObjectRemoved(args...); });
-    menus->key_activate_entry.connect([this](auto const([this](auto const&... args) { PanelView::ActivateEntry(args...); })... args) { PanelView::ActivateEntry(args...); });
-    menus->open_first.connect([this](auto const([this](auto const&... args) { PanelView::ActivateFirstSensitive(args...); })... args) { PanelView::ActivateFirstSensitive(args...); });
-    menus->RegisterTracker(GetPanelName(), [this](auto const([this](auto const&... args) { PanelView::OnMenuPointerMoved(args...); })... args) { PanelView::OnMenuPointerMoved(args...); });
+    remote_->on_object_added.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnObjectAdded(args...);
+    })... args) { PanelView::OnObjectAdded(args...); });
+    remote_->on_object_removed.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnObjectRemoved(args...);
+    })... args) { PanelView::OnObjectRemoved(args...); });
+    menus->key_activate_entry.connect([this](auto const([this](auto const &...args) {
+        PanelView::ActivateEntry(args...);
+    })... args) { PanelView::ActivateEntry(args...); });
+    menus->open_first.connect([this](auto const([this](auto const &...args) {
+        PanelView::ActivateFirstSensitive(args...);
+    })... args) { PanelView::ActivateFirstSensitive(args...); });
+    menus->RegisterTracker(GetPanelName(), [this](auto const([this](auto const &...args) {
+                               PanelView::OnMenuPointerMoved(args...);
+                           })... args) { PanelView::OnMenuPointerMoved(args...); });
 
     ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN,
-                                   [this](auto const([this](auto const&... args) { PanelView::OnOverlayHidden(args...); })... args) { PanelView::OnOverlayHidden(args...); });
+                                   [this](auto const([this](auto const &...args) {
+                                       PanelView::OnOverlayHidden(args...);
+                                   })... args) { PanelView::OnOverlayHidden(args...); });
     ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN,
-                                   [this](auto const([this](auto const&... args) { PanelView::OnOverlayShown(args...); })... args) { PanelView::OnOverlayShown(args...); });
+                                   [this](auto const([this](auto const &...args) {
+                                       PanelView::OnOverlayShown(args...);
+                                   })... args) { PanelView::OnOverlayShown(args...); });
     ubus_manager_.RegisterInterest(UBUS_DASH_SIZE_CHANGED, [this](GVariant *data) {
         int width, height;
         g_variant_get(data, "(ii)", &width, &height);
@@ -126,7 +149,9 @@ PanelView::PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &menus
 
     LoadTextures();
     TextureCache::GetDefault().themed_invalidated.connect(
-        [this](auto const([this](auto const&... args) { PanelView::LoadTextures(args...); })... args) { PanelView::LoadTextures(args...); });
+        [this](auto const([this](auto const &...args) {
+            PanelView::LoadTextures(args...);
+        })... args) { PanelView::LoadTextures(args...); });
 }
 
 PanelView::~PanelView()
@@ -264,8 +289,9 @@ void PanelView::OnLowGfxChanged()
 void PanelView::AddPanelView(PanelIndicatorsView *child, unsigned int stretchFactor)
 {
     layout_->AddView(child, stretchFactor, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-    auto conn = child->on_indicator_updated.connect(
-        [this](auto const([this](auto const&... args) { PanelView::OnIndicatorViewUpdated(args...); })... args) { PanelView::OnIndicatorViewUpdated(args...); });
+    auto conn = child->on_indicator_updated.connect([this](auto const([this](auto const &...args) {
+        PanelView::OnIndicatorViewUpdated(args...);
+    })... args) { PanelView::OnIndicatorViewUpdated(args...); });
     on_indicator_updated_connections_.Add(conn);
     AddChild(child);
 }
@@ -644,12 +670,18 @@ void PanelView::SetOpacityMaximizedToggle(bool enabled)
             conn->Add(win_manager.window_restored.connect(update_bg_lambda));
             conn->Add(win_manager.window_mapped.connect(update_bg_lambda));
             conn->Add(win_manager.window_unmapped.connect(update_bg_lambda));
-            conn->Add(win_manager.initiate_expo.connect(
-                [this](auto const([this](auto const&... args) { PanelView::ForceUpdateBackground(args...); })... args) { PanelView::ForceUpdateBackground(args...); }));
-            conn->Add(win_manager.terminate_expo.connect(
-                [this](auto const([this](auto const&... args) { PanelView::ForceUpdateBackground(args...); })... args) { PanelView::ForceUpdateBackground(args...); }));
+            conn->Add(
+                win_manager.initiate_expo.connect([this](auto const([this](auto const &...args) {
+                    PanelView::ForceUpdateBackground(args...);
+                })... args) { PanelView::ForceUpdateBackground(args...); }));
+            conn->Add(
+                win_manager.terminate_expo.connect([this](auto const([this](auto const &...args) {
+                    PanelView::ForceUpdateBackground(args...);
+                })... args) { PanelView::ForceUpdateBackground(args...); }));
             conn->Add(win_manager.screen_viewport_switch_ended.connect(
-                [this](auto const([this](auto const&... args) { PanelView::ForceUpdateBackground(args...); })... args) { PanelView::ForceUpdateBackground(args...); }));
+                [this](auto const([this](auto const &...args) {
+                    PanelView::ForceUpdateBackground(args...);
+                })... args) { PanelView::ForceUpdateBackground(args...); }));
         } else {
             maximized_opacity_toggle_connections_.Clear();
         }
@@ -678,7 +710,9 @@ void PanelView::SyncGeometries()
 
 void PanelView::SetMonitor(int monitor)
 {
-    auto mouse_tracker_cb = [this](auto const([this](auto const&... args) { PanelView::OnMenuPointerMoved(args...); })... args) { PanelView::OnMenuPointerMoved(args...); };
+    auto mouse_tracker_cb = [this](auto const([this](auto const &...args) {
+        PanelView::OnMenuPointerMoved(args...);
+    })... args) { PanelView::OnMenuPointerMoved(args...); };
     menus_->UnregisterTracker(GetPanelName(), mouse_tracker_cb);
 
     monitor_ = monitor;
@@ -724,4 +758,3 @@ PanelView::HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
 }
 
 } // namespace unity::panel
-

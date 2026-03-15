@@ -18,443 +18,406 @@
  *              Neil Jagdish Patel <neil.patel@canonical.com>
  */
 
-
 #include "../Nux/Area.h"
 #include "../Nux/HLayout.h"
 
-
-
-#include "PanelIndicatorsView.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Rect.h"
 #include "PanelIndicatorEntryView.h"
+#include "PanelIndicatorsView.h"
 #include <string>
 
 DECLARE_LOGGER(logger, "unity.indicators");
-
 
 namespace unity::panel
 {
 using namespace indicator;
 
-
-
 PanelIndicatorsView::PanelIndicatorsView()
-: View(NUX_TRACKER_LOCATION)
-, opacity(1.0f, [this](auto const([this](auto const&... args) { PanelIndicatorsView::SetOpacity(args...); })... args) { PanelIndicatorsView::SetOpacity(args...); })
-, layout_(new nux::HLayout("", NUX_TRACKER_LOCATION))
- 
-{
-  opacity.DisableNotifications();
-  layout_->SetContentDistribution(nux::MAJOR_POSITION_END);
-  SetLayout(layout_);
+    : View(NUX_TRACKER_LOCATION),
+      opacity(1.0f, [this](auto const([this](auto const &...args) {
+                  PanelIndicatorsView::SetOpacity(args...);
+              })... args) { PanelIndicatorsView::SetOpacity(args...); }),
+      layout_(new nux::HLayout("", NUX_TRACKER_LOCATION))
 
-  LOG_DEBUG(logger) << "Indicators View Added: ";
+{
+    opacity.DisableNotifications();
+    layout_->SetContentDistribution(nux::MAJOR_POSITION_END);
+    SetLayout(layout_);
+
+    LOG_DEBUG(logger) << "Indicators View Added: ";
 }
 
-void PanelIndicatorsView::EnableDropdownMenu(bool enable, indicator::Indicators::Ptr const& indicators)
+void PanelIndicatorsView::EnableDropdownMenu(bool enable,
+                                             indicator::Indicators::Ptr const &indicators)
 {
-  if (enable && indicators)
-  {
-    dropdown_ = new PanelIndicatorEntryDropdownView(GetName(), indicators);
-    AddEntryView(dropdown_.get());
-  }
-  else
-  {
-    RemoveEntryView(dropdown_.get());
-    dropdown_.Release();
-  }
-}
-
-void PanelIndicatorsView::AddIndicator(Indicator::Ptr const& indicator)
-{
-  LOG_DEBUG(logger) << "IndicatorAdded: " << indicator->name();
-  indicators_.push_back(indicator);
-
-  for (auto const& entry : indicator->GetEntries())
-    OnEntryAdded(entry);
-
-  auto& conn_manager = indicators_connections_[indicator];
-  conn_manager.Add(indicator->on_entry_added.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::OnEntryAdded(args...); })... args) { PanelIndicatorsView::OnEntryAdded(args...); }));
-  conn_manager.Add(indicator->on_entry_removed.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::RemoveEntry(args...); })... args) { PanelIndicatorsView::RemoveEntry(args...); }));
-}
-
-void PanelIndicatorsView::RemoveIndicator(Indicator::Ptr const& indicator)
-{
-  indicators_connections_.erase(indicator);
-
-  for (auto const& entry : indicator->GetEntries())
-    RemoveEntry(entry);
-
-  for (auto i = indicators_.begin(); i != indicators_.end(); ++i)
-  {
-    if (*i == indicator)
-    {
-      indicators_.erase(i);
-      break;
+    if (enable && indicators) {
+        dropdown_ = new PanelIndicatorEntryDropdownView(GetName(), indicators);
+        AddEntryView(dropdown_.get());
+    } else {
+        RemoveEntryView(dropdown_.get());
+        dropdown_.Release();
     }
-  }
-
-  LOG_DEBUG(logger) << "IndicatorRemoved: " << indicator->name();
 }
 
-PanelIndicatorsView::Indicators const& PanelIndicatorsView::GetIndicators() const
+void PanelIndicatorsView::AddIndicator(Indicator::Ptr const &indicator)
 {
-  return indicators_;
+    LOG_DEBUG(logger) << "IndicatorAdded: " << indicator->name();
+    indicators_.push_back(indicator);
+
+    for (auto const &entry : indicator->GetEntries())
+        OnEntryAdded(entry);
+
+    auto &conn_manager = indicators_connections_[indicator];
+    conn_manager.Add(
+        indicator->on_entry_added.connect([this](auto const([this](auto const &...args) {
+            PanelIndicatorsView::OnEntryAdded(args...);
+        })... args) { PanelIndicatorsView::OnEntryAdded(args...); }));
+    conn_manager.Add(
+        indicator->on_entry_removed.connect([this](auto const([this](auto const &...args) {
+            PanelIndicatorsView::RemoveEntry(args...);
+        })... args) { PanelIndicatorsView::RemoveEntry(args...); }));
 }
 
-void PanelIndicatorsView::Draw(nux::GraphicsEngine& GfxContext, bool force_draw)
+void PanelIndicatorsView::RemoveIndicator(Indicator::Ptr const &indicator)
 {
-  nux::Geometry const& geo = GetGeometry();
+    indicators_connections_.erase(indicator);
 
-  GfxContext.PushClippingRectangle(geo);
-  nux::GetPainter().PaintBackground(GfxContext, geo);
-  GfxContext.PopClippingRectangle();
+    for (auto const &entry : indicator->GetEntries())
+        RemoveEntry(entry);
+
+    for (auto i = indicators_.begin(); i != indicators_.end(); ++i) {
+        if (*i == indicator) {
+            indicators_.erase(i);
+            break;
+        }
+    }
+
+    LOG_DEBUG(logger) << "IndicatorRemoved: " << indicator->name();
+}
+
+PanelIndicatorsView::Indicators const &PanelIndicatorsView::GetIndicators() const
+{ return indicators_; }
+
+void PanelIndicatorsView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
+{
+    nux::Geometry const &geo = GetGeometry();
+
+    GfxContext.PushClippingRectangle(geo);
+    nux::GetPainter().PaintBackground(GfxContext, geo);
+    GfxContext.PopClippingRectangle();
 }
 
 void PanelIndicatorsView::SetMaximumEntriesWidth(int max_width)
 {
-  if (!dropdown_)
-    return;
+    if (!dropdown_)
+        return;
 
-  int accumolated_width = dropdown_->GetBaseWidth();
-  std::vector<PanelIndicatorEntryView::Ptr> to_hide;
+    int accumolated_width = dropdown_->GetBaseWidth();
+    std::vector<PanelIndicatorEntryView::Ptr> to_hide;
 
-  for (auto* area : layout_->GetChildren())
-  {
-    auto en = static_cast<PanelIndicatorEntryView*>(area);
-    if (en == dropdown_.get())
-      continue;
+    for (auto *area : layout_->GetChildren()) {
+        auto en = static_cast<PanelIndicatorEntryView *>(area);
+        if (en == dropdown_.get())
+            continue;
 
-    accumolated_width += en->GetBaseWidth();
+        accumolated_width += en->GetBaseWidth();
 
-    if (accumolated_width > max_width)
-      to_hide.push_back(PanelIndicatorEntryView::Ptr(en));
-  }
-
-  // No need to hide an item if there's space that we considered for the dropdown
-  if (!dropdown_->IsVisible() && to_hide.size() == 1)
-  {
-    if (accumolated_width - dropdown_->GetBaseWidth() < max_width)
-      to_hide.clear();
-  }
-
-  // There's just one hidden entries, it might fit in the space we have
-  if (to_hide.empty() && dropdown_->Size() == 1)
-    accumolated_width -= dropdown_->GetBaseWidth();
-
-  if (accumolated_width < max_width)
-  {
-    while (!dropdown_->Empty() && dropdown_->Top()->GetBaseWidth() < (max_width - accumolated_width))
-      AddEntryView(dropdown_->Pop().get());
-  }
-  else
-  {
-    for (auto const& hidden : to_hide)
-    {
-      layout_->RemoveChildObject(hidden.get());
-      RemoveChild(hidden.get());
-      dropdown_->Push(hidden);
+        if (accumolated_width > max_width)
+            to_hide.push_back(PanelIndicatorEntryView::Ptr(en));
     }
-  }
+
+    // No need to hide an item if there's space that we considered for the dropdown
+    if (!dropdown_->IsVisible() && to_hide.size() == 1) {
+        if (accumolated_width - dropdown_->GetBaseWidth() < max_width)
+            to_hide.clear();
+    }
+
+    // There's just one hidden entries, it might fit in the space we have
+    if (to_hide.empty() && dropdown_->Size() == 1)
+        accumolated_width -= dropdown_->GetBaseWidth();
+
+    if (accumolated_width < max_width) {
+        while (!dropdown_->Empty()
+               && dropdown_->Top()->GetBaseWidth() < (max_width - accumolated_width))
+            AddEntryView(dropdown_->Pop().get());
+    } else {
+        for (auto const &hidden : to_hide) {
+            layout_->RemoveChildObject(hidden.get());
+            RemoveChild(hidden.get());
+            dropdown_->Push(hidden);
+        }
+    }
 }
 
-PanelIndicatorEntryView* PanelIndicatorsView::ActivateEntry(indicator::Entry::Ptr const& entry, int button)
+PanelIndicatorEntryView *PanelIndicatorsView::ActivateEntry(indicator::Entry::Ptr const &entry,
+                                                            int button)
 {
-  auto it = entries_.find(entry);
+    auto it = entries_.find(entry);
 
-  if (it != entries_.end())
-  {
-    PanelIndicatorEntryView* view = it->second;
+    if (it != entries_.end()) {
+        PanelIndicatorEntryView *view = it->second;
 
-    if (view->IsSensitive() && view->IsVisible())
-    {
-      view->Activate(button);
+        if (view->IsSensitive() && view->IsVisible()) {
+            view->Activate(button);
+        } else if (dropdown_) {
+            dropdown_->ActivateChild(PanelIndicatorEntryView::Ptr(view));
+        }
+
+        return view;
     }
-    else if (dropdown_)
-    {
-      dropdown_->ActivateChild(PanelIndicatorEntryView::Ptr(view));
-    }
 
-    return view;
-  }
-
-  return nullptr;
+    return nullptr;
 }
 
-PanelIndicatorEntryView* PanelIndicatorsView::ActivateEntry(std::string const& entry_id, int button)
+PanelIndicatorEntryView *PanelIndicatorsView::ActivateEntry(std::string const &entry_id,
+                                                            int button)
 {
-  for (auto const& it : entries_)
-  {
-    if (it.first->id() == entry_id)
-      return ActivateEntry(it.first, button);
-  }
+    for (auto const &it : entries_) {
+        if (it.first->id() == entry_id)
+            return ActivateEntry(it.first, button);
+    }
 
-  return nullptr;
+    return nullptr;
 }
 
 bool PanelIndicatorsView::ActivateIfSensitive()
 {
-  for (auto* area : layout_->GetChildren())
-  {
-    auto* view = static_cast<PanelIndicatorEntryView*>(area);
+    for (auto *area : layout_->GetChildren()) {
+        auto *view = static_cast<PanelIndicatorEntryView *>(area);
 
-    if (view->IsSensitive() && view->IsVisible() && view->IsFocused())
-    {
-      /* Use the 0 button, it means it's a keyboard activation */
-      view->Activate(0);
-      return true;
-    }
-  }
-
-  return false;
-}
-
-void PanelIndicatorsView::GetGeometryForSync(EntryLocationMap& locations)
-{
-  for (auto* area : layout_->GetChildren())
-    static_cast<PanelIndicatorEntryView*>(area)->GetGeometryForSync(locations);
-}
-
-PanelIndicatorEntryView* PanelIndicatorsView::ActivateEntryAt(int x, int y, int button)
-{
-  PanelIndicatorEntryView* target = nullptr;
-  bool found_old_active = false;
-
-  //
-  // Change the entry active status without waiting
-  // for slow inter-process communication with unity-panel-service,
-  // which causes visible lag in many cases.
-  //
-
-  for (auto* area : layout_->GetChildren())
-  {
-    auto view = static_cast<PanelIndicatorEntryView*>(area);
-
-    if (!view->IsVisible())
-      continue;
-
-    if (!target &&
-        view->IsSensitive() &&
-        view->GetAbsoluteGeometry().IsPointInside(x, y))
-    {
-      view->Activate(button);
-      target = view;
-      break;
-    }
-    else if (target && view->IsActive())
-    {
-      view->Unactivate();
-      found_old_active = true;
-      break;
-    }
-  }
-
-  if (target && !found_old_active)
-  {
-    for (auto* area : layout_->GetChildren())
-    {
-      auto view = static_cast<PanelIndicatorEntryView*>(area);
-
-      if (view != target && view->IsVisible() && view->IsActive())
-      {
-        view->Unactivate();
-        break;
-      }
-    }
-  }
-
-  return target;
-}
-
-void PanelIndicatorsView::DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw)
-{
-  GfxContext.PushClippingRectangle(GetGeometry());
-  layout_->ProcessDraw(GfxContext, force_draw);
-  GfxContext.PopClippingRectangle();
-}
-
-void PanelIndicatorsView::AddEntryView(PanelIndicatorEntryView* view, IndicatorEntryPosition pos)
-{
-  if (!view)
-    return;
-
-  bool added_to_dropdown = false;
-  bool known_entry = (entries_.find(view->GetEntry()) != entries_.end());
-  view->SetOpacity(opacity());
-
-  if (!known_entry && dropdown_ && !dropdown_->Empty())
-  {
-    if (pos == IndicatorEntryPosition::AUTO)
-    {
-      dropdown_->Insert(PanelIndicatorEntryView::Ptr(view));
-      added_to_dropdown = true;
-    }
-    else if (view->GetEntryPriority() >= dropdown_->Top()->GetEntryPriority())
-    {
-      dropdown_->Push(PanelIndicatorEntryView::Ptr(view));
-      added_to_dropdown = true;
-    }
-  }
-
-  if (!added_to_dropdown)
-  {
-    int entry_pos = pos;
-    if (entry_pos == IndicatorEntryPosition::AUTO)
-    {
-      entry_pos = nux::NUX_LAYOUT_BEGIN;
-
-      if (view->GetEntryPriority() > -1)
-      {
-        for (auto area : layout_->GetChildren())
-        {
-          auto en = static_cast<PanelIndicatorEntryView*>(area);
-          if (view->GetEntryPriority() <= en->GetEntryPriority())
-            break;
-
-          ++entry_pos;
+        if (view->IsSensitive() && view->IsVisible() && view->IsFocused()) {
+            /* Use the 0 button, it means it's a keyboard activation */
+            view->Activate(0);
+            return true;
         }
-      }
     }
 
-    layout_->AddView(view, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 1.0, static_cast<nux::LayoutPosition>(entry_pos));
-    AddChild(view);
+    return false;
+}
 
+void PanelIndicatorsView::GetGeometryForSync(EntryLocationMap &locations)
+{
+    for (auto *area : layout_->GetChildren())
+        static_cast<PanelIndicatorEntryView *>(area)->GetGeometryForSync(locations);
+}
+
+PanelIndicatorEntryView *PanelIndicatorsView::ActivateEntryAt(int x, int y, int button)
+{
+    PanelIndicatorEntryView *target = nullptr;
+    bool found_old_active           = false;
+
+    //
+    // Change the entry active status without waiting
+    // for slow inter-process communication with unity-panel-service,
+    // which causes visible lag in many cases.
+    //
+
+    for (auto *area : layout_->GetChildren()) {
+        auto view = static_cast<PanelIndicatorEntryView *>(area);
+
+        if (!view->IsVisible())
+            continue;
+
+        if (!target && view->IsSensitive() && view->GetAbsoluteGeometry().IsPointInside(x, y)) {
+            view->Activate(button);
+            target = view;
+            break;
+        } else if (target && view->IsActive()) {
+            view->Unactivate();
+            found_old_active = true;
+            break;
+        }
+    }
+
+    if (target && !found_old_active) {
+        for (auto *area : layout_->GetChildren()) {
+            auto view = static_cast<PanelIndicatorEntryView *>(area);
+
+            if (view != target && view->IsVisible() && view->IsActive()) {
+                view->Unactivate();
+                break;
+            }
+        }
+    }
+
+    return target;
+}
+
+void PanelIndicatorsView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
+{
+    GfxContext.PushClippingRectangle(GetGeometry());
+    layout_->ProcessDraw(GfxContext, force_draw);
+    GfxContext.PopClippingRectangle();
+}
+
+void PanelIndicatorsView::AddEntryView(PanelIndicatorEntryView *view, IndicatorEntryPosition pos)
+{
+    if (!view)
+        return;
+
+    bool added_to_dropdown = false;
+    bool known_entry       = (entries_.find(view->GetEntry()) != entries_.end());
+    view->SetOpacity(opacity());
+
+    if (!known_entry && dropdown_ && !dropdown_->Empty()) {
+        if (pos == IndicatorEntryPosition::AUTO) {
+            dropdown_->Insert(PanelIndicatorEntryView::Ptr(view));
+            added_to_dropdown = true;
+        } else if (view->GetEntryPriority() >= dropdown_->Top()->GetEntryPriority()) {
+            dropdown_->Push(PanelIndicatorEntryView::Ptr(view));
+            added_to_dropdown = true;
+        }
+    }
+
+    if (!added_to_dropdown) {
+        int entry_pos = pos;
+        if (entry_pos == IndicatorEntryPosition::AUTO) {
+            entry_pos = nux::NUX_LAYOUT_BEGIN;
+
+            if (view->GetEntryPriority() > -1) {
+                for (auto area : layout_->GetChildren()) {
+                    auto en = static_cast<PanelIndicatorEntryView *>(area);
+                    if (view->GetEntryPriority() <= en->GetEntryPriority())
+                        break;
+
+                    ++entry_pos;
+                }
+            }
+        }
+
+        layout_->AddView(view, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL, 1.0,
+                         static_cast<nux::LayoutPosition>(entry_pos));
+        AddChild(view);
+
+        QueueRelayout();
+        QueueDraw();
+    }
+
+    if (!known_entry) {
+        view->SetMonitor(monitor_);
+        view->refreshed.connect([this](auto const([this](auto const &...args) {
+            PanelIndicatorsView::OnEntryRefreshed(args...);
+        })... args) { PanelIndicatorsView::OnEntryRefreshed(args...); });
+        entries_.insert({view->GetEntry(), view});
+        on_indicator_updated.emit();
+        entry_added.emit(view);
+    }
+}
+
+PanelIndicatorEntryView *PanelIndicatorsView::AddEntry(Entry::Ptr const &entry, int padding,
+                                                       IndicatorEntryPosition pos,
+                                                       IndicatorEntryType type)
+{
+    auto view = new PanelIndicatorEntryView(entry, padding, type);
+    AddEntryView(view, pos);
+
+    if (overlay_showing_)
+        view->OverlayShown();
+
+    return view;
+}
+
+void PanelIndicatorsView::OnEntryAdded(Entry::Ptr const &entry) { AddEntry(entry); }
+
+void PanelIndicatorsView::OnEntryRefreshed(PanelIndicatorEntryView *view)
+{
     QueueRelayout();
     QueueDraw();
-  }
-
-  if (!known_entry)
-  {
-    view->SetMonitor(monitor_);
-    view->refreshed.connect([this](auto const([this](auto const&... args) { PanelIndicatorsView::OnEntryRefreshed(args...); })... args) { PanelIndicatorsView::OnEntryRefreshed(args...); });
-    entries_.insert({view->GetEntry(), view});
     on_indicator_updated.emit();
-    entry_added.emit(view);
-  }
-}
-
-PanelIndicatorEntryView *PanelIndicatorsView::AddEntry(Entry::Ptr const& entry, int padding, IndicatorEntryPosition pos, IndicatorEntryType type)
-{
-  auto view = new PanelIndicatorEntryView(entry, padding, type);
-  AddEntryView(view, pos);
-
-  if (overlay_showing_)
-    view->OverlayShown();
-
-  return view;
-}
-
-void PanelIndicatorsView::OnEntryAdded(Entry::Ptr const& entry)
-{
-  AddEntry(entry);
-}
-
-void PanelIndicatorsView::OnEntryRefreshed(PanelIndicatorEntryView* view)
-{
-  QueueRelayout();
-  QueueDraw();
-  on_indicator_updated.emit();
 }
 
 void PanelIndicatorsView::ClearEntries()
 {
-  for (auto it = entries_.begin(); it != entries_.end();)
-  {
-    auto* entry = it->second;
-    ++it;
+    for (auto it = entries_.begin(); it != entries_.end();) {
+        auto *entry = it->second;
+        ++it;
 
-    if (entry != dropdown_.get())
-      RemoveEntryView(entry);
-  }
+        if (entry != dropdown_.get())
+            RemoveEntryView(entry);
+    }
 
-  on_indicator_updated.emit();
+    on_indicator_updated.emit();
 
-  QueueRelayout();
-  QueueDraw();
+    QueueRelayout();
+    QueueDraw();
 }
 
-void PanelIndicatorsView::RemoveEntryView(PanelIndicatorEntryView* view)
+void PanelIndicatorsView::RemoveEntryView(PanelIndicatorEntryView *view)
 {
-  if (!view)
-    return;
+    if (!view)
+        return;
 
-  entry_removed.emit(view);
+    entry_removed.emit(view);
 
-  if (dropdown_)
-    dropdown_->Remove(PanelIndicatorEntryView::Ptr(view));
+    if (dropdown_)
+        dropdown_->Remove(PanelIndicatorEntryView::Ptr(view));
 
-  RemoveChild(view);
-  entries_.erase(view->GetEntry());
-  layout_->RemoveChildObject(view);
-  on_indicator_updated.emit();
+    RemoveChild(view);
+    entries_.erase(view->GetEntry());
+    layout_->RemoveChildObject(view);
+    on_indicator_updated.emit();
 
-  QueueRelayout();
-  QueueDraw();
+    QueueRelayout();
+    QueueDraw();
 }
 
-void PanelIndicatorsView::RemoveEntry(indicator::Entry::Ptr const& entry)
+void PanelIndicatorsView::RemoveEntry(indicator::Entry::Ptr const &entry)
 {
-  auto it = entries_.find(entry);
+    auto it = entries_.find(entry);
 
-  if (it != entries_.end())
-    RemoveEntryView(it->second);
+    if (it != entries_.end())
+        RemoveEntryView(it->second);
 }
 
 void PanelIndicatorsView::OverlayShown()
 {
-  overlay_showing_ = true;
+    overlay_showing_ = true;
 
-  for (auto const& entry: entries_)
-    entry.second->OverlayShown();
+    for (auto const &entry : entries_)
+        entry.second->OverlayShown();
 }
 
 void PanelIndicatorsView::OverlayHidden()
 {
-  overlay_showing_ = false;
+    overlay_showing_ = false;
 
-  for (auto const& entry: entries_)
-    entry.second->OverlayHidden();
+    for (auto const &entry : entries_)
+        entry.second->OverlayHidden();
 }
 
 void PanelIndicatorsView::SetMonitor(int monitor)
 {
-  monitor_ = monitor;
+    monitor_ = monitor;
 
-  for (auto const& entry : entries_)
-    entry.second->SetMonitor(monitor_);
+    for (auto const &entry : entries_)
+        entry.second->SetMonitor(monitor_);
 }
 
-bool PanelIndicatorsView::SetOpacity(double& target, double const& new_value)
+bool PanelIndicatorsView::SetOpacity(double &target, double const &new_value)
 {
-  double opacity = CLAMP(new_value, 0.0f, 1.0f);
+    double opacity = CLAMP(new_value, 0.0f, 1.0f);
 
-  for (auto const& entry : entries_)
-    entry.second->SetOpacity(opacity);
+    for (auto const &entry : entries_)
+        entry.second->SetOpacity(opacity);
 
-  if (opacity != target)
-  {
-    target = opacity;
-    QueueDraw();
+    if (opacity != target) {
+        target = opacity;
+        QueueDraw();
 
-    return true;
-  }
+        return true;
+    }
 
-  return false;
+    return false;
 }
 
-std::string PanelIndicatorsView::GetName() const
-{
-  return "Indicators";
-}
+std::string PanelIndicatorsView::GetName() const { return "Indicators"; }
 
-void PanelIndicatorsView::AddProperties(debug::IntrospectionData& introspection)
+void PanelIndicatorsView::AddProperties(debug::IntrospectionData &introspection)
 {
-  introspection
-  .add(GetAbsoluteGeometry())
-  .add("entries", entries_.size())
-  .add("opacity", opacity);
+    introspection.add(GetAbsoluteGeometry())
+        .add("entries", entries_.size())
+        .add("opacity", opacity);
 }
 
 } // namespace unity::panel
-

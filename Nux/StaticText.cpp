@@ -1,8 +1,8 @@
 
 
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "IOpenGLTexture.h"
 #include "ImageSurface.h"
@@ -40,7 +40,7 @@ StaticText::StaticText(const std::string &text) : View(), text_color_(0)
     layout_left_ = 0;
     layout_top_  = 0;
 
-    nux::GraphicsEngine::GetPtr().GetDirect2DFactory()->GetDesktopDpi(&dpi_scale_x, &dpi_scale_y);
+    nux::GraphicsEngine::GetInstance().GetDirect2DFactory()->GetDesktopDpi(&dpi_scale_x, &dpi_scale_y);
     dpi_scale_x /= 96.0f;
     dpi_scale_y /= 96.0f;
 
@@ -320,7 +320,7 @@ Size StaticText::GetTextSizeNoClip()
 Size StaticText::ComputeTextSize(bool assign, bool with_clipping)
 {
     HRESULT hr;
-    IDWriteFactory *pDWriteFactory = nux::GraphicsEngine::GetPtr().GetDirectWriteFactory();
+    IDWriteFactory *pDWriteFactory = nux::GraphicsEngine::GetInstance().GetDirectWriteFactory();
 
     ID2D1RenderTarget *pRT         = nullptr;
     IDWriteTextFormat *pTextFormat = nullptr;
@@ -395,9 +395,9 @@ void StaticText::RasterizeText(RGB color)
 
     HRESULT hr;
 
-    ID2D1Factory *pD2DFactory       = nux::GraphicsEngine::GetPtr().GetDirect2DFactory();
-    IDWriteFactory *pDWriteFactory  = nux::GraphicsEngine::GetPtr().GetDirectWriteFactory();
-    IWICImagingFactory *pWICFactory = nux::GraphicsEngine::GetPtr().GetWICFactory();
+    ID2D1Factory *pD2DFactory       = nux::GraphicsEngine::GetInstance().GetDirect2DFactory();
+    IDWriteFactory *pDWriteFactory  = nux::GraphicsEngine::GetInstance().GetDirectWriteFactory();
+    IWICImagingFactory *pWICFactory = nux::GraphicsEngine::GetInstance().GetWICFactory();
 
     ID2D1RenderTarget *pRT         = nullptr;
     IDWriteTextFormat *pTextFormat = nullptr;
@@ -495,7 +495,7 @@ void StaticText::RasterizeText(RGB color)
         unsigned int width, height;
         pWICBitmap->GetSize(&width, &height);
 
-        dw_texture_ = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateTexture(
+        dw_texture_ = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateTexture(
             width, height, 1, nux::BITFMT_B8G8R8A8);
 
         nux::SURFACE_LOCKED_RECT lock_rect;
@@ -700,7 +700,7 @@ void StaticText::UpdateTextRendering()
     IOpenGLBaseTexture *rasterized_text_texture = nullptr;
 
     rasterized_text_texture
-        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+        = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
     rasterized_text_texture->Update(bitmap);
     dw_texture_ = rasterized_text_texture->GetDeviceTexture();
 

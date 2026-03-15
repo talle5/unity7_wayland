@@ -112,7 +112,7 @@ namespace unity::glib
     SignalBase::Ptr SignalManager::Add(SignalBase::Ptr const& signal)
     {
         connections_.push_back(signal);
-        g_object_weak_ref(signal->object(), (GWeakNotify)&OnObjectDestroyed, this);
+        g_object_weak_ref(signal->object(), reinterpret_cast<GWeakNotify>(&OnObjectDestroyed), this);
         return signal;
     }
 
@@ -155,7 +155,7 @@ namespace unity::glib
 
     bool SignalManager::Block(void* object, std::string const& signal_name)
     {
-        return ForeachMatchedSignal(object, signal_name, [this](SignalBase::Ptr const& signal)
+        return ForeachMatchedSignal(object, signal_name, [](SignalBase::Ptr const& signal)
         {
             signal->Block();
         });
@@ -163,7 +163,7 @@ namespace unity::glib
 
     bool SignalManager::Unblock(void* object, std::string const& signal_name)
     {
-        return ForeachMatchedSignal(object, signal_name, [this](SignalBase::Ptr const& signal)
+        return ForeachMatchedSignal(object, signal_name, [](SignalBase::Ptr const& signal)
         {
             signal->Unblock();
         });
@@ -173,7 +173,7 @@ namespace unity::glib
     {
         return ForeachMatchedSignal(object, signal_name, [this](SignalBase::Ptr const& signal)
         {
-            g_object_weak_unref(signal->object(), (GWeakNotify)&OnObjectDestroyed, this);
+            g_object_weak_unref(signal->object(), reinterpret_cast<GWeakNotify>(&OnObjectDestroyed), this);
         }, true);
     }
 }

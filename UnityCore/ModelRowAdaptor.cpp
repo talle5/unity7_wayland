@@ -20,6 +20,7 @@
 #include "ModelRowAdaptor.h"
 #include <string>
 #include "Variant.h"
+#include "glib.h"
 
 
 namespace unity::dash
@@ -110,6 +111,16 @@ gpointer RowAdaptorBase::get_model_tag() const
 {
   return dee_model_get_tag(model_, iter_, tag_);
 }
+template<typename T>
+void RowAdaptorBase::set_renderer(T renderer)
+{
+  set_model_tag(renderer);
+}
 
+template<typename T>
+T RowAdaptorBase::renderer() const
+{
+  return static_cast<T>(get_model_tag());
+}
 }
 

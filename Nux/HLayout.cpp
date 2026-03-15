@@ -2,8 +2,8 @@
 
 #include "HLayout.h"
 #include "../NuxCore/NuxCore.h"
+#include "../NuxCore/Rect.h"
 #include "../View.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 #include "Layout.h"
 #include "LinearLayout.h"

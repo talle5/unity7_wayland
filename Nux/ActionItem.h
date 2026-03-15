@@ -14,7 +14,7 @@ class MenuPage;
 class ActionItem
 {
     public:
-    ActionItem(const char *label = nullptr, int UserValue = 0;
+    ActionItem(const char *label = nullptr, int UserValue = 0);
     ~ActionItem();
 
     void Activate(bool b);

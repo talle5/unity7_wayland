@@ -1,8 +1,8 @@
 
 
 #include "Button.h"
+#include "../NuxCore/Rect.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractButton.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"

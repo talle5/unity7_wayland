@@ -25,12 +25,10 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-
 namespace unity::launcher
 {
 
-DesktopLauncherIcon::DesktopLauncherIcon()
-    : SimpleLauncherIcon(IconType::DESKTOP) 
+DesktopLauncherIcon::DesktopLauncherIcon() : SimpleLauncherIcon(IconType::DESKTOP)
 {
     WindowManager::Default().show_desktop_changed.connect(
         [this](auto const&...args) {
@@ -70,7 +68,7 @@ void DesktopLauncherIcon::SetShowInSwitcher(bool show_in_switcher)
 
 bool DesktopLauncherIcon::ShowInSwitcher(bool current) { return show_in_switcher_; }
 
-uint64_t DesktopLauncherIcon::SwitcherPriority() { return std::numeric_limits<uint64_t>::max(); }
+unsigned long DesktopLauncherIcon::SwitcherPriority()
+{ return std::numeric_limits<unsigned long>::max(); }
 
 } // namespace unity::launcher
-

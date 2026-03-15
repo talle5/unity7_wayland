@@ -14,7 +14,7 @@ class StaticText;
 class AbstractCheckedButton : public AbstractButton
 {
     public:
-    AbstractCheckedButton(const std::string &str, bool state = false, );
+    AbstractCheckedButton(const std::string &str, bool state = false);
     ~AbstractCheckedButton() override;
 
     nux::SimpleSignal<void(AbstractCheckedButton *)> click;

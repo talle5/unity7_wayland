@@ -2,7 +2,7 @@
 
 #include "TabView.h"
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "Layout.h"
 #include "Rect.h"
 #include <string>
@@ -71,23 +71,43 @@ TabView::TabView()) : View()
     _scroll_right->SetMaximumSize(TAB_BUTTON_WIDTH, TAB_BUTTON_HEIGHT);
     _scroll_left->SetMaximumSize(TAB_BUTTON_WIDTH, TAB_BUTTON_HEIGHT);
 
-    _scroll_right->mouse_enter.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseEnter(args...); })... args) { TabView::RecvMouseEnter(args...); });
-    _scroll_right->mouse_leave.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseLeave(args...); })... args) { TabView::RecvMouseLeave(args...); });
-    _scroll_left->mouse_enter.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseEnter(args...); })... args) { TabView::RecvMouseEnter(args...); });
-    _scroll_left->mouse_leave.connect([this](auto const([this](auto const&... args) { TabView::RecvMouseLeave(args...); })... args) { TabView::RecvMouseLeave(args...); });
+    _scroll_right->mouse_enter.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvMouseEnter(args...);
+    })... args) { TabView::RecvMouseEnter(args...); });
+    _scroll_right->mouse_leave.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvMouseLeave(args...);
+    })... args) { TabView::RecvMouseLeave(args...); });
+    _scroll_left->mouse_enter.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvMouseEnter(args...);
+    })... args) { TabView::RecvMouseEnter(args...); });
+    _scroll_left->mouse_leave.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvMouseLeave(args...);
+    })... args) { TabView::RecvMouseLeave(args...); });
 
-    _scroll_right->mouse_down.connect([this](auto const([this](auto const&... args) { TabView::RecvTabRightMouseDown(args...); })... args) { TabView::RecvTabRightMouseDown(args...); });
-    _scroll_left->mouse_down.connect([this](auto const([this](auto const&... args) { TabView::RecvTabLeftMouseDown(args...); })... args) { TabView::RecvTabLeftMouseDown(args...); });
-    _scroll_right->mouse_up.connect([this](auto const([this](auto const&... args) { TabView::RecvTabButtonMouseUp(args...); })... args) { TabView::RecvTabButtonMouseUp(args...); });
-    _scroll_left->mouse_up.connect([this](auto const([this](auto const&... args) { TabView::RecvTabButtonMouseUp(args...); })... args) { TabView::RecvTabButtonMouseUp(args...); });
+    _scroll_right->mouse_down.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabRightMouseDown(args...);
+    })... args) { TabView::RecvTabRightMouseDown(args...); });
+    _scroll_left->mouse_down.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabLeftMouseDown(args...);
+    })... args) { TabView::RecvTabLeftMouseDown(args...); });
+    _scroll_right->mouse_up.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabButtonMouseUp(args...);
+    })... args) { TabView::RecvTabButtonMouseUp(args...); });
+    _scroll_left->mouse_up.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabButtonMouseUp(args...);
+    })... args) { TabView::RecvTabButtonMouseUp(args...); });
 
     _tabview_scroll_button_layout->AddView(_scroll_left, 1, eCenter);
     _tabview_scroll_button_layout->AddView(_scroll_right, 1, eCenter);
 
     tabright_callback = new TimerFunctor;
-    tabright_callback->tick.connect([this](auto const([this](auto const&... args) { TabView::RecvTabRightTimerExpired(args...); })... args) { TabView::RecvTabRightTimerExpired(args...); });
+    tabright_callback->tick.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabRightTimerExpired(args...);
+    })... args) { TabView::RecvTabRightTimerExpired(args...); });
     tableft_callback = new TimerFunctor;
-    tableft_callback->tick.connect([this](auto const([this](auto const&... args) { TabView::RecvTabLeftTimerExpired(args...); })... args) { TabView::RecvTabLeftTimerExpired(args...); });
+    tableft_callback->tick.connect([this](auto const([this](auto const &...args) {
+        TabView::RecvTabLeftTimerExpired(args...);
+    })... args) { TabView::RecvTabLeftTimerExpired(args...); });
 }
 
 TabView::~TabView()
@@ -136,7 +156,7 @@ Area *TabView::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEvent
     return this;
 }
 
-void TabView::Draw(GraphicsEngine &graphics_engine, bool )
+void TabView::Draw(GraphicsEngine &graphics_engine, bool)
 {
     if (m_DrawBackgroundOnPreviousGeometry) {
         GetPainter().PaintBackground(graphics_engine, m_PreviousGeometry);
@@ -252,8 +272,6 @@ void TabView::PreLayoutManagement()
 long TabView::PostLayoutManagement(long LayoutResult)
 {
 
-
-
     if (view_layout_) {
         Geometry base = view_layout_->GetGeometry();
         base.OffsetPosition(-TAB_X_BORDER, -TAB_HEIGHT);
@@ -278,11 +296,9 @@ long TabView::PostLayoutManagement(long LayoutResult)
 
     _tabview_scroll_button_layout->SetBaseXY(tab_x, tab_y);
     _tabview_scroll_button_layout->SetBaseSize(2 * TAB_BUTTON_WIDTH, TAB_HEIGHT);
-    nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(
-        _tabview_scroll_button_layout);
+    nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(_tabview_scroll_button_layout);
 
     if (_visible_tab_content_layout) {
-
 
         _visible_tab_content_layout->
     }
@@ -322,9 +338,14 @@ void TabView::AddTab(const char *tab_name, Layout *tab_layout)
                                    PRACTICAL_WIDGET_HEIGHT);
 
     Tab->_tab_area->mouse_down.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { TabView::RecvTabMouseDown(args...); })... args) { TabView::RecvTabMouseDown(args...); }, Tab));
-    Tab->_tab_area->mouse_up.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { TabView::RecvTabMouseUp(args...); })... args) { TabView::RecvTabMouseUp(args...); }, Tab));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       TabView::RecvTabMouseDown(args...);
+                   })... args) { TabView::RecvTabMouseDown(args...); },
+                   Tab));
+    Tab->_tab_area->mouse_up.connect(sigc::bind([this](auto const([this](auto const &...args) {
+                                                    TabView::RecvTabMouseUp(args...);
+                                                })... args) { TabView::RecvTabMouseUp(args...); },
+                                                Tab));
 
     _tabview_heads_layout->AddView(Tab->_tab_area, 1, eCenter);
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(_tabview_heads_layout);
@@ -351,18 +372,12 @@ void TabView::SetActiveTad(int index)
     sigTabIndexChanged(m_FocusTabIndex);
 }
 
-void TabView::TranslateLeft(int , int , unsigned long ,
-                            unsigned long )
-{ TranslateTabLayout(-5); }
+void TabView::TranslateLeft(int, int, unsigned long, unsigned long) { TranslateTabLayout(-5); }
 
-void TabView::TranslateRight(int , int , unsigned long ,
-                             unsigned long )
-{ TranslateTabLayout(5); }
+void TabView::TranslateRight(int, int, unsigned long, unsigned long) { TranslateTabLayout(5); }
 
 void TabView::TranslateTabLayout(int offset)
 {
-
-
 
     m_TabPositionOffset += offset;
     int lx               = view_layout_->GetBaseX() + m_TabPositionOffset;
@@ -390,8 +405,7 @@ void TabView::TranslateTabLayout(int offset)
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(_tabview_heads_layout);
 }
 
-void TabView::RecvTabMouseDown(int , int , unsigned long ,
-                               unsigned long , TabElement *tab)
+void TabView::RecvTabMouseDown(int, int, unsigned long, unsigned long, TabElement *tab)
 {
     m_FocusTabIndex             = tab->_index;
     _visible_tab_content_layout = tab->_tab_content_layout;
@@ -399,8 +413,6 @@ void TabView::RecvTabMouseDown(int , int , unsigned long ,
     if (_visible_tab_content_layout) {
         SetCompositionLayout(_visible_tab_content_layout);
     }
-
-
 
     m_PreviousGeometry = GetGeometry();
 
@@ -414,9 +426,6 @@ void TabView::RecvTabMouseDown(int , int , unsigned long ,
 
     if ((NewWidth != PrevWidth) || (NewHeight != PrevHeight)) {
 
-
-
-
         m_DrawBackgroundOnPreviousGeometry = true;
     }
 
@@ -426,31 +435,19 @@ void TabView::RecvTabMouseDown(int , int , unsigned long ,
     sigTabIndexChanged(m_FocusTabIndex);
 }
 
-void TabView::RecvTabMouseUp(int , int , unsigned long ,
-                             unsigned long , TabElement * )
-{
-}
+void TabView::RecvTabMouseUp(int, int, unsigned long, unsigned long, TabElement *) {}
 
-void TabView::RecvMouseEnter(int , int , unsigned long ,
-                             unsigned long )
-{
-}
+void TabView::RecvMouseEnter(int, int, unsigned long, unsigned long) {}
 
-void TabView::RecvMouseLeave(int , int , unsigned long ,
-                             unsigned long )
-{
-}
+void TabView::RecvMouseLeave(int, int, unsigned long, unsigned long) {}
 
-void TabView::RecvTabRightMouseDown(int , int , unsigned long ,
-                                    unsigned long )
+void TabView::RecvTabRightMouseDown(int, int, unsigned long, unsigned long)
 { RecvTabRightTimerExpired(tabright_callback); }
 
-void TabView::RecvTabLeftMouseDown(int , int , unsigned long ,
-                                   unsigned long )
+void TabView::RecvTabLeftMouseDown(int, int, unsigned long, unsigned long)
 { RecvTabLeftTimerExpired(tableft_callback); }
 
-void TabView::RecvTabButtonMouseUp(int , int , unsigned long ,
-                                   unsigned long )
+void TabView::RecvTabButtonMouseUp(int, int, unsigned long, unsigned long)
 {
     if (m_TabRightTimerHandler.IsValid())
         GetTimer().RemoveTimerHandler(m_TabRightTimerHandler);
@@ -462,13 +459,13 @@ void TabView::RecvTabButtonMouseUp(int , int , unsigned long ,
     m_TabLeftTimerHandler  = 0;
 }
 
-void TabView::RecvTabRightTimerExpired(void * )
+void TabView::RecvTabRightTimerExpired(void *)
 {
     TranslateTabLayout(-10);
     m_TabRightTimerHandler = GetTimer().AddOneShotTimer(10, tabright_callback, this);
 }
 
-void TabView::RecvTabLeftTimerExpired(void * )
+void TabView::RecvTabLeftTimerExpired(void *)
 {
     TranslateTabLayout(10);
     m_TabLeftTimerHandler = GetTimer().AddOneShotTimer(10, tableft_callback, this);

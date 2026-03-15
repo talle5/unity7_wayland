@@ -1,172 +1,149 @@
 #pragma once
 
 #include <EGL/egl.h>
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
+#include <wayland-client.h>
+#include <wayland-egl.h>
 #include <iostream>
-#include <string>
 #include "stb_image.h"
 
-namespace nux
-{
-    class GraphicsEngine
-    {
-    private:
-        EGLDisplay m_egl_display = EGL_NO_DISPLAY;
-        EGLContext m_egl_context = EGL_NO_CONTEXT;
-        int m_screen_width = 0;
-        int m_screen_height = 0;
+namespace nux {
 
-        GraphicsEngine() = default;
-        ~GraphicsEngine() = default;
+class GraphicsEngine {
+private:
+    EGLDisplay m_egl_display = EGL_NO_DISPLAY;
+    EGLContext m_egl_context = EGL_NO_CONTEXT;
+    EGLSurface m_egl_surface = EGL_NO_SURFACE;
+    EGLConfig  m_egl_config  = nullptr;
+    wl_egl_window *m_egl_window = nullptr;
 
-    public:
-        GraphicsEngine(const GraphicsEngine&) = delete;
-        GraphicsEngine& operator=(const GraphicsEngine&) = delete;
+    int m_width = 0;
+    int m_height = 0;
+    GLuint m_vao = 0;
 
-        static GraphicsEngine& GetPtr()
-        {
-            static GraphicsEngine instance;
-            return instance;
+    GraphicsEngine() = default;
+
+public:
+    static GraphicsEngine& GetInstance() {
+        static GraphicsEngine instance;
+        return instance;
+    }
+
+    bool Initialize(struct wl_display* display, struct wl_surface* surface, int width, int height) {
+        m_width = width;
+        m_height = height;
+
+        m_egl_display = eglGetDisplay(display);
+        if (m_egl_display == EGL_NO_DISPLAY) {
+            m_egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
         }
 
-        void Initialize(EGLDisplay display, EGLContext context, int width, int height)
-        {
-            m_egl_display = display;
-            m_egl_context = context;
-            m_screen_width = width;
-            m_screen_height = height;
+        EGLint major, minor;
+        if (!eglInitialize(m_egl_display, &major, &minor)) return false;
 
-            // Configura o Viewport inicial
-            SetViewport(width, height);
+        const EGLint attribs[] = {
+            EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+            EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+            EGL_BLUE_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_RED_SIZE, 8, EGL_ALPHA_SIZE, 8,
+            EGL_NONE
+        };
 
-            // Aqui você pode inicializar shaders, carregar texturas do Launcher, etc.
-        }
+        EGLint num_configs;
+        eglChooseConfig(m_egl_display, attribs, &m_egl_config, 1, &num_configs);
+        eglBindAPI(EGL_OPENGL_ES_API);
 
-        void UpdateScreenSize(int width, int height)
-        {
-            m_screen_width = width;
-            m_screen_height = height;
-            SetViewport(width, height);
-        }
+        const EGLint context_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
+        m_egl_context = eglCreateContext(m_egl_display, m_egl_config, EGL_NO_CONTEXT, context_attribs);
 
-        void SetViewport(int w, int h)
-        {
+        m_egl_window = wl_egl_window_create(surface, width, height);
+        m_egl_surface = eglCreateWindowSurface(m_egl_display, m_egl_config, (EGLNativeWindowType)m_egl_window, nullptr);
+
+        if (!eglMakeCurrent(m_egl_display, m_egl_surface, m_egl_surface, m_egl_context)) return false;
+
+        // Criamos um VAO global para o engine
+        glGenVertexArrays(1, &m_vao);
+        glBindVertexArray(m_vao);
+        
+        std::cout << "✅ GraphicsEngine: GLES " << glGetString(GL_VERSION) << " Pronto." << std::endl;
+        return true;
+    }
+
+    void ResizeWindow(int w, int h) {
+        if (m_egl_window && w > 0 && h > 0) {
+            // Isto é vital no Wayland para evitar ecrãs em branco!
+            wl_egl_window_resize(m_egl_window, w, h, 0, 0);
             glViewport(0, 0, w, h);
+            m_width = w;
+            m_height = h;
         }
+    }
 
-        void BeginFrame()
-        {
-            glEnable(GL_BLEND);
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    void Resize(int w, int h) {
+        ResizeWindow(w,h);
+    }
+
+    void BeginFrame() {
+        glBindVertexArray(m_vao); // <--- GARANTIA: Sempre liga o VAO do engine no início
+        glViewport(0, 0, m_width, m_height);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_SCISSOR_TEST);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    void EndFrame() {
+        eglSwapBuffers(m_egl_display, m_egl_surface);
+        glBindVertexArray(0); // Limpa para o próximo
+    }
+
+    void GetOrthoMatrix(float *m) {
+        float left = 0, right = (float)m_width, bottom = (float)m_height, top = 0;
+        for (int i=0; i<16; i++) m[i] = 0;
+        m[0] = 2.0f/(right-left);   m[5] = 2.0f/(top-bottom);  m[10] = -1.0f;
+        m[12] = -(right+left)/(right-left); m[13] = -(top+bottom)/(top-bottom); m[15] = 1.0f;
+    }
+
+    void DrawRect(int x, int y, int w, int h, float r, float g, float b, float a) {
+        static GLuint shader = 0, vbo = 0;
+        if (shader == 0) {
+            const char* vs = "#version 300 es\nlayout(location=0) in vec2 p; uniform mat4 pr; void main(){gl_Position=pr*vec4(p,0,1);}";
+            const char* fs = "#version 300 es\nprecision mediump float; uniform vec4 c; out vec4 f; void main(){f=c;}";
+            shader = CompileShader(vs, fs);
+            glGenBuffers(1, &vbo);
         }
+        float v[] = {(float)x, (float)y, (float)x, (float)(y+h), (float)(x+w), (float)y, (float)(x+w), (float)(y+h)};
+        
+        glBindVertexArray(m_vao); // Garante VAO do engine
+        glUseProgram(shader);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(v), v, GL_DYNAMIC_DRAW);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, 0);
+        glEnableVertexAttribArray(0);
+        
+        float pr[16]; GetOrthoMatrix(pr);
+        glUniformMatrix4fv(glGetUniformLocation(shader, "pr"), 1, 0, pr);
+        glUniform4f(glGetUniformLocation(shader, "c"), r, g, b, a);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    }
 
-        void EndFrame()
-        {
-            // No Wayland, geralmente o EGL faz o swap buffers,
-            // mas o Nux pode precisar de limpar estados do OpenGL aqui.
-            glDisable(GL_BLEND);
-        }
-
-        void DrawTexture(GLuint texture_id, int x, int y, int w, int h)
-        {
-            if (texture_id == 0) return;
-
-            // Em OpenGL ES 2.0 puro precisamos de compilar shaders.
-            // Para mantermos o código simples agora e fazermos a janela aparecer,
-            // vamos inicializar um shader super rápido aqui se ele não existir.
-            static GLuint shader_program = 0;
-            if (shader_program == 0)
-            {
-                shader_program = CreateBasicShader();
+    GLuint CompileShader(const char* vs_s, const char* fs_s) {
+        auto comp = [](GLenum t, const char* s) {
+            GLuint sh = glCreateShader(t);
+            glShaderSource(sh, 1, &s, 0);
+            glCompileShader(sh);
+            GLint ok; glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
+            if (!ok) {
+                char log[512]; glGetShaderInfoLog(sh, 512, 0, log);
+                std::cerr << "Shader Erro: " << log << std::endl;
             }
+            return sh;
+        };
+        GLuint vs = comp(GL_VERTEX_SHADER, vs_s), fs = comp(GL_FRAGMENT_SHADER, fs_s);
+        GLuint p = glCreateProgram();
+        glAttachShader(p, vs); glAttachShader(p, fs);
+        glLinkProgram(p);
+        return p;
+    }
+};
 
-            glUseProgram(shader_program);
-
-            // 1. Configurar a matriz de projeção ortográfica (2D)
-            float left = 0.0f, right = m_screen_width;
-            float bottom = m_screen_height, top = 0.0f; // Y invertido, 0 no topo (estilo UI)
-            float near_z = -1.0f, far_z = 1.0f;
-            float ortho[16] = {
-                2.0f / (right - left), 0, 0, 0,
-                0, 2.0f / (top - bottom), 0, 0,
-                0, 0, -2.0f / (far_z - near_z), 0,
-                -(right + left) / (right - left), -(top + bottom) / (top - bottom),
-                -(far_z + near_z) / (far_z - near_z), 1.0f
-            };
-
-            GLint proj_loc = glGetUniformLocation(shader_program, "u_projection");
-            glUniformMatrix4fv(proj_loc, 1, GL_FALSE, ortho);
-
-            // 2. Configurar os vértices (um quadrado)
-            float vertices[] = {
-                (float)x, (float)y, 0.0f, 0.0f, // Canto sup esquerdo
-                (float)x, (float)(y + h), 0.0f, 1.0f, // Canto inf esquerdo
-                (float)(x + w), (float)y, 1.0f, 0.0f, // Canto sup direito
-                (float)(x + w), (float)(y + h), 1.0f, 1.0f // Canto inf direito
-            };
-
-            GLint pos_attr = glGetAttribLocation(shader_program, "a_position");
-            GLint tex_attr = glGetAttribLocation(shader_program, "a_texcoord");
-
-            glEnableVertexAttribArray(pos_attr);
-            glEnableVertexAttribArray(tex_attr);
-
-            glVertexAttribPointer(pos_attr, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), vertices);
-            glVertexAttribPointer(tex_attr, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), vertices + 2);
-
-            // 3. Desenhar
-            glActiveTexture(GL_TEXTURE0);
-            glBindTexture(GL_TEXTURE_2D, texture_id);
-            glUniform1i(glGetUniformLocation(shader_program, "u_texture"), 0);
-
-            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-
-            glDisableVertexAttribArray(pos_attr);
-            glDisableVertexAttribArray(tex_attr);
-        }
-
-        // Função auxiliar para compilar o shader necessário no Wayland/GLES2
-        static GLuint CreateBasicShader()
-        {
-            const char* vs_source =
-                "attribute vec2 a_position;\n"
-                "attribute vec2 a_texcoord;\n"
-                "uniform mat4 u_projection;\n"
-                "varying vec2 v_texcoord;\n"
-                "void main() {\n"
-                "  gl_Position = u_projection * vec4(a_position, 0.0, 1.0);\n"
-                "  v_texcoord = a_texcoord;\n"
-                "}\n";
-
-            const char* fs_source =
-                "precision mediump float;\n"
-                "varying vec2 v_texcoord;\n"
-                "uniform sampler2D u_texture;\n"
-                "void main() {\n"
-                "  gl_FragColor = texture2D(u_texture, v_texcoord);\n"
-                "}\n";
-
-            GLuint vs = glCreateShader(GL_VERTEX_SHADER);
-            glShaderSource(vs, 1, &vs_source, NULL);
-            glCompileShader(vs);
-
-            GLuint fs = glCreateShader(GL_FRAGMENT_SHADER);
-            glShaderSource(fs, 1, &fs_source, NULL);
-            glCompileShader(fs);
-
-            GLuint program = glCreateProgram();
-            glAttachShader(program, vs);
-            glAttachShader(program, fs);
-            glLinkProgram(program);
-
-            glDeleteShader(vs);
-            glDeleteShader(fs);
-            return program;
-        }
-
-        // No mundo Wayland/ARM/Mobile, GLES2 ou 3 é o padrão
-        bool IsGLES2() const { return true; }
-        bool SupportNPOT() const { return true; } // Non-Power of Two textures
-        bool SupportShaders() const { return true; }
-    };
-}
+} // namespace nux

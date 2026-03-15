@@ -20,7 +20,7 @@
  */
 
 #include "Painter.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 #include "Colors.h"
 )

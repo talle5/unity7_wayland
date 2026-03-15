@@ -23,18 +23,18 @@
 #include <cairo/cairo.h>
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
-#include <string>
 #include <memory>
 #include <sstream>
+#include <string>
 
 #include "../Nux/HLayout.h"
 #include "../Nux/LayeredLayout.h"
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/TextEntry.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../Nux/Area.h"
+#include "../Nux/TextEntry.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "DashStyle.h"
 #include "IMTextEntry.h"
 #include "IconTexture.h"

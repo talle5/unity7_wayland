@@ -45,7 +45,7 @@ class Filter : public debug::Introspectable
     [[nodiscard]] bool Visible() const;
     [[nodiscard]] nux::Geometry const &GetAbsoluteGeometry() const;
 
-    [[nodiscard]] std::set<uint64_t> const &FilteredWindows() const;
+    [[nodiscard]] std::set<unsigned long> const &FilteredWindows() const;
 
     protected:
     // Introspectable
@@ -59,7 +59,7 @@ class Filter : public debug::Introspectable
     std::shared_ptr<SearchBar> search_bar_;
     std::shared_ptr<nux::BaseWindow> view_window_;
     nux::animation::AnimateValue<double> fade_animator_;
-    std::set<uint64_t> filtered_windows_;
+    std::set<unsigned long> filtered_windows_;
     connection::Manager title_connections_;
 };
 

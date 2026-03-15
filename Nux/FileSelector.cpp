@@ -31,7 +31,7 @@ FileSelector::FileSelector()) : View()
     SetLayout(m_hlayout);
 
     std::string Path = NUX_FINDRESOURCELOCATION("Icons/Folder-16x16.png");
-    m_Texture        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+    m_Texture        = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
     m_Texture->Update(Path.c_str());
 }
 
@@ -58,18 +58,18 @@ void FileSelector::Draw(GraphicsEngine &graphics_engine, bool )
     Geometry TextureGeo = Geometry(0, 0, m_Texture->GetWidth(), m_Texture->GetHeight());
     Geometry GeoPo      = ComputeGeometryPositioning(m_OpenButton->GetGeometry(), TextureGeo, gp);
 
-    nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->GetRenderStates().SetBlend(true, GL_SRC_ALPHA,
+    nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->GetRenderStates().SetBlend(true, GL_SRC_ALPHA,
                                                                           GL_ONE_MINUS_SRC_ALPHA);
-    nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->GetRenderStates().SetColorMask(true, true, true,
+    nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->GetRenderStates().SetColorMask(true, true, true,
                                                                               false);
 
     nux::TexCoordXForm texxform;
     graphics_engine.QRP_1Tex(GeoPo.x, GeoPo.y, GeoPo.width, GeoPo.height,
                              m_Texture->GetDeviceTexture(), texxform, nux::color::White);
 
-    nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->GetRenderStates().SetColorMask(true, true, true,
+    nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->GetRenderStates().SetColorMask(true, true, true,
                                                                               true);
-    nux::GraphicsEngine::GetPtr().GetGraphicsEngine()->GetRenderStates().SetBlend(false);
+    nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->GetRenderStates().SetBlend(false);
 
     m_FileEditTextBox->
 }

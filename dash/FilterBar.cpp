@@ -19,140 +19,118 @@
  *
  */
 
-
 #include "../Nux/VLayout.h"
 
-
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "unity-shared/DashStyle.h"
-#include "unity-shared/GraphicsUtils.h"
+#include "../Nux/Area.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "FilterBar.h"
 #include "FilterExpanderLabel.h"
 #include "FilterFactory.h"
+#include "unity-shared/DashStyle.h"
+#include "unity-shared/GraphicsUtils.h"
 #include <string>
-
 
 namespace unity::dash
 {
 
 namespace
 {
-  double const DEFAULT_SCALE = 1.0;
+double const DEFAULT_SCALE = 1.0;
 }
 
 DECLARE_LOGGER(logger, "unity.dash.filterbar");
 
-
-
-FilterBar::FilterBar(NUX_FILE_LINE_DECL)
-  : View(NUX_FILE_LINE_PARAM)
-  , scale(DEFAULT_SCALE)
+FilterBar::FilterBar(NUX_FILE_LINE_DECL) : View(NUX_FILE_LINE_PARAM), scale(DEFAULT_SCALE)
 {
-  SetLayout(new nux::VLayout(NUX_TRACKER_LOCATION));
-  scale.changed.connect([this](auto const([this](auto const&... args) { FilterBar::UpdateScale(args...); })... args) { FilterBar::UpdateScale(args...); });
-  UpdateScale(scale);
+    SetLayout(new nux::VLayout(NUX_TRACKER_LOCATION));
+    scale.changed.connect([this](auto const([this](auto const &...args) {
+        FilterBar::UpdateScale(args...);
+    })... args) { FilterBar::UpdateScale(args...); });
+    UpdateScale(scale);
 }
 
 void FilterBar::UpdateScale(double scale)
 {
-  for (auto& filters : filter_map_)
-    filters.second->scale = scale;
+    for (auto &filters : filter_map_)
+        filters.second->scale = scale;
 
-  auto& style = dash::Style::Instance();
-  auto* layout = static_cast<nux::VLayout*>(GetLayout());
-  layout->SetTopAndBottomPadding(style.GetFilterBarTopPadding().CP(scale) - style.GetFilterHighlightPadding().CP(scale));
-  layout->SetSpaceBetweenChildren(style.GetSpaceBetweenFilterWidgets().CP(scale) - style.GetFilterHighlightPadding().CP(scale));
+    auto &style  = dash::Style::Instance();
+    auto *layout = static_cast<nux::VLayout *>(GetLayout());
+    layout->SetTopAndBottomPadding(style.GetFilterBarTopPadding().CP(scale)
+                                   - style.GetFilterHighlightPadding().CP(scale));
+    layout->SetSpaceBetweenChildren(style.GetSpaceBetweenFilterWidgets().CP(scale)
+                                    - style.GetFilterHighlightPadding().CP(scale));
 }
 
-void FilterBar::SetFilters(Filters::Ptr const& filters)
-{
-  filters_ = filters;
-}
+void FilterBar::SetFilters(Filters::Ptr const &filters) { filters_ = filters; }
 
-void FilterBar::AddFilter(Filter::Ptr const& filter)
+void FilterBar::AddFilter(Filter::Ptr const &filter)
 {
-  if (filter_map_.count(filter) > 0)
-  {
-    LOG_WARN(logger) << "Attempting to add a filter that has already been added";
-    return;
-  }
-
-  FilterExpanderLabel* filter_view = factory_.WidgetForFilter(filter);
-  filter_view->scale = scale();
-  AddChild(filter_view);
-  filter_map_[filter] = filter_view;
-  GetLayout()->AddView(filter_view, 0, nux::MINOR_POSITION_START, nux::MINOR_SIZE_FULL);
-}
-
-void FilterBar::RemoveFilter(Filter::Ptr const& filter)
-{
-  for (auto iter: filter_map_)
-  {
-    if (iter.first->id == filter->id)
-    {
-      FilterExpanderLabel* filter_view = iter.second;
-      RemoveChild(filter_view);
-      filter_map_.erase(filter_map_.find(iter.first));
-      GetLayout()->RemoveChildObject(filter_view);
-      break;
+    if (filter_map_.count(filter) > 0) {
+        LOG_WARN(logger) << "Attempting to add a filter that has already been added";
+        return;
     }
-  }
+
+    FilterExpanderLabel *filter_view = factory_.WidgetForFilter(filter);
+    filter_view->scale               = scale();
+    AddChild(filter_view);
+    filter_map_[filter] = filter_view;
+    GetLayout()->AddView(filter_view, 0, nux::MINOR_POSITION_START, nux::MINOR_SIZE_FULL);
+}
+
+void FilterBar::RemoveFilter(Filter::Ptr const &filter)
+{
+    for (auto iter : filter_map_) {
+        if (iter.first->id == filter->id) {
+            FilterExpanderLabel *filter_view = iter.second;
+            RemoveChild(filter_view);
+            filter_map_.erase(filter_map_.find(iter.first));
+            GetLayout()->RemoveChildObject(filter_view);
+            break;
+        }
+    }
 }
 
 void FilterBar::ClearFilters()
 {
-  for (auto iter: filter_map_)
-  {
-    FilterExpanderLabel* filter_view = iter.second;
-    RemoveChild(filter_view);
-    GetLayout()->RemoveChildObject(filter_view);
-  }
-  filter_map_.clear();
+    for (auto iter : filter_map_) {
+        FilterExpanderLabel *filter_view = iter.second;
+        RemoveChild(filter_view);
+        GetLayout()->RemoveChildObject(filter_view);
+    }
+    filter_map_.clear();
 }
 
-void FilterBar::Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
-{}
+void FilterBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) {}
 
-void FilterBar::DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw)
+void FilterBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
 {
-  graphics_engine.PushClippingRectangle(GetGeometry());
+    graphics_engine.PushClippingRectangle(GetGeometry());
 
-  if (!IsFullRedraw() && RedirectedAncestor())
-  {
-    for (auto iter: filter_map_)
-    {
-      FilterExpanderLabel* filter_view = iter.second;
-      if (filter_view && filter_view->IsVisible() && filter_view->IsRedrawNeeded())
-        graphics::ClearGeometry(filter_view->GetGeometry());  
+    if (!IsFullRedraw() && RedirectedAncestor()) {
+        for (auto iter : filter_map_) {
+            FilterExpanderLabel *filter_view = iter.second;
+            if (filter_view && filter_view->IsVisible() && filter_view->IsRedrawNeeded())
+                graphics::ClearGeometry(filter_view->GetGeometry());
+        }
     }
-  }
 
-  GetLayout()->ProcessDraw(graphics_engine, force_draw);
-  graphics_engine.PopClippingRectangle();
+    GetLayout()->ProcessDraw(graphics_engine, force_draw);
+    graphics_engine.PopClippingRectangle();
 }
 
 //
 // Key navigation
 //
 
-bool FilterBar::AcceptKeyNavFocus()
-{
-  return false;
-}
+bool FilterBar::AcceptKeyNavFocus() { return false; }
 
 //
 // Introspection
 //
-std::string FilterBar::GetName() const
-{
-  return "FilterBar";
-}
+std::string FilterBar::GetName() const { return "FilterBar"; }
 
-void FilterBar::AddProperties(debug::IntrospectionData& introspection)
-{
-  introspection.add(GetAbsoluteGeometry());
-}
+void FilterBar::AddProperties(debug::IntrospectionData &introspection)
+{ introspection.add(GetAbsoluteGeometry()); }
 
 } // namespace unity::dash
-

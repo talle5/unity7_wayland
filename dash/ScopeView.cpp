@@ -22,14 +22,14 @@
 #include "../Nux/HScrollBar.h"
 #include "../Nux/VScrollBar.h"
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "FilterBar.h"
-#include "ResultView.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
 #include "PlacesGroup.h"
+#include "ResultView.h"
 #include "ResultViewGrid.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 
 #include "unity-shared/GraphicsUtils.h"
@@ -40,9 +40,8 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-#include <utility>
 #include <sstream>
-
+#include <utility>
 
 namespace unity::dash
 {
@@ -61,8 +60,7 @@ const double DEFAULT_SCALE         = 1.0;
 class ScopeScrollView : public dash::ScrollView
 {
     public:
-    ScopeScrollView(NUX_FILE_LINE_DECL)
-        : ScrollView(NUX_FILE_LINE_PARAM) 
+    ScopeScrollView(NUX_FILE_LINE_DECL) : ScrollView(NUX_FILE_LINE_PARAM)
     {
         OnVisibleChanged.connect([this](nux::Area * /*area*/, bool visible) {
             if (m_horizontal_scrollbar_enable)
@@ -852,8 +850,8 @@ bool ScopeView::PerformSearch(std::string const &search_query, SearchCallback co
 
         scope_->Search(
             search_query,
-            [this, callback](std::string const &search_string, std::map<std::string, Variant> const &hints,
-                             glib::Error const &err) {
+            [this, callback](std::string const &search_string,
+                             std::map<std::string, Variant> const &hints, glib::Error const &err) {
                 if (err && !scope_connected_) {
                     // if we've failed a search due to connection issue, we need to try again when
                     // we re-connect
@@ -1201,4 +1199,3 @@ void ScopeView::PopResultFocus(const char *reason)
 }
 
 }
-

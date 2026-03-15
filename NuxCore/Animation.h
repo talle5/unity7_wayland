@@ -19,7 +19,7 @@ class Animation
         Running,
     };
 
-    Animation() {}
+    Animation() = default;
 
     ~Animation()
     {

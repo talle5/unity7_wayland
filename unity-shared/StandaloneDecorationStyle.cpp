@@ -17,7 +17,7 @@
  * Authored by: Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "../NuxCore/Math/Point.h"
 #include "DecorationStyle.h"
 #include <gtkmm-4.0/gtkmm.h>
 #include <iostream>
@@ -240,8 +240,8 @@ int main(int argc, char *argv[])
     std::cout << "'" << text << "' text size: " << text_size.width << "x" << text_size.height
               << std::endl;
 
-    text = "Unity is cool indeed, and this is a very, very very very looooooooooooong "
-           "TEEEEEEEEEEXXXXXXXXXXXXTTTTTTTT!!!!!";
+    text      = "Unity is cool indeed, and this is a very, very very very looooooooooooong "
+                "TEEEEEEEEEEXXXXXXXXXXXXTTTTTTTT!!!!!";
     text_size = style->TitleNaturalSize(text);
     std::cout << "'" << text << "' text size: " << text_size.width << "x" << text_size.height
               << std::endl;

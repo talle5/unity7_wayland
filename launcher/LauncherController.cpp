@@ -27,17 +27,17 @@
 #include "../Nux/HLayout.h"
 
 #include <UnityCore/DesktopUtilities.h>
-#include <string>
 #include <limits>
 #include <memory>
+#include <string>
 #include <time.h>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
+#include "../Nux/Area.h"
 #include "ApplicationLauncherIcon.h"
 #include "BFBLauncherIcon.h"
 #include "FavoriteStore.h"
-#include "LauncherController.h"
 #include "HudLauncherIcon.h"
+#include "LauncherController.h"
 #include "LauncherControllerPrivate.h"
 #include "LauncherEntryRemote.h"
 #include "LauncherOptions.h"
@@ -51,7 +51,6 @@
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
-
 
 namespace unity::launcher
 {
@@ -313,8 +312,8 @@ Launcher *Controller::Impl::CreateLauncher()
 {
     auto *launcher_window = new MockableBaseWindow(TEXT("LauncherWindow"));
 
-    auto *launcher = new Launcher(launcher_window);
-    launcher->options  = parent_->options();
+    auto *launcher    = new Launcher(launcher_window);
+    launcher->options = parent_->options();
     launcher->SetModel(model_);
 
     nux::HLayout *layout = new nux::HLayout(NUX_TRACKER_LOCATION);
@@ -1448,4 +1447,3 @@ GVariant *Controller::Impl::OnDBusMethodCall(std::string const &method, GVariant
 }
 
 } // namespace unity::launcher
-

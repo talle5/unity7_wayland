@@ -20,8 +20,8 @@
  */
 
 #include "StandaloneWindowManager.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
 #include <cstdint>
 #include <glib.h>
 #include <string>
@@ -33,9 +33,9 @@ namespace unity
 
 StandaloneWindow::StandaloneWindow(unsigned long xid)
     : xid(xid), name("StandaloneWindow " + std::to_string(xid)), geo(nux::Geometry(0, 0, 10, 10)),
-       active_number(0), active(false), mapped(true), visible(true),
-      v_maximized(false), h_maximized(false), minimized(false), shaded(false), decorated(true),
-      has_decorations(true), on_top(false), closable(true), minimizable(true), maximizable(true)
+      active_number(0), active(false), mapped(true), visible(true), v_maximized(false),
+      h_maximized(false), minimized(false), shaded(false), decorated(true), has_decorations(true),
+      on_top(false), closable(true), minimizable(true), maximizable(true)
 {
     geo.SetSetterFunction([this](nux::Geometry &target, nux::Geometry const &new_value) {
         if (target.x != new_value.x || target.y != new_value.y)
@@ -70,11 +70,7 @@ StandaloneWindow::StandaloneWindow(unsigned long xid)
 
 WindowManagerPtr create_window_manager() { return WindowManagerPtr(new StandaloneWindowManager); }
 
-StandaloneWindowManager::StandaloneWindowManager()
-    : 
-      viewport_size_(2, 2)
-{
-}
+StandaloneWindowManager::StandaloneWindowManager() : viewport_size_(2, 2) {}
 
 unsigned long StandaloneWindowManager::GetActiveWindow() const
 {
@@ -447,8 +443,7 @@ nux::Geometry StandaloneWindowManager::GetWindowSavedGeometry(unsigned long wind
     return {};
 }
 
-nux::Geometry StandaloneWindowManager::GetScreenGeometry() const
-{ return {0, 0, 1024, 768}; }
+nux::Geometry StandaloneWindowManager::GetScreenGeometry() const { return {0, 0, 1024, 768}; }
 
 nux::Geometry StandaloneWindowManager::GetWorkAreaGeometry(unsigned long window_id) const
 { return workarea_geo_; }
@@ -466,7 +461,7 @@ nux::Size StandaloneWindowManager::GetWindowDecorationSize(unsigned long window_
     return nux::Size();
 }
 
-uint64_t StandaloneWindowManager::GetWindowActiveNumber(unsigned long window_id) const
+unsigned long StandaloneWindowManager::GetWindowActiveNumber(unsigned long window_id) const
 {
     auto window = GetWindowByXid(window_id);
     if (window)

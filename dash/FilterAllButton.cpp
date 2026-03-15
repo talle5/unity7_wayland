@@ -24,9 +24,8 @@
 
 #include <glib/gi18n-lib.h>
 
+#include "../Nux/View.h"
 #include "FilterAllButton.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-
 
 namespace unity::dash
 {
@@ -69,4 +68,3 @@ void FilterAllButton::OnFilteringChanged(bool filtering)
 }
 
 } // namespace unity::dash
-

@@ -34,17 +34,15 @@
 
 #include "../NuxCore/color/Color.h"
 
-
 #include "../Nux/PaintLayer.h"
 #include <UnityCore/GLibWrapper.h>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
+#include "../Nux/AbstractButton.h"
 #include "JSONParser.h"
 #include "TextureCache.h"
 #include "UnitySettings.h"
 
 #define DASH_WIDGETS_FILE UNITY_DATADIR "/themes/dash-widgets.json"
-
 
 namespace unity::dash
 {
@@ -213,7 +211,8 @@ Style::Impl::Impl(Style *owner)
     : owner_(owner), button_label_border_color_(STATES), button_label_border_size_(STATES),
       button_label_text_color_(STATES), button_label_fill_color_(STATES),
       button_label_overlay_opacity_(STATES), button_label_overlay_mode_(STATES),
-      button_label_blur_size_(STATES), text_color_(nux::color::White),  category_texture_("category_gradient"),
+      button_label_blur_size_(STATES), text_color_(nux::color::White),
+      category_texture_("category_gradient"),
       category_texture_no_filters_("category_gradient_no_refine"), dash_shine_("dash_sheen"),
       information_texture_("information_icon"), refine_gradient_corner_("refine_gradient_corner"),
       refine_gradient_dash_("refine_gradient_dash"),
@@ -1898,7 +1897,8 @@ std::shared_ptr<BaseTexture> const &Style::GetStarSelectedIcon() const
 std::shared_ptr<BaseTexture> const &Style::GetStarHighlightIcon() const
 { return pimpl->star_highlight_texture_.texture(); }
 
-std::shared_ptr<BaseTexture> const &Style::GetDashShine() const { return pimpl->dash_shine_.texture(); }
+std::shared_ptr<BaseTexture> const &Style::GetDashShine() const
+{ return pimpl->dash_shine_.texture(); }
 
 RawPixel Style::GetDashHorizontalBorderHeight() const { return 30; }
 
@@ -2004,4 +2004,3 @@ void LazyLoadTexture::UnloadTexture() { texture_ = nullptr; }
 } // anon namespace
 
 } // namespace unity::dash
-

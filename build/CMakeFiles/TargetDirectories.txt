@@ -1,3 +1,0 @@
-/home/talles/Documentos/code/c++/unity/build/CMakeFiles/unity_shell.dir
-/home/talles/Documentos/code/c++/unity/build/CMakeFiles/edit_cache.dir
-/home/talles/Documentos/code/c++/unity/build/CMakeFiles/rebuild_cache.dir

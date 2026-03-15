@@ -22,14 +22,14 @@
 #include <UnityCore/GLibWrapper.h>
 #include <boost/algorithm/string/erase.hpp>
 
-#include "PanelMenuView.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "PanelIndicatorsView.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "../Nux/Area.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "PanelIndicatorEntryView.h"
+#include "PanelIndicatorsView.h"
+#include "PanelMenuView.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DecorationStyle.h"
@@ -43,7 +43,6 @@
 #include <fstream>
 #include <glib/gi18n-lib.h>
 #include <string>
-
 
 namespace unity::panel
 {
@@ -1859,4 +1858,3 @@ void PanelMenuView::SetMousePosition(int x, int y)
 }
 
 } // namespace unity::panel
-

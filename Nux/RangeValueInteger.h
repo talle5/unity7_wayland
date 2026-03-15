@@ -12,7 +12,7 @@ class EditTextBox;
 class RangeValueInteger : public View
 {
     public:
-    RangeValueInteger(int Value = 0, int MinValue = 0, int MaxValue = 100, );
+    RangeValueInteger(int Value = 0, int MinValue = 0, int MaxValue = 100);
     ~RangeValueInteger();
 
     void DrawMarker(GraphicsEngine &graphics_engine);

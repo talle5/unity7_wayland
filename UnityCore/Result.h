@@ -51,7 +51,7 @@ class Result : public RowAdaptorBase
     nux::Property<std::string> name;
     nux::Property<std::string> comment;
     nux::Property<std::string> dnd_uri;
-    nux::Property<std::map<std::string, Variant>> hints;
+    nux::Property<std::map<std::string, glib::Variant>> hints;
 
     protected:
     [[nodiscard]] virtual std::string GetURI() const;
@@ -62,7 +62,7 @@ class Result : public RowAdaptorBase
     [[nodiscard]] virtual std::string GetName() const;
     [[nodiscard]] virtual std::string GetComment() const;
     [[nodiscard]] virtual std::string GetDndURI() const;
-    [[nodiscard]] virtual std::map<std::string, Variant> GetHints() const;
+    [[nodiscard]] virtual std::map<std::string, glib::Variant> GetHints() const;
 
     private:
     void SetupGetters();
@@ -89,7 +89,7 @@ class LocalResult
     std::string name;
     std::string comment;
     std::string dnd_uri;
-    std::map<std::string, Variant> hints;
+    std::map<std::string, glib::Variant> hints;
 
     void clear();
     [[nodiscard]] bool empty() const;

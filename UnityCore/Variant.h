@@ -1,125 +1,79 @@
-/*
- * Copyright (C) 2011-2013 Canonical Ltd
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 3 as
- * published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Authored by: Tim Penhey <tim.penhey@canonical.com>
- *              Marco Trevisan <marco.trevisan@canonical.com>
- */
-
 #ifndef UNITY_VARIANT_H
 #define UNITY_VARIANT_H
 
+#include <variant>
 #include <string>
-#include <glib.h>
 #include <vector>
 #include <map>
 #include <cstdint>
-
+#include <iostream>
 
 namespace unity::glib
 {
-    class Variant;
-    typedef std::map<std::string, Variant> HintsMap;
-    GHashTable* hashtable_from_hintsmap(HintsMap const& hints);
-    HintsMap const& hintsmap_from_hashtable(GHashTable* hashtable, HintsMap& hints);
 
-    struct StealRef
-    {
-    };
+class Variant;
+using HintsMap = std::map<std::string, Variant>;
 
-    class Variant
-    {
-    public:
-        Variant();
-        Variant(GVariant*);
-        Variant(GVariant*, StealRef const&);
+class Variant
+{
+public:
+    // Definimos os tipos que o nosso Variant pode carregar
+    using Value = std::variant<
+        std::monostate,
+        bool,
+        uint8_t,
+        int16_t,
+        uint16_t,
+        int32_t,
+        uint32_t,
+        int64_t,
+        uint64_t,
+        float,
+        double,
+        std::string,
+        std::vector<Variant>
+    >;
 
-        Variant(HintsMap const& hints);
-        explicit Variant(std::nullptr_t);
-        explicit Variant(std::string const&);
-        explicit Variant(const char*);
-        explicit Variant(unsigned char);
-        explicit Variant(int16_t);
-        explicit Variant(uint16_t);
-        explicit Variant(int32_t);
-        explicit Variant(uint32_t);
-        explicit Variant(int64_t);
-        explicit Variant(uint64_t);
-        explicit Variant(bool);
-        explicit Variant(double);
-        explicit Variant(float);
+    Variant() : data_(std::monostate{}) {}
+    Variant(std::nullptr_t) : data_(std::monostate{}) {}
+    
+    // Construtores para tipos básicos
+    Variant(bool v) : data_(v) {}
+    Variant(uint8_t v) : data_(v) {}
+    Variant(int16_t v) : data_(v) {}
+    Variant(uint16_t v) : data_(v) {}
+    Variant(int32_t v) : data_(v) {}
+    Variant(uint32_t v) : data_(v) {}
+    Variant(int64_t v) : data_(v) {}
+    Variant(uint64_t v) : data_(v) {}
+    Variant(float v) : data_(v) {}
+    Variant(double v) : data_(v) {}
+    Variant(const char* v) : data_(v ? std::string(v) : std::string("")) {}
+    Variant(std::string const& v) : data_(v) {}
+    Variant(std::vector<Variant> const& v) : data_(v) {}
 
-        Variant(Variant const&);
-        ~Variant();
+    // Getters seguros com fallback
+    [[nodiscard]] std::string GetString() const;
+    [[nodiscard]] bool GetBool() const;
+    [[nodiscard]] int32_t GetInt32() const;
+    [[nodiscard]] uint32_t GetUInt32() const;
+    [[nodiscard]] int64_t GetInt64() const;
+    [[nodiscard]] double GetDouble() const;
+    [[nodiscard]] float GetFloat() const;
 
-        [[nodiscard]] std::string GetString() const;
-        [[nodiscard]] std::string GetObjectPath() const;
-        [[nodiscard]] unsigned char GetByte() const;
-        [[nodiscard]] int16_t GetInt16() const;
-        [[nodiscard]] uint16_t GetUInt16() const;
-        [[nodiscard]] int32_t GetInt32() const;
-        [[nodiscard]] uint32_t GetUInt32() const;
-        [[nodiscard]] int64_t GetInt64() const;
-        [[nodiscard]] uint64_t GetUInt64() const;
-        [[nodiscard]] bool GetBool() const;
-        [[nodiscard]] double GetDouble() const;
-        [[nodiscard]] float GetFloat() const;
-        [[nodiscard]] Variant GetVariant() const;
+    // Utilitários
+    bool IsEmpty() const { return std::holds_alternative<std::monostate>(data_); }
+    operator bool() const { return !IsEmpty(); }
 
-        bool ASVToHints(HintsMap& hints) const;
+    void swap(Variant& other) { std::swap(data_, other.data_); }
+    Variant& operator=(Variant const& other) = default;
 
-        template <typename T>
-        static inline Variant FromVector(std::vector<T> const& values)
-        {
-            if (values.empty())
-                return g_variant_new_array(G_VARIANT_TYPE_VARIANT, nullptr, 0);
+private:
+    Value data_;
+};
 
-            GVariantBuilder builder;
-            g_variant_builder_init(&builder, G_VARIANT_TYPE_ARRAY);
-            for (auto const& value : values)
-                g_variant_builder_add_value(&builder, Variant(value));
+std::ostream &operator<<(std::ostream &os, Variant const &v);
 
-            return g_variant_builder_end(&builder);
-        }
-
-        void swap(Variant&);
-        Variant& operator=(GVariant*);
-        Variant& operator=(Variant);
-        Variant& operator=(HintsMap const&);
-        Variant& operator=(std::nullptr_t);
-        Variant& operator=(std::string const&);
-        Variant& operator=(const char*);
-        Variant& operator=(unsigned char);
-        Variant& operator=(int16_t);
-        Variant& operator=(uint16_t);
-        Variant& operator=(int32_t);
-        Variant& operator=(uint32_t);
-        Variant& operator=(int64_t);
-        Variant& operator=(uint64_t);
-        Variant& operator=(bool);
-        Variant& operator=(double);
-        Variant& operator=(float);
-        operator GVariant*() const;
-        operator bool() const;
-
-    private:
-        GVariant* variant_;
-    };
-
-    std::ostream& operator<<(std::ostream& os, GVariant* v);
-    std::ostream& operator<<(std::ostream& os, Variant const&);
-} // glib namespace
-// unity namespace
+} // namespace unity::glib
 
 #endif

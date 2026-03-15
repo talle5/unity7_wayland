@@ -123,7 +123,7 @@ void Canvas::Draw(GraphicsEngine &graphics_engine, bool )
         NBitmapData *bitmap = GetBitmap();
         if (_texture)
             _texture->_texture
-                = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
         _texture->Update(bitmap);
         delete bitmap;
     }
@@ -131,7 +131,7 @@ void Canvas::Draw(GraphicsEngine &graphics_engine, bool )
 
     graphics_engine.PushClippingRectangle(geom);
 
-    (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetRenderStates().SetBlend(false);
+    (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetRenderStates().SetBlend(false);
 
     TexCoordXForm texxform;
     texxform.SetWrap(TEXWRAP_CLAMP, TEXWRAP_CLAMP);

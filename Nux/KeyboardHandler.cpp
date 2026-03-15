@@ -3,7 +3,7 @@
 #include "KeyboardHandler.h"
 #include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "NuxCore/Win32Dialogs/NWin32Clipboard.h"
 #include "NuxGraphics/GraphicsEngine.h"
 #include "Rect.h"

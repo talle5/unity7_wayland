@@ -19,13 +19,12 @@
  */
 
 #include "PlacesOverlayVScrollBar.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/InputAreaProximity.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/InputArea.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/ModernSignals.h"
+#include "../Nux/InputArea.h"
+#include "../Nux/InputAreaProximity.h"
+#include "../NuxCore/ModernSignals.h"
 #include "AnimationUtils.h"
 #include "DashStyle.h"
 #include "UnitySettings.h"
-
 
 namespace unity::dash
 {
@@ -160,4 +159,3 @@ void PlacesOverlayVScrollBar::StartScrollAnimation(ScrollDir dir, int stop, unsi
 }
 
 } // namespace unity::dash
-

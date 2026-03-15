@@ -24,16 +24,15 @@
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibWrapper.h>
 #include <array>
-#include <cstddef>
 #include <cairo/cairo.h>
 #include <cmath>
-#include <string>
+#include <cstddef>
 #include <memory>
+#include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
 #include "GtkUtils.h"
-
 
 namespace unity::decoration
 {
@@ -168,7 +167,7 @@ struct Style::Impl {
         : parent_(parent), ctx_(gtk_style_context_new()),
           settings_(g_settings_new(SETTINGS_NAME.c_str())),
           usettings_(g_settings_new(UNITY_SETTINGS_NAME.c_str())),
-          title_pango_ctx_(gdk_pango_context_get()), menu_item_pango_ctx_(gdk_pango_context_get()) 
+          title_pango_ctx_(gdk_pango_context_get()), menu_item_pango_ctx_(gdk_pango_context_get())
     {
         std::shared_ptr<GtkWidgetPath> widget_path(gtk_widget_path_new(), gtk_widget_path_free);
         gtk_widget_path_append_type(widget_path.get(), unity_decoration_get_type());
@@ -291,7 +290,8 @@ struct Style::Impl {
     void UpdateMenuItemPangoContext(std::string const &font)
     { UpdatePangoContext(menu_item_pango_ctx_, font); }
 
-    inline std::string const &GetBorderClass(Side side) { return BORDER_CLASSES[static_cast<unsigned>(side)]; }
+    inline std::string const &GetBorderClass(Side side)
+    { return BORDER_CLASSES[static_cast<unsigned>(side)]; }
 
     template <typename TYPE> inline TYPE GetProperty(std::string const &property)
     {
@@ -402,7 +402,8 @@ struct Style::Impl {
 
     [[nodiscard]] std::string WindowButtonFile(WindowButtonType type, WidgetState state) const
     {
-        auto base_filename    = WBUTTON_NAMES[static_cast<unsigned>(type)] + WBUTTON_STATES[static_cast<unsigned>(state)];
+        auto base_filename    = WBUTTON_NAMES[static_cast<unsigned>(type)]
+                                + WBUTTON_STATES[static_cast<unsigned>(state)];
         auto const &file_path = parent_->ThemedFilePath(base_filename);
 
         if (!file_path.empty())

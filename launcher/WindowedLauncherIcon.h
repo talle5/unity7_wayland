@@ -24,7 +24,6 @@
 
 #include "SimpleLauncherIcon.h"
 
-
 namespace unity::launcher
 {
 
@@ -59,7 +58,7 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     bool HandlesSpread();
     bool ShowInSwitcher(bool current) override;
     [[nodiscard]] bool AllowDetailViewInSwitcher() const override;
-    uint64_t SwitcherPriority() override;
+    unsigned long SwitcherPriority() override;
     void AboutToRemove() override;
 
     void ActivateLauncherIcon(ActionArg arg);
@@ -94,6 +93,5 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
 };
 
 } // namespace unity::launcher
-
 
 #endif // WINDOWED_LAUNCHER_ICON_H

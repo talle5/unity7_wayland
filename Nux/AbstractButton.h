@@ -7,10 +7,10 @@
 #include "../NuxCore/color/Colors.h"
 #include "View.h"
 #include <string>
+#include "StaticText.h"
 
 namespace nux
 {
-class StaticText;
 
 enum ButtonVisualState {
     VISUAL_STATE_PRESSED  = 0,
@@ -46,27 +46,13 @@ class AbstractButton : public View
         same_size_as_content_ = false;
         label_font_size_      = 0;
 
-        mouse_click.connect([this](auto const([this](auto const &...args) {
-            RecvClick(args...);
-        })... args) { RecvClick(args...); });
-        mouse_down.connect([this](auto const([this](auto const &...args) {
-            RecvMouseDown(args...);
-        })... args) { RecvMouseDown(args...); });
-        mouse_double_click.connect([this](auto const([this](auto const &...args) {
-            RecvMouseDown(args...);
-        })... args) { RecvMouseDown(args...); });
-        mouse_up.connect([this](auto const([this](auto const &...args) {
-            RecvMouseUp(args...);
-        })... args) { RecvMouseUp(args...); });
-        mouse_move.connect([this](auto const([this](auto const &...args) {
-            RecvMouseMove(args...);
-        })... args) { RecvMouseMove(args...); });
-        mouse_enter.connect([this](auto const([this](auto const &...args) {
-            RecvMouseEnter(args...);
-        })... args) { RecvMouseEnter(args...); });
-        mouse_leave.connect([this](auto const([this](auto const &...args) {
-            RecvMouseLeave(args...);
-        })... args) { RecvMouseLeave(args...); });
+        mouse_click.connect([this](auto const &...args) { RecvClick(args...); });
+        mouse_down.connect([this](auto const &...args) { RecvMouseDown(args...); });
+        mouse_double_click.connect([this](auto const &...args) { RecvMouseDown(args...); });
+        mouse_up.connect([this](auto const &...args) { RecvMouseUp(args...); });
+        mouse_move.connect([this](auto const &...args) { RecvMouseMove(args...); });
+        mouse_enter.connect([this](auto const &...args) { RecvMouseEnter(args...); });
+        mouse_leave.connect([this](auto const &...args) { RecvMouseLeave(args...); });
     }
 
     ~AbstractButton() override = default;
@@ -76,7 +62,7 @@ class AbstractButton : public View
     void SetActive(bool active)
     {
         if (active)
-            Activate();
+            Active();
         else
             Deactivate();
     }
@@ -122,6 +108,8 @@ class AbstractButton : public View
         visual_state_ = VISUAL_STATE_NORMAL;
         visual_state_change.emit(this);
     }
+
+    virtual void RecvClick(int, int, unsigned long, unsigned long) {}
 
     void SetLabelColor(const RGB &color)
     {

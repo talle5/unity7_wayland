@@ -9,7 +9,7 @@
 namespace nux::type
 {
     // Substituímos boost::is_enum por std::is_enum
-    template <typename T, bool = std::is_enum<T>::value>
+    template <typename T, bool = std::is_enum_v<T>>
     struct PropertyTrait
     {
     };

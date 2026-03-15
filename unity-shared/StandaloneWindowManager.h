@@ -43,7 +43,7 @@ struct StandaloneWindow : sigc::trackable {
     nux::Size deco_sizes[4];
     unsigned current_desktop{0};
     unsigned monitor{0};
-    uint64_t active_number;
+    unsigned long active_number;
     nux::Property<bool> active;
     nux::Property<bool> mapped;
     nux::Property<bool> visible;
@@ -147,7 +147,7 @@ class StandaloneWindowManager : public WindowManager
     [[nodiscard]] virtual nux::Geometry GetScreenGeometry() const;
     [[nodiscard]] virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id) const;
 
-    [[nodiscard]] virtual uint64_t GetWindowActiveNumber(unsigned long window_id) const;
+    [[nodiscard]] virtual unsigned long GetWindowActiveNumber(unsigned long window_id) const;
 
     virtual void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo);
 
@@ -166,10 +166,12 @@ class StandaloneWindowManager : public WindowManager
 
     [[nodiscard]] virtual std::string GetWindowName(unsigned long window_id) const;
     [[nodiscard]] virtual bool IsOnscreenKeyboard(unsigned long window_id) const;
-    [[nodiscard]] virtual std::string GetStringProperty(unsigned long window_id, unsigned long) const;
+    [[nodiscard]] virtual std::string GetStringProperty(unsigned long window_id,
+                                                        unsigned long) const;
     virtual void SetCardinalProperty(unsigned long window_id, unsigned long,
                                      std::vector<long> const &);
-    [[nodiscard]] virtual std::vector<long> GetCardinalProperty(unsigned long window_id, unsigned long) const;
+    [[nodiscard]] virtual std::vector<long> GetCardinalProperty(unsigned long window_id,
+                                                                unsigned long) const;
 
     // Mock functions
     [[nodiscard]] StandaloneWindow::Ptr GetWindowByXid(unsigned long window_id) const;

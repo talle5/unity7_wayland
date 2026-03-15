@@ -1,10 +1,10 @@
 
 
+#include "../NuxCore/Rect.h"
 #include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 
 #include "../NuxCore/Math/Point.h"
@@ -593,7 +593,7 @@ void TextEntry::MainDraw()
         || _texture2D->GetHeight() != bitmap->GetHeight()) {
         if (_texture2D)
             _texture2D->_texture2D
-                = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
     }
 
     _texture2D->Update(bitmap);
@@ -1264,7 +1264,7 @@ void TextEntry::EnterText(const char *str)
 
     if (GetSelectionBounds(nullptr, nullptr)) {
         DeleteSelection();
-    } else if (overwrite_ && std::cmp_not_equal(cursor_ ,text_.length())) {
+    } else if (overwrite_ && std::cmp_not_equal(cursor_, text_.length())) {
         DeleteText(cursor_, cursor_ + GetCharLength(cursor_));
     }
 
@@ -1410,7 +1410,7 @@ void TextEntry::Delete(MovementStep step)
     if (GetSelectionBounds(nullptr, nullptr)) {
         DeleteSelection();
     } else {
-        if (std::cmp_equal(cursor_ ,text_.length()))
+        if (std::cmp_equal(cursor_, text_.length()))
             return;
         if (step == VISUALLY) {
             DeleteText(cursor_, cursor_ + GetCharLength(cursor_));
@@ -1510,7 +1510,7 @@ void TextEntry::MoveCursor(MovementStep step, int count, bool extend_selection)
 
 int TextEntry::MoveVisually(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index, text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1539,7 +1539,7 @@ int TextEntry::MoveVisually(int current_index, int count)
 
 int TextEntry::MoveWords(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index, text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1628,7 +1628,7 @@ int TextEntry::MoveWords(int current_index, int count)
 
 int TextEntry::MoveDisplayLines(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index, text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1681,7 +1681,7 @@ int TextEntry::MoveDisplayLines(int current_index, int count)
 
 int TextEntry::MovePages(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index, text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1696,7 +1696,7 @@ int TextEntry::MovePages(int current_index, int count)
 
 int TextEntry::MoveLineEnds(int current_index, int count)
 {
-    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index ,text_.length()));
+    nuxAssert(current_index >= 0 && std::cmp_less_equal(current_index, text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
 
@@ -1820,7 +1820,7 @@ void TextEntry::SetFontOptions(const cairo_font_options_t *options)
 
 bool TextEntry::InspectKeyEvent(unsigned int, unsigned int, const char *)
 {
-    nux::Event const &cur_event = nux::GraphicsEngine::GetPtr().GetCurrentEvent();
+    nux::Event const &cur_event = nux::GraphicsEngine::GetInstance().GetCurrentEvent();
 
     return InspectKeyEvent(cur_event);
 }

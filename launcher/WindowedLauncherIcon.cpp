@@ -26,7 +26,6 @@
 #include "unity-shared/UScreen.h"
 #include <string>
 
-
 namespace unity::launcher
 {
 namespace
@@ -37,15 +36,22 @@ const int MAXIMUM_QUICKLIST_WIDTH       = 300;
 }
 
 WindowedLauncherIcon::WindowedLauncherIcon(AbstractLauncherIcon::IconType icon_type)
-    : SimpleLauncherIcon(icon_type) 
+    : SimpleLauncherIcon(icon_type)
 {
     WindowManager &wm = WindowManager::Default();
-    wm.window_minimized.connect([this](auto const([this](auto const&... args) { WindowedLauncherIcon::OnWindowMinimized(args...); })... args) { WindowedLauncherIcon::OnWindowMinimized(args...); });
-    wm.screen_viewport_switch_ended.connect(
-        [this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowState(args...); })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
-    wm.terminate_expo.connect([this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowState(args...); })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
+    wm.window_minimized.connect([this](auto const([this](auto const &...args) {
+        WindowedLauncherIcon::OnWindowMinimized(args...);
+    })... args) { WindowedLauncherIcon::OnWindowMinimized(args...); });
+    wm.screen_viewport_switch_ended.connect([this](auto const([this](auto const &...args) {
+        WindowedLauncherIcon::EnsureWindowState(args...);
+    })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
+    wm.terminate_expo.connect([this](auto const([this](auto const &...args) {
+        WindowedLauncherIcon::EnsureWindowState(args...);
+    })... args) { WindowedLauncherIcon::EnsureWindowState(args...); });
     UScreen::GetDefault()->changed.connect(
-        sigc::hide(sigc::hide([this](auto const([this](auto const&... args) { WindowedLauncherIcon::EnsureWindowsLocation(args...); })... args) { WindowedLauncherIcon::EnsureWindowsLocation(args...); })));
+        sigc::hide(sigc::hide([this](auto const([this](auto const &...args) {
+            WindowedLauncherIcon::EnsureWindowsLocation(args...);
+        })... args) { WindowedLauncherIcon::EnsureWindowsLocation(args...); })));
 
     windows_changed.connect([this](int) {
         if (WindowManager::Default().IsScaleActiveForGroup() && IsActive())
@@ -375,9 +381,9 @@ bool WindowedLauncherIcon::ShowInSwitcher(bool current)
 
 bool WindowedLauncherIcon::AllowDetailViewInSwitcher() const { return true; }
 
-uint64_t WindowedLauncherIcon::SwitcherPriority()
+unsigned long WindowedLauncherIcon::SwitcherPriority()
 {
-    uint64_t result = 0;
+    unsigned long result = 0;
 
     for (auto &window : GetManagedWindows()) {
         unsigned long xid = window->window_id();
@@ -551,4 +557,3 @@ void WindowedLauncherIcon::AddProperties(debug::IntrospectionData &introspection
 }
 
 } // namespace unity::launcher
-

@@ -16,8 +16,8 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
-#include <array>
 #include <GLES2/gl2.h>
+#include <array>
 #include <cmath>
 
 #include "../Nux/WindowCompositor.h"
@@ -27,13 +27,13 @@
 
 #include <UnityCore/GLibWrapper.h>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/PaintLayer.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Vector.h"
+#include "../Nux/PaintLayer.h"
+#include "../NuxCore/Math/Matrix4.h"
+#include "../NuxCore/Math/Vector.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/color/Color.h"
+#include "../NuxGraphics/Events.h"
 #include "AbstractIconRenderer.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "GraphicsUtils.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/TextureCache.h"
@@ -50,6 +50,7 @@
 
 #include "IconRenderer.h"
 
+#include "BFBLauncherIcon.h"
 
 namespace unity::ui
 {
@@ -227,7 +228,7 @@ struct IconRenderer::TexturesPool {
     private:
     TexturesPool();
 
-    inline void LoadTexture(std::shared_ptr<BaseTexture> &texture_ptr, std::string const &filename)
+    inline void LoadTexture(std::shared_ptr<nux::BaseTexture> &texture_ptr, std::string const &filename)
     { texture_ptr.Adopt(nux::CreateTexture2DFromFile(filename.c_str(), -1, true)); }
 
     inline void GenerateTextures(std::shared_ptr<BaseTexture> (&texture)[local::IconSize::SIZE],
@@ -241,7 +242,7 @@ struct IconRenderer::TexturesPool {
 };
 
 struct IconRenderer::LocalTextures {
-    LocalTextures(IconRenderer *parent) : parent_(parent) 
+    LocalTextures(IconRenderer *parent) : parent_(parent)
     {
         connections_.Add(TextureCache::GetDefault().themed_invalidated.connect([this] {
             if (textures_loaded_)
@@ -249,9 +250,7 @@ struct IconRenderer::LocalTextures {
         }));
 
         auto clear_labels = sigc::hide([this](auto const&...args) {
-            LocalTextures::ClearLabels(args...);
-        })... args)
-        { LocalTextures::ClearLabels(args...); });
+            LocalTextures::ClearLabels(args...);});
         connections_.Add(Settings::Instance().font_scaling.changed.connect(clear_labels));
         connections_.Add(WindowManager::Default().average_color.changed.connect(clear_labels));
     }
@@ -303,7 +302,8 @@ struct IconRenderer::LocalTextures {
 
     nux::IOpenGLBaseTexture *RenderLabelTexture(char label, int icon_size, nux::RGBA const &);
 
-    std::shared_ptr<BaseTexture> const &GetLabelTexture(char label, int icon_size, nux::RGBA const &color)
+    std::shared_ptr<BaseTexture> const &GetLabelTexture(char label, int icon_size,
+                                                        nux::RGBA const &color)
     {
         labels_.push_back(TextureCache::GetDefault().FindTexture(
             std::string(1, label), icon_size, icon_size,
@@ -336,13 +336,12 @@ struct IconRenderer::LocalTextures {
     private:
     IconRenderer *parent_;
     bool textures_loaded_{false};
-    std::vector<std::shared_ptr<BaseTexture>> labels_;
+    std::vector<std::shared_ptr<BaseTexture> > labels_;
     connection::Manager connections_;
 };
 
 IconRenderer::IconRenderer()
-    :  textures_(TexturesPool::Get()),
-      local_textures_(std::make_shared<LocalTextures>(this))
+    : textures_(TexturesPool::Get()), local_textures_(std::make_shared<LocalTextures>(this))
 { pip_style = OUTSIDE_TILE; }
 
 void IconRenderer::SetTargetSize(int tile_size, int image_size_, int spacing_)
@@ -538,11 +537,11 @@ void IconRenderer::UpdateIconSectionTransform(ui::IconTextureSource *icon,
     v3.x = geo.width * (v3.x + 1.0f) / 2.0f - geo.width / 2.0f + xx + ww / 2.0f;
     v3.y = -geo.height * (v3.y - 1.0f) / 2.0f - geo.height / 2.0f + yy + hh / 2.0f;
 
-    std::vector<nux::Vec4<float>> &vectors = icon->GetTransform(index, monitor);
-    vectors[0]                      = v0;
-    vectors[1]                      = v1;
-    vectors[2]                      = v2;
-    vectors[3]                      = v3;
+    std::vector<nux::Vec4<float> > &vectors = icon->GetTransform(index, monitor);
+    vectors[0]                              = v0;
+    vectors[1]                              = v1;
+    vectors[2]                              = v2;
+    vectors[3]                              = v3;
 }
 
 void IconRenderer::RenderIcon(nux::GraphicsEngine &GfxContext, RenderArg const &arg,
@@ -800,7 +799,7 @@ void IconRenderer::RenderElement(nux::GraphicsEngine &GfxContext, RenderArg cons
                                  std::shared_ptr<nux::IOpenGLBaseTexture> const &icon,
                                  nux::RGBA const &bkg_color, nux::RGBA const &colorify,
                                  float alpha, bool force_filter,
-                                 std::vector<nux::Vec4<float>> const &xform_coords)
+                                 std::vector<nux::Vec4<float> > const &xform_coords)
 {
     if (!icon)
         return;
@@ -888,13 +887,13 @@ void IconRenderer::RenderElement(nux::GraphicsEngine &GfxContext, RenderArg cons
     }
 
     CHECKGL(glEnableVertexAttribArrayARB(VertexLocation));
-    CHECKGL(
-        glVertexAttribPointerARB(static_cast<GLuint>(VertexLocation), 4, GL_FLOAT, GL_FALSE, 32, VtxBuffer));
+    CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(VertexLocation), 4, GL_FLOAT, GL_FALSE,
+                                     32, VtxBuffer));
 
     if (TextureCoord0Location != -1) {
         CHECKGL(glEnableVertexAttribArrayARB(TextureCoord0Location));
-        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(TextureCoord0Location), 4, GL_FLOAT, GL_FALSE, 32,
-                                         VtxBuffer + 4));
+        CHECKGL(glVertexAttribPointerARB(static_cast<GLuint>(TextureCoord0Location), 4, GL_FLOAT,
+                                         GL_FALSE, 32, VtxBuffer + 4));
     }
 
     nux::RGBA bg_color = bkg_color * alpha;
@@ -1209,7 +1208,7 @@ void IconRenderer::GetInverseScreenPerspectiveMatrix(nux::Matrix4 &ViewMatrix,
       +1; |        z_cs = -y_cs*b          z_cs = -y_cs*1/tanf(Fovy/2)
     */
 
-    float AspectRatio            = static_cast<float>(ViewportWidth) / static_cast<float>(ViewportHeight);
+    float AspectRatio = static_cast<float>(ViewportWidth) / static_cast<float>(ViewportHeight);
     float CameraToScreenDistance = -1.0f;
     float y_cs                   = -CameraToScreenDistance * tanf(0.5f * Fovy /* *M_PI/180.0f*/);
     float x_cs                   = y_cs * AspectRatio;
@@ -1231,7 +1230,7 @@ void IconRenderer::GetInverseScreenPerspectiveMatrix(nux::Matrix4 &ViewMatrix,
 IconRenderer::TexturesPool::TexturesPool()
     : offscreen_progress_texture(
           nux::GetGraphicsDisplay()->GetGpuDevice()->CreateSystemCapableDeviceTexture(
-              2, 2, 1, nux::BITFMT_R8G8B8A8)) 
+              2, 2, 1, nux::BITFMT_R8G8B8A8))
 { SetupShaders(); }
 
 void IconRenderer::TexturesPool::SetupShaders()
@@ -1282,4 +1281,3 @@ void IconRenderer::TexturesPool::SetupShaders()
 }
 
 } // namespace unity::ui
-

@@ -17,7 +17,7 @@ class MenuItem : public View
 {
 
     public:
-    MenuItem(const char *label, int UserValue, );
+    MenuItem(const char *label, int UserValue);
     ~MenuItem() override;
 
     void DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &textcolor, bool is_highlighted,
@@ -62,7 +62,7 @@ class MenuPage : public View
 {
 
     public:
-    MenuPage(const char *title = "", );
+    MenuPage(const char *title = "");
     ~MenuPage() override;
 
     [[nodiscard]] const char *GetName() const;

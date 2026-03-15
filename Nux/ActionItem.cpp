@@ -2,9 +2,9 @@
 
 #include "ActionItem.h"
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "Area.h"
+#include "../NuxCore/Rect.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "Area.h"
 #include "InputArea.h"
 #include "Rect.h"
 #include "Theme.h"
@@ -25,7 +25,7 @@ ActionItem::ActionItem(const char *label, int UserValue)
 ActionItem::~ActionItem() {}
 
 void ActionItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, InputArea &area,
-                                bool is_highlighted, bool )
+                                bool is_highlighted, bool)
 {
     Geometry geo = area.GetGeometry();
     Geometry icon_geo(0, 0, 20, 20);
@@ -68,7 +68,7 @@ void ActionItem::DrawAsToolButton(GraphicsEngine &graphics_engine, InputArea &ar
                                     eSTROKE_CORNER_ROUND2);
         }
     } else {
-        if (area.IsMouseInside() ) {
+        if (area.IsMouseInside()) {
             GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_FOREGROUND_PRIMARY),
                                     eSHAPE_CORNER_ROUND2);
             GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BLACK),
@@ -102,7 +102,6 @@ void ActionItem::SetIcon(const IOpenGLBaseTexture *icon)
     if (m_Icon)
         m_Icon->m_Icon = icon->Clone();
 }
-
 
 const IOpenGLBaseTexture *ActionItem::GetIcon() { return m_Icon; }
 

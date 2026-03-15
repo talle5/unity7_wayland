@@ -39,12 +39,12 @@ class FileManager
     FileManager() {}
     virtual ~FileManager() {}
 
-    virtual void Open(std::string const &uri, uint64_t timestamp = 0)         = 0;
-    virtual void OpenTrash(uint64_t timestamp)                                = 0;
+    virtual void Open(std::string const &uri, unsigned long timestamp = 0)                  = 0;
+    virtual void OpenTrash(unsigned long timestamp)                                         = 0;
     virtual void CopyFiles(std::set<std::string> const &uris, std::string const &dest,
-                           uint64_t timestamp = 0)                            = 0;
-    virtual bool TrashFile(std::string const &uri)                            = 0;
-    virtual void EmptyTrash(uint64_t timestamp = 0)                           = 0;
+                           unsigned long timestamp = 0)                                     = 0;
+    virtual bool TrashFile(std::string const &uri)                                          = 0;
+    virtual void EmptyTrash(unsigned long timestamp = 0)                                    = 0;
     [[nodiscard]] virtual WindowList WindowsForLocation(std::string const &location) const  = 0;
     [[nodiscard]] virtual std::string LocationForWindow(ApplicationWindowPtr const &) const = 0;
 

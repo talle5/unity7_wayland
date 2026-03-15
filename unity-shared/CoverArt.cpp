@@ -22,25 +22,23 @@
  */
 
 #include "CoverArt.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Matrix4.h"
+#include "../Nux/AbstractButton.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Math/Matrix4.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"
 
 #include "../Nux/VLayout.h"
 #include "IconLoader.h"
 #include "PreviewStyle.h"
-#include <cstddef>
 #include <GLES2/gl2.h>
+#include <cstddef>
 #include <glib/gi18n-lib.h>
 #include <string>
-
-
 
 namespace unity::dash::previews
 {
@@ -53,8 +51,7 @@ const RawPixel THUMBNAIL_SIZE = 512_em;
 const int IMAGE_TIMEOUT       = 30;
 }
 
-CoverArt::CoverArt()
-    : View(NUX_TRACKER_LOCATION), scale(1.0), overlay_text_(nullptr) 
+CoverArt::CoverArt() : View(NUX_TRACKER_LOCATION), scale(1.0), overlay_text_(nullptr)
 {
     SetupViews();
     scale.changed.connect([this](auto const&...args) {
@@ -482,5 +479,3 @@ void CoverArt::UpdateScale(double scale)
 }
 
 }
-
-

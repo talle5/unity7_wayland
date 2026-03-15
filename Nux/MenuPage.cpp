@@ -1,7 +1,7 @@
 
 
+#include "../NuxCore/Rect.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "Area.h"
 
 #include "../NuxCore/NuxCore.h"
@@ -664,8 +664,8 @@ void MenuPage::StartMenu(int MenuXPosition, int MenuYPosition, int, int, bool)
     base.SetX(MenuXPosition);
     base.SetY(MenuYPosition);
 
-    int WindowWidth  = (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetWindowWidth();
-    int WindowHeight = (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetWindowHeight();
+    int WindowWidth  = (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetWindowWidth();
+    int WindowHeight = (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetWindowHeight();
 
     int MenuLeft = base.x + base.GetWidth() + 5;
 

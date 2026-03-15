@@ -71,6 +71,7 @@ add_executable(unity_shell
     Nux/BaseWindow.cpp
     Nux/WidgetMetrics.cpp
     Nux/PaintLayer.cpp
+    stb_impl.cpp
     UnityShell.h
 )
 

@@ -20,13 +20,11 @@
 #include <array>
 #include <string>
 
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "PanelTray.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/UnitySettings.h"
-
-
 
 DECLARE_LOGGER(logger, "unity.panel.tray");
 namespace
@@ -58,7 +56,9 @@ PanelTray::PanelTray(int monitor)
     gtk_widget_set_visual(window_, gdk_screen_get_rgba_visual(gdk_screen_get_default()));
     gtk_widget_realize(window_);
     gtk_widget_set_app_paintable(window_, TRUE);
-    draw_signal_.Connect(window_, "draw", [this](auto const([this](auto const&... args) { PanelTray::OnTrayDraw(args...); })... args) { PanelTray::OnTrayDraw(args...); });
+    draw_signal_.Connect(window_, "draw", [this](auto const([this](auto const &...args) {
+                             PanelTray::OnTrayDraw(args...);
+                         })... args) { PanelTray::OnTrayDraw(args...); });
 
     if (!g_getenv("UNITY_PANEL_TRAY_DISABLE")) {
         tray_ = na_tray_new_for_screen(gdk_screen_get_default(), GTK_ORIENTATION_HORIZONTAL,
@@ -66,7 +66,9 @@ PanelTray::PanelTray(int monitor)
         na_tray_set_icon_size(tray_, panel_height);
 
         icon_removed_signal_.Connect(na_tray_get_manager(tray_), "tray_icon_removed",
-                                     [this](auto const([this](auto const&... args) { PanelTray::OnTrayIconRemoved(args...); })... args) { PanelTray::OnTrayIconRemoved(args...); });
+                                     [this](auto const([this](auto const &...args) {
+                                         PanelTray::OnTrayIconRemoved(args...);
+                                     })... args) { PanelTray::OnTrayIconRemoved(args...); });
 
         gtk_container_add(GTK_CONTAINER(window_.RawPtr()), GTK_WIDGET(tray_.RawPtr()));
         gtk_widget_show(GTK_WIDGET(tray_.RawPtr()));
@@ -161,7 +163,9 @@ void PanelTray::OnTrayIconRemoved(NaTrayManager *manager, NaTrayChild *removed)
 {
     for (auto child : children_) {
         if (child == removed) {
-            sync_idle_.reset(new glib::Idle([this](auto const([this](auto const&... args) { PanelTray::IdleSync(args...); })... args) { PanelTray::IdleSync(args...); }));
+            sync_idle_.reset(new glib::Idle([this](auto const([this](auto const &...args) {
+                PanelTray::IdleSync(args...);
+            })... args) { PanelTray::IdleSync(args...); }));
             children_.remove(child);
             break;
         }

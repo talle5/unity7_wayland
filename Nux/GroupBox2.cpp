@@ -2,9 +2,9 @@
 
 #include "GroupBox2.h"
 
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
 #include "Area.h"
 #include "Layout.h"
 

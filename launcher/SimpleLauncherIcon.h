@@ -1,121 +1,150 @@
-/*
- * Copyright (C) 2010 Canonical Ltd
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 3 as
- * published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Authored by: Jason Smith <jason.smith@canonical.com>
- */
+#ifndef SIMPLELAUNCHERICON_H
+#define SIMPLELAUNCHERICON_H
 
-#ifndef UNITYSHELL_SIMPLELAUNCHERICON_H
-#define UNITYSHELL_SIMPLELAUNCHERICON_H
-
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "LauncherIcon.h"
+#include <GLES3/gl3.h>
 #include <string>
-#include "../NuxGraphics/stb_image.h"
 
 namespace unity::launcher
 {
-    class Launcher;
 
-    class SimpleLauncherIcon : public LauncherIcon
+class SimpleLauncherIcon : public LauncherIcon
+{
+public:
+    inline static GLuint squircle_shader_id_{0};
+    inline static GLuint vbo_{0};
+    inline static GLuint vao_{0};
+    float hover_progress_;
+
+    GLuint my_texture_id_{0};
+    std::string icon_path;
+
+    SimpleLauncherIcon(IconType type) : LauncherIcon(type) {}
+
+    void InitShaderIfNeeded(nux::GraphicsEngine &engine)
     {
-    public:
-        // Adiciona a variável para guardar a textura:
-        GLuint my_texture_id_{0};
+        if (squircle_shader_id_ != 0) return;
 
-        // Provavelmente falta-te uma forma de guardar a posição e tamanho
-        // Se não tiveres uma variável de geometria, adiciona isto:
-        nux::Geometry geometry_{0, 0, 48, 48};
-        // Adiciona o método que falta para o teu código compilar:
-        [[nodiscard]] nux::Geometry GetGeometry() const { return geometry_; }
+       const char *vs =
+            "#version 300 es\n"
+            "layout(location = 0) in vec2 aPos;\n"
+            "layout(location = 1) in vec2 aTexCoord;\n"
+            "out vec2 vTexCoord;\n"
+            "out vec2 vPos;\n"
+            "uniform mat4 projection;\n"
+            "uniform vec2 offset;\n"
+            "uniform vec2 size;\n"
+            "uniform float hover;\n" // <-- Recebemos o valor do C++
+            "void main() {\n"
+            "    vec2 center = size * 0.5;\n"
+            "    // Aumenta o tamanho até 15% baseado no hover\n"
+            "    float scale = 1.0 + (hover * 0.15);\n"
+            "    // Move para o centro, escala, e volta para a posição\n"
+            "    vec2 scaledPos = (aPos * size - center) * scale + center;\n"
+            "    gl_Position = projection * vec4(scaledPos + offset, 0.0, 1.0);\n"
+            "    vTexCoord = aTexCoord;\n"
+            "    vPos = aPos * size;\n"
+            "}\n";
 
-        // (Apenas para garantir que consegues mudar a posição mais tarde)
-        void SetGeometry(const nux::Geometry& geo) { geometry_ = geo; }
+        const char *fs =
+            "#version 300 es\n"
+            "precision mediump float;\n"
+            "in vec2 vTexCoord;\n"
+            "in vec2 vPos;\n"
+            "out vec4 FragColor;\n"
+            "uniform vec2 size;\n"
+            "uniform float radius;\n"
+            "uniform vec4 baseColor;\n"
+            "uniform sampler2D iconTexture;\n"
+            "uniform int drawIcon;\n"
+            "uniform float hover;\n" // <-- Recebemos o valor do C++
+            "float sdRoundedBox(vec2 p, vec2 b, float r) {\n"
+            "    vec2 q = abs(p) - b + r;\n"
+            "    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;\n"
+            "}\n"
+            "void main() {\n"
+            "    if (drawIcon == 1) {\n"
+            "        FragColor = texture(iconTexture, vTexCoord);\n"
+            "    } else {\n"
+            "        vec2 center = size * 0.5;\n"
+            "        float dist = sdRoundedBox(vPos - center, center, radius);\n"
+            "        float alpha = 1.0 - smoothstep(-1.0, 1.5, dist);\n"
+            "        // Adiciona até 30% de luz branca pura ao RGB original\n"
+            "        vec3 finalColor = baseColor.rgb + vec3(hover * 0.3);\n"
+            "        FragColor = vec4(finalColor, baseColor.a * alpha);\n"
+            "    }\n"
+            "}\n";
 
-        SimpleLauncherIcon(IconType type)
-            : LauncherIcon(type)
-        {
+        squircle_shader_id_ = engine.CompileShader(vs, fs);
+        glGenVertexArrays(1, &vao_);
+        glBindVertexArray(vao_);
+        glGenBuffers(1, &vbo_);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+        float vertices[] = {0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1};
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (void *)0);
+        glEnableVertexAttribArray(1);
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 16, (void *)8);
+        glBindVertexArray(0);
+    }
+
+    void DrawContentWithGeo(nux::GraphicsEngine &engine, bool force, const nux::Geometry &geo)
+    {
+        InitShaderIfNeeded(engine);
+        if (my_texture_id_ == 0 && !icon_path.empty()) my_texture_id_ = LoadTexture(icon_path);
+        if (geo.width <= 0 || geo.height <= 0) return;
+
+        glUseProgram(squircle_shader_id_);
+        glBindVertexArray(vao_); // Liga o VAO do ícone
+
+        float ortho[16];
+        engine.GetOrthoMatrix(ortho);
+        glUniformMatrix4fv(glGetUniformLocation(squircle_shader_id_, "projection"), 1, GL_FALSE, ortho);
+        glUniform2f(glGetUniformLocation(squircle_shader_id_, "offset"), (float)geo.x, (float)geo.y);
+        glUniform2f(glGetUniformLocation(squircle_shader_id_, "size"), (float)geo.width, (float)geo.height);
+
+        // 1. Fundo
+        glUniform1i(glGetUniformLocation(squircle_shader_id_, "drawIcon"), 0);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glUniform2f(glGetUniformLocation(squircle_shader_id_, "size"), (float)geo.width, (float)geo.height);
+
+        // --- A MAGIA DO HOVER ---
+        glUniform1f(glGetUniformLocation(squircle_shader_id_, "hover"), hover_progress_);
+
+        // 2. Ícone
+        if (my_texture_id_ != 0) {
+            glUniform1i(glGetUniformLocation(squircle_shader_id_, "drawIcon"), 1);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, my_texture_id_);
+            glUniform1i(glGetUniformLocation(squircle_shader_id_, "iconTexture"), 0);
+            glDrawArrays(GL_TRIANGLES, 0, 6);
+            glBindTexture(GL_TEXTURE_2D, 0);
         }
 
-        nux::IOpenGLBaseTexture* GetTextureForSize(int size)
-        {
-            return nullptr;
-        }
+        glBindVertexArray(0); // <--- Desvincula para não poluir o GraphicsEngine
+        glUseProgram(0);
+    }
 
-        void ReloadIcon()
-        {
-            // Vazio - O Wayland cuidará do refresh
-        }
+private:
+    GLuint LoadTexture(const std::string &path)
+    {
+        int w, h, ch;
+        unsigned char *data = stbi_load(path.c_str(), &w, &h, &ch, 4);
+        if (!data) return 0;
+        GLuint tex;
+        glGenTextures(1, &tex);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        stbi_image_free(data);
+        return tex;
+    }
+};
 
-        GLuint LoadTexture(const std::string& path)
-        {
-            int width, height, channels;
-            // O stb_image já está incluído no topo do ficheiro!
-            unsigned char* data = stbi_load(path.c_str(), &width, &height, &channels, 4);
-            if (!data)
-            {
-                std::cerr << "Falha ao carregar textura: " << path << std::endl;
-                return 0;
-            }
+} // namespace unity::launcher
 
-            GLuint texture;
-            glGenTextures(1, &texture);
-            glBindTexture(GL_TEXTURE_2D, texture);
-
-            // Envia os pixels para a placa gráfica
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-
-            // Configura os filtros (para não ficar pixelizado ao redimensionar)
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-            stbi_image_free(data); // Liberta a memória RAM, a imagem já está na VRAM
-            return texture;
-        }
-
-        void DrawContent(nux::GraphicsEngine& engine, bool force_draw)
-        {
-            // 1. Onde estou no ecrã? (O Nux já calculou isto no ComputeContentSize!)
-            nux::Geometry geo = GetGeometry();
-
-            // 2. Se ainda não temos textura na placa gráfica, carregamos agora!
-            if (my_texture_id_ == 0)
-            {
-                // Obter o caminho do ficheiro (ou usar um hardcoded para testar primeiro)
-                std::string icon_path = "/home/talles/Documentos/code/c++/unity/resources/launcher_bfb.png";
-
-                // Usamos o nosso motor leve para meter a imagem na VRAM
-                my_texture_id_ = LoadTexture(icon_path);
-            }
-
-            // 3. Desenhar diretamente na placa gráfica!
-            if (my_texture_id_ != 0)
-            {
-                engine.DrawTexture(my_texture_id_, geo.x, geo.y, geo.width, geo.height);
-            }
-        }
-
-        // Properties
-        nux::Property<std::string> icon_name;
-        nux::Property<unity::glib::Object<GdkPixbuf>> icon_pixbuf;
-
-    protected:
-        [[nodiscard]] std::string GetName() const override { return "SimpleLauncherIcon"; }
-        void AddProperties(debug::IntrospectionData&) override {}
-    };
-}
-
-
-#endif // SIMPLELAUNCHERICON_H
+#endif

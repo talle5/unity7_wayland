@@ -157,7 +157,7 @@ class PluginAdapter, public XWindowManager
     bool IsScreenGrabbed() const;
     bool IsViewPortSwitchStarted() const;
 
-    uint64_t GetWindowActiveNumber(unsigned long window_id) const;
+    unsigned long GetWindowActiveNumber(unsigned long window_id) const;
 
     bool MaximizeIfBigEnough(CompWindow * window) const;
 

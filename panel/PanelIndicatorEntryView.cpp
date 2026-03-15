@@ -28,10 +28,10 @@
 
 #include "PanelIndicatorEntryView.h"
 
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"

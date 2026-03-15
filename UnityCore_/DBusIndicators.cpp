@@ -19,7 +19,7 @@
  */
 
 #include "DBusIndicators.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "GLibDBusProxy.h"
 #include "GLibSource.h"
 #include "GLibWrapper.h"
@@ -27,7 +27,6 @@
 #include "Variant.h"
 #include "services/panel-service-private.h"
 #include <string>
-
 
 namespace unity::indicator
 {
@@ -79,9 +78,9 @@ struct DBusIndicators::Impl {
     DBusIndicators *owner_;
 
     glib::DBusProxy gproxy_;
-    std::unique_ptr<Source>reconnect_timeout_;
-    std::unique_ptr<Source>show_entry_idle_;
-    std::unique_ptr<Source>show_appmenu_idle_;
+    std::unique_ptr<Source> reconnect_timeout_;
+    std::unique_ptr<Source> show_entry_idle_;
+    std::unique_ptr<Source> show_appmenu_idle_;
     std::vector<std::string> icon_paths_;
     std::unordered_map<std::string, EntryLocationMap> cached_locations_;
 };
@@ -472,4 +471,3 @@ void DBusIndicators::OnShowAppMenu(unsigned int xid, int x, int y)
 std::vector<std::string> const &DBusIndicators::IconPaths() const { return pimpl->icon_paths_; }
 
 } // namespace unity::indicator
-

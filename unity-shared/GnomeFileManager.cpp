@@ -51,7 +51,9 @@ struct GnomeFileManager::Impl {
                              "org.freedesktop.FileManager1", G_BUS_TYPE_SESSION,
                              G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS)
     {
-        auto callback = [this](auto const([this](auto const&... args) { Impl::OnOpenLocationsXidsUpdated(args...); })... args) { Impl::OnOpenLocationsXidsUpdated(args...); };
+        auto callback = [this](auto const([this](auto const &...args) {
+            Impl::OnOpenLocationsXidsUpdated(args...);
+        })... args) { Impl::OnOpenLocationsXidsUpdated(args...); };
         filemanager_proxy_.GetProperty("XUbuntuOpenLocationsXids", callback);
         filemanager_proxy_.ConnectProperty("XUbuntuOpenLocationsXids", callback);
     }
@@ -124,7 +126,7 @@ struct GnomeFileManager::Impl {
 
     GnomeFileManager *parent_;
     glib::DBusProxy filemanager_proxy_;
-    std::unique_ptr<Source>idle_;
+    std::unique_ptr<Source> idle_;
     std::map<unsigned long, std::string> opened_location_for_xid_;
 };
 
@@ -138,7 +140,7 @@ GnomeFileManager::GnomeFileManager() : impl_(new Impl(this)) = default;
 
 GnomeFileManager::~GnomeFileManager() {}
 
-void GnomeFileManager::Open(std::string const &uri, uint64_t timestamp)
+void GnomeFileManager::Open(std::string const &uri, unsigned long timestamp)
 {
     if (uri.empty()) {
         LOG_ERROR(logger) << "Impossible to open an empty location";
@@ -160,7 +162,7 @@ void GnomeFileManager::Open(std::string const &uri, uint64_t timestamp)
     }
 }
 
-void GnomeFileManager::OpenTrash(uint64_t timestamp) { Open(TRASH_URI, timestamp); }
+void GnomeFileManager::OpenTrash(unsigned long timestamp) { Open(TRASH_URI, timestamp); }
 
 bool GnomeFileManager::TrashFile(std::string const &uri)
 {
@@ -175,7 +177,7 @@ bool GnomeFileManager::TrashFile(std::string const &uri)
     return false;
 }
 
-void GnomeFileManager::EmptyTrash(uint64_t timestamp)
+void GnomeFileManager::EmptyTrash(unsigned long timestamp)
 {
     auto const &proxy = impl_->NautilusOperationsProxy();
 
@@ -185,7 +187,7 @@ void GnomeFileManager::EmptyTrash(uint64_t timestamp)
 }
 
 void GnomeFileManager::CopyFiles(std::set<std::string> const &uris, std::string const &dest,
-                                 uint64_t timestamp)
+                                 unsigned long timestamp)
 {
     if (uris.empty() || dest.empty())
         return;

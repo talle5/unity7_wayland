@@ -1,7 +1,7 @@
 
 
+#include "../NuxCore/Rect.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 
 #include "HLayout.h"

@@ -1,8 +1,8 @@
 
 
 #include "ColorEditor.h"
+#include "../NuxCore/Size.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
 #include "CheckBox.h"
 #include "EditTextBox.h"
 #include "HLayout.h"
@@ -42,18 +42,6 @@ static void ThreadColorEditorDialog(NThread *thread, void *InitData)
     CancelButton->SetMinimumWidth(60);
     CancelButton->SetMinimumHeight(20);
 
-
-
-
-
-
-
-
-
-
-
-
-
     ButtonLayout->SetHorizontalInternalMargin(6);
     ButtonLayout->SetVerticalExternalMargin(2);
     ButtonLayout->AddView(OkButton, 0);
@@ -68,10 +56,6 @@ static void ThreadColorEditorDialog(NThread *thread, void *InitData)
     MainLayout->ComputeContentSize();
     static_cast<WindowThread *>(thread)->SetWindowSize(MainLayout->GetBaseWidth(),
                                                        MainLayout->GetBaseHeight());
-
-
-
-
 }
 
 ColorDialogProxy::ColorDialogProxy(bool ModalWindow)
@@ -114,7 +98,7 @@ void ColorDialogProxy::RecvDialogOk(ColorEditor *coloreditor)
     m_bDialogRunning   = false;
 }
 
-void ColorDialogProxy::RecvDialogCancel(ColorEditor * )
+void ColorDialogProxy::RecvDialogCancel(ColorEditor *)
 {
     m_RGBColor       = m_PreviousRGBColor;
     m_bDialogChange  = true;
@@ -170,13 +154,25 @@ ColorEditor::ColorEditor())
     selected_color_area_ = new BasicView();
     m_hlayout            = new HLayout();
 
-    channel_area_->mouse_down.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseDown(args...); })... args) { ColorEditor::RecvMouseDown(args...); });
-    channel_area_->mouse_up.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseUp(args...); })... args) { ColorEditor::RecvMouseUp(args...); });
-    channel_area_->mouse_drag.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvMouseDrag(args...); })... args) { ColorEditor::RecvMouseDrag(args...); });
+    channel_area_->mouse_down.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvMouseDown(args...);
+    })... args) { ColorEditor::RecvMouseDown(args...); });
+    channel_area_->mouse_up.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvMouseUp(args...);
+    })... args) { ColorEditor::RecvMouseUp(args...); });
+    channel_area_->mouse_drag.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvMouseDrag(args...);
+    })... args) { ColorEditor::RecvMouseDrag(args...); });
 
-    picker_area_->mouse_down.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseDown(args...); })... args) { ColorEditor::RecvPickerMouseDown(args...); });
-    picker_area_->mouse_up.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseUp(args...); })... args) { ColorEditor::RecvPickerMouseUp(args...); });
-    picker_area_->mouse_drag.connect([this](auto const([this](auto const&... args) { ColorEditor::RecvPickerMouseDrag(args...); })... args) { ColorEditor::RecvPickerMouseDrag(args...); });
+    picker_area_->mouse_down.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvPickerMouseDown(args...);
+    })... args) { ColorEditor::RecvPickerMouseDown(args...); });
+    picker_area_->mouse_up.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvPickerMouseUp(args...);
+    })... args) { ColorEditor::RecvPickerMouseUp(args...); });
+    picker_area_->mouse_drag.connect([this](auto const([this](auto const &...args) {
+        ColorEditor::RecvPickerMouseDrag(args...);
+    })... args) { ColorEditor::RecvPickerMouseDrag(args...); });
 
     selected_color_area_->SetMinMaxSize(62, 32);
     picker_area_->SetMinMaxSize(picker_area_size.width, picker_area_size.height);
@@ -189,7 +185,6 @@ ColorEditor::ColorEditor())
     m_hlayout->AddView(channel_area_, 0, MINOR_POSITION_START, MINOR_SIZE_FULL);
     SetCompositionLayout(m_hlayout);
 
-
     {
         redlayout = new HLayout();
         {
@@ -200,9 +195,12 @@ ColorEditor::ColorEditor())
             redtext->SetMinimumWidth(36);
             redlayout->AddView(redcheck, 0);
             redlayout->AddView(redtext, 0);
-            redcheck->click.connect(sigc::bind(
-                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::RED),
-                color::RGB));
+            redcheck->click.connect(
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                                      color::RED),
+                           color::RGB));
         }
         greenlayout = new HLayout();
         {
@@ -213,9 +211,12 @@ ColorEditor::ColorEditor())
             greentext->SetMinimumWidth(36);
             greenlayout->AddView(greencheck, 0);
             greenlayout->AddView(greentext, 0);
-            greencheck->click.connect(sigc::bind(
-                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::GREEN),
-                color::RGB));
+            greencheck->click.connect(
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                                      color::GREEN),
+                           color::RGB));
         }
         bluelayout = new HLayout();
         {
@@ -226,12 +227,14 @@ ColorEditor::ColorEditor())
             bluetext->SetMinimumWidth(36);
             bluelayout->AddView(bluecheck, 0);
             bluelayout->AddView(bluetext, 0);
-            bluecheck->click.connect(sigc::bind(
-                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::BLUE),
-                color::RGB));
+            bluecheck->click.connect(
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                                      color::BLUE),
+                           color::RGB));
         }
     }
-
 
     {
         huelayout = new HLayout();
@@ -242,9 +245,12 @@ ColorEditor::ColorEditor())
             hue_text_entry_->SetMinimumWidth(36);
             huelayout->AddView(huecheck, 0);
             huelayout->AddView(hue_text_entry_, 0);
-            huecheck->click.connect(sigc::bind(
-                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::HUE),
-                color::HSV));
+            huecheck->click.connect(
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                                      color::HUE),
+                           color::HSV));
         }
         saturationlayout = new HLayout();
         {
@@ -255,7 +261,9 @@ ColorEditor::ColorEditor())
             saturationlayout->AddView(saturationcheck, 0);
             saturationlayout->AddView(saturation_text_entry_, 0);
             saturationcheck->click.connect(
-                sigc::bind(sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
                                       color::SATURATION),
                            color::HSV));
         }
@@ -267,9 +275,12 @@ ColorEditor::ColorEditor())
             value_text_entry_->SetMinimumWidth(36);
             valuelayout->AddView(valuecheck, 0);
             valuelayout->AddView(value_text_entry_, 0);
-            valuecheck->click.connect(sigc::bind(
-                sigc::bind([this](auto const([this](auto const&... args) { ColorEditor::RecvCheckColorModel0(args...); })... args) { ColorEditor::RecvCheckColorModel0(args...); }, color::VALUE),
-                color::HSV));
+            valuecheck->click.connect(
+                sigc::bind(sigc::bind([this](auto const([this](auto const &...args) {
+                                          ColorEditor::RecvCheckColorModel0(args...);
+                                      })... args) { ColorEditor::RecvCheckColorModel0(args...); },
+                                      color::VALUE),
+                           color::HSV));
         }
     }
 
@@ -377,7 +388,6 @@ void ColorEditor::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
     GetPainter().PopBackground();
 }
 
-
 void ColorEditor::DrawBaseChannelMarker(GraphicsEngine &graphics_engine)
 {
     int marker_position_x;
@@ -407,7 +417,7 @@ void ColorEditor::DrawBaseChannelMarker(GraphicsEngine &graphics_engine)
     graphics_engine.PopClippingRectangle();
 }
 
-void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool )
+void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool)
 {
     if (m_ColorModel == color::RGB) {
         GetPainter().Paint2DQuadColor(graphics_engine, selected_color_area_->GetGeometry(),
@@ -465,7 +475,7 @@ void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool )
     }
 }
 
-void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool )
+void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
 {
     if (m_ColorModel == color::HSV) {
         color::RedGreenBlue rgb(hsv_);
@@ -533,7 +543,6 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool )
                                        graphics_engine.GetViewportWidth(),
                                        graphics_engine.GetViewportHeight());
 
-
             Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
                                              GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
@@ -558,7 +567,6 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool )
                                   graphics_engine.GetViewportWidth(),
                                   graphics_engine.GetViewportHeight());
 
-
             Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
                                              GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
@@ -572,13 +580,11 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool )
                                           BaseChannelTop);
         }
 
-
         DrawBaseChannelMarker(graphics_engine);
     }
 }
 
-void ColorEditor::RecvMouseDown(int x, int y, unsigned long ,
-                                unsigned long )
+void ColorEditor::RecvMouseDown(int x, int y, unsigned long, unsigned long)
 {
     float BaseValue;
 
@@ -633,17 +639,13 @@ void ColorEditor::RecvMouseDown(int x, int y, unsigned long ,
     sigChange.emit(this);
 }
 
-void ColorEditor::RecvMouseUp(int , int , unsigned long ,
-                              unsigned long )
-{
-}
+void ColorEditor::RecvMouseUp(int, int, unsigned long, unsigned long) {}
 
-void ColorEditor::RecvMouseDrag(int x, int y, int , int ,
-                                unsigned long button_flags, unsigned long key_flags)
+void ColorEditor::RecvMouseDrag(int x, int y, int, int, unsigned long button_flags,
+                                unsigned long key_flags)
 { RecvMouseDown(x, y, button_flags, key_flags); }
 
-void ColorEditor::RecvPickerMouseDown(int x, int y, unsigned long ,
-                                      unsigned long )
+void ColorEditor::RecvPickerMouseDown(int x, int y, unsigned long, unsigned long)
 {
     if (m_ColorModel == color::RGB) {
         if (color_channel_ == color::RED) {
@@ -763,16 +765,13 @@ void ColorEditor::RecvPickerMouseDown(int x, int y, unsigned long ,
     sigChange.emit(this);
 }
 
-void ColorEditor::RecvPickerMouseUp(int , int , unsigned long ,
-                                    unsigned long )
-{
-}
+void ColorEditor::RecvPickerMouseUp(int, int, unsigned long, unsigned long) {}
 
-void ColorEditor::RecvPickerMouseDrag(int x, int y, int , int ,
-                                      unsigned long button_flags, unsigned long key_flags)
+void ColorEditor::RecvPickerMouseDrag(int x, int y, int, int, unsigned long button_flags,
+                                      unsigned long key_flags)
 { RecvPickerMouseDown(x, y, button_flags, key_flags); }
 
-void ColorEditor::RecvCheckColorModel0(AbstractButton * , color::Model color_mode,
+void ColorEditor::RecvCheckColorModel0(AbstractButton *, color::Model color_mode,
                                        color::Channel color_channel)
 { RecvCheckColorModel(true, color_mode, color_channel); }
 
@@ -918,8 +917,6 @@ void ColorEditor::SetColorModel(color::Model colormodel, color::Channel colorcha
     m_ColorModel   = colormodel;
     color_channel_ = colorchannel;
     RecvCheckColorModel(true, m_ColorModel, color_channel_);
-
-
 }
 
 color::Model ColorEditor::GetColorModel() const { return m_ColorModel; }

@@ -3,7 +3,7 @@
 #include "Theme.h"
 
 #include "../NuxCore/NuxCore.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "ImageSurface.h"
 
 #include "Rect.h"
@@ -252,7 +252,7 @@ Rect UXTheme::GetImageGeometry(UXStyleImageRef style)
 IOpenGLBaseTexture *UXTheme::Load2DTextureFile(const char *filename)
 {
     IOpenGLBaseTexture *texture2D
-        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+        = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
     NBitmapData *BitmapData = LoadImageFile(filename);
 
     if (BitmapData) {

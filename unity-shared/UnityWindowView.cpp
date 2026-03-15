@@ -19,17 +19,16 @@
  */
 
 #include "UnityWindowView.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
 #include "IntrospectionData.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
-#include <string>
 #include <memory>
-
+#include <string>
 
 namespace unity::ui
 {
@@ -58,12 +57,21 @@ UnityWindowView::UnityWindowView(NUX_FILE_LINE_DECL)
         }
     });
 
-    theme::Settings::Get()->theme.changed.connect(
-        [this](auto const([this](auto const&... args) { UnityWindowView::OnThemeChanged(args...); })... args) { UnityWindowView::OnThemeChanged(args...); });
-    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const&... args) { UnityWindowView::OnDPIChanged(args...); })... args) { UnityWindowView::OnDPIChanged(args...); });
-    monitor.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { UnityWindowView::OnDPIChanged(args...); })... args) { UnityWindowView::OnDPIChanged(args...); }));
-    closable.changed.connect([this](auto const([this](auto const&... args) { UnityWindowView::OnClosableChanged(args...); })... args) { UnityWindowView::OnClosableChanged(args...); });
-    background_color.changed.connect(sigc::hide([this](auto const([this](auto const&... args) { View::QueueDraw(args...); })... args) { View::QueueDraw(args...); }));
+    theme::Settings::Get()->theme.changed.connect([this](auto const([this](auto const &...args) {
+        UnityWindowView::OnThemeChanged(args...);
+    })... args) { UnityWindowView::OnThemeChanged(args...); });
+    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const &...args) {
+        UnityWindowView::OnDPIChanged(args...);
+    })... args) { UnityWindowView::OnDPIChanged(args...); });
+    monitor.changed.connect(sigc::hide([this](auto const([this](auto const &...args) {
+        UnityWindowView::OnDPIChanged(args...);
+    })... args) { UnityWindowView::OnDPIChanged(args...); }));
+    closable.changed.connect([this](auto const([this](auto const &...args) {
+        UnityWindowView::OnClosableChanged(args...);
+    })... args) { UnityWindowView::OnClosableChanged(args...); });
+    background_color.changed.connect(sigc::hide([this](auto const([this](auto const &...args) {
+        View::QueueDraw(args...);
+    })... args) { View::QueueDraw(args...); }));
 }
 
 UnityWindowView::~UnityWindowView()
@@ -184,7 +192,9 @@ void UnityWindowView::OnClosableChanged(bool closable)
     });
 
     close_button_->texture_updated.connect(
-        sigc::hide([this](auto const([this](auto const&... args) { UnityWindowView::QueueDraw(args...); })... args) { UnityWindowView::QueueDraw(args...); }));
+        sigc::hide([this](auto const([this](auto const &...args) {
+            UnityWindowView::QueueDraw(args...);
+        })... args) { UnityWindowView::QueueDraw(args...); }));
 }
 
 bool UnityWindowView::SetLayout(nux::Layout *layout)
@@ -449,4 +459,3 @@ void UnityWindowView::AddProperties(debug::IntrospectionData &introspection)
 }
 
 }
-

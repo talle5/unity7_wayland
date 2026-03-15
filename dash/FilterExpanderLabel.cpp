@@ -21,17 +21,16 @@
  */
 
 #include "FilterExpanderLabel.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include <string>
-
 
 namespace unity::dash
 {
@@ -50,10 +49,15 @@ const char *const FONT_EXPANDER_LABEL = "Ubuntu 13"; // 17px = 13
 }
 
 FilterExpanderLabel::FilterExpanderLabel(std::string const &label, NUX_FILE_LINE_DECL)
-    : nux::View(NUX_FILE_LINE_PARAM), scale(DEFAULT_SCALE), expanded(true),  expander_view_(nullptr),  cairo_label_(nullptr)
+    : nux::View(NUX_FILE_LINE_PARAM), scale(DEFAULT_SCALE), expanded(true),
+      expander_view_(nullptr), cairo_label_(nullptr)
 {
-    scale.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::UpdateScale(args...); })... args) { FilterExpanderLabel::UpdateScale(args...); });
-    expanded.changed.connect([this](auto const([this](auto const&... args) { FilterExpanderLabel::DoExpandChange(args...); })... args) { FilterExpanderLabel::DoExpandChange(args...); });
+    scale.changed.connect([this](auto const([this](auto const &...args) {
+        FilterExpanderLabel::UpdateScale(args...);
+    })... args) { FilterExpanderLabel::UpdateScale(args...); });
+    expanded.changed.connect([this](auto const([this](auto const &...args) {
+        FilterExpanderLabel::DoExpandChange(args...);
+    })... args) { FilterExpanderLabel::DoExpandChange(args...); });
     BuildLayout();
 }
 
@@ -287,4 +291,3 @@ void FilterExpanderLabel::AddProperties(debug::IntrospectionData &introspection)
 }
 
 } // namespace unity::dash
-

@@ -19,18 +19,18 @@
  *              Marco Trevisan <marco.trevisan@canonical.com>
  */
 
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
+#include "../Nux/Area.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/Size.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/UnitySettings.h"
-#include <cstddef>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>

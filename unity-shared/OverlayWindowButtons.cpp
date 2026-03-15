@@ -18,12 +18,12 @@
  */
 
 #include "OverlayWindowButtons.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/AbstractButton.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "../Nux/AbstractButton.h"
+#include "../Nux/Area.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "PanelStyle.h"
 #include "UScreen.h"
 #include <string>
@@ -40,7 +40,9 @@ namespace unity
 OverlayWindowButtons::OverlayWindowButtons()
     : nux::BaseWindow("OverlayWindowButtons"), window_buttons_(new WindowButtons())
 {
-    auto queue_draw = sigc::hide([this](auto const([this](auto const&... args) { OverlayWindowButtons::QueueDraw(args...); })... args) { OverlayWindowButtons::QueueDraw(args...); });
+    auto queue_draw = sigc::hide([this](auto const([this](auto const &...args) {
+        OverlayWindowButtons::QueueDraw(args...);
+    })... args) { OverlayWindowButtons::QueueDraw(args...); });
     window_buttons_->queue_draw.connect(queue_draw);
     window_buttons_->child_queue_draw.connect(queue_draw);
 

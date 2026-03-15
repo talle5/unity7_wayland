@@ -3,7 +3,7 @@
 #ifndef NUXCORE_ASYNC_FILE_WRITER_H
 #define NUXCORE_ASYNC_FILE_WRITER_H
 
-
+#include "NuxCore/ModernSignals.h"
 #include <string>
 
 namespace nux

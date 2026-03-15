@@ -17,12 +17,12 @@
  */
 
 #include "SwitcherView.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Size.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
+#include "../Nux/Area.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Size.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "MultiMonitor.h"
 
 #include "SwitcherModel.h"
@@ -32,8 +32,8 @@
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/XKeyboardUtil.h"
-#include <string>
 #include <cmath>
+#include <string>
 
 namespace unity
 {

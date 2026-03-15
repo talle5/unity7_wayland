@@ -18,7 +18,6 @@
  *              William Hua <william.hua@canonical.com>
  */
 
-
 #include <UnityCore/DBusIndicators.h>
 #include <UnityCore/GLibSignal.h>
 #include <UnityCore/GLibSource.h>
@@ -26,15 +25,14 @@
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
 #include "InputMonitor.h"
 #include "MenuManager.h"
 #include "RawPixel.h"
 #include "UScreen.h"
 #include "UnitySettings.h"
 #include "WindowManager.h"
-
 
 namespace unity::menu
 {
@@ -56,22 +54,37 @@ using namespace indicator;
 
 struct Manager::Impl : sigc::trackable {
     Impl(Manager *parent, Indicators::Ptr const &indicators, key::Grabber::Ptr const &grabber)
-        : parent_(parent), indicators_(indicators), key_grabber_(grabber),  settings_(g_settings_new(SETTINGS_NAME.c_str()))
+        : parent_(parent), indicators_(indicators), key_grabber_(grabber),
+          settings_(g_settings_new(SETTINGS_NAME.c_str()))
     {
         for (auto const &indicator : indicators_->GetIndicators())
             AddIndicator(indicator);
 
         GrabMnemonicsForActiveWindow();
 
-        parent_->show_menus.changed.connect([this](auto const([this](auto const&... args) { Impl::ShowMenus(args...); })... args) { Impl::ShowMenus(args...); });
-        indicators_->on_object_added.connect([this](auto const([this](auto const&... args) { Impl::AddIndicator(args...); })... args) { Impl::AddIndicator(args...); });
-        indicators_->on_object_removed.connect([this](auto const([this](auto const&... args) { Impl::RemoveIndicator(args...); })... args) { Impl::RemoveIndicator(args...); });
+        parent_->show_menus.changed.connect([this](auto const([this](auto const &...args) {
+            Impl::ShowMenus(args...);
+        })... args) { Impl::ShowMenus(args...); });
+        indicators_->on_object_added.connect([this](auto const([this](auto const &...args) {
+            Impl::AddIndicator(args...);
+        })... args) { Impl::AddIndicator(args...); });
+        indicators_->on_object_removed.connect([this](auto const([this](auto const &...args) {
+            Impl::RemoveIndicator(args...);
+        })... args) { Impl::RemoveIndicator(args...); });
         indicators_->on_entry_activate_request.connect(
-            [this](auto const([this](auto const&... args) { Impl::ActivateRequest(args...); })... args) { Impl::ActivateRequest(args...); });
-        indicators_->on_entry_activated.connect([this](auto const([this](auto const&... args) { Impl::EntryActivated(args...); })... args) { Impl::EntryActivated(args...); });
-        indicators_->icon_paths_changed.connect([this](auto const([this](auto const&... args) { Impl::IconPathsChanged(args...); })... args) { Impl::IconPathsChanged(args...); });
+            [this](auto const([this](auto const &...args) {
+                Impl::ActivateRequest(args...);
+            })... args) { Impl::ActivateRequest(args...); });
+        indicators_->on_entry_activated.connect([this](auto const([this](auto const &...args) {
+            Impl::EntryActivated(args...);
+        })... args) { Impl::EntryActivated(args...); });
+        indicators_->icon_paths_changed.connect([this](auto const([this](auto const &...args) {
+            Impl::IconPathsChanged(args...);
+        })... args) { Impl::IconPathsChanged(args...); });
         WindowManager::Default().window_focus_changed.connect(
-            sigc::hide([this](auto const([this](auto const&... args) { Impl::GrabMnemonicsForActiveWindow(args...); })... args) { Impl::GrabMnemonicsForActiveWindow(args...); }));
+            sigc::hide([this](auto const([this](auto const &...args) {
+                Impl::GrabMnemonicsForActiveWindow(args...);
+            })... args) { Impl::GrabMnemonicsForActiveWindow(args...); }));
 
         signals_.Add<void, GSettings *, const gchar *>(
             settings_, "changed::" + LIM_KEY, [this](GSettings *, const gchar *) {
@@ -113,9 +126,13 @@ struct Manager::Impl : sigc::trackable {
             GrabEntryMnemonics(entry);
 
         appmenu_connections_.Add(
-            appmenu_->on_entry_added.connect([this](auto const([this](auto const&... args) { Impl::GrabEntryMnemonics(args...); })... args) { Impl::GrabEntryMnemonics(args...); }));
+            appmenu_->on_entry_added.connect([this](auto const([this](auto const &...args) {
+                Impl::GrabEntryMnemonics(args...);
+            })... args) { Impl::GrabEntryMnemonics(args...); }));
         appmenu_connections_.Add(
-            appmenu_->on_entry_removed.connect([this](auto const([this](auto const&... args) { Impl::UngrabEntryMnemonics(args...); })... args) { Impl::UngrabEntryMnemonics(args...); }));
+            appmenu_->on_entry_removed.connect([this](auto const([this](auto const &...args) {
+                Impl::UngrabEntryMnemonics(args...);
+            })... args) { Impl::UngrabEntryMnemonics(args...); }));
 
         parent_->appmenu_added();
     }
@@ -358,10 +375,14 @@ struct Manager::Impl : sigc::trackable {
 
         if (active_tracker_) {
             if (input::Monitor::Get().RegisterClient(
-                    input::Events::POINTER, [this](auto const([this](auto const&... args) { Impl::OnActiveEntryEvent(args...); })... args) { Impl::OnActiveEntryEvent(args...); }))
+                    input::Events::POINTER, [this](auto const([this](auto const &...args) {
+                        Impl::OnActiveEntryEvent(args...);
+                    })... args) { Impl::OnActiveEntryEvent(args...); }))
                 last_pointer_time_ = 0;
         } else {
-            input::Monitor::Get().UnregisterClient([this](auto const([this](auto const&... args) { Impl::OnActiveEntryEvent(args...); })... args) { Impl::OnActiveEntryEvent(args...); });
+            input::Monitor::Get().UnregisterClient([this](auto const([this](auto const &...args) {
+                Impl::OnActiveEntryEvent(args...);
+            })... args) { Impl::OnActiveEntryEvent(args...); });
 
             if (it != end(position_trackers_))
                 position_trackers_.erase(it);

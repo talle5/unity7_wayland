@@ -20,12 +20,12 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/color/Color.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DecorationStyle.h"
 #include <cstddef>
 #include <string>
@@ -51,8 +51,8 @@ const RawPixel MINIMUM_TEXT_WIDTH    = 100_em;
 }
 
 Tooltip::Tooltip(int monitor)
-    : CairoBaseWindow(monitor),  _left_size(LEFT_SIZE),
-      _padding(decoration::Style::Get()->ActiveShadowRadius()) 
+    : CairoBaseWindow(monitor), _left_size(LEFT_SIZE),
+      _padding(decoration::Style::Get()->ActiveShadowRadius())
 {
     _hlayout = new nux::HLayout(TEXT(""), NUX_TRACKER_LOCATION);
     _vlayout = new nux::VLayout(TEXT(""), NUX_TRACKER_LOCATION);
@@ -81,8 +81,12 @@ Tooltip::Tooltip(int monitor)
     _tooltip_text->SetTextVerticalAlignment(StaticCairoText::AlignState::NUX_ALIGN_CENTRE);
     _tooltip_text->SetMinimumWidth(MINIMUM_TEXT_WIDTH.CP(cv_));
 
-    _tooltip_text->sigTextChanged.connect([this](auto const([this](auto const&... args) { Tooltip::RecvCairoTextChanged(args...); })... args) { Tooltip::RecvCairoTextChanged(args...); });
-    _tooltip_text->sigFontChanged.connect([this](auto const([this](auto const&... args) { Tooltip::RecvCairoTextChanged(args...); })... args) { Tooltip::RecvCairoTextChanged(args...); });
+    _tooltip_text->sigTextChanged.connect([this](auto const([this](auto const &...args) {
+        Tooltip::RecvCairoTextChanged(args...);
+    })... args) { Tooltip::RecvCairoTextChanged(args...); });
+    _tooltip_text->sigFontChanged.connect([this](auto const([this](auto const &...args) {
+        Tooltip::RecvCairoTextChanged(args...);
+    })... args) { Tooltip::RecvCairoTextChanged(args...); });
 
     // getter and setter for the property
     text.SetSetterFunction([this](std::string const &newText) {

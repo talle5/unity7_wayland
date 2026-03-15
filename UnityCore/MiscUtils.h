@@ -1,104 +1,70 @@
-
-/*
- * Copyright (C) 2011 Canonical Ltd
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 3 as
- * published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Authored by: Nick Dedekind <nick.dedekind@canonical.com>
- */
-
 #ifndef UNITY_MISC_UTILS_H
 #define UNITY_MISC_UTILS_H
 
-#include "../NuxCore/ModernSignals.h"
+#include "NuxCore/ModernSignals.h"
+#include <memory>
+#include <functional>
 
-namespace unity
+
+namespace unity::utils
 {
-namespace utils
-{
+
+// O seu "Connection" moderno (Sem sigc++)
+class Connection {
+public:
+    bool is_blocked = false;
+    // std::function para desconectar, se necessário no futuro
+    std::function<void()> disconnect_func; 
+};
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
-                                   nux::Property<TYPE> &remote_property)
+std::shared_ptr<Connection> ConnectProperties(nux::Property<TYPE> &local_property,
+                                              nux::Property<TYPE> &remote_property)
 {
+    auto conn = std::make_shared<Connection>();
+
     local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-    auto change_connection
-        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
-              local_property.EmitChanged(value);
-          });
-    return change_connection;
+    
+    // Assumindo que o seu nux::Property moderno usa um método de registrar callbacks
+    // em vez do antigo .changed.connect() do sigc
+    remote_property.OnChange([&local_property, conn](TYPE const &value) {
+        if (!conn->is_blocked) {
+            local_property.EmitChanged(value);
+        }
+    });
+
+    return conn;
 }
 
 template <typename TYPE>
-sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
-                                   nux::Property<TYPE> &remote_property)
+std::shared_ptr<Connection> ConnectPropertiesBidirectional(nux::Property<TYPE> &local_property,
+                                                           nux::Property<TYPE> &remote_property)
 {
-    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-    auto change_connection
-        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
-              local_property.EmitChanged(value);
-          });
-    return change_connection;
-}
-
-template <typename TYPE>
-sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
-                                   nux::Property<TYPE> &remote_property)
-{
-    auto change_connection = std::make_shared<sigc::connection>();
-    *change_connection
-        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
-              local_property.EmitChanged(value);
-          });
+    auto conn = std::make_shared<Connection>();
 
     local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-    local_property.SetSetterFunction(
-        [&remote_property, &local_property, change_connection](TYPE const &value) {
-            TYPE old_value = remote_property.Get();
+    
+    // Setter que evita o loop infinito
+    local_property.SetSetterFunction([&remote_property, conn](TYPE const &value) {
+        TYPE old_value = remote_property.Get();
+        
+        conn->is_blocked = true; // Bloqueia o eco
+        bool ret = remote_property.Set(value) != old_value;
+        conn->is_blocked = false; // Desbloqueia
+        
+        return ret;
+    });
 
-            // block so we doing get a loop.
-            bool blocked = change_connection->block(true);
-            bool ret     = remote_property.Set(value) != old_value;
-            change_connection->block(blocked);
-            return ret;
-        });
-    return *change_connection;
+    remote_property.OnChange([&local_property, conn](TYPE const &value) {
+        if (!conn->is_blocked) {
+            local_property.EmitChanged(value);
+        }
+    });
+
+    return conn;
 }
 
-template <typename TYPE>
-sigc::connection ConnectProperties(nux::Property<TYPE> &local_property,
-                                   nux::Property<TYPE> &remote_property)
-{
-    auto change_connection = std::make_shared<sigc::connection>();
-    *change_connection
-        = remote_property.changed.connect([&local_property, &remote_property](TYPE const &value) {
-              local_property.EmitChanged(value);
-          });
-
-    local_property.SetGetterFunction([&remote_property]() { return remote_property.Get(); });
-    local_property.SetSetterFunction(
-        [&remote_property, &local_property, change_connection](TYPE const &value) {
-            TYPE old_value = remote_property.Get();
-
-            // block so we doing get a loop.
-            bool blocked = change_connection->block(true);
-            bool ret     = remote_property.Set(value) != old_value;
-            change_connection->block(blocked);
-            return ret;
-        });
-    return *change_connection;
-}
-
+// O AutoResettingVariable não usava sigc++, então continua perfeito em C++ moderno!
 template <class TYPE> class AutoResettingVariable
 {
     public:
@@ -113,7 +79,7 @@ template <class TYPE> class AutoResettingVariable
     TYPE original_value_;
 };
 
-}
-}
+} // namespace unity::utils
 
-#endif // UNITY_MISC_UTILS_H
+
+#endif

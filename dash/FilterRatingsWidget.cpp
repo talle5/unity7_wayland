@@ -25,11 +25,10 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-#include "/home/talles/Documentos/code/c++/unity/Nux/VLayout.h"
+#include "../Nux/VLayout.h"
 #include "FilterRatingsWidget.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
-
 
 namespace unity::dash
 {
@@ -103,4 +102,3 @@ void FilterRatingsWidget::ClearRedirectedRenderChildArea()
 }
 
 } // namespace unity::dash
-

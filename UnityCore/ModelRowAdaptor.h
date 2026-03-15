@@ -82,7 +82,4 @@ protected:
 
 }
 
-
-#include "ModelRowAdaptor-inl.h"
-
 #endif

@@ -13,7 +13,7 @@ class RangeValue : public View
 {
 
     public:
-    RangeValue(float Value = 0, float MinValue = 0.0f, float MaxValue = 1.0f, );
+    RangeValue(float Value = 0, float MinValue = 0.0f, float MaxValue = 1.0f);
     virtual ~RangeValue();
 
     void DrawMarker(GraphicsEngine &graphics_engine);

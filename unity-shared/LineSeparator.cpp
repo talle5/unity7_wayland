@@ -18,71 +18,61 @@
  */
 
 #include "LineSeparator.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
 #include <GLES2/gl2.h>
 
 namespace unity
 {
 
-
-HSeparator::HSeparator(nux::RGBA const& color, float alpha0, float alpha1, int border, NUX_FILE_LINE_DECL)
-  : nux::View(NUX_FILE_LINE_PARAM)
-  , color_(color)
-  , alpha0_(alpha0)
-  , alpha1_(alpha1)
-  , border_size_(border)
+HSeparator::HSeparator(nux::RGBA const &color, float alpha0, float alpha1, int border,
+                       NUX_FILE_LINE_DECL)
+    : nux::View(NUX_FILE_LINE_PARAM), color_(color), alpha0_(alpha0), alpha1_(alpha1),
+      border_size_(border)
 {
-  SetMinimumHeight(1);
-  SetMaximumHeight(1);
+    SetMinimumHeight(1);
+    SetMaximumHeight(1);
 }
 
-HSeparator::HSeparator(NUX_FILE_LINE_DECL)
-  : HSeparator(nux::color::White, 0.0f, 0.10f, 0)
-{}
+HSeparator::HSeparator(NUX_FILE_LINE_DECL) : HSeparator(nux::color::White, 0.0f, 0.10f, 0) {}
 
 void HSeparator::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-  nux::Geometry const& base = GetGeometry();
-  int y0 = base.y + base.GetHeight() / 2;
+    nux::Geometry const &base = GetGeometry();
+    int y0                    = base.y + base.GetHeight() / 2;
 
-  unsigned int alpha = 0, src = 0, dest = 0;
-  GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
-  nux::GetGraphicsDisplay()->GetGraphicsEngine()->GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    unsigned int alpha = 0, src = 0, dest = 0;
+    GfxContext.GetRenderStates().GetBlend(alpha, src, dest);
+    nux::GetGraphicsDisplay()->GetGraphicsEngine()->GetRenderStates().SetBlend(
+        true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  if (base.GetWidth() - 2 * border_size_ > 0)
-  {
-    nux::RGBA color0 = color_ * alpha0_;
-    nux::RGBA color1 = color_ * alpha1_;
-    nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + border_size_, y0, color0, color1);
-    nux::GetPainter().Draw2DLine(GfxContext, base.x + border_size_, y0, base.x + base.GetWidth() - border_size_, y0, color1, color1);
-    nux::GetPainter().Draw2DLine(GfxContext, base.x + base.GetWidth() - border_size_, y0, base.x + base.GetWidth(), y0, color1, color0);
-  }
-  else
-  {
-    nux::RGBA color1 = color_ *  alpha1_;
-    nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + base.GetWidth(), y0, color1, color1);
-  }
+    if (base.GetWidth() - 2 * border_size_ > 0) {
+        nux::RGBA color0 = color_ * alpha0_;
+        nux::RGBA color1 = color_ * alpha1_;
+        nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + border_size_, y0, color0,
+                                     color1);
+        nux::GetPainter().Draw2DLine(GfxContext, base.x + border_size_, y0,
+                                     base.x + base.GetWidth() - border_size_, y0, color1, color1);
+        nux::GetPainter().Draw2DLine(GfxContext, base.x + base.GetWidth() - border_size_, y0,
+                                     base.x + base.GetWidth(), y0, color1, color0);
+    } else {
+        nux::RGBA color1 = color_ * alpha1_;
+        nux::GetPainter().Draw2DLine(GfxContext, base.x, y0, base.x + base.GetWidth(), y0, color1,
+                                     color1);
+    }
 
-  GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
+    GfxContext.GetRenderStates().SetBlend(alpha, src, dest);
 }
 
-void HSeparator::SetColor(nux::RGBA const &color)
-{
-  color_ = color;
-}
+void HSeparator::SetColor(nux::RGBA const &color) { color_ = color; }
 
 void HSeparator::SetAlpha(float alpha0, float alpha1)
 {
-  alpha0_ = alpha0;
-  alpha1_ = alpha1;
+    alpha0_ = alpha0;
+    alpha1_ = alpha1;
 }
 
-void HSeparator::SetBorderSize(int border)
-{
-  border_size_ = border;
-}
-
+void HSeparator::SetBorderSize(int border) { border_size_ = border; }
 
 } // namespace unity

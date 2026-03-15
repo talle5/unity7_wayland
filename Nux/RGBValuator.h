@@ -22,9 +22,9 @@ class RGBValuator : public View
 
     public:
     RGBValuator();
-    RGBValuator(RGB const &color, );
+    RGBValuator(RGB const &color);
 
-    RGBValuator(color::Model colorModel, float x, float y, float z, float alpha, );
+    RGBValuator(color::Model colorModel, float x, float y, float z, float alpha);
 
     ~RGBValuator();
 

@@ -16,16 +16,16 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cmath>
 #include <string>
 
 #include "../Nux/HLayout.h"
 
+#include "../NuxCore/Rect.h"
+#include "../NuxCore/color/Color.h"
 #include "SwitcherView.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IconRenderer.h"
 #include "unity-shared/UBusMessages.h"
@@ -66,7 +66,7 @@ Controller::Controller(WindowCreator const &create_window)
       detail_mode([this] { return detail_mode_; }),
       first_selection_mode(FirstSelectionMode::LAST_ACTIVE_VIEW), show_desktop_disabled(false),
       mouse_disabled(false), timeout_length(0), detail_on_timeout(true),
-      detail_timeout_length(500), initial_detail_timeout_length(1500), 
+      detail_timeout_length(500), initial_detail_timeout_length(1500),
       impl_(new Controller::Impl(this, 20, create_window))
 {
 }
@@ -204,11 +204,13 @@ void Controller::AddProperties(debug::IntrospectionData &introspection)
 Controller::Impl::Impl(Controller *obj, unsigned int load_timeout,
                        Controller::WindowCreator const &create_window)
     : construct_timeout_(load_timeout), obj_(obj), create_window_(create_window),
-      icon_renderer_(std::make_shared<ui::IconRenderer>()), 
+      icon_renderer_(std::make_shared<ui::IconRenderer>()),
       fade_animator_(Settings::Instance().low_gfx() ? 0 : FADE_DURATION)
 {
     WindowManager::Default().average_color.changed.connect(
-        [this](auto const([this](auto const&... args) { Impl::OnBackgroundUpdate(args...); })... args) { Impl::OnBackgroundUpdate(args...); });
+        [this](auto const([this](auto const &...args) {
+            Impl::OnBackgroundUpdate(args...);
+        })... args) { Impl::OnBackgroundUpdate(args...); });
 
     if (create_window_ == nullptr)
         create_window_ = []() {
@@ -262,8 +264,9 @@ void Controller::Impl::Show(ShowMode show_mode, SortMode sort_mode,
 
     model_ = std::make_shared<SwitcherModel>(results, (sort_mode == SortMode::FOCUS_ORDER));
     model_->only_apps_on_viewport = (show_mode == ShowMode::CURRENT_VIEWPORT);
-    model_->selection_changed.connect(
-        [this](auto const([this](auto const&... args) { Controller::Impl::OnModelSelectionChanged(args...); })... args) { Controller::Impl::OnModelSelectionChanged(args...); });
+    model_->selection_changed.connect([this](auto const([this](auto const &...args) {
+        Controller::Impl::OnModelSelectionChanged(args...);
+    })... args) { Controller::Impl::OnModelSelectionChanged(args...); });
     model_->detail_selection.changed.connect([this](bool) { sources_.Remove(DETAIL_TIMEOUT); });
     model_->updated.connect([this] {
         if (!model_->Size())
@@ -311,7 +314,9 @@ void Controller::Impl::Show(ShowMode show_mode, SortMode sort_mode,
 void Controller::Impl::ResetDetailTimer(int timeout_length)
 {
     if (obj_->detail_on_timeout) {
-        auto cb_func = [this](auto const([this](auto const&... args) { Controller::Impl::OnDetailTimer(args...); })... args) { Controller::Impl::OnDetailTimer(args...); };
+        auto cb_func = [this](auto const([this](auto const &...args) {
+            Controller::Impl::OnDetailTimer(args...);
+        })... args) { Controller::Impl::OnDetailTimer(args...); };
         sources_.AddTimeout(timeout_length, cb_func, DETAIL_TIMEOUT);
     }
 }
@@ -397,18 +402,30 @@ void Controller::Impl::ConstructView()
     view_->SetModel(model_);
     view_->background_color = WindowManager::Default().average_color();
     view_->monitor          = obj_->monitor_;
-    view_->hide_request.connect([this](auto const([this](auto const&... args) { Controller::Impl::Hide(args...); })... args) { Controller::Impl::Hide(args...); });
+    view_->hide_request.connect([this](auto const([this](auto const &...args) {
+        Controller::Impl::Hide(args...);
+    })... args) { Controller::Impl::Hide(args...); });
 
     view_->switcher_mouse_move.connect([this](int icon_index) {
         if (icon_index >= 0)
             ResetDetailTimer(obj_->detail_timeout_length);
     });
 
-    view_->switcher_next.connect([this](auto const([this](auto const&... args) { Impl::Next(args...); })... args) { Impl::Next(args...); });
-    view_->switcher_prev.connect([this](auto const([this](auto const&... args) { Impl::Prev(args...); })... args) { Impl::Prev(args...); });
-    view_->switcher_start_detail.connect([this](auto const([this](auto const&... args) { Impl::StartDetailMode(args...); })... args) { Impl::StartDetailMode(args...); });
-    view_->switcher_stop_detail.connect([this](auto const([this](auto const&... args) { Impl::StopDetailMode(args...); })... args) { Impl::StopDetailMode(args...); });
-    view_->switcher_close_current.connect([this](auto const([this](auto const&... args) { Impl::CloseSelection(args...); })... args) { Impl::CloseSelection(args...); });
+    view_->switcher_next.connect([this](auto const([this](auto const &...args) {
+        Impl::Next(args...);
+    })... args) { Impl::Next(args...); });
+    view_->switcher_prev.connect([this](auto const([this](auto const &...args) {
+        Impl::Prev(args...);
+    })... args) { Impl::Prev(args...); });
+    view_->switcher_start_detail.connect([this](auto const([this](auto const &...args) {
+        Impl::StartDetailMode(args...);
+    })... args) { Impl::StartDetailMode(args...); });
+    view_->switcher_stop_detail.connect([this](auto const([this](auto const &...args) {
+        Impl::StopDetailMode(args...);
+    })... args) { Impl::StopDetailMode(args...); });
+    view_->switcher_close_current.connect([this](auto const([this](auto const &...args) {
+        Impl::CloseSelection(args...);
+    })... args) { Impl::CloseSelection(args...); });
     obj_->AddChild(view_.get());
 
     ConstructWindow();
@@ -643,16 +660,16 @@ void Controller::Impl::SelectFirstItem()
         return;
     }
 
-    uint64_t first_highest = 0;
-    uint64_t first_second  = 0; // first icons second highest active
-    uint64_t second_first  = 0; // second icons first highest active
+    unsigned long first_highest = 0;
+    unsigned long first_second  = 0; // first icons second highest active
+    unsigned long second_first  = 0; // second icons first highest active
 
     WindowManager &wm = WindowManager::Default();
     auto const &windows
         = (model_->only_apps_on_viewport) ? first->WindowsOnViewport() : first->Windows();
 
     for (auto &window : windows) {
-        uint64_t num = wm.GetWindowActiveNumber(window->window_id());
+        unsigned long num = wm.GetWindowActiveNumber(window->window_id());
 
         if (num > first_highest) {
             first_second  = first_highest;

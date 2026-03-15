@@ -23,22 +23,21 @@
 #include <algorithm>
 
 #include "../NuxGraphics/GdkGraphics.h"
-#include <string>
+#include <cmath>
 #include <cstddef>
-#include <cmath>
+#include <string>
 #include <tuple>
-#include <utility>
 #include <unity-protocol.h>
+#include <utility>
 
-#include "ResultViewGrid.h"
-#include "ResultView.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
+#include "../Nux/Area.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/GraphicsEngine.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "ResultRenderer.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/GraphicsEngine.h"
-#include <cmath>
+#include "ResultView.h"
+#include "ResultViewGrid.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/IntrospectableWrappers.h"
 #include "unity-shared/RawPixel.h"
@@ -47,9 +46,9 @@
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/WindowManager.h"
 #include <UnityCore/DesktopUtilities.h>
+#include <cmath>
 
 DECLARE_LOGGER(logger, "unity.dash.results");
-
 
 namespace unity::dash
 {
@@ -1049,4 +1048,3 @@ void ResultViewGrid::UpdateResultWrapper(debug::ResultWrapper *wrapper, Result c
 }
 
 }
-

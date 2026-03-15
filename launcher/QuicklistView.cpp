@@ -27,13 +27,13 @@
 
 #include "../NuxGraphics/GraphicsEngine.h"
 
+#include "../Nux/Area.h"
+#include "../Nux/Layout.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/color/Color.h"
+#include "../NuxGraphics/Events.h"
+#include "../NuxGraphics/VirtualKeyCodes.h"
 #include "CairoBaseWindow.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Layout.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "unity-shared/CairoTexture.h"
 
 #include "QuicklistMenuItem.h"
@@ -68,8 +68,8 @@ const RawPixel OFFSET_CORRECTION       = -1_em;
 }
 
 QuicklistView::QuicklistView(int monitor)
-    : CairoBaseWindow(monitor),  _labelText("QuicklistView 1234567890"),
-      _top_size(TOP_SIZE), _padding(decoration::Style::Get()->ActiveShadowRadius()) 
+    : CairoBaseWindow(monitor), _labelText("QuicklistView 1234567890"), _top_size(TOP_SIZE),
+      _padding(decoration::Style::Get()->ActiveShadowRadius())
 {
     SetGeometry(nux::Geometry(0, 0, 1, 1));
 
@@ -115,16 +115,33 @@ QuicklistView::QuicklistView(int monitor)
     SetWindowSizeMatchLayout(true);
     SetLayout(_hlayout);
 
-    mouse_down_outside_pointer_grab_area.connect(
-        [this](auto const([this](auto const&... args) { QuicklistView::RecvMouseDownOutsideOfQuicklist(args...); })... args) { QuicklistView::RecvMouseDownOutsideOfQuicklist(args...); });
-    mouse_down.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvMouseDown(args...); })... args) { QuicklistView::RecvMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvMouseUp(args...); })... args) { QuicklistView::RecvMouseUp(args...); });
-    mouse_click.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvMouseClick(args...); })... args) { QuicklistView::RecvMouseClick(args...); });
-    mouse_move.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvMouseMove(args...); })... args) { QuicklistView::RecvMouseMove(args...); });
-    mouse_drag.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvMouseDrag(args...); })... args) { QuicklistView::RecvMouseDrag(args...); });
-    key_down.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvKeyPressed(args...); })... args) { QuicklistView::RecvKeyPressed(args...); });
-    begin_key_focus.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvStartFocus(args...); })... args) { QuicklistView::RecvStartFocus(args...); });
-    end_key_focus.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvEndFocus(args...); })... args) { QuicklistView::RecvEndFocus(args...); });
+    mouse_down_outside_pointer_grab_area.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseDownOutsideOfQuicklist(args...);
+    })... args) { QuicklistView::RecvMouseDownOutsideOfQuicklist(args...); });
+    mouse_down.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseDown(args...);
+    })... args) { QuicklistView::RecvMouseDown(args...); });
+    mouse_up.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseUp(args...);
+    })... args) { QuicklistView::RecvMouseUp(args...); });
+    mouse_click.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseClick(args...);
+    })... args) { QuicklistView::RecvMouseClick(args...); });
+    mouse_move.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseMove(args...);
+    })... args) { QuicklistView::RecvMouseMove(args...); });
+    mouse_drag.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvMouseDrag(args...);
+    })... args) { QuicklistView::RecvMouseDrag(args...); });
+    key_down.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvKeyPressed(args...);
+    })... args) { QuicklistView::RecvKeyPressed(args...); });
+    begin_key_focus.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvStartFocus(args...);
+    })... args) { QuicklistView::RecvStartFocus(args...); });
+    end_key_focus.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvEndFocus(args...);
+    })... args) { QuicklistView::RecvEndFocus(args...); });
 
     SetAcceptKeyNavFocus(true);
 }
@@ -685,13 +702,27 @@ void QuicklistView::AddMenuItem(QuicklistMenuItem *item)
     if (!item)
         return;
 
-    item->sigTextChanged.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvCairoTextChanged(args...); })... args) { QuicklistView::RecvCairoTextChanged(args...); });
-    item->sigColorChanged.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvCairoTextColorChanged(args...); })... args) { QuicklistView::RecvCairoTextColorChanged(args...); });
-    item->sigMouseClick.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvItemMouseClick(args...); })... args) { QuicklistView::RecvItemMouseClick(args...); });
-    item->sigMouseReleased.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvItemMouseRelease(args...); })... args) { QuicklistView::RecvItemMouseRelease(args...); });
-    item->sigMouseEnter.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvItemMouseEnter(args...); })... args) { QuicklistView::RecvItemMouseEnter(args...); });
-    item->sigMouseLeave.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvItemMouseLeave(args...); })... args) { QuicklistView::RecvItemMouseLeave(args...); });
-    item->sigMouseDrag.connect([this](auto const([this](auto const&... args) { QuicklistView::RecvItemMouseDrag(args...); })... args) { QuicklistView::RecvItemMouseDrag(args...); });
+    item->sigTextChanged.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvCairoTextChanged(args...);
+    })... args) { QuicklistView::RecvCairoTextChanged(args...); });
+    item->sigColorChanged.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvCairoTextColorChanged(args...);
+    })... args) { QuicklistView::RecvCairoTextColorChanged(args...); });
+    item->sigMouseClick.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvItemMouseClick(args...);
+    })... args) { QuicklistView::RecvItemMouseClick(args...); });
+    item->sigMouseReleased.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvItemMouseRelease(args...);
+    })... args) { QuicklistView::RecvItemMouseRelease(args...); });
+    item->sigMouseEnter.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvItemMouseEnter(args...);
+    })... args) { QuicklistView::RecvItemMouseEnter(args...); });
+    item->sigMouseLeave.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvItemMouseLeave(args...);
+    })... args) { QuicklistView::RecvItemMouseLeave(args...); });
+    item->sigMouseDrag.connect([this](auto const([this](auto const &...args) {
+        QuicklistView::RecvItemMouseDrag(args...);
+    })... args) { QuicklistView::RecvItemMouseDrag(args...); });
     item->SetScale(cv_->DPIScale());
 
     _item_list.push_back(QuicklistMenuItem::Ptr(item));

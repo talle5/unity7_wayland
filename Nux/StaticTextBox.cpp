@@ -1,7 +1,7 @@
 
 
 #include "StaticTextBox.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 )
 #include "../NuxGraphics/GraphicsEngine.h"

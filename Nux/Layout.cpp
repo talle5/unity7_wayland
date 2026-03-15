@@ -1,7 +1,7 @@
 #include "Layout.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxGraphics/Events.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
 #include "Area.h"
 #include "View.h"
 

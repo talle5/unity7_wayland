@@ -94,10 +94,10 @@ namespace nux
         SetGeometry(Geometry(100, 100, 320, 200));
 
         std::string Path = NUX_FINDRESOURCELOCATION("UITextures/AddButton.png");
-        MinimizeIcon = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+        MinimizeIcon = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
         MinimizeIcon->Update(Path.c_str());
         Path      = NUX_FINDRESOURCELOCATION("UITextures/CancelButton.png");
-        CloseIcon = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
+        CloseIcon = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
         CloseIcon->Update(Path.c_str());
 
         SetWindowTitle(WindowName);
@@ -285,8 +285,8 @@ namespace nux
         Geometry geo = GetGeometry();
 
         if (m_configure_notify_callback) {
-            (*m_configure_notify_callback)(nux::GraphicsEngine::GetPtr().GetWindowWidth(),
-                                           nux::GraphicsEngine::GetPtr().GetWindowHeight(), geo,
+            (*m_configure_notify_callback)(nux::GraphicsEngine::GetInstance().GetWindowWidth(),
+                                           nux::GraphicsEngine::GetInstance().GetWindowHeight(), geo,
                                            m_configure_notify_callback_data);
 
             if (geo.Isnullptr()) {

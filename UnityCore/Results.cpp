@@ -32,19 +32,19 @@ Results::Results()
 Results::Results(ModelType model_type)
   : Model<Result>::Model(model_type)
 {
-  row_added.connect(sigc::mem_fun(&result_added, &decltype(result_added)::emit));
-  row_changed.connect(sigc::mem_fun(&result_changed, &decltype(result_changed)::emit));
-  row_removed.connect(sigc::mem_fun(&result_removed, &decltype(result_removed)::emit));
+  row_added.connect([this](Result const& r) { result_added.emit(r); });
+  row_changed.connect([this](Result const& r) { result_changed.emit(r); });
+  row_removed.connect([this](Result const& r) { result_removed.emit(r); });
 }
 
 ResultIterator Results::begin()
 {
-  return ResultIterator(model(), dee_model_get_first_iter(model()), GetTag());
+  return {model(), dee_model_get_first_iter(model()), GetTag()};
 }
 
 ResultIterator Results::end()
 {
-  return ResultIterator(model(), dee_model_get_last_iter(model()), GetTag());
+  return {model(), dee_model_get_last_iter(model()), GetTag()};
 }
 
 }

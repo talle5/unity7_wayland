@@ -1,7 +1,7 @@
 
 
 #include "GroupBox.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../NuxCore/Rect.h"
 #include "Area.h"
 )
 #include "../NuxGraphics/GraphicsEngine.h"

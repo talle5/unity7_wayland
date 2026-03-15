@@ -25,7 +25,6 @@
 #include <memory>
 #include <string>
 
-
 #include "../NuxGraphics/XInputWindow.h"
 
 namespace unity
@@ -307,13 +306,13 @@ void MultiActionList::TerminateAll(CompOption::Vector const &extra_args) const
     }
 }
 
-uint64_t PluginAdapter::GetWindowActiveNumber(unsigned long window_id) const
+unsigned long PluginAdapter::GetWindowActiveNumber(unsigned long window_id) const
 {
     CompWindow *window = m_Screen->findWindow(window_id);
 
     if (window) {
         // result is actually an unsigned int (32 bits)
-        uint64_t result = window->activeNum();
+        unsigned long result = window->activeNum();
         if (bias_active_to_viewport() && window->defaultViewport() == m_Screen->vp())
             result = result << 32;
 

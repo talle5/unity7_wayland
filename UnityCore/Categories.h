@@ -25,7 +25,6 @@
 #include "Category.h"
 #include "Model.h"
 
-
 namespace unity::dash
 {
 
@@ -34,8 +33,9 @@ class Categories : public Model<Category>
     public:
     using Ptr = std::shared_ptr<Categories>;
 
-    Categories();
-    Categories(ModelType model_type);
+    Categories() : Categories(REMOTE) {}
+
+    Categories(ModelType model_type) : Model<Category>::Model(model_type) {}
 
     nux::SimpleSignal<void(Category const &)> category_added;
     nux::SimpleSignal<void(Category const &)> category_changed;
@@ -43,6 +43,5 @@ class Categories : public Model<Category>
 };
 
 }
-
 
 #endif

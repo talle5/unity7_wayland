@@ -21,18 +21,17 @@
  */
 
 #include "FilterMultiRangeWidget.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/Area.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/unity/Nux/View.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/Rect.h"
+#include "../Nux/Area.h"
+#include "../Nux/View.h"
+#include "../NuxCore/Math/Point.h"
+#include "../NuxCore/Rect.h"
+#include "../NuxGraphics/Events.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 
 #include <glib.h>
 #include <glib/gi18n-lib.h>
 #include <string>
-
 
 namespace unity::dash
 {
@@ -407,4 +406,3 @@ void FilterMultiRangeWidget::ClearRedirectedRenderChildArea()
 }
 
 } // namespace unity::dash
-
