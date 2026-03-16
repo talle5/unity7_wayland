@@ -82,10 +82,10 @@ class LauncherIcon : public AbstractLauncherIcon
                        bool restore_input_focus = false) override
     { return false; }
     void CloseQuicklist() override {}
-    void SetCenter(nux::Point3 const &center, int monitor) override {}
+    void SetCenter(nux::Point3D<float> const &center, int monitor) override {}
     void ResetCenters(int monitor = -1) override {}
-    nux::Point3 GetCenter(int monitor) override { return nux::Point3(); }
-    nux::Point3 GetSavedCenter(int monitor) override { return nux::Point3(); }
+    nux::Point3D<float> GetCenter(int monitor) override { return nux::Point3D<float>(); }
+    nux::Point3D<float> GetSavedCenter(int monitor) override { return nux::Point3D<float>(); }
     void SaveCenter() override {}
     void Activate(ActionArg arg) override {}
     void OpenInstance(ActionArg arg) override {}

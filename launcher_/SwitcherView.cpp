@@ -781,7 +781,7 @@ bool SwitcherView::RenderArgsFlat(nux::Geometry &background_geo, int selection, 
 
             x += (half_size + flat_spacing) * scalar;
 
-            arg.render_center = nux::Point3(should_flat ? std::floor(x) : x, y, 0);
+            arg.render_center = nux::Point3D<float>(should_flat ? std::floor(x) : x, y, 0);
 
             x += (half_size + flat_spacing) * scalar;
 

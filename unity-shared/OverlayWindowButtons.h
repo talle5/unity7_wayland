@@ -21,7 +21,6 @@
 #define OVERLAY_WINDOW_BUTTONS
 
 #include "Nux/BaseWindow.h"
-#include "Nux/Nux.h"
 
 #include "WindowButtons.h"
 

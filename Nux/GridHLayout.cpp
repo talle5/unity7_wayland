@@ -6,7 +6,7 @@ namespace nux
 {
 (GridHLayout);
 
-GridHLayout::GridHLayout()) : Layout()
+GridHLayout::GridHLayout() : Layout()
 {
 #if DEBUG_LAYOUT
     m_h_in_margin   = 10;

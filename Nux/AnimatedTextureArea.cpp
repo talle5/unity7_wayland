@@ -11,17 +11,14 @@ AnimatedTextureArea::AnimatedTextureArea() : View(), m_UserTexture(0)
 {
     SetMinMaxSize(32, 32);
 
-    mouse_down.connect([this](auto const([this](auto const &...args) {
-        AnimatedTextureArea::RecvMouseDown(args...);
-    })... args) { AnimatedTextureArea::RecvMouseDown(args...); });
-    mouse_drag.connect([this](auto const([this](auto const &...args) {
-        AnimatedTextureArea::RecvMouseDrag(args...);
-    })... args) { AnimatedTextureArea::RecvMouseDrag(args...); });
+    mouse_down.connect(
+        [this](auto const &...args) { AnimatedTextureArea::RecvMouseDown(args...); });
+    mouse_drag.connect(
+        [this](auto const &...args) { AnimatedTextureArea::RecvMouseDrag(args...); });
 
     m_TimerFunctor = new TimerFunctor();
-    m_TimerFunctor->tick.connect([this](auto const([this](auto const &...args) {
-        AnimatedTextureArea::TimerNextFrame(args...);
-    })... args) { AnimatedTextureArea::TimerNextFrame(args...); });
+    m_TimerFunctor->tick.connect(
+        [this](auto const &...args) { AnimatedTextureArea::TimerNextFrame(args...); });
 }
 
 AnimatedTextureArea::~AnimatedTextureArea()
@@ -53,7 +50,7 @@ void AnimatedTextureArea::SetTexture(TextureFrameAnimation *t)
 
     if (m_UserTexture) {
         std::shared_ptr<CachedTextureFrameAnimation> Texture
-            = nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->CacheResource(m_UserTexture);
+            = nux::GraphicsEngine::GetInstance().CacheResource(m_UserTexture);
         std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture = Texture->m_Texture;
         std::shared_ptr<IOpenGLBaseTexture> Texture2D           = Texture->m_Texture;
 
@@ -89,7 +86,7 @@ void AnimatedTextureArea::TimerNextFrame(void *)
 {
     if (m_UserTexture) {
         std::shared_ptr<CachedTextureFrameAnimation> Texture
-            = nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->CacheResource(m_UserTexture);
+            = nux::GraphicsEngine::GetInstance().CacheResource(m_UserTexture);
         std::shared_ptr<IOpenGLAnimatedTexture> AnimatedTexture = Texture->m_Texture;
         std::shared_ptr<IOpenGLBaseTexture> Texture2D           = Texture->m_Texture;
 

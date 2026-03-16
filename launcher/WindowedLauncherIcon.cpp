@@ -310,7 +310,7 @@ void WindowedLauncherIcon::EnsureWindowsLocation()
     UpdateIconGeometries(GetCenters());
 }
 
-void WindowedLauncherIcon::UpdateIconGeometries(std::vector<nux::Point3> const &centers)
+void WindowedLauncherIcon::UpdateIconGeometries(std::vector<nux::Point3D<float> > const &centers)
 {
     nux::Geometry geo(0, 0, icon_size, icon_size);
 
@@ -329,7 +329,7 @@ void WindowedLauncherIcon::UpdateIconGeometries(std::vector<nux::Point3> const &
     }
 }
 
-void WindowedLauncherIcon::OnCenterStabilized(std::vector<nux::Point3> const &centers)
+void WindowedLauncherIcon::OnCenterStabilized(std::vector<nux::Point3D<float> > const &centers)
 { UpdateIconGeometries(centers); }
 
 void WindowedLauncherIcon::OnDndEnter()

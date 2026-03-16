@@ -9,7 +9,7 @@ namespace nux
 static const int VERROR = 0;
 (GridVLayout);
 
-GridVLayout::GridVLayout()) : Layout()
+GridVLayout::GridVLayout() : Layout()
 {
 #if DEBUG_LAYOUT
     m_h_in_margin  = 10;

@@ -6,7 +6,6 @@
 #include "Area.h"
 #include "InputArea.h"
 #include "NuxCore/color/Color.h"
-#include "sigc++/connection.h"
 
 namespace nux
 {
@@ -72,7 +71,7 @@ class View : public InputArea
     virtual void ChildViewQueuedDraw(Area *area);
 
     void OnChildFocusChanged(Area *child);
-    sigc::connection _on_focus_changed_handler;
+    // sigc::connection _on_focus_changed_handler;
 
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw) = 0;
     virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);

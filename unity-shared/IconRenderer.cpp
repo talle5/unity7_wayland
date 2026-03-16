@@ -19,14 +19,8 @@
 #include <GLES2/gl2.h>
 #include <array>
 #include <cmath>
-
-#include "../Nux/WindowCompositor.h"
-#include "../NuxGraphics/GLTextureResourceManager.h"
-#include "../NuxGraphics/GpuDevice.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-
 #include <UnityCore/GLibWrapper.h>
-
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Math/Matrix4.h"
 #include "../NuxCore/Math/Vector.h"
@@ -40,16 +34,12 @@
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
-
 #include <gtkmm-4.0/gtkmm.h>
-
 #include <memory>
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 #include <string>
-
 #include "IconRenderer.h"
-
 #include "BFBLauncherIcon.h"
 
 namespace unity::ui

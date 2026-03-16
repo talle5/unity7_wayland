@@ -279,6 +279,8 @@ class Area
 
     Area *next_object_to_key_focus_area_;
 
+    Geometry geometry_;
+
     public:
     virtual void SetRedirectRenderingToTexture(bool redirect);
 
@@ -302,8 +304,6 @@ class Area
     void ReconfigureParentLayout(Area *child = nullptr);
     void CheckMinSize();
     void CheckMaxSize();
-
-    Geometry geometry_;
 
     Area *parent_area_;
 

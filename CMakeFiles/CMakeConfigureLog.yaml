@@ -20,6 +20,7 @@ events:
     names:
       - "uname"
     candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -29,6 +30,7 @@ events:
       - "/usr/bin/"
       - "/bin/"
     searched_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/uname"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/uname"
       - "/home/talles/.local/bin/uname"
       - "/home/talles/.deno/bin/uname"
@@ -38,8 +40,10 @@ events:
     found: "/usr/bin/uname"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -51,15 +55,15 @@ events:
       - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:212 (message)"
       - "CMakeLists.txt:2 (project)"
     message: |
-      The system is: Linux - 7.0.0-0.rc2.21.fc45.x86_64 - x86_64
+      The system is: Linux - 7.0.0-0.rc3.260313g0257f64bdac7.33.fc45.x86_64 - x86_64
   -
     kind: "find-v1"
     backtrace:
-      - "/usr/share/cmake/Modules/CMakeUnixFindMake.cmake:5 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
       - "CMakeLists.txt:2 (project)"
     mode: "program"
     variable: "CMAKE_MAKE_PROGRAM"
-    description: "Path to a program."
+    description: "Program used to build from build.ninja files."
     settings:
       SearchFramework: "NEVER"
       SearchAppBundle: "NEVER"
@@ -69,10 +73,11 @@ events:
       CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
       CMAKE_FIND_USE_INSTALL_PREFIX: true
     names:
-      - "gmake"
-      - "make"
-      - "smake"
+      - "ninja-build"
+      - "ninja"
+      - "samu"
     candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -81,17 +86,34 @@ events:
       - "/usr/local/bin/"
       - "/usr/bin/"
     searched_directories:
-      - "/usr/lib/ccache/bin/ ~/.cargo/bin/gmake"
-      - "/home/talles/.local/bin/gmake"
-      - "/home/talles/.deno/bin/gmake"
-      - "/home/talles/.cargo/bin/gmake"
-      - "/usr/lib64/ccache/gmake"
-      - "/usr/local/bin/gmake"
-    found: "/usr/bin/gmake"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ninja-build"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ninja"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/samu"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja-build"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/samu"
+      - "/home/talles/.local/bin/ninja-build"
+      - "/home/talles/.local/bin/ninja"
+      - "/home/talles/.local/bin/samu"
+      - "/home/talles/.deno/bin/ninja-build"
+      - "/home/talles/.deno/bin/ninja"
+      - "/home/talles/.deno/bin/samu"
+      - "/home/talles/.cargo/bin/ninja-build"
+      - "/home/talles/.cargo/bin/ninja"
+      - "/home/talles/.cargo/bin/samu"
+      - "/usr/lib64/ccache/ninja-build"
+      - "/usr/lib64/ccache/ninja"
+      - "/usr/lib64/ccache/samu"
+      - "/usr/local/bin/ninja-build"
+      - "/usr/local/bin/ninja"
+      - "/usr/local/bin/samu"
+    found: "/usr/bin/ninja-build"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -123,6 +145,7 @@ events:
       - "icx"
       - "clang"
     candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -131,6 +154,7 @@ events:
       - "/usr/local/bin/"
       - "/usr/bin/"
     searched_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/cc"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/cc"
       - "/home/talles/.local/bin/cc"
       - "/home/talles/.deno/bin/cc"
@@ -138,8 +162,10 @@ events:
     found: "/usr/lib64/ccache/cc"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -172,8 +198,219 @@ events:
     found: "/usr/share/cmake/Modules/CMakeCCompilerId.c.in"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/home/talles/.deno/bin"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+      - "/home/talles/.local/bin/"
+      - "/home/talles/.deno/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/uname"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/uname"
+      - "/home/talles/.local/bin/uname"
+      - "/home/talles/.deno/bin/uname"
+      - "/home/talles/.cargo/bin/uname"
+      - "/usr/lib64/ccache/uname"
+      - "/usr/local/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+        - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/home/talles/.deno/bin"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:212 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Linux - 7.0.0-0.rc3.260313g0257f64bdac7.33.fc45.x86_64 - x86_64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Program used to build from build.ninja files."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ninja-build"
+      - "ninja"
+      - "samu"
+    candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+      - "/home/talles/.local/bin/"
+      - "/home/talles/.deno/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+    searched_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ninja-build"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ninja"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/samu"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja-build"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/ninja"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/samu"
+      - "/home/talles/.local/bin/ninja-build"
+      - "/home/talles/.local/bin/ninja"
+      - "/home/talles/.local/bin/samu"
+      - "/home/talles/.deno/bin/ninja-build"
+      - "/home/talles/.deno/bin/ninja"
+      - "/home/talles/.deno/bin/samu"
+      - "/home/talles/.cargo/bin/ninja-build"
+      - "/home/talles/.cargo/bin/ninja"
+      - "/home/talles/.cargo/bin/samu"
+      - "/usr/lib64/ccache/ninja-build"
+      - "/usr/lib64/ccache/ninja"
+      - "/usr/lib64/ccache/samu"
+      - "/usr/local/bin/ninja-build"
+      - "/usr/local/bin/ninja"
+      - "/usr/local/bin/samu"
+    found: "/usr/bin/ninja-build"
+    search_context:
+      ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+        - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/home/talles/.deno/bin"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompiler.cmake:73 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCCompiler.cmake:64 (_cmake_find_compiler)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER"
+    description: "C compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "cc"
+      - "gcc"
+      - "cl"
+      - "bcc"
+      - "xlc"
+      - "icx"
+      - "clang"
+    candidate_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+      - "/home/talles/.local/bin/"
+      - "/home/talles/.deno/bin/"
+      - "/home/talles/.cargo/bin/"
+      - "/usr/lib64/ccache/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+    searched_directories:
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/cc"
+      - "/usr/lib/ccache/bin/ ~/.cargo/bin/cc"
+      - "/home/talles/.local/bin/cc"
+      - "/home/talles/.deno/bin/cc"
+      - "/home/talles/.cargo/bin/cc"
+    found: "/usr/lib64/ccache/cc"
+    search_context:
+      ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+        - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/home/talles/.deno/bin"
+        - "/home/talles/.cargo/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCCompilerId.c.in"
+    candidate_directories:
+      - "/usr/share/cmake/Modules/"
+    found: "/usr/share/cmake/Modules/CMakeCCompilerId.c.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
+        - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
+        - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -222,6 +459,7 @@ events:
       - "ar"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -230,6 +468,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/ar"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ar"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/ar"
       - "/home/talles/.local/bin/ar"
       - "/home/talles/.deno/bin/ar"
@@ -238,8 +477,10 @@ events:
     found: "/usr/bin/ar"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -266,6 +507,7 @@ events:
       - "ranlib"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -274,6 +516,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/ranlib"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ranlib"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/ranlib"
       - "/home/talles/.local/bin/ranlib"
       - "/home/talles/.deno/bin/ranlib"
@@ -282,8 +525,10 @@ events:
     found: "/usr/bin/ranlib"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -310,6 +555,7 @@ events:
       - "strip"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -318,6 +564,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/strip"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/strip"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/strip"
       - "/home/talles/.local/bin/strip"
       - "/home/talles/.deno/bin/strip"
@@ -326,8 +573,10 @@ events:
     found: "/usr/bin/strip"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -354,6 +603,7 @@ events:
       - "ld"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -362,6 +612,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/ld"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/ld"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/ld"
       - "/home/talles/.local/bin/ld"
       - "/home/talles/.deno/bin/ld"
@@ -370,8 +621,10 @@ events:
     found: "/usr/bin/ld"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -398,6 +651,7 @@ events:
       - "nm"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -406,6 +660,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/nm"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/nm"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/nm"
       - "/home/talles/.local/bin/nm"
       - "/home/talles/.deno/bin/nm"
@@ -414,8 +669,10 @@ events:
     found: "/usr/bin/nm"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -442,6 +699,7 @@ events:
       - "objdump"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -450,6 +708,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/objdump"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/objdump"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/objdump"
       - "/home/talles/.local/bin/objdump"
       - "/home/talles/.deno/bin/objdump"
@@ -458,8 +717,10 @@ events:
     found: "/usr/bin/objdump"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -486,6 +747,7 @@ events:
       - "objcopy"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -494,6 +756,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/objcopy"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/objcopy"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/objcopy"
       - "/home/talles/.local/bin/objcopy"
       - "/home/talles/.deno/bin/objcopy"
@@ -502,8 +765,10 @@ events:
     found: "/usr/bin/objcopy"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -530,6 +795,7 @@ events:
       - "readelf"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -538,6 +804,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/readelf"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/readelf"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/readelf"
       - "/home/talles/.local/bin/readelf"
       - "/home/talles/.deno/bin/readelf"
@@ -546,8 +813,10 @@ events:
     found: "/usr/bin/readelf"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -574,6 +843,7 @@ events:
       - "dlltool"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -582,6 +852,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/dlltool"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/dlltool"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/dlltool"
       - "/home/talles/.local/bin/dlltool"
       - "/home/talles/.deno/bin/dlltool"
@@ -591,8 +862,10 @@ events:
     found: false
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -619,6 +892,7 @@ events:
       - "addr2line"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -627,6 +901,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/addr2line"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/addr2line"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/addr2line"
       - "/home/talles/.local/bin/addr2line"
       - "/home/talles/.deno/bin/addr2line"
@@ -635,8 +910,10 @@ events:
     found: "/usr/bin/addr2line"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -663,6 +940,7 @@ events:
       - "tapi"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -671,6 +949,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/tapi"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/tapi"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/tapi"
       - "/home/talles/.local/bin/tapi"
       - "/home/talles/.deno/bin/tapi"
@@ -680,8 +959,10 @@ events:
     found: false
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -711,6 +992,7 @@ events:
       - "gcc-ar"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -719,6 +1001,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/gcc-ar-16.0"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar-16.0"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16.0"
       - "/home/talles/.local/bin/gcc-ar-16.0"
       - "/home/talles/.deno/bin/gcc-ar-16.0"
@@ -726,6 +1009,7 @@ events:
       - "/usr/local/bin/gcc-ar-16.0"
       - "/usr/bin/gcc-ar-16.0"
       - "/usr/lib64/ccache/gcc-ar-16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar-16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16"
       - "/home/talles/.local/bin/gcc-ar-16"
       - "/home/talles/.deno/bin/gcc-ar-16"
@@ -733,6 +1017,7 @@ events:
       - "/usr/local/bin/gcc-ar-16"
       - "/usr/bin/gcc-ar-16"
       - "/usr/lib64/ccache/gcc-ar16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar16"
       - "/home/talles/.local/bin/gcc-ar16"
       - "/home/talles/.deno/bin/gcc-ar16"
@@ -740,6 +1025,7 @@ events:
       - "/usr/local/bin/gcc-ar16"
       - "/usr/bin/gcc-ar16"
       - "/usr/lib64/ccache/gcc-ar"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar"
       - "/home/talles/.local/bin/gcc-ar"
       - "/home/talles/.deno/bin/gcc-ar"
@@ -748,8 +1034,10 @@ events:
     found: "/usr/bin/gcc-ar"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -779,6 +1067,7 @@ events:
       - "gcc-ranlib"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -787,6 +1076,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/gcc-ranlib-16.0"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib-16.0"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16.0"
       - "/home/talles/.local/bin/gcc-ranlib-16.0"
       - "/home/talles/.deno/bin/gcc-ranlib-16.0"
@@ -794,6 +1084,7 @@ events:
       - "/usr/local/bin/gcc-ranlib-16.0"
       - "/usr/bin/gcc-ranlib-16.0"
       - "/usr/lib64/ccache/gcc-ranlib-16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib-16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16"
       - "/home/talles/.local/bin/gcc-ranlib-16"
       - "/home/talles/.deno/bin/gcc-ranlib-16"
@@ -801,6 +1092,7 @@ events:
       - "/usr/local/bin/gcc-ranlib-16"
       - "/usr/bin/gcc-ranlib-16"
       - "/usr/lib64/ccache/gcc-ranlib16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib16"
       - "/home/talles/.local/bin/gcc-ranlib16"
       - "/home/talles/.deno/bin/gcc-ranlib16"
@@ -808,6 +1100,7 @@ events:
       - "/usr/local/bin/gcc-ranlib16"
       - "/usr/bin/gcc-ranlib16"
       - "/usr/lib64/ccache/gcc-ranlib"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib"
       - "/home/talles/.local/bin/gcc-ranlib"
       - "/home/talles/.deno/bin/gcc-ranlib"
@@ -816,8 +1109,10 @@ events:
     found: "/usr/bin/gcc-ranlib"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -856,8 +1151,10 @@ events:
     found: "/usr/lib64/ccache/c++"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -890,8 +1187,10 @@ events:
     found: "/usr/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -943,6 +1242,7 @@ events:
       - "gcc-ar"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -951,6 +1251,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/gcc-ar-16.0"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar-16.0"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16.0"
       - "/home/talles/.local/bin/gcc-ar-16.0"
       - "/home/talles/.deno/bin/gcc-ar-16.0"
@@ -958,6 +1259,7 @@ events:
       - "/usr/local/bin/gcc-ar-16.0"
       - "/usr/bin/gcc-ar-16.0"
       - "/usr/lib64/ccache/gcc-ar-16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar-16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar-16"
       - "/home/talles/.local/bin/gcc-ar-16"
       - "/home/talles/.deno/bin/gcc-ar-16"
@@ -965,6 +1267,7 @@ events:
       - "/usr/local/bin/gcc-ar-16"
       - "/usr/bin/gcc-ar-16"
       - "/usr/lib64/ccache/gcc-ar16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar16"
       - "/home/talles/.local/bin/gcc-ar16"
       - "/home/talles/.deno/bin/gcc-ar16"
@@ -972,6 +1275,7 @@ events:
       - "/usr/local/bin/gcc-ar16"
       - "/usr/bin/gcc-ar16"
       - "/usr/lib64/ccache/gcc-ar"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ar"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ar"
       - "/home/talles/.local/bin/gcc-ar"
       - "/home/talles/.deno/bin/gcc-ar"
@@ -980,8 +1284,10 @@ events:
     found: "/usr/bin/gcc-ar"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -1011,6 +1317,7 @@ events:
       - "gcc-ranlib"
     candidate_directories:
       - "/usr/lib64/ccache/"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
       - "/home/talles/.local/bin/"
       - "/home/talles/.deno/bin/"
@@ -1019,6 +1326,7 @@ events:
       - "/usr/bin/"
     searched_directories:
       - "/usr/lib64/ccache/gcc-ranlib-16.0"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib-16.0"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16.0"
       - "/home/talles/.local/bin/gcc-ranlib-16.0"
       - "/home/talles/.deno/bin/gcc-ranlib-16.0"
@@ -1026,6 +1334,7 @@ events:
       - "/usr/local/bin/gcc-ranlib-16.0"
       - "/usr/bin/gcc-ranlib-16.0"
       - "/usr/lib64/ccache/gcc-ranlib-16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib-16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib-16"
       - "/home/talles/.local/bin/gcc-ranlib-16"
       - "/home/talles/.deno/bin/gcc-ranlib-16"
@@ -1033,6 +1342,7 @@ events:
       - "/usr/local/bin/gcc-ranlib-16"
       - "/usr/bin/gcc-ranlib-16"
       - "/usr/lib64/ccache/gcc-ranlib16"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib16"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib16"
       - "/home/talles/.local/bin/gcc-ranlib16"
       - "/home/talles/.deno/bin/gcc-ranlib16"
@@ -1040,6 +1350,7 @@ events:
       - "/usr/local/bin/gcc-ranlib16"
       - "/usr/bin/gcc-ranlib16"
       - "/usr/lib64/ccache/gcc-ranlib"
+      - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin/gcc-ranlib"
       - "/usr/lib/ccache/bin/ ~/.cargo/bin/gcc-ranlib"
       - "/home/talles/.local/bin/gcc-ranlib"
       - "/home/talles/.deno/bin/gcc-ranlib"
@@ -1048,8 +1359,10 @@ events:
     found: "/usr/bin/gcc-ranlib"
     search_context:
       ENV{PATH}:
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/usr/lib/ccache/bin/ ~/.cargo/bin/"
         - "~/.local/bin/"
+        - "/home/talles/.antigravity/extensions/vadimcn.vscode-lldb-1.12.1/bin"
         - "/home/talles/.deno/bin"
         - "/home/talles/.cargo/bin"
         - "/usr/lib64/ccache"
@@ -1064,8 +1377,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s"
-      binary: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s"
+      source: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-BuAsKw"
+      binary: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-BuAsKw"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1074,13 +1387,10 @@ events:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s'
+        Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-BuAsKw'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ad4f7/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_ad4f7.dir/build.make CMakeFiles/cmTC_ad4f7.dir/build
-        gmake[1]: Entering directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s'
-        Building C object CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o
-        /usr/lib64/ccache/cc   -v -o CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake/Modules/CMakeCCompilerABI.c
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_d9263
+        [1/2] /usr/lib64/ccache/cc   -v -o CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake/Modules/CMakeCCompilerABI.c
         Using built-in specs.
         COLLECT_GCC=/usr/bin/cc
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -1111,8 +1421,7 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.'
-        Linking C executable cmTC_ad4f7
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ad4f7.dir/link.txt --verbose=1
+        [2/2] : && /usr/lib64/ccache/cc  -v -Wl,-v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -o cmTC_d9263   && :
         Using built-in specs.
         COLLECT_GCC=/usr/bin/cc
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper
@@ -1125,14 +1434,12 @@ events:
         gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) 
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_ad4f7' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_ad4f7.'
-         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMXP5RE.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_ad4f7 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_d9263' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_d9263.'
+         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfFXYSd.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_d9263 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)
-        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMXP5RE.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_ad4f7 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfFXYSd.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_d9263 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         GNU ld version 2.46-1.fc45
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_ad4f7' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_ad4f7.'
-        /usr/lib64/ccache/cc  -v -Wl,-v CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -o cmTC_ad4f7
-        gmake[1]: Leaving directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_d9263' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_d9263.'
         
       exitCode: 0
   -
@@ -1165,13 +1472,10 @@ events:
       Parsed C implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s']
+        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-BuAsKw']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ad4f7/fast]
-        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_ad4f7.dir/build.make CMakeFiles/cmTC_ad4f7.dir/build]
-        ignore line: [gmake[1]: Entering directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-MKmG4s']
-        ignore line: [Building C object CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o]
-        ignore line: [/usr/lib64/ccache/cc   -v -o CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake/Modules/CMakeCCompilerABI.c]
+        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_d9263]
+        ignore line: [[1/2] /usr/lib64/ccache/cc   -v -o CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake/Modules/CMakeCCompilerABI.c]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/cc]
         ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
@@ -1202,8 +1506,7 @@ events:
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
         ignore line: [COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.']
-        ignore line: [Linking C executable cmTC_ad4f7]
-        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ad4f7.dir/link.txt --verbose=1]
+        ignore line: [[2/2] : && /usr/lib64/ccache/cc  -v -Wl -v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -o cmTC_d9263   && :]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/cc]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper]
@@ -1216,13 +1519,13 @@ events:
         ignore line: [gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) ]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_ad4f7' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_ad4f7.']
-        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMXP5RE.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_ad4f7 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_d9263' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_d9263.']
+        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfFXYSd.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_d9263 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/collect2] ==> ignore
           arg [-plugin] ==> ignore
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so] ==> ignore
           arg [-plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccMXP5RE.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccfFXYSd.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s_asneeded] ==> ignore
           arg [-plugin-opt=-pass-through=-latomic_asneeded] ==> ignore
@@ -1238,7 +1541,7 @@ events:
           arg [-dynamic-linker] ==> ignore
           arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_ad4f7] ==> ignore
+          arg [cmTC_d9263] ==> ignore
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o]
@@ -1250,7 +1553,7 @@ events:
           arg [-L/lib] ==> dir [/lib]
           arg [-L/usr/lib] ==> dir [/usr/lib]
           arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o] ==> ignore
+          arg [CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o] ==> ignore
           arg [-lgcc] ==> lib [gcc]
           arg [-lgcc_s_asneeded] ==> lib [gcc_s_asneeded]
           arg [-latomic_asneeded] ==> lib [atomic_asneeded]
@@ -1260,7 +1563,7 @@ events:
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         ignore line: [collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)]
-        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMXP5RE.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_ad4f7 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_ad4f7.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccfFXYSd.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s_asneeded --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_d9263 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_d9263.dir/CMakeCCompilerABI.c.o -lgcc -lgcc_s_asneeded -latomic_asneeded -lc -lgcc -lgcc_s_asneeded /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         linker tool for 'C': /usr/bin/ld
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> [/usr/lib64/crt1.o]
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> [/usr/lib64/crti.o]
@@ -1297,8 +1600,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m"
-      binary: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m"
+      source: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-tFuw21"
+      binary: "/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-tFuw21"
     cmakeVariables:
       CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
@@ -1308,13 +1611,10 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m'
+        Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-tFuw21'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_38464/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_38464.dir/build.make CMakeFiles/cmTC_38464.dir/build
-        gmake[1]: Entering directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m'
-        Building CXX object CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o
-        /usr/lib64/ccache/c++   -v -o CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_18298
+        [1/2] /usr/lib64/ccache/c++   -v -o CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
         Using built-in specs.
         COLLECT_GCC=/usr/bin/c++
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -1348,8 +1648,7 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.'
-        Linking CXX executable cmTC_38464
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_38464.dir/link.txt --verbose=1
+        [2/2] : && /usr/lib64/ccache/c++  -v -Wl,-v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_18298   && :
         Using built-in specs.
         COLLECT_GCC=/usr/bin/c++
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper
@@ -1362,14 +1661,12 @@ events:
         gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) 
         COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_38464' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_38464.'
-         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccRRG4ld.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_38464 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18298' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_18298.'
+         /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccCLRAqf.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_18298 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)
-        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccRRG4ld.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_38464 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
+        /usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccCLRAqf.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_18298 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o
         GNU ld version 2.46-1.fc45
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_38464' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_38464.'
-        /usr/lib64/ccache/c++  -v -Wl,-v CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_38464
-        gmake[1]: Leaving directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18298' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_18298.'
         
       exitCode: 0
   -
@@ -1408,13 +1705,10 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m']
+        ignore line: [Change Dir: '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-tFuw21']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_38464/fast]
-        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_38464.dir/build.make CMakeFiles/cmTC_38464.dir/build]
-        ignore line: [gmake[1]: Entering directory '/home/talles/Documentos/code/c++/unity/CMakeFiles/CMakeScratch/TryCompile-fNaB5m']
-        ignore line: [Building CXX object CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o]
-        ignore line: [/usr/lib64/ccache/c++   -v -o CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_18298]
+        ignore line: [[1/2] /usr/lib64/ccache/c++   -v -o CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/c++]
         ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
@@ -1448,8 +1742,7 @@ events:
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
         ignore line: [COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.']
-        ignore line: [Linking CXX executable cmTC_38464]
-        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_38464.dir/link.txt --verbose=1]
+        ignore line: [[2/2] : && /usr/lib64/ccache/c++  -v -Wl -v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_18298   && :]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/c++]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper]
@@ -1462,13 +1755,13 @@ events:
         ignore line: [gcc version 16.0.1 20260209 (Red Hat 16.0.1-0) (GCC) ]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/16/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/16/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_38464' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_38464.']
-        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccRRG4ld.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_38464 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18298' '-foffload-options=-l_GCC_stdc++' '-foffload-options=-l_GCC_m' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-mtls-dialect=gnu2' '-dumpdir' 'cmTC_18298.']
+        link line: [ /usr/libexec/gcc/x86_64-redhat-linux/16/collect2 -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccCLRAqf.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_18298 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/collect2] ==> ignore
           arg [-plugin] ==> ignore
           arg [/usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so] ==> ignore
           arg [-plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccRRG4ld.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccCLRAqf.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-latomic_asneeded] ==> ignore
@@ -1484,7 +1777,7 @@ events:
           arg [-dynamic-linker] ==> ignore
           arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_38464] ==> ignore
+          arg [cmTC_18298] ==> ignore
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o]
@@ -1496,7 +1789,7 @@ events:
           arg [-L/lib] ==> dir [/lib]
           arg [-L/usr/lib] ==> dir [/usr/lib]
           arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
           arg [-lstdc++] ==> lib [stdc++]
           arg [-lm] ==> lib [m]
           arg [-lgcc_s] ==> lib [gcc_s]
@@ -1508,7 +1801,7 @@ events:
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/crtend.o]
           arg [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o] ==> obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         ignore line: [collect2 version 16.0.1 20260209 (Red Hat 16.0.1-0)]
-        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccRRG4ld.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_38464 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_38464.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
+        ignore line: [/usr/bin/ld -plugin /usr/libexec/gcc/x86_64-redhat-linux/16/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-redhat-linux/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccCLRAqf.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_18298 /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/16 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_18298.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/16/crtend.o /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crtn.o]
         linker tool for 'CXX': /usr/bin/ld
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o] ==> [/usr/lib64/crt1.o]
         collapse obj [/usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o] ==> [/usr/lib64/crti.o]

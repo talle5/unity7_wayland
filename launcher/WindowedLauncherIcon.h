@@ -50,7 +50,7 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     void EnsureWindowState();
     void EnsureWindowsLocation();
 
-    virtual void UpdateIconGeometries(std::vector<nux::Point3> const &centers);
+    virtual void UpdateIconGeometries(std::vector<nux::Point3D<float> > const &centers);
 
     [[nodiscard]] std::string GetName() const override;
     void AddProperties(debug::IntrospectionData &) override;
@@ -80,7 +80,7 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     MenuItemsVector GetWindowsMenuItems();
 
     private:
-    void OnCenterStabilized(std::vector<nux::Point3> const &centers);
+    void OnCenterStabilized(std::vector<nux::Point3D<float> > const &centers);
     void OnWindowMinimized(unsigned long);
     void OnDndEnter();
     void OnDndLeave();

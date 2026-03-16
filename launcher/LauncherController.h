@@ -39,14 +39,12 @@ class TestLauncherController;
 class Controller : public unity::debug::Introspectable
 {
     public:
-    typedef std::shared_ptr<Controller> Ptr;
-    typedef std::vector<std::shared_ptr<Launcher> > LauncherList;
+    using Ptr = std::shared_ptr<Controller>;
+    using LauncherList = std::vector<std::shared_ptr<Launcher> >;
 
     nux::Property<Options::Ptr> options;
     nux::Property<bool> multiple_launchers;
 
-    // Controller(XdndManager::Ptr const &xdnd_manager,
-    //            ui::EdgeBarrierController::Ptr const &edge_barriers);
     ~Controller();
 
     [[nodiscard]] Launcher &launcher() const;
@@ -84,8 +82,8 @@ class Controller : public unity::debug::Introspectable
 
     protected:
     // Introspectable methods
-    [[nodiscard]] std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
     private:
     friend class TestLauncherController;

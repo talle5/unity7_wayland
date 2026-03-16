@@ -64,7 +64,7 @@ class ApplicationLauncherIcon : public virtual WindowedLauncherIcon
     void AboutToRemove() override;
     [[nodiscard]] bool AllowDetailViewInSwitcher() const override;
     unsigned long SwitcherPriority() override;
-    void UpdateIconGeometries(std::vector<nux::Point3> const &centers) override;
+    void UpdateIconGeometries(std::vector<nux::Point3D<float> > const &centers) override;
     [[nodiscard]] nux::RGBA BackgroundColor() const override;
     MenuItemsVector GetMenus();
     [[nodiscard]] std::string GetRemoteUri() const;

@@ -23,7 +23,7 @@ class FloatingWindow : public BaseWindow
 {
 
     public:
-    FloatingWindow(const char *WindowName = "";
+    FloatingWindow(const char *WindowName = "");
     ~FloatingWindow();
 
     void SetVisibleSizeGrip(bool b)

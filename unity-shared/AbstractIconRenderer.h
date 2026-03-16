@@ -20,123 +20,100 @@
 #ifndef ABSTRACTICONRENDERER_H
 #define ABSTRACTICONRENDERER_H
 
-
-
-#include "Introspectable.h"
 #include "IconTextureSource.h"
-
+#include "Introspectable.h"
 
 namespace unity::ui
 {
 
-enum PipRenderStyle
-{
-  OUTSIDE_TILE,
-  OVER_TILE,
+enum PipRenderStyle {
+    OUTSIDE_TILE,
+    OVER_TILE,
 };
 
 class RenderArg : public debug::Introspectable
 {
-public:
-  RenderArg()
-    : 
-     colorify(nux::color::White)
-     
-  {
-  }
+    public:
+    RenderArg() : colorify(nux::color::White) {}
 
-  IconTextureSource* icon{0};
-  nux::Point3   render_center;
-  nux::Point3   logical_center;
-  nux::Vec3<float>  rotation;
-  nux::RGBA    colorify;
-  float         alpha{1.0f};
-  float         saturation{1.0f};
-  float         backlight_intensity{0.0f};
-  float         glow_intensity{0.0f};
-  float         shimmer_progress{0.0f};
-  float         progress{0.0f};
-  float         progress_bias{-1.0f};
-  bool          running_arrow{false};
-  bool          running_colored{false};
-  bool          running_on_viewport{false};
-  bool          draw_edge_only{false};
-  bool          active_arrow{false};
-  bool          active_colored{false};
-  bool          skip{false};
-  bool          stick_thingy{false};
-  bool          keyboard_nav_hl{false};
-  bool          draw_shortcut{false};
-  bool          system_item{false};
-  bool          colorify_background{false};
-  int           window_indicators{0};
-  char          shortcut_label{0};
+    IconTextureSource *icon{0};
+    nux::Point3D<float> render_center;
+    nux::Point3D<float> logical_center;
+    nux::Vec3<float> rotation;
+    nux::RGBA colorify;
+    float alpha{1.0f};
+    float saturation{1.0f};
+    float backlight_intensity{0.0f};
+    float glow_intensity{0.0f};
+    float shimmer_progress{0.0f};
+    float progress{0.0f};
+    float progress_bias{-1.0f};
+    bool running_arrow{false};
+    bool running_colored{false};
+    bool running_on_viewport{false};
+    bool draw_edge_only{false};
+    bool active_arrow{false};
+    bool active_colored{false};
+    bool skip{false};
+    bool stick_thingy{false};
+    bool keyboard_nav_hl{false};
+    bool draw_shortcut{false};
+    bool system_item{false};
+    bool colorify_background{false};
+    int window_indicators{0};
+    char shortcut_label{0};
 
-  bool operator==(RenderArg const& other) const
-  {
-    return (icon == other.icon &&
-            render_center == other.render_center &&
-            logical_center == other.logical_center &&
-            rotation == other.rotation &&
-            colorify == other.colorify &&
-            alpha == other.alpha &&
-            saturation == other.saturation &&
-            backlight_intensity == other.backlight_intensity &&
-            glow_intensity == other.glow_intensity &&
-            shimmer_progress == other.shimmer_progress &&
-            progress == other.progress &&
-            progress_bias == other.progress_bias &&
-            running_arrow == other.running_arrow &&
-            running_colored == other.running_colored &&
-            running_on_viewport == other.running_on_viewport &&
-            draw_edge_only == other.draw_edge_only &&
-            active_arrow == other.active_arrow &&
-            active_colored == other.active_colored &&
-            skip == other.skip &&
-            stick_thingy == other.stick_thingy &&
-            keyboard_nav_hl == other.keyboard_nav_hl &&
-            draw_shortcut == other.draw_shortcut &&
-            system_item == other.system_item &&
-            colorify_background == other.colorify_background &&
-            window_indicators == other.window_indicators &&
-            shortcut_label == other.shortcut_label);
-  }
+    bool operator==(RenderArg const &other) const
+    {
+        return (
+            icon == other.icon && render_center == other.render_center
+            && logical_center == other.logical_center && rotation == other.rotation
+            && colorify == other.colorify && alpha == other.alpha && saturation == other.saturation
+            && backlight_intensity == other.backlight_intensity
+            && glow_intensity == other.glow_intensity && shimmer_progress == other.shimmer_progress
+            && progress == other.progress && progress_bias == other.progress_bias
+            && running_arrow == other.running_arrow && running_colored == other.running_colored
+            && running_on_viewport == other.running_on_viewport
+            && draw_edge_only == other.draw_edge_only && active_arrow == other.active_arrow
+            && active_colored == other.active_colored && skip == other.skip
+            && stick_thingy == other.stick_thingy && keyboard_nav_hl == other.keyboard_nav_hl
+            && draw_shortcut == other.draw_shortcut && system_item == other.system_item
+            && colorify_background == other.colorify_background
+            && window_indicators == other.window_indicators
+            && shortcut_label == other.shortcut_label);
+    }
 
-  bool operator!=(RenderArg const& other) const
-  {
-    return !operator==(other);
-  }
+    bool operator!=(RenderArg const &other) const { return !operator==(other); }
 
-protected:
-  // Introspectable methods
-  [[nodiscard]] std::string GetName() const override { return "RenderArgs"; }
-  void AddProperties(debug::IntrospectionData& introspection) override
-  {
-    introspection.add("logical_center", logical_center);
-  }
+    protected:
+    // Introspectable methods
+    [[nodiscard]] std::string GetName() const override { return "RenderArgs"; }
+    void AddProperties(debug::IntrospectionData &introspection) override
+    { introspection.add("logical_center", logical_center); }
 };
 
 class AbstractIconRenderer
 {
-public:
-  using Ptr = std::shared_ptr<AbstractIconRenderer>;
+    public:
+    using Ptr = std::shared_ptr<AbstractIconRenderer>;
 
-  virtual ~AbstractIconRenderer() {}
+    virtual ~AbstractIconRenderer() {}
 
-  nux::Property<PipRenderStyle> pip_style;
-  nux::Property<int> monitor;
-  nux::Property<double> scale;
+    nux::Property<PipRenderStyle> pip_style;
+    nux::Property<int> monitor;
+    nux::Property<double> scale;
 
-  // RenderArgs not const in case processor needs to modify positions to do a perspective correct.
-  virtual void PreprocessIcons(std::list<RenderArg>& args, nux::Geometry const& target_window) = 0;
+    // RenderArgs not const in case processor needs to modify positions to do a perspective
+    // correct.
+    virtual void PreprocessIcons(std::list<RenderArg> &args, nux::Geometry const &target_window)
+        = 0;
 
-  virtual void RenderIcon(nux::GraphicsEngine& GfxContext, RenderArg const& arg, nux::Geometry const& anchor_geo, nux::Geometry const& owner_geo) = 0;
+    virtual void RenderIcon(nux::GraphicsEngine &GfxContext, RenderArg const &arg,
+                            nux::Geometry const &anchor_geo, nux::Geometry const &owner_geo) = 0;
 
-  virtual void SetTargetSize(int tile_size, int image_size, int spacing) = 0;
+    virtual void SetTargetSize(int tile_size, int image_size, int spacing) = 0;
 };
 
 }
 
-
 #endif // ABSTRACTICONRENDERER_H
-

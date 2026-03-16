@@ -3,7 +3,6 @@
 #include "GroupBox.h"
 #include "../NuxCore/Rect.h"
 #include "Area.h"
-)
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "Layout.h"
 
@@ -37,9 +36,6 @@ namespace nux
             graphics_engine, GetSysBoldFont(), m_CaptionArea.GetGeometry(),
             m_CaptionArea.GetBaseString(), GetTextColor(), true, eAlignTextCenter);
 
-        if (m_layout != nullptr) {
-            m_layout->
-        }
 
         graphics_engine.PopClippingRectangle();
     }

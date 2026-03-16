@@ -5,7 +5,7 @@
 
 #include "VirtualKeyCodes.h"
 
-namespace nux
+    namespace nux
 {
 const long I_ExposureMask           = (1L << 15);
 const long I_StructureNotifyMask    = (1L << 17);
@@ -108,35 +108,35 @@ const long I_SubstructureNotifyMask = (1L << 19);
 
 #define NUX_MOUSEWHEEL_DELTA 120
 
-using uchar = unsigned char;
-using ulong = unsigned long;
+        using uchar = unsigned char;
+    using ulong     = unsigned long;
 
-struct EventToNameStruct {
-    int event;
-    const char *EventName;
-};
+    struct EventToNameStruct {
+        int event;
+        const char *EventName;
+    };
 
-enum MouseButton {
-    MOUSE_BUTTON_INVALID = 0,
-    MOUSE_BUTTON1        = 1,
-    MOUSE_BUTTON2        = 2,
-    MOUSE_BUTTON3        = 3,
-    MOUSE_BUTTON4        = 4,
-    MOUSE_BUTTON5        = 5,
-    MOUSE_BUTTON6        = 6,
-    MOUSE_BUTTON7        = 7,
+    enum MouseButton {
+        MOUSE_BUTTON_INVALID = 0,
+        MOUSE_BUTTON1        = 1,
+        MOUSE_BUTTON2        = 2,
+        MOUSE_BUTTON3        = 3,
+        MOUSE_BUTTON4        = 4,
+        MOUSE_BUTTON5        = 5,
+        MOUSE_BUTTON6        = 6,
+        MOUSE_BUTTON7        = 7,
 
-    NUX_INVALID_MOUSE_BUTTON = MOUSE_BUTTON_INVALID,
-    NUX_MOUSE_BUTTON1        = MOUSE_BUTTON1,
-    NUX_MOUSE_BUTTON2        = MOUSE_BUTTON2,
-    NUX_MOUSE_BUTTON3        = MOUSE_BUTTON3,
-    NUX_MOUSE_BUTTON4        = MOUSE_BUTTON4,
-    NUX_MOUSE_BUTTON5        = MOUSE_BUTTON5,
-    NUX_MOUSE_BUTTON6        = MOUSE_BUTTON6,
-    NUX_LEFT_MOUSE           = NUX_MOUSE_BUTTON1,
-    NUX_MIDDLE_MOUSE         = NUX_MOUSE_BUTTON2,
-    NUX_RIGHT_MOUSE          = NUX_MOUSE_BUTTON3,
-};
+        NUX_INVALID_MOUSE_BUTTON = MOUSE_BUTTON_INVALID,
+        NUX_MOUSE_BUTTON1        = MOUSE_BUTTON1,
+        NUX_MOUSE_BUTTON2        = MOUSE_BUTTON2,
+        NUX_MOUSE_BUTTON3        = MOUSE_BUTTON3,
+        NUX_MOUSE_BUTTON4        = MOUSE_BUTTON4,
+        NUX_MOUSE_BUTTON5        = MOUSE_BUTTON5,
+        NUX_MOUSE_BUTTON6        = MOUSE_BUTTON6,
+        NUX_LEFT_MOUSE           = NUX_MOUSE_BUTTON1,
+        NUX_MIDDLE_MOUSE         = NUX_MOUSE_BUTTON2,
+        NUX_RIGHT_MOUSE          = NUX_MOUSE_BUTTON3,
+    };
 
 enum KeyModifier {
     KEY_MODIFIER_SHIFT      = 0x00010000,
@@ -147,175 +147,174 @@ enum KeyModifier {
     KEY_MODIFIER_SUPER      = 0x00200000,
     KEY_MODIFIER_SCROLLLOCK = 0x00400000,
 
-    NUX_STATE_SHIFT      = KEY_MODIFIER_SHIFT,
-    NUX_STATE_CAPS_LOCK  = KEY_MODIFIER_CAPS_LOCK,
-    NUX_STATE_CTRL       = KEY_MODIFIER_CTRL,
-    NUX_STATE_ALT        = KEY_MODIFIER_ALT,
-    NUX_STATE_NUMLOCK    = KEY_MODIFIER_NUMLOCK,
-    NUX_STATE_SUPER      = KEY_MODIFIER_SUPER,
-    NUX_STATE_SCROLLLOCK = KEY_MODIFIER_SCROLLLOCK,
-};
+        NUX_STATE_SHIFT      = KEY_MODIFIER_SHIFT,
+        NUX_STATE_CAPS_LOCK  = KEY_MODIFIER_CAPS_LOCK,
+        NUX_STATE_CTRL       = KEY_MODIFIER_CTRL,
+        NUX_STATE_ALT        = KEY_MODIFIER_ALT,
+        NUX_STATE_NUMLOCK    = KEY_MODIFIER_NUMLOCK,
+        NUX_STATE_SUPER      = KEY_MODIFIER_SUPER,
+        NUX_STATE_SCROLLLOCK = KEY_MODIFIER_SCROLLLOCK,
+    };
 
-enum EventType {
-    EVENT_NONE = 0,
-    EVENT_MOUSE_DOWN,
-    EVENT_MOUSE_UP,
-    EVENT_MOUSE_MOVE,
-    EVENT_MOUSE_DOUBLECLICK,
-    EVENT_MOUSE_WHEEL,
-    EVENT_MOUSE_CANCEL,
-    EVENT_KEY_DOWN,
-    EVENT_KEY_UP,
-    EVENT_WINDOW_SIZE_CONFIGURATION,
-    EVENT_WINDOW_MAP,
-    EVENT_WINDOW_UNMAP,
-    EVENT_NC_WINDOW_CONFIGURATION,
-    EVENT_WINDOW_ENTER_FOCUS,
-    EVENT_WINDOW_EXIT_FOCUS,
-    EVENT_WINDOW_DIRTY,
-    EVENT_WINDOW_MOUSELEAVE,
-    EVENT_DESTROY_WINDOW,
-    EVENT_TERMINATE_APP,
-    EVENT_TAKE_FOCUS,
+    enum EventType {
+        EVENT_NONE = 0,
+        EVENT_MOUSE_DOWN,
+        EVENT_MOUSE_UP,
+        EVENT_MOUSE_MOVE,
+        EVENT_MOUSE_DOUBLECLICK,
+        EVENT_MOUSE_WHEEL,
+        EVENT_MOUSE_CANCEL,
+        EVENT_KEY_DOWN,
+        EVENT_KEY_UP,
+        EVENT_WINDOW_SIZE_CONFIGURATION,
+        EVENT_WINDOW_MAP,
+        EVENT_WINDOW_UNMAP,
+        EVENT_NC_WINDOW_CONFIGURATION,
+        EVENT_WINDOW_ENTER_FOCUS,
+        EVENT_WINDOW_EXIT_FOCUS,
+        EVENT_WINDOW_DIRTY,
+        EVENT_WINDOW_MOUSELEAVE,
+        EVENT_DESTROY_WINDOW,
+        EVENT_TERMINATE_APP,
+        EVENT_TAKE_FOCUS,
 
-    EVENT_DND_MOVE,
-    EVENT_DND_DROP,
-    EVENT_DND_ENTER,
+        EVENT_DND_MOVE,
+        EVENT_DND_DROP,
+        EVENT_DND_ENTER,
 
-    EVENT_DND_LEAVE,
+        EVENT_DND_LEAVE,
 
-    EVENT_DND_ENTER_WINDOW,
+        EVENT_DND_ENTER_WINDOW,
 
-    EVENT_DND_LEAVE_WINDOW,
+        EVENT_DND_LEAVE_WINDOW,
 
-    NUX_NO_EVENT                = EVENT_NONE,
-    NUX_MOUSE_PRESSED           = EVENT_MOUSE_DOWN,
-    NUX_MOUSE_RELEASED          = EVENT_MOUSE_UP,
-    NUX_MOUSE_MOVE              = EVENT_MOUSE_MOVE,
-    NUX_MOUSE_DOUBLECLICK       = EVENT_MOUSE_DOUBLECLICK,
-    NUX_MOUSE_WHEEL             = EVENT_MOUSE_WHEEL,
-    NUX_MOUSEWHEEL              = EVENT_MOUSE_WHEEL,
-    NUX_KEYDOWN                 = EVENT_KEY_DOWN,
-    NUX_KEYUP                   = EVENT_KEY_UP,
-    NUX_SIZE_CONFIGURATION      = EVENT_WINDOW_SIZE_CONFIGURATION,
-    NUX_WINDOW_MAP              = EVENT_WINDOW_MAP,
-    NUX_WINDOW_UNMAP            = EVENT_WINDOW_UNMAP,
-    NUX_NC_WINDOW_CONFIGURATION = EVENT_NC_WINDOW_CONFIGURATION,
-    NUX_WINDOW_ENTER_FOCUS      = EVENT_WINDOW_ENTER_FOCUS,
-    NUX_WINDOW_EXIT_FOCUS       = EVENT_WINDOW_EXIT_FOCUS,
-    NUX_WINDOW_DIRTY            = EVENT_WINDOW_DIRTY,
-    NUX_WINDOW_MOUSELEAVE       = EVENT_WINDOW_MOUSELEAVE,
-    NUX_DESTROY_WINDOW          = EVENT_DESTROY_WINDOW,
-    NUX_TERMINATE_APP           = EVENT_TERMINATE_APP,
-    NUX_TAKE_FOCUS              = EVENT_TAKE_FOCUS,
+        NUX_NO_EVENT                = EVENT_NONE,
+        NUX_MOUSE_PRESSED           = EVENT_MOUSE_DOWN,
+        NUX_MOUSE_RELEASED          = EVENT_MOUSE_UP,
+        NUX_MOUSE_MOVE              = EVENT_MOUSE_MOVE,
+        NUX_MOUSE_DOUBLECLICK       = EVENT_MOUSE_DOUBLECLICK,
+        NUX_MOUSE_WHEEL             = EVENT_MOUSE_WHEEL,
+        NUX_MOUSEWHEEL              = EVENT_MOUSE_WHEEL,
+        NUX_KEYDOWN                 = EVENT_KEY_DOWN,
+        NUX_KEYUP                   = EVENT_KEY_UP,
+        NUX_SIZE_CONFIGURATION      = EVENT_WINDOW_SIZE_CONFIGURATION,
+        NUX_WINDOW_MAP              = EVENT_WINDOW_MAP,
+        NUX_WINDOW_UNMAP            = EVENT_WINDOW_UNMAP,
+        NUX_NC_WINDOW_CONFIGURATION = EVENT_NC_WINDOW_CONFIGURATION,
+        NUX_WINDOW_ENTER_FOCUS      = EVENT_WINDOW_ENTER_FOCUS,
+        NUX_WINDOW_EXIT_FOCUS       = EVENT_WINDOW_EXIT_FOCUS,
+        NUX_WINDOW_DIRTY            = EVENT_WINDOW_DIRTY,
+        NUX_WINDOW_MOUSELEAVE       = EVENT_WINDOW_MOUSELEAVE,
+        NUX_DESTROY_WINDOW          = EVENT_DESTROY_WINDOW,
+        NUX_TERMINATE_APP           = EVENT_TERMINATE_APP,
+        NUX_TAKE_FOCUS              = EVENT_TAKE_FOCUS,
 
-    NUX_DND_MOVE  = EVENT_DND_MOVE,
-    NUX_DND_DROP  = EVENT_DND_DROP,
-    NUX_DND_ENTER = EVENT_DND_ENTER,
+        NUX_DND_MOVE  = EVENT_DND_MOVE,
+        NUX_DND_DROP  = EVENT_DND_DROP,
+        NUX_DND_ENTER = EVENT_DND_ENTER,
 
-    NUX_DND_LEAVE = EVENT_DND_LEAVE,
+        NUX_DND_LEAVE = EVENT_DND_LEAVE,
 
-    NUX_DND_ENTER_WINDOW = EVENT_DND_ENTER_WINDOW,
+        NUX_DND_ENTER_WINDOW = EVENT_DND_ENTER_WINDOW,
 
-    NUX_DND_LEAVE_WINDOW = EVENT_DND_LEAVE_WINDOW,
+        NUX_DND_LEAVE_WINDOW = EVENT_DND_LEAVE_WINDOW,
 
-};
+    };
 
-using NuxEventType = EventType;
+    using NuxEventType = EventType;
 
-MouseButton GetEventButton(unsigned long button_state);
+    MouseButton GetEventButton(unsigned long button_state);
 
-bool GetButtonState(unsigned long button_state, MouseButton button);
+    bool GetButtonState(unsigned long button_state, MouseButton button);
 
-bool GetKeyModifierState(unsigned long key_modifiers_states, KeyModifier key_modifier);
+    bool GetKeyModifierState(unsigned long key_modifiers_states, KeyModifier key_modifier);
 
 #define NUX_EVENT__BUFFER_SIZE 16
 
-class Event
-{
-    public:
-    Event();
+        class Event
+    {
+        public:
+        Event();
 
-    void Reset();
+        void Reset();
 
-    [[nodiscard]] int GetX() const;
-    [[nodiscard]] int GetY() const;
-    [[nodiscard]] int GetRootX() const;
-    [[nodiscard]] int GetRootY() const;
-    [[nodiscard]] int GetDeltaX() const;
-    [[nodiscard]] int GetDeltaY() const;
-    [[nodiscard]] unsigned long GetKeyState() const;
-    [[nodiscard]] unsigned long GetMouseState() const;
+        [[nodiscard]] int GetX() const;
+        [[nodiscard]] int GetY() const;
+        [[nodiscard]] int GetRootX() const;
+        [[nodiscard]] int GetRootY() const;
+        [[nodiscard]] int GetDeltaX() const;
+        [[nodiscard]] int GetDeltaY() const;
+        [[nodiscard]] unsigned long GetKeyState() const;
+        [[nodiscard]] unsigned long GetMouseState() const;
 
-    [[nodiscard]] bool IsShiftDown() const;
-    [[nodiscard]] bool IsControlDown() const;
-    [[nodiscard]] bool IsCapsLockDown() const;
-    [[nodiscard]] bool IsAltDown() const;
-    [[nodiscard]] bool IsNumLockDown() const;
-    [[nodiscard]] bool IsScrollLockDown() const;
-    [[nodiscard]] bool IsSuperKeyDown() const;
+        [[nodiscard]] bool IsShiftDown() const;
+        [[nodiscard]] bool IsconstrolDown() const;
+        [[nodiscard]] bool IsCapsLockDown() const;
+        [[nodiscard]] bool IsAltDown() const;
+        [[nodiscard]] bool IsNumLockDown() const;
+        [[nodiscard]] bool IsScrollLockDown() const;
+        [[nodiscard]] bool IsSuperKeyDown() const;
 
-    [[nodiscard]] MouseButton GetEventButton() const;
+        [[nodiscard]] MouseButton GetEventButton() const;
 
-    [[nodiscard]] bool GetButtonState(MouseButton button) const;
+        [[nodiscard]] bool GetButtonState(MouseButton button) const;
 
-    [[nodiscard]] bool GetKeyModifierState(KeyModifier key_modifier) const;
+        [[nodiscard]] bool GetKeyModifierState(KeyModifier key_modifier) const;
 
-    [[nodiscard]] unsigned long GetKeySym() const;
-    [[nodiscard]] unsigned short GetKeyRepeatCount() const;
-    [[nodiscard]] const char *GetText() const;
+        [[nodiscard]] unsigned long GetKeySym() const;
+        [[nodiscard]] unsigned short GetKeyRepeatCount() const;
+        [[nodiscard]] const char *GetText() const;
 
-    [[nodiscard]] unsigned long GetVirtualKeyState(unsigned long VirtualKey) const;
+        [[nodiscard]] unsigned long GetVirtualKeyState(unsigned long VirtualKey) const;
 
-    unsigned long VirtualKeycodeState[NUX_MAX_VK];
-    int width, height;
-    unsigned int ascii_code;
-    int virtual_code;
+        unsigned long VirtualKeycodeState[NUX_MAX_VK];
+        int width, height;
+        unsigned int ascii_code;
+        int virtual_code;
 
-    int x;
-    int y;
-    int x_root;
-    int y_root;
-    int dx;
-    int dy;
-    int clicks;
-    int is_click;
+        int x;
+        int y;
+        int x_root;
+        int y_root;
+        int dx;
+        int dy;
+        int clicks;
+        int is_click;
 
-    int wheel_delta;
+        int wheel_delta;
 
-    char text[NUX_EVENT__BUFFER_SIZE];
-    char *dtext;
-    unsigned long key_modifiers;
+        char text[NUX_EVENT__BUFFER_SIZE];
+        char *dtext;
+        unsigned long key_modifiers;
 
-    unsigned long mouse_state;
-    unsigned short key_repeat_count;
-    EventType type;
-};
-
-enum DndAction {
-    DNDACTION_NONE,
-    DNDACTION_COPY,
-    DNDACTION_MOVE,
-    DNDACTION_LINK,
-    DNDACTION_ASK,
-    DNDACTION_PRIVATE
-};
-
-class GraphicsDisplay
-{
-    public:
-    struct LastEvent {
-        unsigned long x11_timestamp = 0;
+        unsigned long mouse_state;
+        unsigned short key_repeat_count;
+        EventType type;
     };
-    LastEvent GetCurrentEvent() { return {}; }
-};
 
-inline GraphicsDisplay *GetGraphicsDisplay()
-{
-    static GraphicsDisplay display;
-    return &display;
-}
+    enum DndAction {
+        DNDACTION_NONE,
+        DNDACTION_COPY,
+        DNDACTION_MOVE,
+        DNDACTION_LINK,
+        DNDACTION_ASK,
+        DNDACTION_PRIVATE
+    };
 
+    class GraphicsDisplay
+    {
+        public:
+        struct LastEvent {
+            unsigned long x11_timestamp = 0;
+        };
+        LastEvent GetCurrentEvent() { return {}; }
+    };
+
+    inline GraphicsDisplay *GetGraphicsDisplay()
+    {
+        static GraphicsDisplay display;
+        return &display;
+    }
 };
 
 #endif

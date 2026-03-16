@@ -20,7 +20,7 @@
 
 #include "../Nux/Layout.h"
 #include "../NuxCore/AnimationController.h"
-#include "Nux/Nux.h"
+
 #include "Nux/NuxTimerTickSource.h"
 #include "Nux/VLayout.h"
 #include "Nux/WindowThread.h"
@@ -125,7 +125,7 @@ class TestRunner
     previews::PreviewContainer::Ptr container_;
     nux::Layout *layout_;
     int nav_iter;
-    std::unique_ptr<Source>preview_wait_timer_;
+    std::unique_ptr<Source> preview_wait_timer_;
 };
 
 TestRunner::TestRunner() { nav_iter = 0; }

@@ -143,7 +143,8 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     void CloseQuicklist() override {}
 
-    void SetCenter(nux::Point3 const &center, int monitor) override { center_[monitor] = center; }
+    void SetCenter(nux::Point3D<float> const &center, int monitor) override
+    { center_[monitor] = center; }
 
     void ResetCenters(int monitor = -1) override
     {
@@ -151,9 +152,9 @@ class MockLauncherIcon : public AbstractLauncherIcon
             pair.second.Set(0, 0, 0);
     }
 
-    nux::Point3 GetCenter(int monitor) override { return center_[monitor]; }
+    nux::Point3D<float> GetCenter(int monitor) override { return center_[monitor]; }
 
-    nux::Point3 GetSavedCenter(int monitor) override { return nux::Point3(); }
+    nux::Point3D<float> GetSavedCenter(int monitor) override { return nux::Point3D<float>(); }
 
     void SaveCenter() override {}
 
@@ -325,7 +326,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
     int order_;
     std::vector<std::bitset<std::size_t(Quirk::LAST)> > quirks_;
     std::vector<std::vector<float> > quirk_progress_;
-    std::map<int, nux::Point3> center_;
+    std::map<int, nux::Point3D<float> > center_;
     std::string remote_uri_;
     bool is_tooltip_visible_{false};
 };

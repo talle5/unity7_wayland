@@ -21,66 +21,69 @@
 #define ICONTEXTURESOURCE_H
 
 //
-#include "NuxCore/color/Color.h"
-#include "NuxGraphics/IOpenGLTexture.h"
-#include <vector>
 #include "NuxCore/Math/Point.h"
 #include "NuxCore/Math/Vector.h"
+#include "NuxCore/color/Color.h"
+#include <vector>
+
+namespace nux{
+    struct IOpenGLBaseTexture{};
+}
 
 namespace unity::ui
 {
-    class IconTextureSource
-    {
+class IconTextureSource
+{
     public:
-        enum TransformIndex
-        {
-            TRANSFORM_TILE = 0,
-            TRANSFORM_IMAGE,
-            TRANSFORM_HIT_AREA,
-            TRANSFORM_GLOW,
-            TRANSFORM_EMBLEM,
-            TRANSFORM_SIZE
-        };
+    enum TransformIndex {
+        TRANSFORM_TILE = 0,
+        TRANSFORM_IMAGE,
+        TRANSFORM_HIT_AREA,
+        TRANSFORM_GLOW,
+        TRANSFORM_EMBLEM,
+        TRANSFORM_SIZE
+    };
 
-        IconTextureSource();
-        virtual ~IconTextureSource() {}
+    IconTextureSource();
+    virtual ~IconTextureSource() {}
 
-        std::vector<nux::Vec4<float>>& GetTransform(TransformIndex index, int monitor);
+    std::vector<nux::Vec4<float> > &GetTransform(TransformIndex index, int monitor);
 
-        [[nodiscard]] nux::Point3 const& LastRenderCenter(int monitor) const;
-        [[nodiscard]] nux::Point3 const& LastLogicalCenter(int monitor) const;
-        [[nodiscard]] nux::Vec3<float> const& LastRotation(int monitor) const;
-        void RememberCenters(int monitor, nux::Point3 const& render, nux::Point3 const& logical);
-        void RememberRotation(int monitor, nux::Vec3<float> const& rotation);
+    [[nodiscard]] nux::Point3D<float> const &LastRenderCenter(int monitor) const;
+    [[nodiscard]] nux::Point3D<float> const &LastLogicalCenter(int monitor) const;
+    [[nodiscard]] nux::Vec3<float> const &LastRotation(int monitor) const;
+    void RememberCenters(int monitor, nux::Point3D<float> const &render,
+                         nux::Point3D<float> const &logical);
+    void RememberRotation(int monitor, nux::Vec3<float> const &rotation);
 
-        void RememberSkip(int monitor, bool skip);
-        [[nodiscard]] bool WasSkipping(int monitor) const;
+    void RememberSkip(int monitor, bool skip);
+    [[nodiscard]] bool WasSkipping(int monitor) const;
 
-        void RememberEmblem(int monitor, bool has_emblem);
-        [[nodiscard]] bool HadEmblem(int monitor) const;
+    void RememberEmblem(int monitor, bool has_emblem);
+    [[nodiscard]] bool HadEmblem(int monitor) const;
 
-        void RememberCount(int monitor, unsigned count);
-        [[nodiscard]] unsigned LastCount(int monitor) const;
+    void RememberCount(int monitor, unsigned count);
+    [[nodiscard]] unsigned LastCount(int monitor) const;
 
-        [[nodiscard]] virtual nux::RGBA BackgroundColor() const = 0;
-        virtual nux::RGBA GlowColor() = 0;
-        virtual nux::IOpenGLBaseTexture* TextureForSize(int size) = 0;
+    [[nodiscard]] virtual nux::RGBA BackgroundColor() const   = 0;
+    virtual nux::RGBA GlowColor()                             = 0;
+    virtual nux::IOpenGLBaseTexture *TextureForSize(int size) = 0;
 
-        [[nodiscard]] virtual unsigned Count() const;
-        virtual nux::IOpenGLBaseTexture* CountTexture(double scale);
-        [[nodiscard]] virtual nux::IOpenGLBaseTexture* Emblem() const;
+    [[nodiscard]] virtual unsigned Count() const;
+    virtual nux::IOpenGLBaseTexture *CountTexture(double scale);
+    [[nodiscard]] virtual nux::IOpenGLBaseTexture *Emblem() const;
 
     private:
-        void ResetLastCount();
+    void ResetLastCount();
 
-        std::vector<bool> skip_;
-        std::vector<bool> had_emblem_;
-        std::vector<unsigned> last_count_;
-        std::vector<nux::Point3> last_render_center_;
-        std::vector<nux::Point3> last_logical_center_;
-        std::vector<nux::Vec3<float>> last_rotation_;
-        std::vector<std::vector<std::vector<nux::Vec4<float>>>> transformations_;
-    };
+    std::vector<bool> skip_;
+    std::vector<bool> had_emblem_;
+    std::vector<unsigned> last_count_;
+    std::vector<nux::Point3D<float> > last_render_center_;
+    std::vector<nux::Point3D<float> > last_logical_center_;
+    std::vector<nux::Vec3<float> > last_rotation_;
+    std::vector<std::vector<std::vector<nux::Vec4<float> > > > transformations_;
+};
 }
 
 #endif // LAUNCHERICON_H

@@ -26,7 +26,7 @@
 #include "../Nux/Layout.h"
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/AnimationController.h"
-#include "Nux/Nux.h"
+
 #include "Nux/NuxTimerTickSource.h"
 #include "Nux/VLayout.h"
 #include "Nux/WindowThread.h"

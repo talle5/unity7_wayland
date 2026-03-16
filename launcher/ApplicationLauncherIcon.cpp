@@ -684,7 +684,8 @@ AbstractLauncherIcon::MenuItemsVector ApplicationLauncherIcon::GetMenus()
     return result;
 }
 
-void ApplicationLauncherIcon::UpdateIconGeometries(std::vector<nux::Point3> const &centers)
+void ApplicationLauncherIcon::UpdateIconGeometries(
+    std::vector<nux::Point3D<float> > const &centers)
 {
     if (app_->type() == AppType::WEBAPP)
         return;

@@ -27,237 +27,31 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="60610602-9d99-4020-852e-ee42045c4249" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.cache/clangd/index/nux_client.cpp.512882D60AC85C28.idx" beforeDir="false" afterPath="$PROJECT_DIR$/.cache/clangd/index/nux_client.cpp.512882D60AC85C28.idx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.cache/clangd/index/wlr-layer-shell-unstable-v1-protocol.c.FA0CDA597E4590A5.idx" beforeDir="false" afterPath="$PROJECT_DIR$/.cache/clangd/index/wlr-layer-shell-unstable-v1-protocol.c.FA0CDA597E4590A5.idx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.cache/clangd/index/wlr-layer-shell-unstable-v1-protocol.h.B09E2F9912D43B93.idx" beforeDir="false" afterPath="$PROJECT_DIR$/.cache/clangd/index/wlr-layer-shell-unstable-v1-protocol.h.B09E2F9912D43B93.idx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.name" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.name" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CompilerIdC/a.out" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CompilerIdCXX/a.out" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CMakeCCompiler.cmake" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CMakeCXXCompiler.cmake" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CMakeDetermineCompilerABI_C.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CMakeDetermineCompilerABI_CXX.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CMakeSystem.cmake" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CompilerIdC/CMakeCCompilerId.c" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/4.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/CMakeConfigureLog.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeFiles/cmake.check_cache" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/AbstractButton.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/AbstractButton.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/AbstractCheckedButton.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/AbstractCheckedButton.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ActionItem.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ActionItem.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ActionItem.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ActionItem.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/AnimatedTextureArea.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/AnimatedTextureArea.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Area.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Area.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Button.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Button.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Canvas.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Canvas.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/CheckBox.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/CheckBox.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/CheckBox.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/CheckBox.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ClientArea.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ClientArea.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ColorEditor.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ColorEditor.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ColorPreview.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ColorPreview.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ColorPreview.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ColorPreview.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/EditTextBox.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/EditTextBox.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/FileSelector.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/FileSelector.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/FloatingWindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/FloatingWindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/GroupBox.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/GroupBox.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/GroupBox2.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/GroupBox2.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/HLayout.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/HLayout.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/InputArea.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/InputArea.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/InputAreaProximity.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/InputAreaProximity.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/InputMethodIBus.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/InputMethodIBus.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/KeyboardHandler.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/KeyboardHandler.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Layout.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Layout.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/MenuPage.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/MenuPage.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/MenuPage.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/MenuPage.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/NumericValuator.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/NumericValuator.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/NuxTimerTickSource.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/NuxTimerTickSource.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Painter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Painter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/PangoText.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/PangoText.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/RGBValuator.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/RGBValuator.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/RGBValuator.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/RGBValuator.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/RadioButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/RadioButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/RangeValue.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/RangeValue.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/RangeValueInteger.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/RangeValueInteger.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/SpinBoxDouble.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/SpinBoxDouble.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/SpinBoxDouble.h" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/SpinBoxDouble.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/StaticText.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/StaticText.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/StaticTextBox.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/StaticTextBox.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/TabView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/TabView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/TextEntry.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/TextEntry.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/TextLoader.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/TextLoader.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/Theme.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/Theme.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/ToolButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/ToolButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/View.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/View.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nux/WidgetMetrics.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Nux/WidgetMetrics.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Animation.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/Animation.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/AnimationController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/AnimationController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/AsyncFileWriter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/AsyncFileWriter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/AsyncFileWriter.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/AsyncFileWriter.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/EasingCurve.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/EasingCurve.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Error.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/Error.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Exception.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/Exception.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/FilePath.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/FilePath.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Object.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/Object.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Process.h" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/PropertyTraits.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/PropertyTraits.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NuxCore/Rect.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxCore/Rect.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NuxGraphics/GraphicsEngine.h" beforeDir="false" afterPath="$PROJECT_DIR$/NuxGraphics/GraphicsEngine.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ActionHandle.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/ActionHandle.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Categories.cpp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Categories.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Categories.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/GLibSignal.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/GLibSignal.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/MiscUtils.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/MiscUtils.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Model-inl.h" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Model.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Model.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ModelIterator-inl.h" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ModelIterator.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/ModelIterator.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ModelRowAdaptor-inl.h" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ModelRowAdaptor.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/ModelRowAdaptor.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/ModelRowAdaptor.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/ModelRowAdaptor.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Result.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Result.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Results.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Results.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/UWeakPtr.h" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Variant.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Variant.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore/Variant.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore/Variant.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore_/DBusIndicators.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore_/DBusIndicators.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore_/IndicatorEntry.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore_/IndicatorEntry.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UnityCore_/ScopeProxy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/UnityCore_/ScopeProxy.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/UnityShell.h" beforeDir="false" afterPath="$PROJECT_DIR$/UnityShell.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/query/client-vscode/query.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/cache-v2-85220d5a9177fa54d022.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/cmakeFiles-v1-518faf74cc3641dd17be.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/codemodel-v2-a66fb892455b2aa348a7.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/directory-.-Debug-9ad1a58d4644cf6543fa.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/index-2026-03-14T01-03-59-0760.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/target-unity_shell-Debug-23a0c52d03fa2ca9025d.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.cmake/api/v1/reply/toolchains-v1-58deae79265b7f22a108.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.ninja_deps" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/.ninja_log" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeCache.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CMakeCCompiler.cmake" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CMakeCXXCompiler.cmake" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CMakeDetermineCompilerABI_C.bin" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CMakeDetermineCompilerABI_CXX.bin" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CMakeSystem.cmake" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CompilerIdC/CMakeCCompilerId.c" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CompilerIdC/a.out" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/4.2.3/CompilerIdCXX/a.out" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/CMakeConfigureLog.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/InstallScripts.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/TargetDirectories.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/cmake.check_cache" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/rules.ninja" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/Area.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/BaseWindow.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/InputArea.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/Layout.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/PaintLayer.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/View.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/Nux/WidgetMetrics.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/UnityCore/DesktopUtilities.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/UnityCore/GLibSignal.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/UnityCore/GLibSource.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/UnityCore/GLibWrapper.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/UnityCore/Variant.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/AbstractLauncherIcon.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/BFBLauncherIcon.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/DeltaTracker.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/Launcher.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/LauncherModel.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/launcher/LauncherOptions.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/nux_client.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/unity-shared/IconTextureSource.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/unity-shared/UBusServer.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/unity-shared/UBusWrapper.cpp.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/CMakeFiles/unity_shell.dir/wlr-layer-shell-unstable-v1-protocol.c.o" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/build.ninja" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/cmake_install.cmake" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/compile_commands.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/unity_shell" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/4.1.2/CompilerIdCXX/a.out" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeCache.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeCache.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/4.1.2/CMakeCXXCompiler.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/4.1.2/CMakeCXXCompiler.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/4.1.2/CMakeDetermineCompilerABI_CXX.bin" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/4.1.2/CMakeDetermineCompilerABI_CXX.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/CMakeConfigureLog.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/CMakeConfigureLog.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/clion-Debug-log.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/clion-Debug-log.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/build.ninja" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/build.ninja" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/DashController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/DashController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/DashView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/DashView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterAllButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterAllButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterBar.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterBar.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterBasicButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterBasicButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterExpanderLabel.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterExpanderLabel.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterGenreWidget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterGenreWidget.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterMultiRangeButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterMultiRangeButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterMultiRangeWidget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterMultiRangeWidget.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/FilterRatingsWidget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/FilterRatingsWidget.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/PlacesGroup.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/PlacesGroup.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/ResultView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/ResultView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/ResultViewGrid.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/ResultViewGrid.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/ScopeBar.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/ScopeBar.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/ScopeBarIcon.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/ScopeBarIcon.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/ScopeView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/ScopeView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/StandaloneDash.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/dash/StandaloneDash.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dash/previews/LensDBusTestRunner.h" beforeDir="false" afterPath="$PROJECT_DIR$/dash/previews/LensDBusTestRunner.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/AbstractLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/AbstractLauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/ApplicationLauncherIcon.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/ApplicationLauncherIcon.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/ApplicationLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/ApplicationLauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/CairoBaseWindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/CairoBaseWindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/DesktopLauncherIcon.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/DesktopLauncherIcon.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/DesktopLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/DesktopLauncherIcon.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/launcher/Launcher.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/Launcher.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/LauncherController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/LauncherController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/LauncherDragWindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/LauncherDragWindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/LauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/LauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/MockLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/MockLauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/QuicklistMenuItem.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/QuicklistMenuItem.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/QuicklistMenuItemSeparator.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/QuicklistMenuItemSeparator.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/QuicklistView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/QuicklistView.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/launcher/SimpleLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/SimpleLauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/Tooltip.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/Tooltip.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/VolumeLauncherIcon.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/VolumeLauncherIcon.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/WindowedLauncherIcon.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/WindowedLauncherIcon.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher/WindowedLauncherIcon.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher/WindowedLauncherIcon.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher_/SwitcherController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher_/SwitcherController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher_/SwitcherView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/launcher_/SwitcherView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/launcher_/SwitcherView.h" beforeDir="false" afterPath="$PROJECT_DIR$/launcher_/SwitcherView.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/limperza.sh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelIndicatorEntryView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelIndicatorEntryView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelIndicatorsView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelIndicatorsView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelMenuView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelMenuView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelTitlebarGrabAreaView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelTitlebarGrabAreaView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelTray.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelTray.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/PanelView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/PanelView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/panel/StandalonePanel.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/panel/StandalonePanel.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/BGHash.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/BGHash.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/CoverArt.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/CoverArt.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/DashStyle.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/DashStyle.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/DebugDBusInterface.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/DebugDBusInterface.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/DecorationStyle.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/DecorationStyle.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/DeltaRestrainment.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/DeltaRestrainment.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/ExpanderView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/ExpanderView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/FileManager.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/FileManager.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/GnomeFileManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/GnomeFileManager.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/GnomeFileManager.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/GnomeFileManager.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/unity-shared/IconRenderer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/IconRenderer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/IconTexture.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/IconTexture.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/JSONParser.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/JSONParser.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/LineSeparator.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/LineSeparator.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/MenuManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/MenuManager.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/OverlayRenderer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/OverlayRenderer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/OverlayWindowButtons.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/OverlayWindowButtons.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/PlacesOverlayVScrollBar.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/PlacesOverlayVScrollBar.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/PluginAdapter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/PluginAdapter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/PluginAdapter.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/PluginAdapter.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/RatingsButton.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/RatingsButton.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/ResizingBaseWindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/ResizingBaseWindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/SearchBar.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/SearchBar.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/SearchBarSpinner.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/SearchBarSpinner.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/SpreadFilter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/SpreadFilter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/SpreadFilter.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/SpreadFilter.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/SpreadWidgets.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/SpreadWidgets.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/StandaloneDecorationStyle.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/StandaloneDecorationStyle.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/StandaloneWindowManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/StandaloneWindowManager.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/StandaloneWindowManager.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/StandaloneWindowManager.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/StaticCairoText.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/StaticCairoText.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/TextInput.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/TextInput.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/UScreen.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/UScreen.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/UnityWindowView.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/UnityWindowView.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/WindowButtons.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/WindowButtons.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unity-shared/WindowManager.h" beforeDir="false" afterPath="$PROJECT_DIR$/unity-shared/WindowManager.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/wlr-layer-shell-unstable-v1-protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/wlr-layer-shell-unstable-v1-protocol.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -330,7 +124,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1773530437161</updated>
-      <workItem from="1773530446534" duration="8302000" />
+      <workItem from="1773530446534" duration="13193000" />
     </task>
     <servers />
   </component>
@@ -344,10 +138,5 @@
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
-    <watches-manager>
-      <configuration name="CMakeRunConfiguration">
-        <watch expression="this-&gt;geometry_" />
-      </configuration>
-    </watches-manager>
   </component>
 </project>

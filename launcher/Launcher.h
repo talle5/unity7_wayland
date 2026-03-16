@@ -4,14 +4,12 @@
 #include "SimpleLauncherIcon.h"
 #include <memory>
 #include <vector>
-#include <iostream>
-
+#include <utility>
 namespace unity::launcher
 {
 class Launcher : public nux::View
 {
-    std::vector<std::shared_ptr<SimpleLauncherIcon>> icons_;
-    std::vector<nux::Geometry> icon_geos_;
+    std::vector<std::pair<std::shared_ptr<SimpleLauncherIcon>,nux::Geometry>> icons_;
 
 public:
     Launcher() { 
@@ -25,20 +23,16 @@ public:
     void operator=(Launcher&) = delete;
 
     void Add(std::shared_ptr<SimpleLauncherIcon> const &icon) { 
-        icons_.push_back(icon); 
-        icon_geos_.emplace_back(0, 0, 48, 48);
+        icons_.emplace_back(icon, nux::Geometry{0, 0, 48, 48}); 
     }
 
-    void Draw(nux::GraphicsEngine &engine, bool force) override
+    void Draw(nux::GraphicsEngine &engine, const bool force) override
     {
-        nux::Geometry geo = GetGeometry();
-        // A "Plate" (Fundo): Um retângulo vertical longo, #111111 alpha 0.7
-        engine.DrawRect(geo.x, geo.y, geo.width, geo.height, 0.067f, 0.067f, 0.067f, 0.7f);
+        engine.render.DrawRect(geometry_.x, geometry_.y, geometry_.width, geometry_.height, 0.067f, 0.067f, 0.067f, 0.7f);
 
-        for (size_t i = 0; i < icons_.size(); ++i) {
-            if (icons_[i]) {
-                // Passamos a geometria explicitamente para o DrawContent
-                icons_[i]->DrawContentWithGeo(engine, force, icon_geos_[i]);
+        for (auto & icon : icons_) {
+            if (icon.first) {
+                icon.first->DrawContent(engine, force, icon.second);
             }
         }
     }
@@ -49,13 +43,12 @@ public:
 
     long ComputeContentSize() override
     {
-        auto& my_geo = GetGeometry();
-        return ComputeContentSizeWithDimensions(my_geo.width, my_geo.height);
+        return ComputeContentSizeWithDimensions(geometry_.width, geometry_.height);
     }
 
     long ComputeContentSizeWithDimensions(int width, int height)
     {
-        if (width <= 0 || icons_.size() != icon_geos_.size()) return 0;
+        if (width <= 0) return 0;
 
         int icon_size = 48;
         int spacing = 8;
@@ -64,19 +57,19 @@ public:
         int current_y = top_margin;
         int center_x = (width - icon_size) / 2;
 
-        // std::cerr << "[Launcher] Layout for " << width << "x" << height << std::endl;
+        std::cerr << "[Launcher] Layout for " << width << "x" << height << std::endl;
 
         for (size_t i = 0; i < icons_.size(); ++i) {
             if (i == icons_.size() - 1 && icons_.size() > 1) {
                 int trash_y = height - icon_size - bottom_margin;
                 if (trash_y < current_y) trash_y = current_y + spacing; 
-                icon_geos_[i] = nux::Geometry(center_x, trash_y, icon_size, icon_size);
+                icons_[i].second = nux::Geometry(center_x, trash_y, icon_size, icon_size);
             } 
             else {
-                icon_geos_[i] = nux::Geometry(center_x, current_y, icon_size, icon_size);
+                icons_[i].second = nux::Geometry(center_x, current_y, icon_size, icon_size);
                 current_y += icon_size + spacing;
             }
-            // std::cerr << "  - Icon " << i << " -> " << icon_geos_[i].x << "," << icon_geos_[i].y << std::endl;
+            std::cerr << "  - Icon " << i << " -> " << icons_[i].second.x << "," << icons_[i].second.y << std::endl;
         }
         return 0;
     }

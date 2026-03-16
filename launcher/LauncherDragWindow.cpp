@@ -78,7 +78,7 @@ void LauncherDragWindow::CancelDrag()
 }
 
 void LauncherDragWindow::SetAnimationTarget(int x, int y)
-{ animation_target_ = nux::Point2(x, y); }
+{ animation_target_ = nux::Point2D<float>(x, y); }
 
 void LauncherDragWindow::StartQuickAnimation()
 {

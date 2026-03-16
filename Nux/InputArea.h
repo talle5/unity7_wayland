@@ -11,8 +11,6 @@ namespace nux
 {
 class InputArea;
 
-using CoreArea = InputArea;
-
 class InputArea : public Area
 {
     public:

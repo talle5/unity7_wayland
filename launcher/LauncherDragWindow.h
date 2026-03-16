@@ -28,7 +28,6 @@
 
 #include "LauncherIcon.h"
 
-
 namespace unity::launcher
 {
 
@@ -36,9 +35,9 @@ class LauncherDragWindow : public nux::BaseWindow
 {
 
     public:
-    using Ptr = std::shared_ptr<LauncherDragWindow>;
-    using DeferredIconRenderer = std::function<void(nux::GraphicsEngine &,
-                               std::shared_ptr<nux::IOpenGLBaseTexture> const &)>;
+    using Ptr                  = std::shared_ptr<LauncherDragWindow>;
+    using DeferredIconRenderer = std::function<void(
+        nux::GraphicsEngine &, std::shared_ptr<nux::IOpenGLBaseTexture> const &)>;
 
     LauncherDragWindow(unsigned size, DeferredIconRenderer const &);
     ~LauncherDragWindow() override;
@@ -55,7 +54,8 @@ class LauncherDragWindow : public nux::BaseWindow
 
     protected:
     void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw) override;
-    bool InspectKeyEvent(unsigned int event_type, unsigned int keysym, const char *character) override;
+    bool InspectKeyEvent(unsigned int event_type, unsigned int keysym,
+                         const char *character) override;
     bool AcceptKeyNavFocus() override;
     [[nodiscard]] virtual bool DrawContentOnNuxLayer() const;
 
@@ -70,11 +70,10 @@ class LauncherDragWindow : public nux::BaseWindow
     float animation_speed_;
     bool cancelled_{false};
     std::shared_ptr<nux::IOpenGLBaseTexture> texture_;
-    nux::Point2 animation_target_;
-    std::unique_ptr<Source>animation_timer_;
+    nux::Point2D<float> animation_target_;
+    std::unique_ptr<Source> animation_timer_;
 };
 
 } // namespace unity::launcher
-
 
 #endif // LAUNCHERDRAGWINDOW_H

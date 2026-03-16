@@ -10,7 +10,8 @@
 namespace nux
 {
 
-inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int onedge)
+inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> pt,
+                                const int onedge)
 {
     nuxAssert(n > 3);
     if (n < 3)
@@ -68,7 +69,7 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
 
             if (pt.y == p2.y && pt.x <= p2.x) {
 
-                const Point2 &p3 = polygon[(i + 1) % n];
+                const Point2D<float> &p3 = polygon[(i + 1) % n];
 
                 if (pt.y >= nux::Min<float>(p1.y, p3.y) && pt.y <= nux::Max<float>(p1.y, p3.y)) {
                     ++__count;

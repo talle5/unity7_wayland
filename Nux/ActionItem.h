@@ -28,11 +28,7 @@ class ActionItem
 
     void SetLabel(const char *label);
     const char *GetLabel() const;
-    int GetUserValue() const {
-        return m_UserValue; }
-
-
-
+    int GetUserValue() const { return m_UserValue; }
 
     void SetFont(std::shared_ptr<FontTexture> font);
     void SetIcon(const IOpenGLBaseTexture *icon);
@@ -41,7 +37,6 @@ class ActionItem
     nux::SimpleSignal<void()> sigAction;
 
     private:
-
     int m_UserValue;
     IOpenGLBaseTexture *m_Icon;
     std::string m_Label;

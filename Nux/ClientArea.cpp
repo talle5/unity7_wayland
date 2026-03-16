@@ -77,11 +77,12 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
             || (m_MainColorRT->GetHeight() != height)) {
 
             m_MainColorRT
-                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableDeviceTexture(
-                    width, height, 1, BITFMT_R8G8B8A8);
-            m_MainDepthRT
-                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableDeviceTexture(
-                    width, height, 1, BITFMT_D24S8);
+                = nux::GraphicsEngine::GetInstance()
+                      .GetGpuDevice()
+                      ->CreateSystemCapableDeviceTexture(width, height, 1, BITFMT_R8G8B8A8);
+            m_MainDepthRT = nux::GraphicsEngine::GetInstance()
+                                .GetGpuDevice()
+                                ->CreateSystemCapableDeviceTexture(width, height, 1, BITFMT_D24S8);
         }
 
         m_FrameBufferObject->FormatFrameBufferObject(width, height, BITFMT_R8G8B8A8);
@@ -118,8 +119,8 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
         texxform0.uwrap = TEXWRAP_CLAMP;
         texxform0.vwrap = TEXWRAP_CLAMP;
         texxform0.FlipVCoord(true);
-        nux::GraphicsEngine::GetInstance().GetGraphicsEngine()->QRP_1Tex(x, y, w, h, m_MainColorRT,
-                                                                    texxform0, RGB(color::White));
+        nux::GraphicsEngine::GetInstance().QRP_1Tex(x, y, w, h, m_MainColorRT, texxform0,
+                                                    RGB(color::White));
     }
 
     graphics_engine.GetRenderStates().SetBlend(current_alpha_blend, current_src_blend_factor,

@@ -17,7 +17,7 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Rect.h"
 #include "MockableBaseWindow.h"
-#include "Nux/Nux.h" // must come first because Nux headers are fuxxored
+// must come first because Nux headers are fuxxored
 
 namespace unity
 {
