@@ -271,7 +271,7 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
     ComputeContentSize();
 }
 
-void Button::Draw(GraphicsEngine &graphics_engine, bool)
+void Button::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
@@ -293,7 +293,7 @@ void Button::Draw(GraphicsEngine &graphics_engine, bool)
     rop.SrcBlend = GL_ONE;
     rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
 
-    GetPainter().PushDrawSliceScaledTextureLayer(graphics_engine, base, ref_style, color::White,
+    GetPainter().PushDrawSliceScaledTextureLayer(render, base, ref_style, color::White,
                                                  eAllCorners, true, rop);
 
     if (GetCompositionLayout()) {
@@ -305,7 +305,7 @@ void Button::Draw(GraphicsEngine &graphics_engine, bool)
 
             graphics_engine.PushClippingRectangle(clip_geo);
 
-            GetCompositionLayout()->ProcessDraw(graphics_engine, true);
+            GetCompositionLayout()->ProcessDraw(render, true);
 
             graphics_engine.PopClippingRectangle();
         }

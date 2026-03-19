@@ -31,20 +31,20 @@ namespace nux
 
     StaticTextBox::~StaticTextBox() { delete m_Background; }
 
-    void StaticTextBox::Draw(GraphicsEngine & graphics_engine, bool)
+    void StaticTextBox::Draw(GraphicsEngine & render, bool)
     {
         Geometry base = GetGeometry();
         {
             graphics_engine.PushClippingRectangle(base);
 
             if (m_bDrawBackground) {
-                GetPainter().PushDrawLayer(graphics_engine, base, m_Background);
-                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(), m_Text,
+                GetPainter().PushDrawLayer(render, base, m_Background);
+                GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(), m_Text,
                                                  m_TextColor, m_WriteAlpha, m_TextAlignment);
                 GetPainter().PopBackground();
             } else {
 
-                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(), m_Text,
+                GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(), m_Text,
                                                  m_TextColor, m_WriteAlpha, m_TextAlignment);
             }
 

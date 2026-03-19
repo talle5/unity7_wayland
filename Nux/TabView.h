@@ -19,8 +19,8 @@ class TabView : public View
 
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void AddTab(const char *tab_name, Layout *tab_layout);
     void SetActiveTad(int index);

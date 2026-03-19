@@ -15,8 +15,8 @@ class SpinBox : public SpinBox_Logic
     SpinBox(int Value = 0, int Step = 1, int MinValue = 0, int MaxValue = 100);
     ~SpinBox() override;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void ImplementIncrementBtn() override;
     void ImplementDecrementBtn() override;

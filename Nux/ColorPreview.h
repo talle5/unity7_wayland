@@ -21,8 +21,8 @@ class ColorPreview : public View
     public:
     ColorPreview(RGB const &c = nux::color::Transparent);
     ~ColorPreview();
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     nux::SimpleSignal<void(ColorEditor *)> sigColorChanged;
 

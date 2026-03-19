@@ -37,7 +37,7 @@ ClientArea::ClientArea() : View()
 
 ClientArea::~ClientArea() {}
 
-void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
+void ClientArea::BeginDraw(GraphicsEngine &render, bool force_draw)
 {
 
     unsigned int current_alpha_blend;
@@ -93,7 +93,7 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
 
         graphics_engine.SetViewport(0, 0, width, height);
 
-        ClientDraw(graphics_engine, m_ctx, force_draw);
+        ClientDraw(render, m_ctx, force_draw);
     }
 
     if (prev_fbo_.IsValid()) {
@@ -127,8 +127,8 @@ void ClientArea::BeginDraw(GraphicsEngine &graphics_engine, bool force_draw)
                                                current_dest_blend_factor);
 }
 
-void ClientArea::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ BeginDraw(graphics_engine, force_draw); }
+void ClientArea::DrawContent(GraphicsEngine &render, bool force_draw)
+{ BeginDraw(render, force_draw); }
 
 void ClientArea::ClientDraw()
 {

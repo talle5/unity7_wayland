@@ -50,22 +50,22 @@ void NumericValuator::InitializeWidgets()
 
 void NumericValuator::InitializeLayout() { hlayout = new HLayout(); }
 
-void NumericValuator::Draw(GraphicsEngine &graphics_engine, bool)
+void NumericValuator::Draw(Renderer2D& render, bool)
 {
     GeometryPositioning gp(eHALeft, eVACenter);
     Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
                                                 GetTheme().GetImageGeometry(eTRIANGLE_RIGHT), gp);
-    GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_RIGHT);
+    GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_RIGHT);
 
     GeoPo = ComputeGeometryPositioning(m_SpinnerDownBtn->GetGeometry(),
                                        GetTheme().GetImageGeometry(eTRIANGLE_LEFT), gp);
-    GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_LEFT);
+    GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_LEFT);
 
     m_EditLine->
 }
 
-void NumericValuator::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ m_EditLine->ProcessDraw(graphics_engine, force_draw); }
+void NumericValuator::DrawContent(GraphicsEngine &render, bool force_draw)
+{ m_EditLine->ProcessDraw(render, force_draw); }
 
 void NumericValuator::SetValue(float value)
 {

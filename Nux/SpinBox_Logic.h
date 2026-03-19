@@ -15,8 +15,8 @@ class SpinBox_Logic : public View
     SpinBox_Logic();
     ~SpinBox_Logic() override;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override        = 0;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override = 0;
+    void Draw(Renderer2D& render, bool force_draw) override        = 0;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override = 0;
 
     void RecvMouseMove(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void RecvIncrement(int x, int y, unsigned long button_flags, unsigned long key_flags);

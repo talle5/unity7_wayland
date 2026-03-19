@@ -15,8 +15,8 @@ class GroupBox : public View
     GroupBox(const char *Caption = "");
     ~GroupBox();
 
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     virtual bool SetLayout(Layout *layout);
     void SetCaption(const char *Caption);

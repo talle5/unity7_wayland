@@ -37,8 +37,8 @@ class MenuBar : public View
     MenuBar();
     ~MenuBar() override;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
 
 

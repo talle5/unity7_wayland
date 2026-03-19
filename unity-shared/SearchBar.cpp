@@ -411,7 +411,7 @@ void SearchBar::OnShowingFiltersChanged(bool is_showing)
     }
 }
 
-void SearchBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void SearchBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
 
@@ -445,7 +445,7 @@ void SearchBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
     graphics_engine.PopClippingRectangle();
 }
 
-void SearchBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void SearchBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
 
@@ -461,13 +461,13 @@ void SearchBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_dra
 
         if (highlight_layer_ && ShouldBeHighlighted()) {
             pushed_paint_layers++;
-            nux::GetPainter().PushLayer(graphics_engine, highlight_layer_->GetGeometry(),
+            nux::GetPainter().PushLayer(render, highlight_layer_->GetGeometry(),
                                         highlight_layer_.get());
         }
 
         if (bg_layer_) {
             pushed_paint_layers++;
-            nux::GetPainter().PushLayer(graphics_engine, bg_layer_->GetGeometry(),
+            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(),
                                         bg_layer_.get());
         }
     } else {
@@ -477,7 +477,7 @@ void SearchBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_dra
     if (!IsFullRedraw())
         graphics::ClearGeometry(pango_entry_->GetGeometry());
 
-    layout_->ProcessDraw(graphics_engine, force_draw);
+    layout_->ProcessDraw(render, force_draw);
 
     if (IsFullRedraw()) {
         nux::GetPainter().PopPaintLayerStack();

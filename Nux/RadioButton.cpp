@@ -34,7 +34,7 @@ RadioButton::~RadioButton()
     }
 }
 
-void RadioButton::Draw(GraphicsEngine &graphics_engine, bool)
+void RadioButton::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -53,9 +53,9 @@ void RadioButton::Draw(GraphicsEngine &graphics_engine, bool)
 
     GetPainter().PushPaintLayerStack();
     {
-        GetPainter().PaintRadioButton(graphics_engine, check_area_->GetGeometry(), is,
+        GetPainter().PaintRadioButton(render, check_area_->GetGeometry(), is,
                                       RGB(0xff000000));
-        static_text_->ProcessDraw(graphics_engine, true);
+        static_text_->ProcessDraw(render, true);
     }
     GetPainter().PopPaintLayerStack();
 

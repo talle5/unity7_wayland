@@ -16,12 +16,12 @@ class HScrollBar : public ScrollBar
     HScrollBar();
     ~HScrollBar() override;
 
-    void DrawLeftTriangle(GraphicsEngine &graphics_engine, int width, int height,
+    void DrawLeftTriangle(GraphicsEngine &render, int width, int height,
                           const Geometry &geo, BasePainter &painter);
-    void DrawRightTriangle(GraphicsEngine &graphics_engine, int width, int height,
+    void DrawRightTriangle(GraphicsEngine &render, int width, int height,
                            const Geometry &geo, BasePainter &painter);
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
 
     private:
     void DrawContent(GraphicsEngine &, bool) override {};

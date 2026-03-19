@@ -113,18 +113,18 @@ long LayeredLayout::ComputeContentSize()
     return ret;
 }
 
-void LayeredLayout::PaintOne(Area *_area, GraphicsEngine &graphics_engine, bool force_draw)
+void LayeredLayout::PaintOne(Area *_area, GraphicsEngine &render, bool force_draw)
 {
     if (_area->IsView()) {
         View *ic = static_cast<\1>(\2);
-        ic->ProcessDraw(graphics_engine, force_draw);
+        ic->ProcessDraw(render, force_draw);
     } else if (_area->IsLayout()) {
         Layout *layout = static_cast<\1>(\2);
-        layout->ProcessDraw(graphics_engine, force_draw);
+        layout->ProcessDraw(render, force_draw);
     }
 }
 
-void LayeredLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
+void LayeredLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -136,12 +136,12 @@ void LayeredLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw
         graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
         graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-        nux::GetPainter().PaintBackground(graphics_engine, base);
+        nux::GetPainter().PaintBackground(render, base);
         nux::GetPainter().PushBackgroundStack();
 
         for (it = _layout_element_list.begin(); it != eit; ++it) {
             if ((*it)->IsVisible())
-                PaintOne(static_cast<Area *>(*it), graphics_engine, true);
+                PaintOne(static_cast<Area *>(*it), render, true);
         }
 
         nux::GetPainter().PopBackgroundStack();
@@ -150,7 +150,7 @@ void LayeredLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw
 
         m_child_draw_queued = false;
     } else if (m_active_area && m_active_area->IsVisible()) {
-        PaintOne(m_active_area, graphics_engine, force_draw);
+        PaintOne(m_active_area, render, force_draw);
     }
 
     graphics_engine.PopClippingRectangle();

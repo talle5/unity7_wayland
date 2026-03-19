@@ -297,11 +297,11 @@ void RGBValuator::DrawRedMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = red_valuator_->GetBaseX() + percent * red_valuator_->GetBaseWidth();
     marker_position_y = red_valuator_->GetBaseY() + red_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y, RGB(0xFF000000));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
                                      marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y,
                                      RGB(0.7f, 0.7f, 0.7f, 1.0f));
@@ -329,12 +329,12 @@ void RGBValuator::DrawGreenMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = green_valuator_->GetBaseX() + percent * green_valuator_->GetBaseWidth();
     marker_position_y = green_valuator_->GetBaseY() + green_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y,
                                      RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
                                      marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y,
                                      RGB(0.7f, 0.7f, 0.7f, 1.0f));
@@ -362,12 +362,12 @@ void RGBValuator::DrawBlueMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = blue_valuator_->GetBaseX() + percent * blue_valuator_->GetBaseWidth();
     marker_position_y = blue_valuator_->GetBaseY() + blue_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y,
                                      RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
                                      marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y,
                                      RGB(0.7f, 0.7f, 0.7f, 1.0f));
@@ -384,12 +384,12 @@ void RGBValuator::DrawAlphaMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = alpha_valuator_->GetBaseX() + alpha_ * alpha_valuator_->GetBaseWidth();
     marker_position_y = alpha_valuator_->GetBaseY() + alpha_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y,
                                      RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
                                      marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y,
                                      RGB(0.7f, 0.7f, 0.7f, 1.0f));
@@ -397,12 +397,12 @@ void RGBValuator::DrawAlphaMarker(GraphicsEngine &graphics_engine)
     graphics_engine.PopClippingRectangle();
 }
 
-void RGBValuator::Draw(GraphicsEngine &graphics_engine, bool)
+void RGBValuator::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
-    GetPainter().PushDrawShapeLayer(graphics_engine, vlayout->GetGeometry(), eSHAPE_CORNER_ROUND4,
+    GetPainter().PushDrawShapeLayer(render, vlayout->GetGeometry(), eSHAPE_CORNER_ROUND4,
                                     RGB(0xFF000000), eAllCorners, true);
 
     if (m_color_model == color::RGB) {
@@ -413,16 +413,16 @@ void RGBValuator::Draw(GraphicsEngine &graphics_engine, bool)
         DrawHLS(graphics_engine);
     }
 
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                      m_ComponentLabel0->GetGeometry(),
                                      m_ComponentLabel0->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                      m_ComponentLabel1->GetGeometry(),
                                      m_ComponentLabel1->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                      m_ComponentLabel2->GetGeometry(),
                                      m_ComponentLabel2->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                      m_ComponentAlpha->GetGeometry(),
                                      m_ComponentAlpha->GetBaseString(), RGB(0xFFFFFFFF));
 
@@ -435,19 +435,19 @@ void RGBValuator::Draw(GraphicsEngine &graphics_engine, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void RGBValuator::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void RGBValuator::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
-    red_caption_->ProcessDraw(graphics_engine, force_draw);
-    green_caption_->ProcessDraw(graphics_engine, force_draw);
-    blue_caption_->ProcessDraw(graphics_engine, force_draw);
-    alpha_caption_->ProcessDraw(graphics_engine, force_draw);
+    red_caption_->ProcessDraw(render, force_draw);
+    green_caption_->ProcessDraw(render, force_draw);
+    blue_caption_->ProcessDraw(render, force_draw);
+    alpha_caption_->ProcessDraw(render, force_draw);
 
-    m_ColorModel->ProcessDraw(graphics_engine, force_draw);
+    m_ColorModel->ProcessDraw(render, force_draw);
 
-    m_ColorFormat->ProcessDraw(graphics_engine, force_draw);
+    m_ColorFormat->ProcessDraw(render, force_draw);
 
     graphics_engine.PopClippingRectangle();
 }
@@ -456,17 +456,17 @@ void RGBValuator::DrawRGB(GraphicsEngine &graphics_engine)
 {
 
     Geometry P = red_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, rgb_.g, rgb_.b),
+    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, rgb_.g, rgb_.b),
                                   RGB(0.0f, rgb_.g, rgb_.b), RGB(1.0f, rgb_.g, rgb_.b),
                                   RGB(1.0f, rgb_.g, rgb_.b));
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, 0.0f, rgb_.b),
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, 0.0f, rgb_.b),
                                   RGB(rgb_.r, 0.0f, rgb_.b), RGB(rgb_.r, 1.0f, rgb_.b),
                                   RGB(rgb_.r, 1.0f, rgb_.b));
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, rgb_.g, 0.0f),
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, 0.0f),
                                   RGB(rgb_.r, rgb_.g, 0.0f), RGB(rgb_.r, rgb_.g, 1.0f),
                                   RGB(rgb_.r, rgb_.g, 1.0f));
 
@@ -475,18 +475,18 @@ void RGBValuator::DrawRGB(GraphicsEngine &graphics_engine)
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb_.r, rgb_.g, rgb_.b, 1.0f),
                                   RGB(rgb_.r, rgb_.g, rgb_.b, 1.0f));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, rgb_.g, rgb_.b),
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, rgb_.b),
                                   RGB(rgb_.r, rgb_.g, rgb_.b), RGB(rgb_.r, rgb_.g, rgb_.b),
                                   RGB(rgb_.r, rgb_.g, rgb_.b));
 
-    m_ColorModel->ProcessDraw(graphics_engine, true);
-    m_ColorFormat->ProcessDraw(graphics_engine, true);
+    m_ColorModel->ProcessDraw(render, true);
+    m_ColorFormat->ProcessDraw(render, true);
 }
 
 void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
@@ -498,30 +498,30 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
     float fw   = P.GetWidth() / 6;
 
     Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, s * v, s * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, s * v, s * v),
                                   RGB(1.0f * v, s * v, s * v), RGB(1.0f * v, 1.0f * v, s * v),
                                   RGB(1.0f * v, 1.0f * v, s * v));
     p.SetX(P.x + fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, 1.0f * v, s * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, 1.0f * v, s * v),
                                   RGB(1.0f * v, 1.0f * v, s * v), RGB(s * v, 1.0f * v, s * v),
                                   RGB(s * v, 1.0f * v, s * v));
 
     p.SetX(P.x + 2 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, 1.0f * v, s * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, 1.0f * v, s * v),
                                   RGB(s * v, 1.0f * v, s * v), RGB(s * v, 1.0f * v, 1.0f * v),
                                   RGB(s * v, 1.0f * v, 1.0f * v));
     p.SetX(P.x + 3 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, 1.0f * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, 1.0f * v, 1.0f * v),
                                   RGB(s * v, 1.0f * v, 1.0f * v), RGB(s * v, s * v, 1.0f * v),
                                   RGB(s * v, s * v, 1.0f * v));
 
     p.SetX(P.x + 4 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, s * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, s * v, 1.0f * v),
                                   RGB(s * v, s * v, 1.0f * v), RGB(1.0f * v, s * v, 1.0f * v),
                                   RGB(1.0f * v, s * v, 1.0f * v));
     p.SetX(P.x + 5 * fw);
     p.SetWidth(P.GetWidth() - 5 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, s * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, s * v, 1.0f * v),
                                   RGB(1.0f * v, s * v, 1.0f * v), RGB(1.0f * v, s * v, s * v),
                                   RGB(1.0f * v, s * v, s * v));
 
@@ -537,13 +537,13 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
     RGB value_color(RGB(rgb) * v);
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, value_gray, value_gray, value_color,
+    GetPainter().Paint2DQuadColor(render, P, value_gray, value_gray, value_color,
                                   value_color);
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, 1));
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, color::Black, color::Black, RGB(rgb),
+    GetPainter().Paint2DQuadColor(render, P, color::Black, color::Black, RGB(rgb),
                                   RGB(rgb));
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, hsv_.value));
@@ -553,15 +553,15 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb), RGB(rgb));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb));
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb));
 
-    m_ColorModel->ProcessDraw(graphics_engine, true);
-    m_ColorFormat->ProcessDraw(graphics_engine, true);
+    m_ColorModel->ProcessDraw(render, true);
+    m_ColorFormat->ProcessDraw(render, true);
 }
 
 void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
@@ -573,30 +573,30 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     float fw   = P.GetWidth() / 6;
 
     Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, s * l, s * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, s * l, s * l),
                                   RGB(1.0f * l, s * l, s * l), RGB(1.0f * l, 1.0f * l, s * l),
                                   RGB(1.0f * l, 1.0f * l, s * l));
     p.SetX(P.x + fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, 1.0f * l, s * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, 1.0f * l, s * l),
                                   RGB(1.0f * l, 1.0f * l, s * l), RGB(s * l, 1.0f * l, s * l),
                                   RGB(s * l, 1.0f * l, s * l));
 
     p.SetX(P.x + 2 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, 1.0f * l, s * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, 1.0f * l, s * l),
                                   RGB(s * l, 1.0f * l, s * l), RGB(s * l, 1.0f * l, 1.0f * l),
                                   RGB(s * l, 1.0f * l, 1.0f * l));
     p.SetX(P.x + 3 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, 1.0f * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, 1.0f * l, 1.0f * l),
                                   RGB(s * l, 1.0f * l, 1.0f * l), RGB(s * l, s * l, 1.0f * l),
                                   RGB(s * l, s * l, 1.0f * l));
 
     p.SetX(P.x + 4 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, s * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, s * l, 1.0f * l),
                                   RGB(s * l, s * l, 1.0f * l), RGB(1.0f * l, s * l, 1.0f * l),
                                   RGB(1.0f * l, s * l, 1.0f * l));
     p.SetX(P.x + 5 * fw);
     p.SetWidth(P.GetWidth() - 5 * fw);
-    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, s * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, s * l, 1.0f * l),
                                   RGB(1.0f * l, s * l, 1.0f * l), RGB(1.0f * l, s * l, s * l),
                                   RGB(1.0f * l, s * l, s * l));
 
@@ -620,12 +620,12 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     fw = P.GetWidth() / 2;
     p  = Geometry(P.x, P.y, fw, P.GetHeight());
     GetPainter().Paint2DQuadColor(
-        graphics_engine, p, RGB(0.0f, 0.0f, 0.0f), RGB(0.0f, 0.0f, 0.0f),
+        render, p, RGB(0.0f, 0.0f, 0.0f), RGB(0.0f, 0.0f, 0.0f),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s));
     p.SetX(P.x + fw);
     GetPainter().Paint2DQuadColor(
-        graphics_engine, p,
+        render, p,
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(1.0f, 1.0f, 1.0f), RGB(1.0f, 1.0f, 1.0f));
@@ -645,7 +645,7 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     }
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(l, l, l), RGB(l, l, l), RGB(cr, cg, cb),
+    GetPainter().Paint2DQuadColor(render, P, RGB(l, l, l), RGB(l, l, l), RGB(cr, cg, cb),
                                   RGB(cr, cg, cb));
 
     rgb = color::RedGreenBlue(hls_);
@@ -655,15 +655,15 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb), RGB(rgb));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb));
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb));
 
-    m_ColorModel->ProcessDraw(graphics_engine, true);
-    m_ColorFormat->ProcessDraw(graphics_engine, true);
+    m_ColorModel->ProcessDraw(render, true);
+    m_ColorFormat->ProcessDraw(render, true);
 }
 
 void RGBValuator::SetRGBA(RGB const &color) { SetRGBA(color.r, color.g, color.b, color.alpha); }

@@ -15,8 +15,8 @@ class StaticTextBox : public View
     StaticTextBox(const char *Caption,
                   std::source_location location = std::source_location::current());
     ~StaticTextBox() ;
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
 
     void SetText(const char *Caption);

@@ -76,15 +76,15 @@ class HeaderView : public nux::View
     }
 
     protected:
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override {};
+    void Draw(nux::GraphicsEngine &render, bool force_draw) override {};
 
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw) override
+    void DrawContent(nux::GraphicsEngine &render, bool force_draw) override
     {
         graphics_engine.PushClippingRectangle(GetGeometry());
         nux::GetPainter().PushPaintLayerStack();
 
         if (GetLayout()) {
-            GetLayout()->ProcessDraw(graphics_engine, force_draw);
+            GetLayout()->ProcessDraw(render, force_draw);
         }
 
         nux::GetPainter().PopPaintLayerStack();
@@ -449,7 +449,7 @@ long PlacesGroup::ComputeContentSize()
     return ret;
 }
 
-void PlacesGroup::Draw(nux::GraphicsEngine &graphics_engine, bool forceDraw)
+void PlacesGroup::Draw(nux::GraphicsEngine &render, bool forceDraw)
 {
     nux::Geometry const &base(GetGeometry());
     graphics_engine.PushClippingRectangle(base);
@@ -484,7 +484,7 @@ void PlacesGroup::Draw(nux::GraphicsEngine &graphics_engine, bool forceDraw)
     graphics_engine.PopClippingRectangle();
 }
 
-void PlacesGroup::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void PlacesGroup::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -507,19 +507,19 @@ void PlacesGroup::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_d
 
         if (ShouldBeHighlighted() && _focus_layer) {
             ++pushed_paint_layers;
-            nux::GetPainter().PushLayer(graphics_engine, _focus_layer->GetGeometry(),
+            nux::GetPainter().PushLayer(render, _focus_layer->GetGeometry(),
                                         _focus_layer.get());
         }
         if (_background_layer) {
             ++pushed_paint_layers;
-            nux::GetPainter().PushLayer(graphics_engine, _background_layer->GetGeometry(),
+            nux::GetPainter().PushLayer(render, _background_layer->GetGeometry(),
                                         _background_layer.get());
         }
     } else {
         nux::GetPainter().PushPaintLayerStack();
     }
 
-    _group_layout->ProcessDraw(graphics_engine, force_draw);
+    _group_layout->ProcessDraw(render, force_draw);
 
     if (IsFullRedraw()) {
         nux::GetPainter().PopPaintLayerStack();

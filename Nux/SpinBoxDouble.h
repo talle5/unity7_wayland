@@ -14,8 +14,8 @@ class SpinBoxDouble : public SpinBox_Logic
     SpinBoxDouble(double Value = 0, double Step = 1, double MinValue = 0, double MaxValue = 100);
     virtual ~SpinBoxDouble();
 
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     virtual void ImplementIncrementBtn();
     virtual void ImplementDecrementBtn();

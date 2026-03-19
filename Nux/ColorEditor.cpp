@@ -343,7 +343,7 @@ void ColorEditor::PreLayoutManagement()
     }
 }
 
-void ColorEditor::Draw(GraphicsEngine &graphics_engine, bool force_draw)
+void ColorEditor::Draw(Renderer2D& render, bool force_draw)
 {
     Geometry base = GetGeometry();
 
@@ -351,39 +351,39 @@ void ColorEditor::Draw(GraphicsEngine &graphics_engine, bool force_draw)
     base.OffsetSize(-2, -2);
 
     graphics_engine.PushClippingRectangle(base);
-    GetPainter().PushDrawShapeLayer(graphics_engine, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000),
+    GetPainter().PushDrawShapeLayer(render, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000),
                                     eAllCorners, true);
 
     if (m_ColorModel == color::RGB) {
-        DrawRGB(graphics_engine, force_draw);
+        DrawRGB(render, force_draw);
     } else {
-        DrawHSV(graphics_engine, force_draw);
+        DrawHSV(render, force_draw);
     }
 
     GetPainter().PopBackground();
     graphics_engine.PopClippingRectangle();
 }
 
-void ColorEditor::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void ColorEditor::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
-    GetPainter().PushShapeLayer(graphics_engine, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000),
+    GetPainter().PushShapeLayer(render, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000),
                                 eAllCorners, true);
 
     bool force = force_draw || IsFullRedraw();
-    redcheck->ProcessDraw(graphics_engine, force);
-    redtext->ProcessDraw(graphics_engine, force);
-    greencheck->ProcessDraw(graphics_engine, force);
-    greentext->ProcessDraw(graphics_engine, force);
-    bluecheck->ProcessDraw(graphics_engine, force);
-    bluetext->ProcessDraw(graphics_engine, force);
+    redcheck->ProcessDraw(render, force);
+    redtext->ProcessDraw(render, force);
+    greencheck->ProcessDraw(render, force);
+    greentext->ProcessDraw(render, force);
+    bluecheck->ProcessDraw(render, force);
+    bluetext->ProcessDraw(render, force);
 
-    huecheck->ProcessDraw(graphics_engine, force);
-    hue_text_entry_->ProcessDraw(graphics_engine, force);
-    saturationcheck->ProcessDraw(graphics_engine, force);
-    saturation_text_entry_->ProcessDraw(graphics_engine, force);
-    valuecheck->ProcessDraw(graphics_engine, force);
-    value_text_entry_->ProcessDraw(graphics_engine, force);
+    huecheck->ProcessDraw(render, force);
+    hue_text_entry_->ProcessDraw(render, force);
+    saturationcheck->ProcessDraw(render, force);
+    saturation_text_entry_->ProcessDraw(render, force);
+    valuecheck->ProcessDraw(render, force);
+    value_text_entry_->ProcessDraw(render, force);
 
     GetPainter().PopBackground();
 }
@@ -397,30 +397,30 @@ void ColorEditor::DrawBaseChannelMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = channel_area_->GetBaseX();
     marker_position_y = channel_area_->GetBaseY() + m_VertMarkerPosition.y;
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x, marker_position_y - 5,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y, marker_position_x,
                                      marker_position_y + 5, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x, marker_position_y - 4,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y, marker_position_x,
                                      marker_position_y + 4, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     marker_position_x = channel_area_->GetBaseX() + channel_area_->GetBaseWidth();
     marker_position_y = channel_area_->GetBaseY() + m_VertMarkerPosition.y;
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x, marker_position_y - 5,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x, marker_position_y - 5,
                                      marker_position_x - 5, marker_position_y, marker_position_x,
                                      marker_position_y + 5, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x, marker_position_y - 4,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x, marker_position_y - 4,
                                      marker_position_x - 4, marker_position_y, marker_position_x,
                                      marker_position_y + 4, RGB(0.7f, 0.7f, 0.7f, 1.0f));
     graphics_engine.PopClippingRectangle();
 }
 
-void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool)
+void ColorEditor::DrawRGB(GraphicsEngine &render, bool)
 {
     if (m_ColorModel == color::RGB) {
-        GetPainter().Paint2DQuadColor(graphics_engine, selected_color_area_->GetGeometry(),
+        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(),
                                       RGB(rgb_));
         RGB BaseChannelTop;
         RGB BaseChannelBottom;
@@ -465,9 +465,9 @@ void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool)
             = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
         RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
 
-        GetPainter().Paint2DQuadWireframe(graphics_engine, pickermarker, one_minus_luma);
+        GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
 
-        GetPainter().Paint2DQuadColor(graphics_engine, channel_area_->GetGeometry(),
+        GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
                                       BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
                                       BaseChannelTop);
 
@@ -475,11 +475,11 @@ void ColorEditor::DrawRGB(GraphicsEngine &graphics_engine, bool)
     }
 }
 
-void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
+void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
 {
     if (m_ColorModel == color::HSV) {
         color::RedGreenBlue rgb(hsv_);
-        GetPainter().Paint2DQuadColor(graphics_engine, selected_color_area_->GetGeometry(),
+        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(),
                                       RGB(rgb));
 
         RGB BaseChannelTop;
@@ -501,23 +501,23 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
             float fw = P.GetHeight() / 6;
 
             Geometry p = Geometry(P.x, P.y, P.GetWidth(), fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(1.0f * v, s * v, s * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(1.0f * v, s * v, s * v),
                                               RGB(1.0f * v, s * v, 1.0f * v));
             p.SetY(P.y + fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(1.0f * v, s * v, 1.0f * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(1.0f * v, s * v, 1.0f * v),
                                               RGB(s * v, s * v, 1.0f * v));
             p.SetY(P.y + 2 * fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(s * v, s * v, 1.0f * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(s * v, s * v, 1.0f * v),
                                               RGB(s * v, 1.0f * v, 1.0f * v));
             p.SetY(P.y + 3 * fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(s * v, 1.0f * v, 1.0f * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(s * v, 1.0f * v, 1.0f * v),
                                               RGB(s * v, 1.0f * v, s * v));
             p.SetY(P.y + 4 * fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(s * v, 1.0f * v, s * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(s * v, 1.0f * v, s * v),
                                               RGB(1.0f * v, 1.0f * v, s * v));
             p.SetY(P.y + 5 * fw);
             p.SetHeight(P.GetHeight() - 5 * fw);
-            GetPainter().Paint2DQuadVGradient(graphics_engine, p, RGB(1.0f * v, 1.0f * v, s * v),
+            GetPainter().Paint2DQuadVGradient(render, p, RGB(1.0f * v, 1.0f * v, s * v),
                                               RGB(1.0f * v, s * v, s * v));
 
             Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
@@ -526,7 +526,7 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
             float luma
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
             RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
-            GetPainter().Paint2DQuadWireframe(graphics_engine, pickermarker, one_minus_luma);
+            GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
         } else if (color_channel_ == color::SATURATION) {
             float value = hsv_.value;
             if (value < 0.3f)
@@ -550,8 +550,8 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
             RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
 
-            GetPainter().Paint2DQuadWireframe(graphics_engine, pickermarker, one_minus_luma);
-            GetPainter().Paint2DQuadColor(graphics_engine, channel_area_->GetGeometry(),
+            GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
+            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
                                           BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
                                           BaseChannelTop);
         } else if (color_channel_ == color::VALUE) {
@@ -574,8 +574,8 @@ void ColorEditor::DrawHSV(GraphicsEngine &graphics_engine, bool)
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
             RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
 
-            GetPainter().Paint2DQuadWireframe(graphics_engine, pickermarker, one_minus_luma);
-            GetPainter().Paint2DQuadColor(graphics_engine, channel_area_->GetGeometry(),
+            GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
+            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
                                           BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
                                           BaseChannelTop);
         }

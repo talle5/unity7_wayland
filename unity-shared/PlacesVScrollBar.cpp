@@ -48,10 +48,10 @@ void PlacesVScrollBar::OnStyleChanged()
   QueueDraw();
 }
 
-void PlacesVScrollBar::Draw(nux::GraphicsEngine& graphics_engine, bool force_draw)
+void PlacesVScrollBar::Draw(nux::GraphicsEngine& render, bool force_draw)
 {}
 
-void PlacesVScrollBar::DrawContent(nux::GraphicsEngine& graphics_engine, bool force_draw)
+void PlacesVScrollBar::DrawContent(nux::GraphicsEngine& render, bool force_draw)
 {
   if (!RedirectedAncestor())
     return;
@@ -82,7 +82,7 @@ void PlacesVScrollBar::DrawContent(nux::GraphicsEngine& graphics_engine, bool fo
     rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
 
     nux::ColorLayer layer(nux::color::Transparent, true, rop);
-    nux::GetPainter().PushDrawLayer(graphics_engine, base, &layer);
+    nux::GetPainter().PushDrawLayer(render, base, &layer);
 
     if (hovering)
     {

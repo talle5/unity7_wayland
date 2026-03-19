@@ -71,8 +71,8 @@ class ScrollView : public View
     [[nodiscard]] int GetViewContentBottomMargin() const { return m_ViewContentBottomMargin; }
 
     protected:
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type) override;
 

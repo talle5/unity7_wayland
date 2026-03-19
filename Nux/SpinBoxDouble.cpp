@@ -60,25 +60,25 @@ void SpinBoxDouble::InitializeLayout()
     m_vlayout = new VLayout();
 }
 
-void SpinBoxDouble::Draw(GraphicsEngine &graphics_engine, bool)
+void SpinBoxDouble::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
 
     if (m_EditLine->IsMouseInside() || m_SpinnerUpBtn->IsMouseInside()
         || m_SpinnerDownBtn->IsMouseInside()) {
 
-        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerUpBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(),
                                       SPINBOX_DOUBLE_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerTopRight, false);
-        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerDownBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_SpinnerDownBtn->GetGeometry(),
                                       SPINBOX_DOUBLE_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     } else {
-        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerUpBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(),
                                       SPINBOX_DOUBLE_BUTTON_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerTopRight, false);
-        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerDownBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_SpinnerDownBtn->GetGeometry(),
                                       SPINBOX_DOUBLE_BUTTON_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     }
@@ -88,24 +88,24 @@ void SpinBoxDouble::Draw(GraphicsEngine &graphics_engine, bool)
                                                 GetTheme().GetImageGeometry(eSPINER_UP), gp);
 
     if (m_SpinnerUpBtn->IsMouseInside())
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
     else
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
 
     gp.SetAlignment(eHACenter, eVACenter);
     GeoPo = ComputeGeometryPositioning(m_SpinnerDownBtn->GetGeometry(),
                                        GetTheme().GetImageGeometry(eSPINER_DOWN), gp);
 
     if (m_SpinnerDownBtn->IsMouseInside())
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
     else
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
 
     m_EditLine->
 }
 
-void SpinBoxDouble::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ m_EditLine->ProcessDraw(graphics_engine, force_draw); }
+void SpinBoxDouble::DrawContent(GraphicsEngine &render, bool force_draw)
+{ m_EditLine->ProcessDraw(render, force_draw); }
 
 void SpinBoxDouble::SetValue(double value)
 {

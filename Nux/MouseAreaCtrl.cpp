@@ -26,9 +26,9 @@ MouseAreaCtrl::MouseAreaCtrl()) : View() {
 
 MouseAreaCtrl::~MouseAreaCtrl() {}
 
-void MouseAreaCtrl::Draw(GraphicsEngine &graphics_engine, bool force_draw) {
+void MouseAreaCtrl::Draw(Renderer2D& render, bool force_draw) {
   Geometry base = GetGeometry();
-  GetPainter().PaintShape(graphics_engine, base,
+  GetPainter().PaintShape(render, base,
                           RGB(COLOR_BACKGROUND_SECONDARY),
                           eSHAPE_CORNER_ROUND10);
 

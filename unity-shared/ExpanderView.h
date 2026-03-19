@@ -33,8 +33,8 @@ class ExpanderView : public nux::View
     nux::Property<std::string> label;
 
     protected:
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw);
+    void Draw(nux::GraphicsEngine &render, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &render, bool force_draw);
 
     bool AcceptKeyNavFocus();
 

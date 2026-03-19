@@ -4,6 +4,8 @@
 #define LAYOUT_H
 #include "Area.h"
 
+class Renderer2D;
+
 namespace nux
 {
 
@@ -73,7 +75,7 @@ class Layout : public Area
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                              NuxEventType event_type) override;
 
-    virtual void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void ProcessDraw(Renderer2D& render, bool force_draw);
 
     bool IsQueuedForDraw();
 
@@ -101,8 +103,8 @@ class Layout : public Area
     virtual void ResetQueueDraw();
 
     protected:
-    void BeginBackupTextureRendering(GraphicsEngine &graphics_engine, bool force_draw);
-    void EndBackupTextureRendering(GraphicsEngine &graphics_engine, bool force_draw);
+    void BeginBackupTextureRendering(GraphicsEngine &render, bool force_draw);
+    void EndBackupTextureRendering(GraphicsEngine &render, bool force_draw);
 
     void GeometryChangePending(bool position_about_to_change, bool size_about_to_change) override;
     void GeometryChanged(bool position_has_changed, bool size_has_changed) override;

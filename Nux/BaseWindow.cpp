@@ -58,18 +58,18 @@ Area *BaseWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void BaseWindow::Draw(GraphicsEngine &graphics_engine, bool force_draw)
+void BaseWindow::Draw(Renderer2D& render, bool force_draw)
 {
     Geometry base = GetGeometry();
     // O pintor antigo foi removido. Futuramente desenharemos o fundo aqui, se necessário.
-    DrawContent(graphics_engine, force_draw);
+    DrawContent(render, force_draw);
 }
 
-void BaseWindow::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void BaseWindow::DrawContent(Renderer2D& render, bool force_draw)
 {
     if (m_layout) {
         // Apenas dizemos aos elementos dentro da janela para se desenharem
-        m_layout->ProcessDraw(graphics_engine, force_draw);
+        m_layout->ProcessDraw(render, force_draw);
     }
 }
 

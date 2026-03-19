@@ -35,7 +35,7 @@ class GridHLayout : public Layout
 
     [[nodiscard]] bool IsMatchingContentSize() const;
 
-    void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void ProcessDraw(GraphicsEngine &render, bool force_draw) override;
 
     void SetSpaceBetweenChildren(int horizontal_space, int vertical_space);
 

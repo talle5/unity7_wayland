@@ -95,7 +95,7 @@ class DashView : public nux::View, public unity::debug::Introspectable
                                   nux::NuxEventType event_type);
 
     // Dash animations
-    void DrawDashSplit(nux::GraphicsEngine &graphics_engine, nux::Geometry &split_clip);
+    void DrawDashSplit(nux::GraphicsEngine &render, nux::Geometry &split_clip);
     void DrawPreviewContainer(nux::GraphicsEngine &graphics_engine);
     void DrawPreviewResultTextures(nux::GraphicsEngine &gfx_context, bool force_draw);
     void DrawPreview(nux::GraphicsEngine &gfx_context, bool force_draw);

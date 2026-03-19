@@ -216,7 +216,7 @@ long GridVLayout::ComputeContentSize()
     return size_compliance;
 }
 
-void GridVLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
+void GridVLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
 {
     std::list<Area *> elements;
     std::list<Area *>::iterator it = _layout_element_list.begin();
@@ -252,10 +252,10 @@ void GridVLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
                     Geometry(X, Y, _children_size.width, _children_size.height));
                 if ((*it)->IsView()) {
                     View *ic = static_cast<View *>(*it);
-                    ic->ProcessDraw(graphics_engine, force_draw);
+                    ic->ProcessDraw(render, force_draw);
                 } else if ((*it)->IsLayout()) {
                     Layout *layout = static_cast<Layout *>(*it);
-                    layout->ProcessDraw(graphics_engine, force_draw);
+                    layout->ProcessDraw(render, force_draw);
                 }
 
                 graphics_engine.PopClippingRectangle();

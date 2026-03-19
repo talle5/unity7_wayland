@@ -100,8 +100,8 @@ class ColorEditor : public View
     nux::SimpleSignal<void(ColorEditor *)> sigChange;
 
     protected:
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
     virtual void PreLayoutManagement();
     virtual bool AcceptKeyNavFocus();
 
@@ -115,8 +115,8 @@ class ColorEditor : public View
     virtual void SetMaximumWidth(int w) {};
 
     void DrawBaseChannelMarker(GraphicsEngine &graphics_engine);
-    void DrawRGB(GraphicsEngine &graphics_engine, bool force_draw);
-    void DrawHSV(GraphicsEngine &graphics_engine, bool force_draw);
+    void DrawRGB(GraphicsEngine &render, bool force_draw);
+    void DrawHSV(GraphicsEngine &render, bool force_draw);
 
     color::Channel color_channel_;
     color::Model m_ColorModel;

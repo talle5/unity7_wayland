@@ -151,25 +151,25 @@ void EditTextBox::SetValidator(const Validator *validator)
     m_Validator = validator->Clone();
 }
 
-void EditTextBox::Draw(GraphicsEngine &graphics_engine, bool)
+void EditTextBox::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
     {
         graphics_engine.PushClippingRectangle(base);
 
-        GetPainter().Paint2DQuadColor(graphics_engine, base, RGB(m_BackgroundColor));
+        GetPainter().Paint2DQuadColor(render, base, RGB(m_BackgroundColor));
 
         if (HasKeyboardFocus()) {
 
             GetPainter().PaintColorTextLineEdit(
-                graphics_engine, GetGeometry(), m_KeyboardHandler.GetTextLine(), GetTextColor(),
+                render, GetGeometry(), m_KeyboardHandler.GetTextLine(), GetTextColor(),
                 m_WriteAlpha, m_SelectedTextColor, m_SelectedTextBackgroundColor, m_TextBlinkColor,
                 m_CursorColor, !BlinkCursor, m_KeyboardHandler.GetCursorPosition(),
                 m_KeyboardHandler.GetPositionX(), m_KeyboardHandler.GetTextSelectionStart(),
                 m_KeyboardHandler.GetTextSelectionEnd());
         } else {
-            GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(),
+            GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(),
                                              m_KeyboardHandler.GetTextLine(), GetTextColor());
         }
     }

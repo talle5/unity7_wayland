@@ -26,8 +26,8 @@ class BaseWindow : public View
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                              NuxEventType event_type) override;
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(Renderer2D& render, bool force_draw) override;
 
     Layout *GetLayout() override;
     bool SetLayout(Layout *layout) override;

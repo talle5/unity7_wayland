@@ -155,7 +155,7 @@ long FilterBasicButton::ComputeContentSize()
 void FilterBasicButton::SetClearBeforeDraw(bool clear_before_draw)
 { clear_before_draw_ = clear_before_draw; }
 
-void FilterBasicButton::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void FilterBasicButton::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &geo = GetGeometry();
     graphics_engine.PushClippingRectangle(geo);

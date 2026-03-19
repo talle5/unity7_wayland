@@ -913,13 +913,13 @@ void ScopeView::OnScopeFilterExpanded(bool expanded)
         category_view->SetFiltersExpanded(expanded);
 }
 
-void ScopeView::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ScopeView::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     if (RedirectedAncestor())
         graphics::ClearGeometry(GetGeometry());
 }
 
-void ScopeView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ScopeView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &geo = GetGeometry();
     graphics_engine.PushClippingRectangle(geo);
@@ -932,7 +932,7 @@ void ScopeView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_dra
             graphics::ClearGeometry(no_results_->GetGeometry());
     }
 
-    layout_->ProcessDraw(graphics_engine, force_draw);
+    layout_->ProcessDraw(render, force_draw);
     graphics_engine.PopClippingRectangle();
 }
 

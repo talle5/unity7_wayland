@@ -67,19 +67,19 @@ ColorPreview::~ColorPreview()
     delete m_DialogThreadProxy;
 }
 
-void ColorPreview::Draw(GraphicsEngine &graphics_engine, bool)
+void ColorPreview::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
-    GetPainter().PaintBackground(graphics_engine, base);
-    GetPainter().PaintShape(graphics_engine, m_ColorArea->GetGeometry(), m_Color,
+    GetPainter().PaintBackground(render, base);
+    GetPainter().PaintShape(render, m_ColorArea->GetGeometry(), m_Color,
                             eSHAPE_CORNER_ROUND4, false);
 
     m_ColorValue->
 }
 
-void ColorPreview::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ m_ColorValue->ProcessDraw(graphics_engine, force_draw); }
+void ColorPreview::DrawContent(GraphicsEngine &render, bool force_draw)
+{ m_ColorValue->ProcessDraw(render, force_draw); }
 
 void ColorPreview::RecvClick(int, int, unsigned long, unsigned long)
 {

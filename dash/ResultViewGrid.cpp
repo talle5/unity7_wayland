@@ -1011,7 +1011,7 @@ void ResultViewGrid::RenderResultTexture(ResultViewTexture::Ptr const &result_te
     nux::Geometry offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
     graphics_engine.PushModelViewMatrix(nux::Matrix4::TRANSLATE(-offset_rect.x, 0, 0));
 
-    DrawRow(graphics_engine, visible_bounds, result_texture->row_index, 0, GetAbsoluteGeometry());
+    DrawRow(render, visible_bounds, result_texture->row_index, 0, GetAbsoluteGeometry());
 
     graphics_engine.PopModelViewMatrix();
 

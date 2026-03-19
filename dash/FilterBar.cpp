@@ -101,9 +101,9 @@ void FilterBar::ClearFilters()
     filter_map_.clear();
 }
 
-void FilterBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) {}
+void FilterBar::Draw(nux::GraphicsEngine &render, bool force_draw) {}
 
-void FilterBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void FilterBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -115,7 +115,7 @@ void FilterBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_dra
         }
     }
 
-    GetLayout()->ProcessDraw(graphics_engine, force_draw);
+    GetLayout()->ProcessDraw(render, force_draw);
     graphics_engine.PopClippingRectangle();
 }
 

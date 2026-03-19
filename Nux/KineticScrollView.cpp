@@ -64,10 +64,10 @@ void KineticScrollView::Draw(GraphicsEngine & , bool )
     }
 }
 
-void KineticScrollView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void KineticScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     if (view_layout_)
-        view_layout_->ProcessDraw(graphics_engine, force_draw);
+        view_layout_->ProcessDraw(render, force_draw);
 }
 
 long KineticScrollView::PostLayoutManagement(long )

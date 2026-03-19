@@ -34,8 +34,8 @@ class TextureArea : public View
     nux::SimpleSignal<void(int(int))> sigMouseDrag;
 
     protected:
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void RecvMouseDown(int x, int y, long button_flags, long key_flags);
     void RecvMouseUp(int x, int y, long button_flags, long key_flags);

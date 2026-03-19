@@ -62,7 +62,7 @@ class StaticText : public View
     protected:
     void ApplyMinWidth() override;
     long ComputeContentSize() override;
-    void Draw(GraphicsEngine &graphics_engine, bool forceDraw) override;
+    void Draw(Renderer2D& render, bool forceDraw) override;
 
     int text_width_{0};
     int text_height_{0};

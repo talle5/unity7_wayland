@@ -17,8 +17,8 @@ class NumericValuator : public SpinBox_Logic
     NumericValuator();
     ~NumericValuator() override;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void ImplementIncrementBtn() override;
     void ImplementDecrementBtn() override;

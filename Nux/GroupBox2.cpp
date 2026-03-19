@@ -33,7 +33,7 @@ GroupBox2::GroupBox2(const char *Caption) : View(), m_layout(0)
 
 GroupBox2::~GroupBox2() { m_CaptionArea->Dispose(); }
 
-void GroupBox2::Draw(GraphicsEngine &graphics_engine, bool)
+void GroupBox2::Draw(Renderer2D& render, bool)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -42,14 +42,14 @@ void GroupBox2::Draw(GraphicsEngine &graphics_engine, bool)
     Geometry layoutgeomerty = GetGeometry();
     layoutgeomerty.OffsetPosition(0, TOP_HEADER_HEIGHT);
     layoutgeomerty.OffsetSize(0, -TOP_HEADER_HEIGHT);
-    GetPainter().PaintShapeCorner(graphics_engine, header, RGB(0xFF000000), eSHAPE_CORNER_ROUND4,
+    GetPainter().PaintShapeCorner(render, header, RGB(0xFF000000), eSHAPE_CORNER_ROUND4,
                                   eCornerTopLeft | eCornerTopRight, false);
 
-    GetPainter().PushDrawShapeLayer(graphics_engine, layoutgeomerty, eSHAPE_CORNER_ROUND4,
+    GetPainter().PushDrawShapeLayer(render, layoutgeomerty, eSHAPE_CORNER_ROUND4,
                                     GROUPBOX2_HEADER_BASE_COLOR,
                                     eCornerBottomLeft | eCornerBottomRight);
 
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                      m_CaptionArea->GetGeometry(), m_CaptionArea->GetBaseString(),
                                      GROUPBOX2_HEADER__COLOR);
 
@@ -61,7 +61,7 @@ void GroupBox2::Draw(GraphicsEngine &graphics_engine, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void GroupBox2::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void GroupBox2::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     if (m_layout == 0)
         return;
@@ -72,15 +72,15 @@ void GroupBox2::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
     layoutgeomerty.OffsetSize(0, -TOP_HEADER_HEIGHT);
 
     if (force_draw)
-        GetPainter().PushDrawShapeLayer(graphics_engine, layoutgeomerty, eSHAPE_CORNER_ROUND4,
+        GetPainter().PushDrawShapeLayer(render, layoutgeomerty, eSHAPE_CORNER_ROUND4,
                                         GROUPBOX2_HEADER_BASE_COLOR, eAllCorners);
     else
-        GetPainter().PushShapeLayer(graphics_engine, layoutgeomerty, eSHAPE_CORNER_ROUND4,
+        GetPainter().PushShapeLayer(render, layoutgeomerty, eSHAPE_CORNER_ROUND4,
                                     GROUPBOX2_HEADER_BASE_COLOR, eAllCorners);
 
     if (m_layout) {
         graphics_engine.PushClippingRectangle(m_layout->GetGeometry());
-        m_layout->ProcessDraw(graphics_engine, force_draw);
+        m_layout->ProcessDraw(render, force_draw);
         graphics_engine.PopClippingRectangle();
     }
 

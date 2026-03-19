@@ -15,7 +15,7 @@ Layout::Layout()
 
 Layout::~Layout() {}
 
-void Layout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
+void Layout::ProcessDraw(Renderer2D& render, bool force_draw)
 {
     // Passa a ordem de desenho para todos os sub-elementos visíveis
     for (Area *child : _children_list) {
@@ -23,9 +23,9 @@ void Layout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
             continue;
 
         if (child->IsView()) {
-            static_cast<View *>(child)->ProcessDraw(graphics_engine, force_draw);
+            static_cast<View *>(child)->ProcessDraw(render, force_draw);
         } else if (child->IsLayout()) {
-            static_cast<Layout *>(child)->ProcessDraw(graphics_engine, force_draw);
+            static_cast<Layout *>(child)->ProcessDraw(render, force_draw);
         }
     }
 }

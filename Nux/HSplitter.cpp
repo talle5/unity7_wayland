@@ -46,7 +46,7 @@ HSplitter::~HSplitter()
     m_SplitConfig.clear();
 }
 
-void HSplitter::Draw(GraphicsEngine &graphics_engine, bool )
+void HSplitter::Draw(Renderer2D& render, bool )
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
     Geometry base = GetGeometry();
@@ -57,7 +57,7 @@ void HSplitter::Draw(GraphicsEngine &graphics_engine, bool )
 
 
 
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
     std::vector<MySplitter *>::iterator it_splitter;
 
     for (it_splitter = m_SplitterObject.begin(); it_splitter != m_SplitterObject.end();
@@ -78,16 +78,16 @@ void HSplitter::Draw(GraphicsEngine &graphics_engine, bool )
             grip_geo.SetHeight(geo.GetHeight());
         }
 
-        GetPainter().Draw2DLine(graphics_engine, grip_geo.x, grip_geo.y + 1,
+        GetPainter().Draw2DLine(render, grip_geo.x, grip_geo.y + 1,
                                 grip_geo.x + grip_geo.GetWidth(), grip_geo.y + 1, RGB(0xFF111111));
-        GetPainter().Draw2DLine(graphics_engine, grip_geo.x, grip_geo.y + 3,
+        GetPainter().Draw2DLine(render, grip_geo.x, grip_geo.y + 3,
                                 grip_geo.x + grip_geo.GetWidth(), grip_geo.y + 3, RGB(0xFF111111));
     }
 
     graphics_engine.PopClippingRectangle();
 }
 
-void HSplitter::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void HSplitter::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -108,24 +108,24 @@ void HSplitter::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
         if (force_draw || need_redraw) {
             if ((*it)->Type().IsDerivedFromType(View::StaticObjectType)) {
                 View *ic = static_cast<View *>(*it);
-                ic->ProcessDraw(graphics_engine, true);
+                ic->ProcessDraw(render, true);
             } else if ((*it)->Type().IsObjectType(HLayout::StaticObjectType)) {
                 HLayout *layout = static_cast<HLayout *>(*it);
-                layout->ProcessDraw(graphics_engine, true);
+                layout->ProcessDraw(render, true);
             } else if ((*it)->Type().IsObjectType(VLayout::StaticObjectType)) {
                 VLayout *layout = static_cast<VLayout *>(*it);
-                layout->ProcessDraw(graphics_engine, true);
+                layout->ProcessDraw(render, true);
             }
         } else {
             if ((*it)->Type().IsDerivedFromType(View::StaticObjectType)) {
                 View *ic = static_cast<View *>(*it);
-                ic->ProcessDraw(graphics_engine, false);
+                ic->ProcessDraw(render, false);
             } else if ((*it)->Type().IsObjectType(HLayout::StaticObjectType)) {
                 HLayout *layout = static_cast<HLayout *>(*it);
-                layout->ProcessDraw(graphics_engine, false);
+                layout->ProcessDraw(render, false);
             } else if ((*it)->Type().IsObjectType(VLayout::StaticObjectType)) {
                 VLayout *layout = static_cast<VLayout *>(*it);
-                layout->ProcessDraw(graphics_engine, false);
+                layout->ProcessDraw(render, false);
             }
         }
 
@@ -173,7 +173,7 @@ void HSplitter::OverlayDrawing(GraphicsEngine &graphics_engine)
 
         graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         {
-            GetPainter().Paint2DQuadColor(graphics_engine, geo, RGB(0xBB868686));
+            GetPainter().Paint2DQuadColor(render, geo, RGB(0xBB868686));
         }
         graphics_engine.GetRenderStates().SetBlend(false);
     }

@@ -16,8 +16,8 @@ class RangeValueInteger : public View
     ~RangeValueInteger();
 
     void DrawMarker(GraphicsEngine &graphics_engine);
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     void SetRange(int min_value, int max_value);
     void SetValue(int value);

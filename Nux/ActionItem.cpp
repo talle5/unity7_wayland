@@ -24,7 +24,7 @@ ActionItem::ActionItem(const char *label, int UserValue)
 
 ActionItem::~ActionItem() {}
 
-void ActionItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, InputArea &area,
+void ActionItem::DrawAsMenuItem(GraphicsEngine &render, InputArea &area,
                                 bool is_highlighted, bool)
 {
     Geometry geo = area.GetGeometry();
@@ -40,48 +40,48 @@ void ActionItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, InputArea &area
     const char *label = GetLabel();
 
     if (is_highlighted) {
-        GetPainter().Paint2DQuadColor(graphics_engine, geo, RGB(COLOR_FOREGROUND_SECONDARY));
+        GetPainter().Paint2DQuadColor(render, geo, RGB(COLOR_FOREGROUND_SECONDARY));
     }
 
     if (m_Icon)
-        GetPainter().Draw2DTextureAligned(graphics_engine, m_Icon, icon_geo,
+        GetPainter().Draw2DTextureAligned(render, m_Icon, icon_geo,
                                           TextureAlignmentStyle(eTACenter, eTACenter));
 
-    GetPainter().PaintTextLineStatic(graphics_engine, GetSysFont(), text_geo, std::string(label),
+    GetPainter().PaintTextLineStatic(render, GetSysFont(), text_geo, std::string(label),
                                      RGB(0xFF000000), eAlignTextLeft);
 }
 
-void ActionItem::DrawAsToolButton(GraphicsEngine &graphics_engine, InputArea &area)
+void ActionItem::DrawAsToolButton(GraphicsEngine &render, InputArea &area)
 {
     Geometry base = area.GetGeometry();
 
     if (area.IsMouseOwner()) {
         if (area.IsMouseInside()) {
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BACKGROUND_SECONDARY),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_SECONDARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BLACK),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
                                     eSTROKE_CORNER_ROUND2);
         } else {
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_FOREGROUND_PRIMARY),
+            GetPainter().PaintShape(render, base, RGB(COLOR_FOREGROUND_PRIMARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BLACK),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
                                     eSTROKE_CORNER_ROUND2);
         }
     } else {
         if (area.IsMouseInside()) {
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_FOREGROUND_PRIMARY),
+            GetPainter().PaintShape(render, base, RGB(COLOR_FOREGROUND_PRIMARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BLACK),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
                                     eSTROKE_CORNER_ROUND2);
         } else {
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BACKGROUND_SECONDARY),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_SECONDARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BLACK),
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
                                     eSTROKE_CORNER_ROUND2);
         }
     }
 
-    GetPainter().Draw2DTextureAligned(graphics_engine, m_Icon, base,
+    GetPainter().Draw2DTextureAligned(render, m_Icon, base,
                                       TextureAlignmentStyle(eTACenter, eTACenter));
 }
 

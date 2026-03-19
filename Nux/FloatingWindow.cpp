@@ -127,7 +127,7 @@ Area *FloatingWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position,
     return this;
 }
 
-void FloatingWindow::Draw(GraphicsEngine &graphics_engine, bool)
+void FloatingWindow::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
@@ -135,20 +135,20 @@ void FloatingWindow::Draw(GraphicsEngine &graphics_engine, bool)
     base.SetY(0);
     graphics_engine.PushClippingRectangle(base);
 
-    GetPainter().PushDrawShapeLayer(graphics_engine, base, eSHAPE_CORNER_ROUND10, RGB(0xFF707070),
+    GetPainter().PushDrawShapeLayer(render, base, eSHAPE_CORNER_ROUND10, RGB(0xFF707070),
                                     eCornerTopLeft | eCornerTopRight, true);
 
     if (HasTitleBar()) {
         GetPainter().PaintShapeCorner(
-            graphics_engine,
+            render,
             Geometry(_title_bar->GetBaseX(), _title_bar->GetBaseY(), _title_bar->GetBaseWidth(),
                      _title_bar->GetBaseHeight()),
             RGB(0xFF2f2f2f), eSHAPE_CORNER_ROUND10, eCornerTopLeft | eCornerTopRight);
 
-        GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+        GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
                                          _window_title_bar->GetGeometry(), _window_title,
                                          RGB(0xFFFFFFFF), true, eAlignTextCenter);
-        GetPainter().Draw2DTextureAligned(graphics_engine, CloseIcon, _close_button->GetGeometry(),
+        GetPainter().Draw2DTextureAligned(render, CloseIcon, _close_button->GetGeometry(),
                                           TextureAlignmentStyle(eTACenter, eTACenter));
     }
 
@@ -156,20 +156,20 @@ void FloatingWindow::Draw(GraphicsEngine &graphics_engine, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void FloatingWindow::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void FloatingWindow::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
 
     base.SetX(0);
     base.SetY(0);
 
-    GetPainter().PushShapeLayer(graphics_engine, base, eSHAPE_CORNER_ROUND10, RGB(0xFF707070),
+    GetPainter().PushShapeLayer(render, base, eSHAPE_CORNER_ROUND10, RGB(0xFF707070),
                                 eCornerTopLeft | eCornerTopRight, true);
 
     if (m_layout) {
         graphics_engine.PushClippingRectangle(base);
 
-        m_layout->ProcessDraw(graphics_engine, force_draw);
+        m_layout->ProcessDraw(render, force_draw);
 
         graphics_engine.PopClippingRectangle();
     }

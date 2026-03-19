@@ -198,7 +198,7 @@ void FilterExpanderLabel::DoExpandChange(bool change)
 bool FilterExpanderLabel::ShouldBeHighlighted()
 { return ((expander_view_ && expander_view_->HasKeyFocus())); }
 
-void FilterExpanderLabel::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void FilterExpanderLabel::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
 
@@ -219,7 +219,7 @@ void FilterExpanderLabel::Draw(nux::GraphicsEngine &graphics_engine, bool force_
     graphics_engine.PopClippingRectangle();
 }
 
-void FilterExpanderLabel::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void FilterExpanderLabel::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -239,14 +239,14 @@ void FilterExpanderLabel::DrawContent(nux::GraphicsEngine &graphics_engine, bool
 
         if (focus_layer_ && ShouldBeHighlighted()) {
             ++pushed_paint_layers;
-            nux::GetPainter().PushLayer(graphics_engine, focus_layer_->GetGeometry(),
+            nux::GetPainter().PushLayer(render, focus_layer_->GetGeometry(),
                                         focus_layer_.get());
         }
     } else {
         nux::GetPainter().PushPaintLayerStack();
     }
 
-    GetLayout()->ProcessDraw(graphics_engine, force_draw);
+    GetLayout()->ProcessDraw(render, force_draw);
 
     if (IsFullRedraw()) {
         nux::GetPainter().PopPaintLayerStack();

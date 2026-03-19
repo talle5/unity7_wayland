@@ -475,7 +475,7 @@ void TextInput::PaintWarningTooltip(nux::GraphicsEngine &graphics_engine)
            warning_tooltip_->GetHeight()};
 
     auto const &warning_layer = CreateWarningLayer(warning_tooltip_.get());
-    nux::GetPainter().PushDrawLayer(graphics_engine, tooltip_geo, warning_layer.get());
+    nux::GetPainter().PushDrawLayer(render, tooltip_geo, warning_layer.get());
 }
 
 void TextInput::UpdateBackground(bool force)

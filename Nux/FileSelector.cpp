@@ -41,19 +41,19 @@ FileSelector::FileSelector()) : View()
 
 FileSelector::~FileSelector() {}
 
-void FileSelector::Draw(GraphicsEngine &graphics_engine, bool)
+void FileSelector::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
 
     if (m_OpenButton->IsMouseInside()) {
 
-        GetPainter().PaintShapeCorner(graphics_engine, m_OpenButton->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_OpenButton->GetGeometry(),
                                       FILESELECTOR_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerTopRight | eCornerBottomRight, false);
     } else {
-        GetPainter().PaintShapeCorner(graphics_engine, m_OpenButton->GetGeometry(),
+        GetPainter().PaintShapeCorner(render, m_OpenButton->GetGeometry(),
                                       FILESELECTOR_BUTTON_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerTopRight | eCornerBottomRight, false);
     }
@@ -76,8 +76,8 @@ void FileSelector::Draw(GraphicsEngine &graphics_engine, bool)
     m_FileEditTextBox->
 }
 
-void FileSelector::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ m_FileEditTextBox->ProcessDraw(graphics_engine, force_draw); }
+void FileSelector::DrawContent(GraphicsEngine &render, bool force_draw)
+{ m_FileEditTextBox->ProcessDraw(render, force_draw); }
 
 void FileSelector::RecvMouseEnter(int, int, unsigned long, unsigned long) {}
 

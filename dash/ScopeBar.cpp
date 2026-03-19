@@ -112,7 +112,7 @@ void ScopeBar::Activate(std::string id)
     }
 }
 
-void ScopeBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ScopeBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
 
@@ -129,7 +129,7 @@ void ScopeBar::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
     graphics_engine.PopClippingRectangle();
 }
 
-void ScopeBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ScopeBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &base = GetGeometry();
 
@@ -145,7 +145,7 @@ void ScopeBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
         }
 
         if (bg_layer_) {
-            nux::GetPainter().PushLayer(graphics_engine, bg_layer_->GetGeometry(),
+            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(),
                                         bg_layer_.get());
             pushed_paint_layers++;
         }
@@ -153,7 +153,7 @@ void ScopeBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
         nux::GetPainter().PushPaintLayerStack();
     }
 
-    GetLayout()->ProcessDraw(graphics_engine, force_draw);
+    GetLayout()->ProcessDraw(render, force_draw);
 
     if (IsFullRedraw()) {
         nux::GetPainter().PopPaintLayerStack();
@@ -170,7 +170,7 @@ void ScopeBar::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
             int size = TRIANGLE_SIZE.CP(scale());
             int y    = base.y - 1;
 
-            nux::GetPainter().Draw2DTriangleColor(graphics_engine, middle - size, y, middle,
+            nux::GetPainter().Draw2DTriangleColor(render, middle - size, y, middle,
                                                   y + size, middle + size, y, nux::color::White);
 
             break;

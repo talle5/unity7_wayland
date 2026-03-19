@@ -246,10 +246,10 @@ Area *VScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void VScrollBar::Draw(GraphicsEngine &graphics_engine, bool )
+void VScrollBar::Draw(Renderer2D& render, bool )
 {
     Geometry base = GetGeometry();
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
 
     base.OffsetPosition(0, VSCROLLBAR_HEIGHT);
     base.OffsetSize(0, -2 * VSCROLLBAR_HEIGHT);

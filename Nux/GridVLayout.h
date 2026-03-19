@@ -54,7 +54,7 @@ public:
 
 
 
-  void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw) override;
+  void ProcessDraw(GraphicsEngine &render, bool force_draw) override;
 
 protected:
   int GetChildPos(Area *child);

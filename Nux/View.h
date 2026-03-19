@@ -6,6 +6,7 @@
 #include "Area.h"
 #include "InputArea.h"
 #include "NuxCore/color/Color.h"
+#include "NuxGraphics/Renderer2D.h"
 
 namespace nux
 {
@@ -30,7 +31,7 @@ class View : public InputArea
 
     [[nodiscard]] bool IsViewEnabled() const;
 
-    virtual void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void ProcessDraw(Renderer2D& render, bool force_draw);
 
     virtual void NeedSoftRedraw();
     virtual bool IsRedrawNeeded();
@@ -73,8 +74,8 @@ class View : public InputArea
     void OnChildFocusChanged(Area *child);
     // sigc::connection _on_focus_changed_handler;
 
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw) = 0;
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render,bool force_draw) = 0;
+    virtual void DrawContent(Renderer2D& render, bool force_draw) {}
     virtual void PreLayoutManagement();
     virtual long PostLayoutManagement(long LayoutResult);
     virtual void PreResizeGeometry();

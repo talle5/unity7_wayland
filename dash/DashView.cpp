@@ -104,12 +104,12 @@ class DashContentView : public nux::View
     DashContentView(NUX_FILE_LINE_DECL) : View(NUX_FILE_LINE_PARAM)
     { SetRedirectRenderingToTexture(true); }
 
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override {}
+    void Draw(nux::GraphicsEngine &render, bool force_draw) override {}
 
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw) override
+    void DrawContent(nux::GraphicsEngine &render, bool force_draw) override
     {
         if (GetLayout())
-            GetLayout()->ProcessDraw(graphics_engine, force_draw);
+            GetLayout()->ProcessDraw(render, force_draw);
     }
 };
 
@@ -740,17 +740,17 @@ nux::Geometry DashView::GetBestFitGeometry(nux::Geometry const &for_geo)
     return {0, vertical_offset, width, height};
 }
 
-void DashView::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void DashView::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &renderer_geo_abs(GetRenderAbsoluteGeometry());
     nux::Geometry renderer_geo(GetGeometry());
     renderer_geo.y      += renderer_.y_offset;
     renderer_geo.height += renderer_.y_offset;
 
-    renderer_.DrawFull(graphics_engine, content_geo_, renderer_geo_abs, renderer_geo, false);
+    renderer_.DrawFull(render, content_geo_, renderer_geo_abs, renderer_geo, false);
 }
 
-void DashView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void DashView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     int renderer_y_offset = renderer_.y_offset();
 
@@ -762,7 +762,7 @@ void DashView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
     renderer_geo.y      += renderer_y_offset;
     renderer_geo.height += renderer_y_offset;
 
-    renderer_.DrawInner(graphics_engine, content_geo_, renderer_geo_abs, renderer_geo);
+    renderer_.DrawInner(render, content_geo_, renderer_geo_abs, renderer_geo);
 
     nux::Geometry const &geo_layout(layout_->GetGeometry());
 
@@ -776,27 +776,27 @@ void DashView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
     if (IsFullRedraw()) {
         nux::GetPainter().PushBackgroundStack();
     } else {
-        nux::GetPainter().PaintBackground(graphics_engine, geo_layout);
+        nux::GetPainter().PaintBackground(render, geo_layout);
     }
 
     if (preview_container_.IsValid()) {
         nux::Geometry geo_split_clip;
-        DrawDashSplit(graphics_engine, geo_split_clip);
+        DrawDashSplit(render, geo_split_clip);
 
         graphics_engine.PushClippingRectangle(geo_split_clip);
 
         if (preview_scope_view_.IsValid()) {
-            DrawPreviewResultTextures(graphics_engine, force_draw);
+            DrawPreviewResultTextures(render, force_draw);
         }
 
         DrawPreviewContainer(graphics_engine);
 
         // preview always on top.
-        DrawPreview(graphics_engine, force_draw);
+        DrawPreview(render, force_draw);
 
         graphics_engine.PopClippingRectangle();
     } else {
-        layout_->ProcessDraw(graphics_engine, force_draw);
+        layout_->ProcessDraw(render, force_draw);
     }
 
     if (IsFullRedraw()) {
@@ -805,10 +805,10 @@ void DashView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw
 
     graphics_engine.PopClippingRectangle();
 
-    renderer_.DrawInnerCleanup(graphics_engine, content_geo_, renderer_geo_abs, renderer_geo);
+    renderer_.DrawInnerCleanup(render, content_geo_, renderer_geo_abs, renderer_geo);
 }
 
-void DashView::DrawDashSplit(nux::GraphicsEngine &graphics_engine, nux::Geometry &split_clip)
+void DashView::DrawDashSplit(nux::GraphicsEngine &render, nux::Geometry &split_clip)
 {
     nux::Geometry const &geo_layout(layout_->GetGeometry());
     split_clip = geo_layout;
@@ -977,7 +977,7 @@ void DashView::DrawPreviewContainer(nux::GraphicsEngine &graphics_engine)
     graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
 }
 
-void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &graphics_engine, bool /*force_draw*/)
+void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &render, bool /*force_draw*/)
 {
     nux::Geometry const &geo_layout = layout_->GetGeometry();
     nux::Geometry geo_abs           = GetAbsoluteGeometry();
@@ -1075,7 +1075,7 @@ void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &graphics_engine, b
     graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
 }
 
-void DashView::DrawPreview(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void DashView::DrawPreview(nux::GraphicsEngine &render, bool force_draw)
 {
     if (animate_preview_value_ > 0.0f) {
         bool animating          = animate_split_value_ != 1.0f || animate_preview_value_ < 1.0f;
@@ -1086,7 +1086,7 @@ void DashView::DrawPreview(nux::GraphicsEngine &graphics_engine, bool force_draw
 
         if (animate_preview_value_ < 1.0f && preview_container_->RedirectRenderingToTexture()) {
             preview_container_->SetPresentRedirectedView(false);
-            preview_container_->ProcessDraw(graphics_engine, preview_force_draw);
+            preview_container_->ProcessDraw(render, preview_force_draw);
 
             unsigned int alpha, src, dest = 0;
             graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -1113,7 +1113,7 @@ void DashView::DrawPreview(nux::GraphicsEngine &graphics_engine, bool force_draw
 
             graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
         } else {
-            preview_container_->ProcessDraw(graphics_engine, preview_force_draw);
+            preview_container_->ProcessDraw(render, preview_force_draw);
         }
 
         if (preview_force_draw)

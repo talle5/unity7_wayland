@@ -17,7 +17,7 @@ class InputArea : public Area
     InputArea();
     ~InputArea() override;
 
-    virtual void OnDraw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void OnDraw(GraphicsEngine &render, bool force_draw);
 
     virtual void OverlayDrawing(GraphicsEngine &) {}
 

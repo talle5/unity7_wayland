@@ -24,7 +24,7 @@ namespace nux
 
     GroupBox::~GroupBox() {}
 
-    void GroupBox::Draw(GraphicsEngine & graphics_engine, bool)
+    void GroupBox::Draw(GraphicsEngine & render, bool)
     {
         graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -33,20 +33,20 @@ namespace nux
         wireborder_geo.OffsetPosition(0, 10);
         wireborder_geo.OffsetSize(0, -10);
         GetPainter().PaintTextLineStatic(
-            graphics_engine, GetSysBoldFont(), m_CaptionArea.GetGeometry(),
+            render, GetSysBoldFont(), m_CaptionArea.GetGeometry(),
             m_CaptionArea.GetBaseString(), GetTextColor(), true, eAlignTextCenter);
 
 
         graphics_engine.PopClippingRectangle();
     }
 
-    void GroupBox::DrawContent(GraphicsEngine & graphics_engine, bool force_draw)
+    void GroupBox::DrawContent(GraphicsEngine & render, bool force_draw)
     {
         graphics_engine.PushClippingRectangle(GetGeometry());
 
         if (m_layout) {
             graphics_engine.PushClippingRectangle(m_layout->GetGeometry());
-            m_layout->ProcessDraw(graphics_engine, force_draw);
+            m_layout->ProcessDraw(render, force_draw);
             graphics_engine.PopClippingRectangle();
         }
 

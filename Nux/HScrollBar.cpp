@@ -239,21 +239,21 @@ Area *HScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void HScrollBar::Draw(GraphicsEngine &graphics_engine, bool )
+void HScrollBar::Draw(Renderer2D& render, bool )
 {
     Geometry base = GetGeometry();
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
     base.OffsetPosition(HSCROLLBAR_WIDTH, 0);
     base.OffsetSize(-2 * HSCROLLBAR_WIDTH, 0);
-    GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_SCROLLBAR_TRACK), eHSCROLLBAR, false);
+    GetPainter().PaintShape(render, base, RGB(COLOR_SCROLLBAR_TRACK), eHSCROLLBAR, false);
 
-    GetPainter().PaintShape(graphics_engine, _scroll_left_button->GetGeometry(), RGB(0xFFFFFFFF),
+    GetPainter().PaintShape(render, _scroll_left_button->GetGeometry(), RGB(0xFFFFFFFF),
                             eSCROLLBAR_TRIANGLE_LEFT);
-    GetPainter().PaintShape(graphics_engine, _scroll_right_button->GetGeometry(), RGB(0xFFFFFFFF),
+    GetPainter().PaintShape(render, _scroll_right_button->GetGeometry(), RGB(0xFFFFFFFF),
                             eSCROLLBAR_TRIANGLE_RIGHT);
 
     GetPainter().PaintShape(
-        graphics_engine, _slider->GetGeometry(),
+        render, _slider->GetGeometry(),
         RGB(0.2156 * m_color_factor, 0.2156 * m_color_factor, 0.2156 * m_color_factor, 1.0f),
         eHSCROLLBAR, true);
 };

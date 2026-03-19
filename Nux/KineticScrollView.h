@@ -25,8 +25,8 @@ class KineticScrollView : public View
     virtual bool ChildMouseEvent(const Event &event);
 
     protected:
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
     virtual long PostLayoutManagement(long LayoutResult);
     virtual void PostResizeGeometry();
 

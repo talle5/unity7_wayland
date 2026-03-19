@@ -13,7 +13,6 @@ namespace nux
 
     View::~View()
     {
-        // Texturas de backup removidas. O GTK4 gere o cache de widgets.
         RemoveLayout();
     }
 
@@ -68,7 +67,7 @@ namespace nux
     // =========================================================================
     // O CORAÇÃO DO DESENHO (Limpo das matrizes antigas e FBOs manuais)
     // =========================================================================
-    void View::ProcessDraw(GraphicsEngine& graphics_engine, bool force_draw)
+    void View::ProcessDraw(Renderer2D& render, bool force_draw)
     {
         full_view_draw_cmd_ = false;
 
@@ -79,12 +78,12 @@ namespace nux
             draw_cmd_queued_ = true;
             full_view_draw_cmd_ = true;
 
-            Draw(graphics_engine, force_draw);
-            DrawContent(graphics_engine, force_draw);
+            Draw(render, force_draw);
+            DrawContent(render, force_draw);
         }
         else if (update_backup_texture_)
         {
-            DrawContent(graphics_engine, false);
+            DrawContent(render, false);
         }
 
         if (view_layout_)
@@ -96,14 +95,6 @@ namespace nux
         child_draw_cmd_queued_ = false;
         full_view_draw_cmd_ = false;
         update_backup_texture_ = false;
-    }
-
-    void View::Draw(GraphicsEngine&, bool)
-    {
-    }
-
-    void View::DrawContent(GraphicsEngine&, bool)
-    {
     }
 
     bool View::IsRedrawNeeded() { return draw_cmd_queued_; }

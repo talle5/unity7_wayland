@@ -20,7 +20,7 @@ class MenuItem : public View
     MenuItem(const char *label, int UserValue);
     ~MenuItem() override;
 
-    void DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &textcolor, bool is_highlighted,
+    void DrawAsMenuItem(GraphicsEngine &render, const RGB &textcolor, bool is_highlighted,
                         bool isFirstItem, bool isLastItem, bool draw_icone);
 
     [[nodiscard]] ActionItem *GetActionItem() const;
@@ -31,7 +31,7 @@ class MenuItem : public View
     StaticText *GetStaticText() { return _pango_static_text; }
 
     private:
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
     void DrawContent(GraphicsEngine &, bool) override {};
 
     void SetChildMenu(MenuPage *menu);
@@ -51,7 +51,7 @@ class MenuSeparator : public View
     MenuSeparator();
     ~MenuSeparator() override;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
     void DrawContent(GraphicsEngine &, bool) override {};
 
     private:
@@ -151,8 +151,8 @@ class MenuPage : public View
     protected:
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     private:
     bool on_closure_continue_with_event_;

@@ -17,8 +17,8 @@ class RangeValue : public View
     virtual ~RangeValue();
 
     void DrawMarker(GraphicsEngine &graphics_engine);
-    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     void SetRange(float min_value, float max_value);
     void SetValue(float value);

@@ -34,8 +34,8 @@ public:
   void ComputeContentPosition(float offsetX, float offsetY) override;
 
 protected:
-  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-  void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+  void Draw(Renderer2D& render, bool force_draw) override;
+  void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
   void ScrollLeft(float stepx, int mousedx) override;
   void ScrollRight(float stepx, int mousedx) override;

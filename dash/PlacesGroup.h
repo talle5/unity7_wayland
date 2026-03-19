@@ -98,8 +98,8 @@ class PlacesGroup : public nux::View, public debug::Introspectable
     protected:
     long ComputeContentSize() override;
 
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(nux::GraphicsEngine &render, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &render, bool force_draw) override;
 
     // Key navigation
     bool AcceptKeyNavFocus() override;

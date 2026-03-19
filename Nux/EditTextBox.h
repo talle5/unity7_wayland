@@ -20,8 +20,8 @@ class EditTextBox : public View
     public:
     EditTextBox(const char *Caption);
     ~EditTextBox() override;
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
                          const char *character) override;

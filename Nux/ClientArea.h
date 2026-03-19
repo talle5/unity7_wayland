@@ -23,14 +23,14 @@ class ClientArea : public View
     ClientArea();
     ~ClientArea() override;
 
-    virtual void BeginDraw(GraphicsEngine &graphics_engine, bool force_draw);
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
-    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    virtual void BeginDraw(GraphicsEngine &render, bool force_draw);
+    void Draw(Renderer2D& render, bool force_draw) override;
+    void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void EnableClientDraw(bool b) { m_IsClientAreaEnabled = b; };
     [[nodiscard]] bool IsClientDrawEnabled() const { return m_IsClientAreaEnabled; };
 
-    virtual void ClientDraw(GraphicsEngine &graphics_engine, DrawAreaContext &ctx,
+    virtual void ClientDraw(GraphicsEngine &render, DrawAreaContext &ctx,
                             bool force_draw);
     virtual void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     virtual void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);

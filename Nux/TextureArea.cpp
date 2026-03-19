@@ -26,7 +26,7 @@ TextureArea::~TextureArea()
         delete paint_layer_;
 }
 
-void TextureArea::Draw(GraphicsEngine &graphics_engine, bool )
+void TextureArea::Draw(Renderer2D& render, bool )
 {
 
     graphics_engine.PushModelViewMatrix(Matrix4::TRANSLATE(-GetBaseX() - GetBaseWidth() / 2,
@@ -41,7 +41,7 @@ void TextureArea::Draw(GraphicsEngine &graphics_engine, bool )
 
     if (paint_layer_) {
         paint_layer_->SetGeometry(GetGeometry());
-        GetPainter().RenderSinglePaintLayer(graphics_engine, GetGeometry(), paint_layer_);
+        GetPainter().RenderSinglePaintLayer(render, GetGeometry(), paint_layer_);
     }
 
     graphics_engine.PopModelViewMatrix();

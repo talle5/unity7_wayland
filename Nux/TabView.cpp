@@ -156,10 +156,10 @@ Area *TabView::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEvent
     return this;
 }
 
-void TabView::Draw(GraphicsEngine &graphics_engine, bool)
+void TabView::Draw(Renderer2D& render, bool)
 {
     if (m_DrawBackgroundOnPreviousGeometry) {
-        GetPainter().PaintBackground(graphics_engine, m_PreviousGeometry);
+        GetPainter().PaintBackground(render, m_PreviousGeometry);
         m_DrawBackgroundOnPreviousGeometry = false;
     }
 
@@ -167,7 +167,7 @@ void TabView::Draw(GraphicsEngine &graphics_engine, bool)
     Geometry base = GetGeometry();
 
     GetPainter().PushDrawShapeLayer(
-        graphics_engine, Geometry(base.x, base.y, base.GetWidth(), TAB_HEIGHT),
+        render, Geometry(base.x, base.y, base.GetWidth(), TAB_HEIGHT),
         eSHAPE_CORNER_ROUND4, TAB_HEADER_BACKGROUND_COLOR, eCornerTopLeft | eCornerTopRight);
 
     if (_visible_tab_content_layout)
@@ -190,17 +190,17 @@ void TabView::Draw(GraphicsEngine &graphics_engine, bool)
 
         if (_tab_array[i]->_index == m_FocusTabIndex) {
             tab_geo.OffsetSize(-2, 0);
-            GetPainter().PaintShapeCorner(graphics_engine, tab_geo, TAB_HEADER_FOCUS_COLOR,
+            GetPainter().PaintShapeCorner(render, tab_geo, TAB_HEADER_FOCUS_COLOR,
                                           eSHAPE_CORNER_ROUND4, eCornerTopLeft | eCornerTopRight,
                                           false);
-            GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(), tab_geo, tab_text,
+            GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), tab_geo, tab_text,
                                              RGB(0xFFFFFFFF), true, eAlignTextCenter);
         } else {
             tab_geo.OffsetSize(-2, 0);
-            GetPainter().PaintShapeCorner(graphics_engine, tab_geo, TAB_HEADER_COLOR,
+            GetPainter().PaintShapeCorner(render, tab_geo, TAB_HEADER_COLOR,
                                           eSHAPE_CORNER_ROUND4, eCornerTopLeft | eCornerTopRight,
                                           false);
-            GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(), tab_geo, tab_text,
+            GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), tab_geo, tab_text,
                                              RGB(0xFF000000), true, eAlignTextCenter);
         }
     }
@@ -208,49 +208,49 @@ void TabView::Draw(GraphicsEngine &graphics_engine, bool)
     graphics_engine.PopClippingRectangle();
 
     GetPainter().PaintShapeCorner(
-        graphics_engine,
+        render,
         Geometry(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
         TAB_BACKGROUND_COLOR, eSHAPE_CORNER_ROUND4, eCornerBottomLeft | eCornerBottomRight, false);
 
-    GetPainter().Paint2DQuadColor(graphics_engine, _scroll_right->GetGeometry(),
+    GetPainter().Paint2DQuadColor(render, _scroll_right->GetGeometry(),
                                   TAB_HEADER_BACKGROUND_COLOR);
     GeometryPositioning gp(eHACenter, eVACenter);
     Geometry GeoPo = ComputeGeometryPositioning(_scroll_right->GetGeometry(),
                                                 GetTheme().GetImageGeometry(eTAB_RIGHT), gp);
 
     if (_scroll_right->IsMouseInside())
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTAB_RIGHT);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTAB_RIGHT);
     else
-        GetPainter().PaintShape(graphics_engine, GeoPo, TAB_HEADER_FOCUS_COLOR, eTAB_RIGHT);
+        GetPainter().PaintShape(render, GeoPo, TAB_HEADER_FOCUS_COLOR, eTAB_RIGHT);
 
-    GetPainter().Paint2DQuadColor(graphics_engine, _scroll_left->GetGeometry(),
+    GetPainter().Paint2DQuadColor(render, _scroll_left->GetGeometry(),
                                   TAB_HEADER_BACKGROUND_COLOR);
     gp.SetAlignment(eHACenter, eVACenter);
     GeoPo = ComputeGeometryPositioning(_scroll_left->GetGeometry(),
                                        GetTheme().GetImageGeometry(eTAB_LEFT), gp);
 
     if (_scroll_left->IsMouseInside())
-        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTAB_LEFT);
+        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTAB_LEFT);
     else
-        GetPainter().PaintShape(graphics_engine, GeoPo, TAB_HEADER_FOCUS_COLOR, eTAB_LEFT);
+        GetPainter().PaintShape(render, GeoPo, TAB_HEADER_FOCUS_COLOR, eTAB_LEFT);
 
     GetPainter().PopBackground();
     graphics_engine.PopClippingRectangle();
 }
 
-void TabView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void TabView::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     Geometry base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(GetGeometry());
     GetPainter().PushShapeLayer(
-        graphics_engine,
+        render,
         Geometry(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
         eSHAPE_CORNER_ROUND4, TAB_BACKGROUND_COLOR, eCornerBottomLeft | eCornerBottomRight);
 
     if (_visible_tab_content_layout) {
         graphics_engine.PushClippingRectangle(_visible_tab_content_layout->GetGeometry());
-        _visible_tab_content_layout->ProcessDraw(graphics_engine, force_draw);
+        _visible_tab_content_layout->ProcessDraw(render, force_draw);
         graphics_engine.PopClippingRectangle();
     }
 

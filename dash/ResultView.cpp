@@ -268,7 +268,7 @@ void ResultView::RenderResultTexture(ResultViewTexture::Ptr const &result_textur
     graphics_engine.PushModelViewMatrix(
         nux::Matrix4::TRANSLATE(-offset_rect.x, -offset_rect.y, 0));
 
-    ProcessDraw(graphics_engine, true);
+    ProcessDraw(render, true);
 
     graphics_engine.PopModelViewMatrix();
     graphics::PopOffscreenRenderTarget();

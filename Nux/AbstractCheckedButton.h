@@ -32,7 +32,7 @@ class AbstractCheckedButton : public AbstractButton
     virtual void SetLabelFontSize(int point);
 
     protected:
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override                      = 0;
+    void Draw(Renderer2D& render, bool force_draw) override                      = 0;
     virtual void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags) = 0;
     long ComputeContentSize() override;
 

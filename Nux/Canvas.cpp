@@ -110,7 +110,7 @@ void Canvas::Paint()
 
 }
 
-void Canvas::Draw(GraphicsEngine &graphics_engine, bool )
+void Canvas::Draw(Renderer2D& render, bool )
 {
     Geometry geom = GetGeometry();
 

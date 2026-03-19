@@ -78,12 +78,12 @@ void RangeValueInteger::DrawMarker(GraphicsEngine &graphics_engine)
         = m_Percentage->GetBaseX()
           + (m_MarkerPosition - m_min) * m_Percentage->GetBaseWidth() * 1 / (m_max - m_min);
     marker_position_y = m_Percentage->GetBaseY() + m_Percentage->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y,
                                      RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
                                      marker_position_x, marker_position_y - 4,
                                      marker_position_x + 4, marker_position_y,
                                      RGB(0.7f, 0.7f, 0.7f, 1.0f));
@@ -91,23 +91,23 @@ void RangeValueInteger::DrawMarker(GraphicsEngine &graphics_engine)
     graphics_engine.PopClippingRectangle();
 }
 
-void RangeValueInteger::Draw(GraphicsEngine &graphics_engine, bool )
+void RangeValueInteger::Draw(Renderer2D& render, bool )
 {
 
     Geometry P = m_Percentage->GetGeometry();
-    GetPainter().Paint2DQuadColor(graphics_engine, P, m_StartColor, m_StartColor, m_EndColor,
+    GetPainter().Paint2DQuadColor(render, P, m_StartColor, m_StartColor, m_EndColor,
                                   m_EndColor);
 
     if (m_EnableDrawProgress) {
         P.SetWidth((m_MarkerPosition - m_min) * (float)P.GetWidth() / (m_max - m_min));
-        GetPainter().Paint2DQuadColor(graphics_engine, P, m_ProgressColor);
+        GetPainter().Paint2DQuadColor(render, P, m_ProgressColor);
     }
 
     DrawMarker(graphics_engine);
 }
 
-void RangeValueInteger::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
-{ m_ValueString->ProcessDraw(graphics_engine, force_draw); }
+void RangeValueInteger::DrawContent(GraphicsEngine &render, bool force_draw)
+{ m_ValueString->ProcessDraw(render, force_draw); }
 
 void RangeValueInteger::SetRange(int min_value, int max_value)
 {

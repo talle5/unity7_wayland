@@ -378,7 +378,7 @@ long GridHLayout::ComputeContentSize()
     }
 }
 
-void GridHLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
+void GridHLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
 {
     if (_layout_element_list.size() == 0)
         return;
@@ -448,10 +448,10 @@ void GridHLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
 
                 if ((*it)->IsView()) {
                     View *ic = static_cast<View *>(*it);
-                    ic->ProcessDraw(graphics_engine, force_draw);
+                    ic->ProcessDraw(render, force_draw);
                 } else if ((*it)->IsLayout()) {
                     Layout *layout = static_cast<Layout *>(*it);
-                    layout->ProcessDraw(graphics_engine, force_draw);
+                    layout->ProcessDraw(render, force_draw);
                 }
 
                 graphics_engine.PopClippingRectangle();

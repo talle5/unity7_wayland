@@ -159,7 +159,7 @@ void StaticText::SetClipping(int clipping)
 
 int StaticText::GetClipping() const { return clip_to_width_; }
 
-void StaticText::Draw(GraphicsEngine &graphics_engine, bool)
+void StaticText::Draw(Renderer2D& render, bool)
 {
     if (update_text_rendering_) {
         UpdateTextRendering();
@@ -171,7 +171,7 @@ void StaticText::Draw(GraphicsEngine &graphics_engine, bool)
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
-    nux::GetPainter().PaintBackground(graphics_engine, base);
+    nux::GetPainter().PaintBackground(render, base);
 
     unsigned int alpha = 0, src = 0, dest = 0;
     graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);

@@ -105,7 +105,7 @@ class Button : public AbstractButton
     Size image_minimum_size_;
     Size image_maximum_size_;
 
-    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(Renderer2D& render, bool force_draw) override;
     virtual void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
     long ComputeContentSize() override;

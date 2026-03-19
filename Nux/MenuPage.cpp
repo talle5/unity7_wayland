@@ -97,7 +97,7 @@ int MenuItem::GetTextHeight()
 
 void MenuItem::Draw(GraphicsEngine &, bool) {}
 
-void MenuItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &, bool is_highlighted,
+void MenuItem::DrawAsMenuItem(GraphicsEngine &render, const RGB &, bool is_highlighted,
                               bool, bool, bool)
 {
     Geometry geo = GetGeometry();
@@ -114,7 +114,7 @@ void MenuItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &, bool
 
     if (is_highlighted) {
 
-        GetPainter().Paint2DQuadColor(graphics_engine, geo, RGB(0x44000000));
+        GetPainter().Paint2DQuadColor(render, geo, RGB(0x44000000));
         _pango_static_text->SetTextColor(RGB(1.0f, 1.0f, 1.0f, 1.0f));
     } else {
         _pango_static_text->SetTextColor(RGB(0.0f, 0.0f, 0.0f, 1.0f));
@@ -126,7 +126,7 @@ void MenuItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB &, bool
     if (label) {
 
         _pango_static_text->SetGeometry(text_geo);
-        _pango_static_text->ProcessDraw(graphics_engine, true);
+        _pango_static_text->ProcessDraw(render, true);
     }
 }
 
@@ -134,13 +134,13 @@ MenuSeparator::MenuSeparator()) : View() {}
 
 MenuSeparator::~MenuSeparator() {}
 
-void MenuSeparator::Draw(GraphicsEngine &graphics_engine, bool)
+void MenuSeparator::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
     int y0        = base.y + base.GetHeight() / 2;
-    GetPainter().Draw2DLine(graphics_engine, base.x, y0, base.x + base.GetWidth(), y0,
+    GetPainter().Draw2DLine(render, base.x, y0, base.x + base.GetWidth(), y0,
                             RGB(0xFF222222));
-    GetPainter().Draw2DLine(graphics_engine, base.x, y0 + 1, base.x + base.GetWidth(), y0 + 1,
+    GetPainter().Draw2DLine(render, base.x, y0 + 1, base.x + base.GetWidth(), y0 + 1,
                             RGB(0xFFAAAAAA));
 }
 
@@ -221,7 +221,7 @@ Area *MenuPage::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEven
     return this;
 }
 
-void MenuPage::Draw(GraphicsEngine &graphics_engine, bool force_draw)
+void MenuPage::Draw(Renderer2D& render, bool force_draw)
 {
     if (m_IsActive) {
         Geometry base = GetGeometry();
@@ -231,7 +231,7 @@ void MenuPage::Draw(GraphicsEngine &graphics_engine, bool force_draw)
 
         graphics_engine.PushClippingRectangle(base);
         graphics_engine.GetRenderStates().SetBlend(GL_TRUE, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        GetPainter().Paint2DQuadColor(graphics_engine, base, RGB(0xCCFFFFFF));
+        GetPainter().Paint2DQuadColor(render, base, RGB(0xCCFFFFFF));
         graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
 
         Geometry text_area;
@@ -246,7 +246,7 @@ void MenuPage::Draw(GraphicsEngine &graphics_engine, bool force_draw)
 
         for (it = m_MenuItemVector.begin(), i = 0; it != m_MenuItemVector.end(); it++, i++) {
             bool is_highlighted = (m_HighlightedItem == i);
-            (*it)->DrawAsMenuItem(graphics_engine, RGB(0xFFFFFFFF), is_highlighted, i == 0,
+            (*it)->DrawAsMenuItem(render, RGB(0xFFFFFFFF), is_highlighted, i == 0,
                                   i == (numItem - 1), true);
         }
 
@@ -254,7 +254,7 @@ void MenuPage::Draw(GraphicsEngine &graphics_engine, bool force_draw)
 
         for (separator_iterator = m_MenuSeparatorVector.begin();
              separator_iterator != m_MenuSeparatorVector.end(); separator_iterator++) {
-            (*separator_iterator)->Draw(graphics_engine, force_draw);
+            (*separator_iterator)->Draw(render, force_draw);
         }
 
         graphics_engine.PopClippingRectangle();

@@ -44,6 +44,10 @@ add_executable(unity_shell
     Nux/PaintLayer.cpp
 
     stb_impl.cpp
+        NuxGraphics/shader.h
+        NuxGraphics/Renderer2D.h
+        launcher/Launcher.h
+        launcher/Launcher.h
 )
 
 target_include_directories(unity_shell PRIVATE

@@ -31,12 +31,12 @@ ExpanderView::ExpanderView(NUX_FILE_LINE_DECL) : nux::View(NUX_FILE_LINE_PARAM)
     SetAcceptKeyNavFocusOnMouseEnter(true);
 }
 
-void ExpanderView::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) {}
+void ExpanderView::Draw(nux::GraphicsEngine &render, bool force_draw) {}
 
-void ExpanderView::DrawContent(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ExpanderView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     if (GetLayout())
-        GetLayout()->ProcessDraw(graphics_engine, force_draw);
+        GetLayout()->ProcessDraw(render, force_draw);
 }
 
 bool ExpanderView::AcceptKeyNavFocus() { return true; }

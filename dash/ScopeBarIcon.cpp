@@ -74,7 +74,7 @@ void ScopeBarIcon::UpdateScale(double scale)
     QueueDraw();
 }
 
-void ScopeBarIcon::Draw(nux::GraphicsEngine &graphics_engine, bool force_draw)
+void ScopeBarIcon::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
     nux::Geometry const &geo = GetGeometry();
 

@@ -53,25 +53,25 @@ ToolButton::ToolButton(const char *BitmapFilename) : View()
 
 ToolButton::~ToolButton() {}
 
-void ToolButton::Draw(GraphicsEngine &graphics_engine, bool)
+void ToolButton::Draw(Renderer2D& render, bool)
 {
     Geometry base = GetGeometry();
 
     if (IsMouseInside() && !IsMouseOwner()) {
-        GetPainter().PaintBackground(graphics_engine, base);
-        GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BACKGROUND_SECONDARY),
+        GetPainter().PaintBackground(render, base);
+        GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_SECONDARY),
                                 eSHAPE_CORNER_ROUND2);
     } else if (IsMouseOwner()) {
-        GetPainter().PaintBackground(graphics_engine, base);
-        GetPainter().PaintShape(graphics_engine, base, RGB(0xFF2A2A2A), eSHAPE_CORNER_ROUND2);
+        GetPainter().PaintBackground(render, base);
+        GetPainter().PaintShape(render, base, RGB(0xFF2A2A2A), eSHAPE_CORNER_ROUND2);
     } else {
-        GetPainter().PaintBackground(graphics_engine, base);
-        GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_BACKGROUND_PRIMARY),
+        GetPainter().PaintBackground(render, base);
+        GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_PRIMARY),
                                 eSHAPE_CORNER_ROUND2);
     }
 
     if (m_Texture)
-        GetPainter().Draw2DTextureAligned(graphics_engine, m_Texture, base,
+        GetPainter().Draw2DTextureAligned(render, m_Texture, base,
                                           TextureAlignmentStyle(eTACenter, eTACenter));
 }
 

@@ -81,7 +81,7 @@ MenuBar::~MenuBar()
     m_MenuBarItemList.clear();
 }
 
-void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
+void MenuBar::Draw(Renderer2D& render, bool /* force_draw */)
 {
     Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
@@ -95,15 +95,15 @@ void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
 
         if (area->IsMouseInside()) {
 
-            GetPainter().PaintBackground(graphics_engine, item_geometry);
+            GetPainter().PaintBackground(render, item_geometry);
 
             if (!m_MenuIsActive) {
-                GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
-                // GetPainter().PaintShape(graphics_engine, item_geometry,
+                GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
+                // GetPainter().PaintShape(render, item_geometry,
                 // RGB(0xFF000000), eSHAPE_CORNER_ROUND2);
             } else {
-                GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
-                // GetPainter().PaintShapeCorner(graphics_engine, item_geometry,
+                GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
+                // GetPainter().PaintShapeCorner(render, item_geometry,
                 // RGB(0xFF000000), eSHAPE_CORNER_ROUND2,
                 // eCornerTopLeft|eCornerTopRight, false);
             }
@@ -111,27 +111,27 @@ void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                GetPainter().Draw2DTexture(graphics_engine, (*it)->icon, item_geometry.x,
+                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x,
                                            item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
-                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
+                GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
                                                  area->GetBaseString(), GetTextColor(), true,
                                                  eAlignTextCenter);
             }
         } else {
-            GetPainter().PaintBackground(graphics_engine, item_geometry);
+            GetPainter().PaintBackground(render, item_geometry);
 
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-                GetPainter().Draw2DTexture(graphics_engine, (*it)->icon, item_geometry.x,
+                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x,
                                            item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
-                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
+                GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
                                                  area->GetBaseString(), GetTextColor(), true,
                                                  eAlignTextCenter);
             }
@@ -141,21 +141,21 @@ void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
     if (m_MenuIsActive) {
         BasicView *area = m_CurrentMenu->area;
         item_geometry   = area->GetGeometry();
-        GetPainter().PaintBackground(graphics_engine, item_geometry);
-        GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
-        // GetPainter().PaintShapeCorner(graphics_engine, item_geometry,
+        GetPainter().PaintBackground(render, item_geometry);
+        GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
+        // GetPainter().PaintShapeCorner(render, item_geometry,
         // RGB(0xFF000000), eSHAPE_CORNER_ROUND2, eCornerTopLeft|eCornerTopRight,
         // true);
 
         if (m_CurrentMenu->icon) {
             graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-            GetPainter().Draw2DTexture(graphics_engine, m_CurrentMenu->icon, item_geometry.x,
+            GetPainter().Draw2DTexture(render, m_CurrentMenu->icon, item_geometry.x,
                                        item_geometry.y);
             graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
             graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
         } else {
-            GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
+            GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
                                              area->GetBaseString(), GetTextColor(), true,
                                              eAlignTextCenter);
         }
@@ -164,7 +164,7 @@ void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
     graphics_engine.PopClippingRectangle();
 }
 
-void MenuBar::DrawContent(GraphicsEngine &graphics_engine, bool /* force_draw */)
+void MenuBar::DrawContent(GraphicsEngine &render, bool /* force_draw */)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
     graphics_engine.PopClippingRectangle();

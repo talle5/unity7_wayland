@@ -15,7 +15,7 @@ class BasicView : public nux::View
     ~BasicView() override;
 
     protected:
-    void Draw(nux::GraphicsEngine &graphics_engine, bool force_draw) override;
+    void Draw(nux::GraphicsEngine &render, bool force_draw) override;
 };
 
 }

@@ -90,7 +90,7 @@ class LayeredLayout : public Layout
     void OnLayerGeometryChanged(Area *area, Geometry geo);
 
     private:
-    void PaintOne(Area *area, GraphicsEngine &graphics_engine, bool force_draw);
+    void PaintOne(Area *area, GraphicsEngine &render, bool force_draw);
     void ChildQueueDraw(Area *area) override;
     void ChildVisibilityChanged(Area *area, bool visible);
 

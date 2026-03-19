@@ -146,13 +146,13 @@ bool ScrollView::SetLayout(Layout *layout)
     return true;
 }
 
-void ScrollView::Draw(GraphicsEngine &graphics_engine, bool)
+void ScrollView::Draw(Renderer2D& render, bool)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
     Geometry base = GetGeometry();
 
-    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintBackground(render, base);
 
     if (m_vertical_scrollbar_enable) {
         _vscrollbar->
@@ -165,7 +165,7 @@ void ScrollView::Draw(GraphicsEngine &graphics_engine, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void ScrollView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+void ScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
 {
     if (IsFullRedraw())
         GetPainter().PushBackgroundStack();
@@ -175,16 +175,16 @@ void ScrollView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
     graphics_engine.PushClippingRectangle(Rect(m_ViewX, m_ViewY, m_ViewWidth, m_ViewHeight));
 
     if (view_layout_)
-        view_layout_->ProcessDraw(graphics_engine, force_draw);
+        view_layout_->ProcessDraw(render, force_draw);
 
     graphics_engine.PopClippingRectangle();
 
     if (m_vertical_scrollbar_enable) {
-        _vscrollbar->ProcessDraw(graphics_engine, force_draw);
+        _vscrollbar->ProcessDraw(render, force_draw);
     }
 
     if (m_horizontal_scrollbar_enable) {
-        _hscrollbar->ProcessDraw(graphics_engine, force_draw);
+        _hscrollbar->ProcessDraw(render, force_draw);
     }
 
     graphics_engine.PopClippingRectangle();
