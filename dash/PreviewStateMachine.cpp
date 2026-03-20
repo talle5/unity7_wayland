@@ -39,7 +39,7 @@ PreviewStateMachine::PreviewStateMachine()
   right_results.changed.connect([this] (int value) { CheckPreviewRequirementsFulfilled();});
 }
 
-PreviewStateMachine::~PreviewStateMachine() {}
+PreviewStateMachine::~PreviewStateMachine() = default;
 
 void PreviewStateMachine::ActivatePreview(Preview::Ptr preview)
 {

@@ -222,7 +222,7 @@ void CoverflowResultView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
 void CoverflowResultView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry base = GetGeometry();
+    nux::Rect base = GetGeometry();
     GfxContext.PushClippingRectangle(base);
 
     if (RedirectedAncestor())

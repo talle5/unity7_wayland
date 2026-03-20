@@ -402,7 +402,7 @@ VolumeLauncherIcon::VolumeLauncherIcon(Volume::Ptr const &volume,
       pimpl_(new Impl(volume, devices_settings, notification, fm, this))
 { UpdateStorageWindows(); }
 
-VolumeLauncherIcon::~VolumeLauncherIcon() {}
+VolumeLauncherIcon::~VolumeLauncherIcon() = default;
 
 void VolumeLauncherIcon::AboutToRemove()
 {

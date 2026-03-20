@@ -19,9 +19,6 @@ VLayout::VLayout()) : LinearLayout()
     bottom_padding_         = 10;
 #endif
 
-
-
-
     m_ContentStacking = eStackTop;
 }
 
@@ -48,16 +45,14 @@ void VLayout::GetCompositeList(std::list<Area *> *ViewList)
 
     for (it = _layout_element_list.begin(); it != _layout_element_list.end(); ++it) {
         if ((*it)->IsView()) {
-        View *ic = static_cast<\1>(\2);
-        ViewList->push_back(ic);
+            View *ic = static_cast<\1>(\2);
+            ViewList->push_back(ic);
         } else if ((*it)->IsLayout()) {
-        Layout *layout = static_cast<\1>(\2);
-        layout->GetCompositeList(ViewList);
+            Layout *layout = static_cast<\1>(\2);
+            layout->GetCompositeList(ViewList);
         }
     }
 }
-
-
 
 void VLayout::ComputeStacking(int remaining_height, int &offset_space, int &element_margin)
 {
@@ -142,29 +137,21 @@ long VLayout::ComputeContentSize()
 
     if (GetScaleFactor() == 0) {
 
-
-
         if (GetParentObject()
             && GetParentObject()->Type().IsObjectType(HLayout::StaticObjectType)) {
-
 
             Area::SetBaseWidth(1);
         } else if (GetParentObject()
                    && GetParentObject()->Type().IsObjectType(VLayout::StaticObjectType)) {
 
-
             Area::SetBaseHeight(1);
         } else {
-
 
             Area::SetBaseWidth(1);
             Area::SetBaseHeight(1);
         }
 
-
     } else {
-
-
     }
 
     bool unadjusted_layout = false;
@@ -180,20 +167,14 @@ long VLayout::ComputeContentSize()
         int width  = GetBaseWidth();
         int height = GetBaseHeight();
 
-
-
         width -= (left_padding_ + right_padding_);
         height
             -= (int)(num_element - 1) * space_between_children_ + (top_padding_ + bottom_padding_);
 
-
         VLayoutManagement(width, height);
-
 
         int current_x = GetBaseX() + left_padding_;
         int current_y = GetBaseY() + top_padding_;
-
-
 
         int offset_space        = 0;
         int space_after_element = 0;
@@ -213,11 +194,8 @@ long VLayout::ComputeContentSize()
             MinorDimensionPosition positioning = (*it)->GetPositioning();
             float percentage                   = (*it)->GetPercentage();
 
-
             switch (extend) {
             case MINOR_SIZE_PERCENTAGE: {
-
-
 
                 int percentage_width = (width * percentage) / 100.0f;
                 (*it)->SetBaseWidth(percentage_width);
@@ -225,8 +203,6 @@ long VLayout::ComputeContentSize()
             }
 
             case MINOR_SIZE_MATCHCONTENT: {
-
-
 
                 (*it)->ApplyMinWidth();
                 break;
@@ -243,7 +219,6 @@ long VLayout::ComputeContentSize()
                 break;
             }
             }
-
 
             if ((*it)->GetBaseWidth() < width) {
                 int widget_width = (*it)->GetBaseWidth();
@@ -276,9 +251,7 @@ long VLayout::ComputeContentSize()
             current_y += (*it)->GetBaseHeight() + space_after_element + space_between_children_;
         }
 
-
-        m_contentWidth
-            = GetBaseWidth() - (left_padding_ + right_padding_);
+        m_contentWidth = GetBaseWidth() - (left_padding_ + right_padding_);
 
         if (num_element == 0)
             m_fittingHeight = (int)(top_padding_ + bottom_padding_);
@@ -289,14 +262,6 @@ long VLayout::ComputeContentSize()
         int element_width;
         unadjusted_layout = false;
 
-
-
-
-
-
-
-
-
         std::vector<int> FullSizeUnadjusted;
 
         for (it = _layout_element_list.begin(); it != _layout_element_list.end(); ++it) {
@@ -305,11 +270,10 @@ long VLayout::ComputeContentSize()
 
             int ret = 0;
 
-            if (((*it)->IsLayout() || (*it)->IsView())
-                ) {
-                Geometry pre_geo  = (*it)->GetGeometry();
-                ret               = (*it)->ComputeContentSize();
-                Geometry post_geo = (*it)->GetGeometry();
+            if (((*it)->IsLayout() || (*it)->IsView())) {
+                Rect pre_geo  = (*it)->GetGeometry();
+                ret           = (*it)->ComputeContentSize();
+                Rect post_geo = (*it)->GetGeometry();
 
                 bool larger_width   = pre_geo.width < post_geo.width;
                 bool smaller_width  = pre_geo.width > post_geo.width;
@@ -317,17 +281,6 @@ long VLayout::ComputeContentSize()
                 bool smaller_height = pre_geo.height > post_geo.height;
 
                 if ((larger_height || smaller_height) && ((*it)->IsLayoutDone() == false)) {
-
-
-
-
-
-
-
-
-
-
-
 
                     {
                         unadjusted_layout = true;
@@ -338,11 +291,6 @@ long VLayout::ComputeContentSize()
                 if ((smaller_width == false) && ((*it)->GetExtend() == MINOR_SIZE_FULL)
                     && ((*it)->GetBaseWidth() < (*it)->GetMaximumWidth())) {
 
-
-
-
-
-
                     if (!((*it)->IsLayout() && (*it)->GetScaleFactor() == 0))
                         FullSizeUnadjusted.push_back((*it)->GetBaseWidth());
                 }
@@ -352,11 +300,6 @@ long VLayout::ComputeContentSize()
                     (*it)->SetMinimumWidth((*it)->GetBaseWidth());
                     unadjusted_layout = true;
                 }
-
-
-
-
-
             }
 
             m_fittingHeight += (*it)->GetBaseHeight();
@@ -368,7 +311,6 @@ long VLayout::ComputeContentSize()
                     if (m_contentWidth < element_width) {
                         if (m_contentWidth < GetMaximumWidth()) {
 
-
                             m_contentWidth    = element_width;
                             unadjusted_layout = true;
                         }
@@ -377,22 +319,11 @@ long VLayout::ComputeContentSize()
                     if (m_contentWidth <= element_width) {
                         m_contentWidth = element_width;
                     }
-
-
-
-
-
                 }
             }
         }
 
-
-
-
         SetBaseWidth(m_contentWidth + (left_padding_ + right_padding_));
-
-
-
 
         int temp                               = GetWidth() - (left_padding_ + right_padding_);
         std::vector<int>::iterator IntIterator = FullSizeUnadjusted.begin();
@@ -405,15 +336,7 @@ long VLayout::ComputeContentSize()
         }
     } while (unadjusted_layout);
 
-
     m_fittingWidth = m_contentWidth + (left_padding_ + right_padding_);
-
-
-
-
-
-
-
 
     if (GetBaseHeight() < m_fittingHeight) {
         SetBaseHeight(m_fittingHeight);
@@ -426,8 +349,6 @@ long VLayout::ComputeContentSize()
 
     if (GetBaseWidth() > original_width + VERROR) {
 #if DEBUG_LAYOUT_COMPUTATION
-
-
 
         std::cout << "ComputeContentSize: VLayout Width block at " << GetWidth() << std::endl;
 #endif
@@ -458,7 +379,7 @@ long VLayout::ComputeContentSize()
     return size_compliance;
 }
 
-void VLayout::VLayoutManagement(int , int height)
+void VLayout::VLayoutManagement(int, int height)
 {
     bool need_recompute = false;
 
@@ -477,7 +398,6 @@ void VLayout::VLayoutManagement(int , int height)
         }
 
         if (max_stretchfactor == 0) {
-
 
             if (GetScaleFactor() == 0) {
 
@@ -510,8 +430,6 @@ void VLayout::VLayoutManagement(int , int height)
 
                 if (((*it)->GetScaleFactor() != 0) && (*it)->IsArea()) {
 
-
-
                     (*it)->ApplyMinHeight();
                     (*it)->SetLayoutDone(true);
                 } else if (((*it)->GetScaleFactor() != 0) && ((*it)->IsLayout())
@@ -521,10 +439,6 @@ void VLayout::VLayoutManagement(int , int height)
                     (*it)->SetLayoutDone(false);
                 } else if (((*it)->GetScaleFactor() != 0) && ((*it)->IsLayoutDone() == false)) {
                     (*it)->ApplyMinHeight();
-
-
-
-
                 }
             }
 
@@ -548,16 +462,7 @@ void VLayout::VLayoutManagement(int , int height)
             }
         }
 
-
-
-
-
-
-
-
-
         int ref_height = available_height / cumul;
-
 
         need_recompute = false;
         ;
@@ -581,11 +486,6 @@ void VLayout::VLayoutManagement(int , int height)
 
                 if (LastElementThatCanBeResized == (*it)) {
 
-
-
-
-
-
                     if (available_height - total_distributed_size > 0) {
                         new_height             += available_height - total_distributed_size;
                         total_distributed_size  = available_height;
@@ -594,12 +494,6 @@ void VLayout::VLayoutManagement(int , int height)
 
                 int elemt_max_height = (*it)->GetMaximumSize().height;
                 int elemt_min_height = (*it)->GetMinimumSize().height;
-
-
-
-
-
-
 
                 if (new_height < elemt_min_height) {
 
@@ -618,19 +512,10 @@ void VLayout::VLayoutManagement(int , int height)
                         need_recompute = true;
                     }
 
-
-
-
-
-
-
                 } else {
                     (*it)->SetBaseHeight(new_height);
                 }
             } else {
-
-
-
 
                 unsigned int w = (*it)->GetBaseWidth();
                 unsigned int h = (*it)->GetBaseHeight();
@@ -650,8 +535,6 @@ unsigned int VLayout::GetMaxStretchFactor()
     for (it = _layout_element_list.begin(); it != _layout_element_list.end(); ++it) {
         if (!(*it)->IsVisible())
             continue;
-
-
 
         if ((*it)->IsLayoutDone() == false) {
             sf = (*it)->GetScaleFactor();
@@ -683,11 +566,8 @@ void VLayout::ComputeContentPosition(float offsetX, float offsetY)
         height
             -= (int)(num_element - 1) * space_between_children_ + (top_padding_ + bottom_padding_);
 
-
-        int current_x
-            = GetBaseX() + left_padding_ + offsetX;
-        int current_y
-            = GetBaseY() + top_padding_ + offsetY;
+        int current_x = GetBaseX() + left_padding_ + offsetX;
+        int current_y = GetBaseY() + top_padding_ + offsetY;
 
         int offset_space   = 0;
         int element_margin = 0;

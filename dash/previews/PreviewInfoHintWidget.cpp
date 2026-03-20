@@ -31,8 +31,6 @@
 #include <unity-shared/PreviewStyle.h>
 #include <unity-shared/StaticCairoText.h>
 
-
-
 namespace unity::dash::previews
 {
 namespace
@@ -56,7 +54,7 @@ void PreviewInfoHintWidget::Draw(nux::GraphicsEngine &gfx_engine, bool force_dra
 
 void PreviewInfoHintWidget::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry base = GetGeometry();
+    nux::Rect base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     if (GetCompositionLayout()) {
@@ -161,7 +159,7 @@ void PreviewInfoHintWidget::SetupViews()
 void PreviewInfoHintWidget::PreLayoutManagement()
 {
     if (info_names_layout_ && info_values_layout_) {
-        nux::Geometry const &geo = GetGeometry();
+        nux::Rect const &geo = GetGeometry();
         info_names_layout_->SetMaximumWidth(info_names_layout_->GetContentWidth());
         int max_width = std::max(0, geo.width - info_names_layout_->GetWidth()
                                         - LAYOUT_SPACING.CP(scale) - 1);
@@ -197,5 +195,3 @@ void PreviewInfoHintWidget::UpdateScale(double scale)
 }
 
 } // namespace unity::dash::previews
-
-

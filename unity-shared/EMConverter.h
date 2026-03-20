@@ -17,31 +17,35 @@
  * Authored by: Brandon Schaefer <brandon.schaefer@canonical.com>
  */
 
-#ifndef EM_CONVERTER_H
-#define EM_CONVERTER_H
-
-#include <memory>
-
+#include <cmath>
 namespace unity
 {
 
+namespace
+{
+const double BASE_DPI = 96.0;
+}
 class EMConverter
 {
+    double dpi_;
+
 public:
-  using Ptr = std::shared_ptr<EMConverter>;
+    EMConverter(double dpi = 96.0) : dpi_(dpi) {}
 
-  EMConverter(double dpi = 96.0);
+    bool SetDPI(double dpi)
+    {
+        if (dpi != dpi_) {
+            dpi_ = dpi;
+            return true;
+        }
 
-  bool SetDPI(double dpi);
-  [[nodiscard]] double GetDPI() const;
+        return false;
+    }
 
-  [[nodiscard]] double CP(int pixels) const;
-  [[nodiscard]] double DPIScale() const;
+    double GetDPI() const { return dpi_; }
 
-private:
-  double dpi_;
-};
+    [[nodiscard]] double CP(int pixels) const { return std::round(pixels * DPIScale()); }
 
+    double DPIScale() const { return dpi_ / BASE_DPI; }
+}
 } // namespace unity
-
-#endif // EM_CONVERTER_H

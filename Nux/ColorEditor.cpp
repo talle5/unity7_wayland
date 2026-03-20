@@ -68,7 +68,7 @@ ColorDialogProxy::ColorDialogProxy(bool ModalWindow)
     color_channel_   = color::RED;
 }
 
-ColorDialogProxy::~ColorDialogProxy() {}
+ColorDialogProxy::~ColorDialogProxy() = default;
 
 void ColorDialogProxy::Start()
 {
@@ -343,9 +343,9 @@ void ColorEditor::PreLayoutManagement()
     }
 }
 
-void ColorEditor::Draw(Renderer2D& render, bool force_draw)
+void ColorEditor::Draw(Renderer2D &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     base.OffsetPosition(1, 1);
     base.OffsetSize(-2, -2);
@@ -366,9 +366,9 @@ void ColorEditor::Draw(Renderer2D& render, bool force_draw)
 
 void ColorEditor::DrawContent(GraphicsEngine &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
-    GetPainter().PushShapeLayer(render, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000),
-                                eAllCorners, true);
+    Rect base = GetGeometry();
+    GetPainter().PushShapeLayer(render, base, eSHAPE_CORNER_ROUND4, RGB(0xFF000000), eAllCorners,
+                                true);
 
     bool force = force_draw || IsFullRedraw();
     redcheck->ProcessDraw(render, force);
@@ -420,8 +420,7 @@ void ColorEditor::DrawBaseChannelMarker(GraphicsEngine &graphics_engine)
 void ColorEditor::DrawRGB(GraphicsEngine &render, bool)
 {
     if (m_ColorModel == color::RGB) {
-        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(),
-                                      RGB(rgb_));
+        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(), RGB(rgb_));
         RGB BaseChannelTop;
         RGB BaseChannelBottom;
 
@@ -457,8 +456,8 @@ void ColorEditor::DrawRGB(GraphicsEngine &render, bool)
                                  graphics_engine.GetViewportHeight());
         }
 
-        Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
-                                         GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
+        Rect pickermarker
+            = Rect(GetBaseX() + m_MarkerPosition.x - 2, GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
         RGB color(rgb_.r, rgb_.g, rgb_.b);
         float luma
@@ -467,9 +466,8 @@ void ColorEditor::DrawRGB(GraphicsEngine &render, bool)
 
         GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
 
-        GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
-                                      BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
-                                      BaseChannelTop);
+        GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(), BaseChannelTop,
+                                      BaseChannelBottom, BaseChannelBottom, BaseChannelTop);
 
         DrawBaseChannelMarker(graphics_engine);
     }
@@ -479,8 +477,7 @@ void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
 {
     if (m_ColorModel == color::HSV) {
         color::RedGreenBlue rgb(hsv_);
-        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(),
-                                      RGB(rgb));
+        GetPainter().Paint2DQuadColor(render, selected_color_area_->GetGeometry(), RGB(rgb));
 
         RGB BaseChannelTop;
         RGB BaseChannelBottom;
@@ -494,13 +491,13 @@ void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
                                 graphics_engine.GetViewportWidth(),
                                 graphics_engine.GetViewportHeight());
 
-            Geometry P = channel_area_->GetGeometry();
+            Rect P = channel_area_->GetGeometry();
 
             float s  = 1.0f - 1.0f;
             float v  = 1.0f;
             float fw = P.GetHeight() / 6;
 
-            Geometry p = Geometry(P.x, P.y, P.GetWidth(), fw);
+            Rect p = Rect(P.x, P.y, P.GetWidth(), fw);
             GetPainter().Paint2DQuadVGradient(render, p, RGB(1.0f * v, s * v, s * v),
                                               RGB(1.0f * v, s * v, 1.0f * v));
             p.SetY(P.y + fw);
@@ -520,8 +517,8 @@ void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
             GetPainter().Paint2DQuadVGradient(render, p, RGB(1.0f * v, 1.0f * v, s * v),
                                               RGB(1.0f * v, s * v, s * v));
 
-            Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
-                                             GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
+            Rect pickermarker = Rect(GetBaseX() + m_MarkerPosition.x - 2,
+                                     GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
             float luma
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
@@ -543,17 +540,16 @@ void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
                                        graphics_engine.GetViewportWidth(),
                                        graphics_engine.GetViewportHeight());
 
-            Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
-                                             GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
+            Rect pickermarker = Rect(GetBaseX() + m_MarkerPosition.x - 2,
+                                     GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
             float luma
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
             RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
 
             GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
-            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
-                                          BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
-                                          BaseChannelTop);
+            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(), BaseChannelTop,
+                                          BaseChannelBottom, BaseChannelBottom, BaseChannelTop);
         } else if (color_channel_ == color::VALUE) {
             m_ValueShader->SetColor(hsv_.hue, hsv_.saturation, hsv_.value, 1.0f);
             m_ValueShader->SetScreenPositionOffset(graphics_engine.GetViewportX(),
@@ -567,17 +563,16 @@ void ColorEditor::DrawHSV(GraphicsEngine &render, bool)
                                   graphics_engine.GetViewportWidth(),
                                   graphics_engine.GetViewportHeight());
 
-            Geometry pickermarker = Geometry(GetBaseX() + m_MarkerPosition.x - 2,
-                                             GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
+            Rect pickermarker = Rect(GetBaseX() + m_MarkerPosition.x - 2,
+                                     GetBaseY() + m_MarkerPosition.y - 2, 5, 5);
 
             float luma
                 = color::LumaRed * rgb_.r + color::LumaGreen * rgb_.g + color::LumaBlue * rgb_.b;
             RGB one_minus_luma(1.0f - luma, 1.0f - luma, 1.0f - luma);
 
             GetPainter().Paint2DQuadWireframe(render, pickermarker, one_minus_luma);
-            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(),
-                                          BaseChannelTop, BaseChannelBottom, BaseChannelBottom,
-                                          BaseChannelTop);
+            GetPainter().Paint2DQuadColor(render, channel_area_->GetGeometry(), BaseChannelTop,
+                                          BaseChannelBottom, BaseChannelBottom, BaseChannelTop);
         }
 
         DrawBaseChannelMarker(graphics_engine);

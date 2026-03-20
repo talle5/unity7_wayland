@@ -24,7 +24,7 @@
 
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 
 #include <utility>
 

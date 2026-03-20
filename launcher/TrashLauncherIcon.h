@@ -21,7 +21,7 @@
 #define TRASHLAUNCHERICON_H
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <gio/gio.h>
 
 #include "DndData.h"

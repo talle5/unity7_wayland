@@ -241,7 +241,7 @@ inline unsigned int Hak32_BitParity(unsigned int N)
 
 inline bool Hak32_CPULittleEndian()
 {
-    const int x = 1;
+    constexpr int x = 1;
     return ((unsigned char *)&x)[0];
 }
 

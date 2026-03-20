@@ -89,20 +89,19 @@ class SwitcherView : public ui::UnityWindowView
     // Introspectable methods
     [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
-    IntrospectableList GetIntrospectableChildren();
+    std::list<Introspectable *> GetIntrospectableChildren();
 
     void PreDraw(nux::GraphicsEngine &GfxContext, bool force_draw);
-    void DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw, nux::Geometry const &clip);
+    void DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw, nux::Rect const &clip);
 
-    nux::Geometry GetBackgroundGeometry();
-    nux::Geometry GetBlurredBackgroundGeometry();
+    nux::Rect GetBackgroundGeometry();
+    nux::Rect GetBlurredBackgroundGeometry();
 
     ui::RenderArg InterpolateRenderArgs(ui::RenderArg const &start, ui::RenderArg const &end,
                                         float progress);
-    nux::Geometry InterpolateBackground(nux::Geometry const &start, nux::Geometry const &end,
-                                        float progress);
+    nux::Rect InterpolateBackground(nux::Rect const &start, nux::Rect const &end, float progress);
 
-    bool RenderArgsFlat(nux::Geometry &background_geo, int selection, float progress);
+    bool RenderArgsFlat(nux::Rect &background_geo, int selection, float progress);
 
     ui::RenderArg CreateBaseArgForIcon(launcher::AbstractLauncherIcon::Ptr const &icon);
 
@@ -139,8 +138,8 @@ class SwitcherView : public ui::UnityWindowView
     void OnTileSizeChanged(int size);
     void OnScaleChanged(double scale);
 
-    nux::Geometry UpdateRenderTargets(float progress);
-    void ResizeRenderTargets(nux::Geometry const &layout_geo, float progress);
+    nux::Rect UpdateRenderTargets(float progress);
+    void ResizeRenderTargets(nux::Rect const &layout_geo, float progress);
     void OffsetRenderTargets(int x, int y);
 
     nux::Size SpreadSize();
@@ -168,9 +167,9 @@ class SwitcherView : public ui::UnityWindowView
     std::list<ui::RenderArg> last_args_;
     std::list<ui::RenderArg> saved_args_;
 
-    nux::Geometry last_background_;
-    nux::Geometry saved_background_;
-    nux::Geometry blur_geometry_;
+    nux::Rect last_background_;
+    nux::Rect saved_background_;
+    nux::Rect blur_geometry_;
 
     ui::LayoutWindow::Vector render_targets_;
 

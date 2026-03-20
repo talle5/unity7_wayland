@@ -21,7 +21,7 @@
 #define UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 
 #include "ApplicationManager.h"
 

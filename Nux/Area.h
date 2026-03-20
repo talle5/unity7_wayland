@@ -115,14 +115,14 @@ class Area
     [[nodiscard]] virtual Size GetMinimumSize() const;
     [[nodiscard]] virtual Size GetMaximumSize() const;
 
-    [[nodiscard]] Geometry const &GetGeometry() const;
+    [[nodiscard]] Rect const &GetGeometry() const;
 
     virtual void SetGeometry(int x, int y, int w, int h);
 
     void SetBaseString(std::string const &caption);
     [[nodiscard]] std::string const &GetBaseString() const;
 
-    virtual void SetGeometry(const Geometry &geo);
+    virtual void SetGeometry(const Rect &geo);
 
     Area *GetToplevel();
 
@@ -193,7 +193,7 @@ class Area
     [[nodiscard]] Matrix4 Get3DMatrix() const;
     [[nodiscard]] bool Is3DArea() const;
 
-    [[nodiscard]] virtual Geometry GetAbsoluteGeometry() const;
+    [[nodiscard]] virtual Rect GetAbsoluteGeometry() const;
 
     [[nodiscard]] int GetAbsoluteX() const;
 
@@ -203,7 +203,7 @@ class Area
 
     [[nodiscard]] int GetAbsoluteHeight() const;
 
-    [[nodiscard]] virtual Geometry GetRootGeometry() const;
+    [[nodiscard]] virtual Rect GetRootGeometry() const;
 
     [[nodiscard]] int GetRootX() const;
 
@@ -217,7 +217,7 @@ class Area
     nux::SimpleSignal<void(Area *, bool)> OnVisibleChanged;
     nux::SimpleSignal<void(Area *, bool)> OnSensitiveChanged;
 
-    nux::SimpleSignal<void(Area *, Geometry &)> geometry_changed;
+    nux::SimpleSignal<void(Area *, Rect &)> geometry_changed;
 
     nux::SimpleSignal<void(Area *, int, int)> size_changed;
 
@@ -265,9 +265,9 @@ class Area
 
     virtual void RequestBottomUpLayoutComputation(Area *bo_initiator);
 
-    void InnerGetAbsoluteGeometry(Geometry &geometry);
+    void InnerGetAbsoluteGeometry(Rect &geometry);
 
-    void InnerGetRootGeometry(Geometry &geometry);
+    void InnerGetRootGeometry(Rect &geometry);
 
     bool on_geometry_change_reconfigure_parent_layout_;
 
@@ -279,7 +279,7 @@ class Area
 
     Area *next_object_to_key_focus_area_;
 
-    Geometry geometry_;
+    Rect geometry_;
 
     public:
     virtual void SetRedirectRenderingToTexture(bool redirect);

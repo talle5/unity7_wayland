@@ -38,7 +38,7 @@ class FloatingWindow : public BaseWindow
         return m_bIsVisibleSizeGrip; }
 
     void EnableTitleBar(bool b);
-    bool HasTitleBar() const;
+    [[nodiscard]] bool HasTitleBar() const;
     void OnSizeGrigMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void OnSizeGrigMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                              unsigned long key_flags);

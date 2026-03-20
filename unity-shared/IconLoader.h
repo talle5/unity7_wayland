@@ -23,7 +23,7 @@
 #include <functional>
 #include <memory>
 #include <UnityCore/ActionHandle.h>
-#include <UnityCore/GLibWrapper.h>
+
 
 
 inline void to_lower(std::string& s)

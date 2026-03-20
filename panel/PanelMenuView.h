@@ -32,7 +32,6 @@
 #include "unity-shared/UBusWrapper.h"
 #include "unity-shared/WindowButtons.h"
 
-
 namespace unity::panel
 {
 
@@ -69,7 +68,7 @@ class PanelMenuView : public PanelIndicatorsView
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void PreLayoutManagement() override;
     nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
-                                          nux::NuxEventType event_type) override;
+                                  nux::NuxEventType event_type) override;
     virtual void OnEntryAdded(indicator::Entry::Ptr const &entry);
     [[nodiscard]] virtual std::string GetActiveViewName(bool use_appname = false) const;
     [[nodiscard]] virtual std::string GetMaximizedViewName(bool use_appname = false) const;
@@ -122,8 +121,8 @@ class PanelMenuView : public PanelIndicatorsView
     bool Refresh(bool force = false);
     void RefreshAndRedraw();
 
-    void UpdateTitleTexture(nux::Geometry const &, std::string const &label);
-    void UpdateLastGeometry(nux::Geometry const &geo);
+    void UpdateTitleTexture(nux::Rect const &, std::string const &label);
+    void UpdateLastGeometry(nux::Rect const &geo);
     void UpdateTitleGradientTexture();
     void UpdateMaximizedWindow();
 
@@ -180,8 +179,8 @@ class PanelMenuView : public PanelIndicatorsView
     ApplicationPtr new_application_;
     std::list<ApplicationPtr> new_apps_;
     std::string panel_title_;
-    nux::Geometry last_geo_;
-    nux::Geometry title_geo_;
+    nux::Rect last_geo_;
+    nux::Rect title_geo_;
 
     bool switcher_showing_;
     bool spread_showing_;
@@ -193,19 +192,18 @@ class PanelMenuView : public PanelIndicatorsView
     bool integrated_menus_;
     bool always_show_menus_;
 
-    nux::Geometry monitor_geo_;
+    nux::Rect monitor_geo_;
     const std::string desktop_name_;
 
     connection::Wrapper app_name_changed_conn_;
     connection::Wrapper win_name_changed_conn_;
 
     UBusManager ubus_manager_;
-    glib::SourceManager sources_;
+    unity::launcher::ActionArg::SourceManager sources_;
 
     nux::animation::AnimateValue<double> opacity_animator_;
 };
 
 } // namespace unity::panel
-
 
 #endif

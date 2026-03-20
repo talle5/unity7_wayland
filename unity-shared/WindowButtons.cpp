@@ -18,7 +18,6 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include <UnityCore/GLibWrapper.h>
 #include <string>
 
 #include "../Nux/AbstractButton.h"
@@ -80,7 +79,7 @@ void WindowButton::SetVisualState(nux::ButtonVisualState new_state)
 
 void WindowButton::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo     = GetGeometry();
+    nux::Rect const &geo         = GetGeometry();
     nux::IOpenGLBaseTexture *tex = nullptr;
 
     GfxContext.PushClippingRectangle(geo);
@@ -358,7 +357,7 @@ nux::Area *WindowButtons::FindAreaUnderMouse(const nux::Point2D<float> &mouse,
 
     for (auto area : GetChildren()) {
         if (area->IsVisible()) {
-            nux::Geometry const &geo = area->GetAbsoluteGeometry();
+            nux::Rect const &geo = area->GetAbsoluteGeometry();
 
             if (!first_found) {
                 first_found = true;

@@ -26,7 +26,6 @@
 
 #include "../NuxGraphics/GraphicsEngine.h"
 
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/IndicatorEntry.h>
 
 #include <gtkmm-4.0/gtkmm.h>
@@ -111,7 +110,7 @@ class PanelIndicatorEntryView : public nux::TextureArea, public debug::Introspec
 
     IndicatorEntryType type_;
     std::shared_ptr<nux::IOpenGLBaseTexture> entry_texture_;
-    nux::Geometry cached_geo_;
+    nux::Rect cached_geo_;
     int monitor_;
     double opacity_;
     bool draw_active_;

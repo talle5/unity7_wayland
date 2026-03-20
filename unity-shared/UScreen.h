@@ -25,10 +25,7 @@
 
 #include <vector>
 
-#include <UnityCore/GLibDBusProxy.h>
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
 
 namespace unity
 {
@@ -44,14 +41,14 @@ class UScreen
     [[nodiscard]] int GetPrimaryMonitor() const;
     [[nodiscard]] int GetMonitorWithMouse() const;
     [[nodiscard]] int GetMonitorAtPosition(int x, int y) const;
-    [[nodiscard]] nux::Geometry const &GetMonitorGeometry(int monitor) const;
+    [[nodiscard]] nux::Rect const &GetMonitorGeometry(int monitor) const;
     [[nodiscard]] nux::Size const &GetMonitorPhysicalSize(int monitor) const;
 
-    [[nodiscard]] std::vector<nux::Geometry> const &GetMonitors() const;
-    [[nodiscard]] nux::Geometry GetScreenGeometry() const;
+    [[nodiscard]] std::vector<nux::Rect> const &GetMonitors() const;
+    [[nodiscard]] nux::Rect GetScreenGeometry() const;
 
     // <void, primary_monitor, monitors>
-    nux::SimpleSignal<void(int(std::vector < nux::Geometry))> const & > changed;
+    nux::SimpleSignal<void(int(std::vector < nux::Rect))> const & > changed;
     nux::SimpleSignal<void()> resuming;
 
     [[nodiscard]] const std::string GetMonitorName(int output_number) const;
@@ -63,7 +60,7 @@ class UScreen
 
     protected:
     static UScreen *default_screen_;
-    std::vector<nux::Geometry> monitors_;
+    std::vector<nux::Rect> monitors_;
     std::vector<nux::Size> physical_monitors_;
     int primary_{0};
 
@@ -72,7 +69,7 @@ class UScreen
     glib::DBusProxy proxy_;
     glib::Signal<void, GdkScreen *> size_changed_signal_;
     glib::Signal<void, GdkScreen *> monitors_changed_signal_;
-    std::unique_ptr<Source>refresh_idle_;
+    std::unique_ptr<Source> refresh_idle_;
 };
 
 } // Namespace

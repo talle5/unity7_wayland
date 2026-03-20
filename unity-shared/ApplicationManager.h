@@ -24,7 +24,7 @@
 #include <vector>
 
 #include "../NuxCore/ModernSignals.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include <unity-shared/WindowManager.h>
 
 struct GdkPixbuf;
@@ -64,7 +64,7 @@ enum class WindowType {
 class ApplicationWindow
 {
     public:
-    virtual ~ApplicationWindow() {}
+    virtual ~ApplicationWindow() = default;
 
     [[nodiscard]] virtual WindowType type() const         = 0;
     [[nodiscard]] virtual unsigned long window_id() const = 0;
@@ -99,7 +99,7 @@ class ApplicationWindow
 class Application
 {
     public:
-    virtual ~Application() {}
+    virtual ~Application() = default;
 
     [[nodiscard]] virtual AppType type() const = 0;
 
@@ -130,7 +130,6 @@ class Application
     nux::Property<std::string> desktop_file;
     nux::Property<std::string> title;
     nux::Property<std::string> icon;
-    nux::Property<glib::Object<GdkPixbuf> > icon_pixbuf;
 
     // Considering using a property for the "unity-seen" quark
     nux::Property<bool> seen;
@@ -152,7 +151,7 @@ class Application
 class ApplicationSubject
 {
     public:
-    virtual ~ApplicationSubject() {}
+    virtual ~ApplicationSubject() = default;
 
     nux::Property<std::string> uri;
     nux::Property<std::string> origin;
@@ -179,7 +178,7 @@ class ApplicationSubject
 class ApplicationManager
 {
     public:
-    virtual ~ApplicationManager() {}
+    virtual ~ApplicationManager() = default;
 
     static ApplicationManager &Default();
 

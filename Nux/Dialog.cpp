@@ -28,7 +28,7 @@ Dialog::Dialog(const char *WindowName) : FloatingWindow(WindowName)
     m_ButtonLayout->AddView(m_CancelButton, 0);
 }
 
-Dialog::~Dialog() {}
+Dialog::~Dialog() = default;
 
 void Dialog::Start(bool StartModal) { ShowWindow(true, StartModal); }
 

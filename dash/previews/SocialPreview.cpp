@@ -36,8 +36,6 @@
 
 #include "SocialPreview.h"
 
-
-
 namespace unity::dash::previews
 {
 DECLARE_LOGGER(logger, "unity.dash.preview.social");
@@ -59,11 +57,11 @@ SocialPreview::SocialPreview(dash::Preview::Ptr preview_model)
     UpdateScale(scale);
 }
 
-SocialPreview::~SocialPreview() {}
+SocialPreview::~SocialPreview() = default;
 
 void SocialPreview::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     gfx_engine.PushClippingRectangle(base);
     nux::GetPainter().PaintBackground(gfx_engine, base);
@@ -73,7 +71,7 @@ void SocialPreview::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 
 void SocialPreview::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     unsigned int alpha, src, dest = 0;
@@ -256,11 +254,10 @@ void SocialPreview::SetupViews()
 
 void SocialPreview::PreLayoutManagement()
 {
-    nux::Geometry geo      = GetGeometry();
+    nux::Rect geo          = GetGeometry();
     previews::Style &style = dash::previews::Style::Instance();
 
-    nux::Geometry geo_content(geo.x, geo.y, style.GetAppImageAspectRatio() * geo.height,
-                              geo.height);
+    nux::Rect geo_content(geo.x, geo.y, style.GetAppImageAspectRatio() * geo.height, geo.height);
 
     int content_width = geo.width - style.GetPanelSplitWidth().CP(scale)
                         - style.GetDetailsLeftMargin().CP(scale)

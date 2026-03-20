@@ -20,7 +20,7 @@
 #include <memory>
 
 #include "AbstractLauncherIcon.h"
-#include <UnityCore/GLibSource.h>
+
 
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/MockableBaseWindow.h"
@@ -40,7 +40,7 @@ namespace unity::switcher
 struct Controller::Impl {
     Impl(Controller *obj, unsigned int load_timeout,
          Controller::WindowCreator const &create_window);
-    virtual ~Impl() {}
+    virtual ~Impl() = default;
 
     void Show(ShowMode show, SortMode sort,
               std::vector<launcher::AbstractLauncherIcon::Ptr> const &results);
@@ -104,7 +104,7 @@ struct Controller::Impl {
     nux::animation::AnimateValue<double> fade_animator_;
 
     UBusManager ubus_manager_;
-    glib::SourceManager sources_;
+    unity::launcher::ActionArg::SourceManager sources_;
 };
 
 }

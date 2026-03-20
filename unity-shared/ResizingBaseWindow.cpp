@@ -30,7 +30,7 @@ ResizingBaseWindow::ResizingBaseWindow(char const *window_name,
 
 void ResizingBaseWindow::UpdateInputWindowGeometry() {}
 
-void ResizingBaseWindow::SetGeometry(const nux::Geometry &geo)
+void ResizingBaseWindow::SetGeometry(const nux::Rect &geo)
 {
     Area::SetGeometry(geo);
     UpdateInputWindowGeometry();

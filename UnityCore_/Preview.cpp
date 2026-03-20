@@ -212,7 +212,7 @@ Preview::Preview(glib::Object<GObject> const& proto_obj)
 {
 }
 
-Preview::~Preview() {}
+Preview::~Preview() = default;
 
 Preview::ActionPtrList const& Preview::GetActions() const
 {

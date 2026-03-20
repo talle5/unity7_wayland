@@ -35,7 +35,7 @@ ClientArea::ClientArea() : View()
     })... args) { ClientArea::RecvKeyEvent(args...); });
 }
 
-ClientArea::~ClientArea() {}
+ClientArea::~ClientArea() = default;
 
 void ClientArea::BeginDraw(GraphicsEngine &render, bool force_draw)
 {
@@ -47,7 +47,7 @@ void ClientArea::BeginDraw(GraphicsEngine &render, bool force_draw)
                                                current_dest_blend_factor);
 
     std::shared_ptr<IOpenGLFrameBufferObject> prev_fbo_ = m_FrameBufferObject;
-    Geometry prev_viewport_                             = graphics_engine.GetViewportRect();
+    Rect prev_viewport_                                 = graphics_engine.GetViewportRect();
 
     if ((*nux::GetGraphicsDisplay()).HasFrameBufferSupport()) {
         int width  = GetWidth();

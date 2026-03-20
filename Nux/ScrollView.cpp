@@ -32,7 +32,7 @@ ScrollView::ScrollView())
     _vscrollbar->SetReconfigureParentLayoutOnGeometryChange(false);
 
     SetMinimumSize(30, 30);
-    SetGeometry(Geometry(0, 0, 400, 200));
+    SetGeometry(Rect(0, 0, 400, 200));
 
     _hscrollbar->OnScrollLeft.connect([this](auto const&...args) {
         ScrollView::ScrollLeft(args...);
@@ -146,11 +146,11 @@ bool ScrollView::SetLayout(Layout *layout)
     return true;
 }
 
-void ScrollView::Draw(Renderer2D& render, bool)
+void ScrollView::Draw(Renderer2D &render, bool)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     GetPainter().PaintBackground(render, base);
 
@@ -213,7 +213,7 @@ void ScrollView::EnableHorizontalScrollBar(bool b)
 
 void ScrollView::FormatContent()
 {
-    Geometry geo;
+    Rect geo;
     geo = GetGeometry();
 
     ComputeContentSize();
@@ -222,7 +222,7 @@ void ScrollView::FormatContent()
 void ScrollView::PreLayoutManagement()
 {
 
-    Geometry geo        = GetGeometry();
+    Rect geo            = GetGeometry();
     int ScrollBarWidth  = _vscrollbar->GetBaseWidth();
     int ScrollBarHeight = _hscrollbar->GetBaseHeight();
 
@@ -369,9 +369,9 @@ long ScrollView::PostLayoutManagement(long LayoutResult)
 
 void ScrollView::ComputeContentPosition(float, float)
 {
-    Geometry geo = GetGeometry();
-    int w        = 0;
-    int h        = 0;
+    Rect geo = GetGeometry();
+    int w    = 0;
+    int h    = 0;
 
     w = _vscrollbar->GetBaseWidth();
     h = _hscrollbar->GetBaseHeight();

@@ -20,7 +20,7 @@
 
 #include <glib.h>
 
-#include <UnityCore/GLibSource.h>
+
 #include <UnityCore/Variant.h>
 #include <string>
 
@@ -512,7 +512,7 @@ class Settings::Impl
                 signals_.Unblock(desktop_ui_settings_);
                 return false;
             },
-            glib::Source::Priority::LOW));
+            unity::launcher::ActionArg::Source::Priority::LOW));
     }
 
     void UpdateRemoteContentSearch()

@@ -24,7 +24,7 @@
 
 #include "DevicesSettingsImp.h"
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <string>
 
 
@@ -127,7 +127,7 @@ DevicesSettingsImp::DevicesSettingsImp()
   : pimpl(new Impl(this))
 = default;
 
-DevicesSettingsImp::~DevicesSettingsImp() {}
+DevicesSettingsImp::~DevicesSettingsImp() = default;
 
 bool DevicesSettingsImp::IsABlacklistedDevice(std::string const& uuid) const
 {

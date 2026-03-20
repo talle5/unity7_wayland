@@ -136,7 +136,7 @@ unsigned long Event::GetVirtualKeyState(unsigned long VirtualKey) const
 
 bool Event::IsShiftDown() const { return (key_modifiers & NUX_STATE_SHIFT); }
 
-bool Event::IsControlDown() const { return (key_modifiers & NUX_STATE_CTRL); }
+bool Event::IsconstrolDown() const { return (key_modifiers & NUX_STATE_CTRL); }
 
 bool Event::IsCapsLockDown() const { return (key_modifiers & NUX_STATE_CAPS_LOCK); }
 

@@ -200,12 +200,12 @@ bool FilterExpanderLabel::ShouldBeHighlighted()
 
 void FilterExpanderLabel::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
     if (ShouldBeHighlighted()) {
-        nux::Geometry geo(top_bar_layout_->GetGeometry());
+        nux::Rect geo(top_bar_layout_->GetGeometry());
         geo.x     = base.x;
         geo.width = base.width;
 
@@ -239,8 +239,7 @@ void FilterExpanderLabel::DrawContent(nux::GraphicsEngine &render, bool force_dr
 
         if (focus_layer_ && ShouldBeHighlighted()) {
             ++pushed_paint_layers;
-            nux::GetPainter().PushLayer(render, focus_layer_->GetGeometry(),
-                                        focus_layer_.get());
+            nux::GetPainter().PushLayer(render, focus_layer_->GetGeometry(), focus_layer_.get());
         }
     } else {
         nux::GetPainter().PushPaintLayerStack();

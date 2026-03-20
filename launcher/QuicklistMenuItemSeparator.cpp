@@ -60,7 +60,7 @@ void QuicklistMenuItemSeparator::Draw(nux::GraphicsEngine &gfxContext, bool forc
     if (!_normalTexture[0])
         return;
 
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     gfxContext.PushClippingRectangle(base);
 

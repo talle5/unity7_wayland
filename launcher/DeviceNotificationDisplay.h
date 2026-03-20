@@ -33,7 +33,7 @@ class DeviceNotificationDisplay : private boost::noncopyable
 public:
   using Ptr = std::shared_ptr<DeviceNotificationDisplay>;
 
-  virtual ~DeviceNotificationDisplay() {}
+  virtual ~DeviceNotificationDisplay() = default;
 
   virtual void Display(std::string const& volume_name) = 0;
 };

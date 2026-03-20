@@ -22,7 +22,7 @@
 
 #include "ResultView.h"
 
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <cstddef>
 #include <string>
 
@@ -220,7 +220,7 @@ void ResultView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw) {}
 
 void ResultView::DrawContent(nux::GraphicsEngine &GfxContent, bool force_draw)
 {
-    nux::Geometry base = GetGeometry();
+    nux::Rect base = GetGeometry();
     GfxContent.PushClippingRectangle(base);
 
     if (GetCompositionLayout())
@@ -264,7 +264,7 @@ void ResultView::RenderResultTexture(ResultViewTexture::Ptr const &result_textur
     CHECKGL(glClear(GL_COLOR_BUFFER_BIT));
 
     nux::GraphicsEngine &graphics_engine(nux::GetWindowThread()->GetGraphicsEngine());
-    nux::Geometry offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
+    nux::Rect offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
     graphics_engine.PushModelViewMatrix(
         nux::Matrix4::TRANSLATE(-offset_rect.x, -offset_rect.y, 0));
 
@@ -281,7 +281,7 @@ void ResultView::UpdateRenderTextures()
     if (!enable_texture_render)
         return;
 
-    nux::Geometry root_geo(GetAbsoluteGeometry());
+    nux::Rect root_geo(GetAbsoluteGeometry());
 
     if (result_textures_.size() > 0) {
         ResultViewTexture::Ptr const &result_texture = result_textures_[0];
@@ -310,7 +310,7 @@ void ResultView::GetResultDimensions(int &rows, int &columns)
 void ResultView::AddProperties(debug::IntrospectionData &introspection)
 { introspection.add("expanded", expanded); }
 
-debug::Introspectable::IntrospectableList ResultView::GetIntrospectableChildren()
+debug::Introspectable::std::list<Introspectable *> ResultView::GetIntrospectableChildren()
 {
     // Because the children are in fact wrappers for the results, we can't just re-crate them every
     // time the GetIntrospectableChildren is called; otherwise result property introspection will

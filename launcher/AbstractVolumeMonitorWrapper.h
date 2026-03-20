@@ -26,7 +26,7 @@
 
 #include <sigc++/trackable.h>
 
-#include <UnityCore/GLibWrapper.h>
+
 
 
 namespace unity::launcher
@@ -38,8 +38,8 @@ class AbstractVolumeMonitorWrapper
     using Ptr = std::shared_ptr<AbstractVolumeMonitorWrapper>;
     typedef std::list<glib::Object<GVolume> > VolumeList;
 
-    AbstractVolumeMonitorWrapper() {}
-    virtual ~AbstractVolumeMonitorWrapper() {}
+    AbstractVolumeMonitorWrapper() = default;
+    virtual ~AbstractVolumeMonitorWrapper() = default;
 
     // Makes VolumeMonitorWrapper uncopyable
     AbstractVolumeMonitorWrapper(AbstractVolumeMonitorWrapper const &)            = delete;

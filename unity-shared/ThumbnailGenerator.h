@@ -33,7 +33,7 @@ class Thumbnailer
     public:
     using Ptr = std::shared_ptr<Thumbnailer>;
 
-    virtual ~Thumbnailer() {}
+    virtual ~Thumbnailer() = default;
 
     [[nodiscard]] virtual std::string GetName() const = 0;
 

@@ -25,7 +25,7 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/RawPixel.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <string>
 
 namespace unity
@@ -58,7 +58,7 @@ void SearchBarSpinner::UpdateScale(double scale)
 
 void SearchBarSpinner::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     nux::TexCoordXForm texxform;
 
     GfxContext.PushClippingRectangle(geo);
@@ -85,10 +85,10 @@ void SearchBarSpinner::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
                             magnify_->GetDeviceTexture(), texxform, nux::color::White);
     } else if (state_ == STATE_SEARCHING) {
         nux::Size spin_size(spin_->GetWidth(), spin_->GetHeight());
-        nux::Geometry spin_geo(geo.x + ((geo.width - spin_size.width) / 2),
-                               geo.y + ((geo.height - spin_size.height) / 2), spin_size.width,
-                               spin_size.height);
-        // Geometry (== Rect) uses integers which were rounded above,
+        nux::Rect spin_geo(geo.x + ((geo.width - spin_size.width) / 2),
+                           geo.y + ((geo.height - spin_size.height) / 2), spin_size.width,
+                           spin_size.height);
+        // Rect (== Rect) uses integers which were rounded above,
         // hence an extra 0.5 offset for odd sizes is needed
         // because pure floating point is not being used.
         int spin_offset_w = !(geo.width % 2) ? 0 : 1;

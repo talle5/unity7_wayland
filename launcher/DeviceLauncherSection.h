@@ -42,7 +42,7 @@ class DeviceLauncherSection
                           DevicesSettings::Ptr const &devices_settings            = nullptr,
                           DeviceNotificationDisplay::Ptr const &notifications     = nullptr);
 
-    virtual ~DeviceLauncherSection() {}
+    virtual ~DeviceLauncherSection() = default;
 
     [[nodiscard]] std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
 

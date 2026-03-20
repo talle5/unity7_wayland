@@ -45,7 +45,7 @@ class IconTextureSource
     };
 
     IconTextureSource();
-    virtual ~IconTextureSource() {}
+    virtual ~IconTextureSource() = default;
 
     std::vector<nux::Vec4<float> > &GetTransform(TransformIndex index, int monitor);
 

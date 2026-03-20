@@ -26,6 +26,6 @@
 #include <vector>
 
 
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
+
+
 #include <UnityCore/Variant.h>

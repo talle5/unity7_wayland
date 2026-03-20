@@ -25,7 +25,7 @@
 #include <memory>
 
 #include "GLibSignal.h"
-#include "GLibWrapper.h"
+
 #include "ModelRowAdaptor.h"
 
 namespace unity::dash
@@ -41,13 +41,13 @@ enum ModelType { REMOTE, REMOTE_SHARED, LOCAL, UNATTACHED };
 template <class RowAdaptor> class Model
 {
     public:
-    typedef std::shared_ptr<Model> Ptr;
+    using Ptr = std::shared_ptr<Model>;
 
     Model(ModelType model_type = ModelType::REMOTE_SHARED);
     virtual ~Model();
 
     virtual const RowAdaptor RowAtIndex(std::size_t index) const;
-    DeeModelTag *GetTag() const;
+    [[nodiscard]] DeeModelTag *GetTag() const;
 
     nux::Property<std::string> swarm_name;
 
@@ -62,7 +62,7 @@ template <class RowAdaptor> class Model
     nux::SimpleSignal<void(unsigned long(unsigned long))> begin_transaction;
     nux::SimpleSignal<void(unsigned long(unsigned long))> end_transaction;
 
-    typedef std::function<DeeModelTag *(glib::Object<DeeModel> const &model)> GetDeeTagFunc;
+    using GetDeeTagFunc = std::function<DeeModelTag *(glib::Object<DeeModel> const &model)>;
 
     void SetModel(glib::Object<DeeModel> const &model);
     void SetModel(glib::Object<DeeModel> const &model, GetDeeTagFunc const &func);
@@ -75,9 +75,9 @@ template <class RowAdaptor> class Model
     void OnTransactionBegin(DeeModel *model, unsigned long begin_seq, unsigned long end_seq);
     void OnTransactionEnd(DeeModel *model, unsigned long begin_seq, unsigned long end_seq);
     void OnSwarmNameChanged(std::string const &swarm_name);
-    std::size_t get_count() const;
-    unsigned long get_seqnum() const;
-    glib::Object<DeeModel> get_model() const;
+    [[nodiscard]] std::size_t get_count() const;
+    [[nodiscard]] unsigned long get_seqnum() const;
+    [[nodiscard]] glib::Object<DeeModel> get_model() const;
 
     private:
     glib::Object<DeeModel> model_;
@@ -153,8 +153,8 @@ template <class RowAdaptor>
 void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const &new_model,
                                  GetDeeTagFunc const &get_dee_tag_func)
 {
-    typedef glib::Signal<void, DeeModel *, unsigned long, unsigned long> TransactionSignalType;
-    typedef glib::Signal<void, DeeModel *, DeeModelIter *> RowSignalType;
+    using TransactionSignalType = glib::Signal<void, DeeModel *, unsigned long, unsigned long>;
+    using RowSignalType = glib::Signal<void, DeeModel *, DeeModelIter *>;
 
     // Check if it's the same as the current model.
     if (new_model == model_)
@@ -221,7 +221,7 @@ void Model<RowAdaptor>::SetModel(glib::Object<DeeModel> const &new_model,
     }
 }
 
-template <class RowAdaptor> Model<RowAdaptor>::~Model() {}
+template <class RowAdaptor> Model<RowAdaptor>::~Model() = default;
 
 template <class RowAdaptor> void Model<RowAdaptor>::OnRowAdded(DeeModel *model, DeeModelIter *iter)
 {

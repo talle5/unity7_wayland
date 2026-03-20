@@ -4,7 +4,6 @@
 #include "../NuxCore/Math/Vector.h"
 #include "../NuxCore/NuxCore.h"
 #include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
 #include "BaseWindow.h"
 #include "InputArea.h"
 #include "Layout.h"
@@ -294,9 +293,9 @@ void Area::SetGeometry(int x, int y, int w, int h)
         size_changed.emit(this, w, h);
 }
 
-void Area::SetGeometry(const Geometry &geo) { SetGeometry(geo.x, geo.y, geo.width, geo.height); }
+void Area::SetGeometry(const Rect &geo) { SetGeometry(geo.x, geo.y, geo.width, geo.height); }
 
-Geometry const &Area::GetGeometry() const { return geometry_; }
+Rect const &Area::GetGeometry() const { return geometry_; }
 
 void Area::SetX(int x) { SetGeometry(x, geometry_.y, geometry_.width, geometry_.height); }
 
@@ -407,7 +406,7 @@ Matrix4 Area::Get3DMatrix() const { return _3d_xform; }
 
 bool Area::Is3DArea() const { return _3d_area; }
 
-static void MatrixXFormGeometry(const Matrix4 &matrix, Geometry &geo)
+static void MatrixXFormGeometry(const Matrix4 &matrix, Rect &geo)
 {
     Vec4<float> in(geo.x, geo.y, 0, 1);
     Vec4<float> out = matrix * in;
@@ -420,7 +419,7 @@ bool Area::IsLayout() const { return dynamic_cast<const Layout *>(this) != nullp
 bool Area::IsViewWindow() const { return dynamic_cast<const BaseWindow *>(this) != nullptr; }
 bool Area::IsSpaceLayout() const { return false; } // Ignoramos o SpaceLayout legado
 
-void Area::InnerGetAbsoluteGeometry(Geometry &geo)
+void Area::InnerGetAbsoluteGeometry(Rect &geo)
 {
     // Removida a verificação do window_thread_
     if (dynamic_cast<const BaseWindow *>(this) != nullptr) {
@@ -433,9 +432,9 @@ void Area::InnerGetAbsoluteGeometry(Geometry &geo)
     }
 }
 
-Geometry Area::GetAbsoluteGeometry() const
+Rect Area::GetAbsoluteGeometry() const
 {
-    nux::Geometry geo = geometry_;
+    nux::Rect geo = geometry_;
     MatrixXFormGeometry(_2d_xform, geo);
 
     Area *parent = GetParentObject();
@@ -453,7 +452,7 @@ int Area::GetAbsoluteWidth() const { return GetAbsoluteGeometry().width; }
 
 int Area::GetAbsoluteHeight() const { return GetAbsoluteGeometry().height; }
 
-void Area::InnerGetRootGeometry(Geometry &geometry)
+void Area::InnerGetRootGeometry(Rect &geometry)
 {
 
     MatrixXFormGeometry(_2d_xform, geometry);
@@ -463,9 +462,9 @@ void Area::InnerGetRootGeometry(Geometry &geometry)
         parent->InnerGetRootGeometry(geometry);
 }
 
-Geometry Area::GetRootGeometry() const
+Rect Area::GetRootGeometry() const
 {
-    nux::Geometry geo = geometry_;
+    nux::Rect geo = geometry_;
     MatrixXFormGeometry(_2d_xform, geo);
 
     Area *parent = GetParentObject();
@@ -638,7 +637,7 @@ bool Area::HasKeyFocus() const { return has_key_focus_; }
 
 bool Area::IsMousePointerInside() const
 {
-    Geometry geo = GetAbsoluteGeometry();
+    Rect geo = GetAbsoluteGeometry();
     // Agora pegamos a posição que o GTK informou ao nosso motor unificado
     // Point2D<float> position = nux::GraphicsEngine::GetInstance().GetMousePosition();
     //

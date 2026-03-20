@@ -60,7 +60,6 @@ class AbstractLauncherIcon : public ui::IconTextureSource, public debug::Introsp
 {
     public:
     using Ptr             = std::shared_ptr<AbstractLauncherIcon>;
-    using MenuItemsVector = std::vector<unity::glib::Object<DbusmenuMenuitem> >;
     using TransformVector = std::vector<nux::Vec4<float> >;
 
     enum class IconType {

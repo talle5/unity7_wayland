@@ -2,7 +2,6 @@
 #include "../NuxCore/NuxCore.h"
 #include "Animation.h"
 #include <algorithm>
-#include <set>
 #include <sigc++/functors/mem_fun.h>
 
 namespace na = nux::animation;
@@ -12,7 +11,7 @@ namespace
 na::Controller *controller_instance = nullptr;
 }
 
-na::TickSource::~TickSource() {}
+na::TickSource::~TickSource() = default;
 
 na::Controller *na::Controller::Instance() { return controller_instance; }
 

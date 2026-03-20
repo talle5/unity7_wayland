@@ -43,6 +43,7 @@
 #include "unity-shared/UnitySettings.h"
 #include <UnityCore/GSettingsScopes.h>
 #include <UnityCore/ScopeProxyInterface.h>
+#include <iostream>
 #include <memory>
 #include <string>
 

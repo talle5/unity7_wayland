@@ -21,7 +21,7 @@
 #define UNITYSHARED_BAMF_APPLICATION_MANAGER_H
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 // #include <libbamf/libbamf.h>
 struct BamfView;
 struct BamfWindow;

@@ -14,14 +14,14 @@ class HScrollBar : public ScrollBar
 {
     public:
     HScrollBar();
-    ~HScrollBar() override;
+    ~HScrollBar();
 
-    void DrawLeftTriangle(GraphicsEngine &render, int width, int height,
-                          const Geometry &geo, BasePainter &painter);
-    void DrawRightTriangle(GraphicsEngine &render, int width, int height,
-                           const Geometry &geo, BasePainter &painter);
+    void DrawLeftTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
+                          BasePainter &painter);
+    void DrawRightTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
+                           BasePainter &painter);
 
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
 
     private:
     void DrawContent(GraphicsEngine &, bool) override {};

@@ -32,7 +32,7 @@ const unsigned int TOOLTIPS_SHOW_TIMEOUT_LENGTH = 500;
 
 TooltipManager::TooltipManager()
    
-{}
+= default;
 
 void TooltipManager::MouseMoved(AbstractLauncherIcon::Ptr const& icon_under_mouse)
 {

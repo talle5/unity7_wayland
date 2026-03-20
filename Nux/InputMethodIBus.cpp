@@ -180,9 +180,9 @@ void IBusIMEContext::UpdateCursorLocation()
     nux::Rect strong, weak;
     text_entry_->GetCursorRects(&strong, &weak);
 
-    nux::Geometry geo = text_entry_->GetAbsoluteGeometry();
+    nux::Rect geo = text_entry_->GetAbsoluteGeometry();
 
-    nux::Geometry window_geo = nux::GraphicsEngine::GetInstance().GetWindowGeometry();
+    nux::Rect window_geo = nux::GraphicsEngine::GetInstance().GetWindowGeometry();
 
     ibus_input_context_set_cursor_location(context_, geo.x + window_geo.x + strong.x,
                                            geo.y + window_geo.y, 0, geo.height);

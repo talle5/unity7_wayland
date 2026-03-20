@@ -33,7 +33,7 @@ class AbstractCheckedButton : public AbstractButton
 
     protected:
     void Draw(Renderer2D& render, bool force_draw) override                      = 0;
-    virtual void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags) = 0;
+    void RecvClick(int x, int y, unsigned long button_flags, unsigned long key_flags) override = 0;
     long ComputeContentSize() override;
 
     HLayout *hlayout_;

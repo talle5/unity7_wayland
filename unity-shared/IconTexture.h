@@ -26,7 +26,7 @@
 #include "../Nux/TextureArea.h"
 
 #include "../NuxGraphics/GraphicsEngine.h"
-#include <UnityCore/GLibWrapper.h>
+
 
 #include "unity-shared/Introspectable.h"
 

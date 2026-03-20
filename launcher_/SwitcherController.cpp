@@ -16,9 +16,7 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
-#include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <string>
 
 #include "../Nux/HLayout.h"
@@ -71,7 +69,7 @@ Controller::Controller(WindowCreator const &create_window)
 {
 }
 
-Controller::~Controller() {}
+Controller::~Controller() = default;
 
 bool Controller::CanShowSwitcher(const std::vector<AbstractLauncherIcon::Ptr> &results) const
 {
@@ -107,7 +105,7 @@ void Controller::Hide(bool accept_state)
 
 bool Controller::Visible() { return visible_; }
 
-nux::Geometry Controller::GetInputWindowGeometry() const
+nux::Rect Controller::GetInputWindowGeometry() const
 {
     if (impl_->view_window_)
         return impl_->view_window_->GetGeometry();
@@ -379,7 +377,7 @@ void Controller::Impl::ConstructWindow()
     }
 }
 
-nux::Geometry GetSwitcherViewsGeometry()
+nux::Rect GetSwitcherViewsGeometry()
 {
     auto uscreen     = UScreen::GetDefault();
     int monitor      = uscreen->GetMonitorWithMouse();
@@ -443,7 +441,7 @@ void Controller::Impl::Hide(bool accept_state)
         if (selection.application_) {
             unsigned long timestamp = 0;
             selection.application_->Activate(
-                ActionArg(ActionArg::Source::SWITCHER, 0, timestamp, selection.window_));
+                ActionArg(ActionArgActionArg::Source::SWITCHER, 0, timestamp, selection.window_));
         }
     }
 

@@ -28,13 +28,12 @@ class BaseKeyboardHandler
     BaseKeyboardHandler();
     virtual ~BaseKeyboardHandler();
 
-    virtual long ProcessKey(unsigned long eventType ,
-                            unsigned long keysym ,
-                            unsigned long state , char character ,
-                            const Geometry &g);
+    virtual long ProcessKey(unsigned long eventType, unsigned long keysym, unsigned long state,
+                            char character, const Rect &g);
 
     [[nodiscard]] std::string GetTextLine() const { return m_textline; }
-    [[nodiscard]] unsigned int GetLength() const { return static_cast<unsigned int>(m_textline.length()); }
+    [[nodiscard]] unsigned int GetLength() const
+    { return static_cast<unsigned int>(m_textline.length()); }
 
     [[nodiscard]] unsigned int GetCursorPosition() const { return m_caret; }
     [[nodiscard]] bool QueueDraw() const { return m_need_redraw; }
@@ -53,7 +52,7 @@ class BaseKeyboardHandler
     void SetKeyEntryType(eKeyEntryType keytype);
     eKeyEntryType GetKeyEntryType();
 
-    void SetClipRegion(const Geometry &g);
+    void SetClipRegion(const Rect &g);
     void GetTextSelection(int *start, int *end) const;
     [[nodiscard]] int GetTextSelectionStart() const;
     [[nodiscard]] int GetTextSelectionEnd() const;
@@ -70,11 +69,10 @@ class BaseKeyboardHandler
     unsigned int NextWordPosition(unsigned int cp);
     unsigned int PrevWordPosition(unsigned int cp);
     void ResolveCaretPosition(int x, int y);
-    void CaretAutoScroll(int x, int y, Geometry geo);
+    void CaretAutoScroll(int x, int y, Rect geo);
     void MouseDown(int x, int y);
     void MouseUp(int x, int y);
     void MouseDrag(int x, int y);
-
 
     void SetFont(std::shared_ptr<FontTexture> Font);
     [[nodiscard]] std::shared_ptr<FontTexture> GetFont() const;
@@ -86,7 +84,7 @@ class BaseKeyboardHandler
     bool m_need_redraw;
     int m_text_positionx;
     int m_text_positiony;
-    Geometry m_clip_region;
+    Rect m_clip_region;
 
     eKeyEntryType m_KeyType;
 
@@ -104,9 +102,7 @@ class BaseKeyboardHandler
     bool m_entering_focus;
     bool m_mouse_drag;
 
-
     bool m_mouse_inside_text_area;
-
 
     static int s_jump_offset_at_borders;
     static int s_cursor_width;

@@ -19,7 +19,7 @@
 #ifndef UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
 #define UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
 
-#include <UnityCore/GLibWrapper.h>
+
 #include <UnityCore/GLibSignal.h>
 
 #include "AbstractVolumeMonitorWrapper.h"

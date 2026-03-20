@@ -46,7 +46,7 @@ struct ResultViewTexture {
     using Ptr = ;
 
     unsigned int category_index;
-    nux::Geometry abs_geo;
+    nux::Rect abs_geo;
     int row_index;
     std::shared_ptr<nux::IOpenGLBaseTexture> texture;
 };
@@ -79,7 +79,7 @@ class ResultView : public nux::View, public debug::Introspectable
     [[nodiscard]] std::string GetName() const;
     ResultIterator GetIteratorAtRow(unsigned row);
     void AddProperties(debug::IntrospectionData &);
-    IntrospectableList GetIntrospectableChildren();
+    std::list<Introspectable *> GetIntrospectableChildren();
 
     [[nodiscard]] virtual int GetSelectedIndex() const;
     virtual void SetSelectedIndex(int index);

@@ -8,6 +8,7 @@
 #include "EditTextBox.h"
 #include "HLayout.h"
 
+#include "Layout.h"
 #include "Painter.h"
 #include "Rect.h"
 #include "Theme.h"
@@ -25,7 +26,7 @@ NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0)
     InitializeWidgets();
 }
 
-NumericValuator::~NumericValuator() {}
+NumericValuator::~NumericValuator() = default;
 
 void NumericValuator::InitializeWidgets()
 {
@@ -33,12 +34,12 @@ void NumericValuator::InitializeWidgets()
     m_EditLine->SetText(std::to_string((long double)m_DoubleValidator.GetMinimum()));
 
     m_EditLine->SetMinimumSize(2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
-    m_EditLine->SetGeometry(Geometry(0, 0, 2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
+    m_EditLine->SetGeometry(Rect(0, 0, 2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
     m_SpinnerDownBtn->SetMinimumSize(BTN_WIDTH, BTN_HEIGHT);
-    m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, BTN_WIDTH, BTN_HEIGHT));
+    m_SpinnerDownBtn->SetGeometry(Rect(0, 0, BTN_WIDTH, BTN_HEIGHT));
     m_SpinnerUpBtn->SetMinimumSize(BTN_WIDTH, BTN_HEIGHT);
-    m_SpinnerUpBtn->SetGeometry(Geometry(0, 0, BTN_WIDTH, BTN_HEIGHT));
+    m_SpinnerUpBtn->SetGeometry(Rect(0, 0, BTN_WIDTH, BTN_HEIGHT));
 
     hlayout->AddView(m_SpinnerDownBtn, 0);
     hlayout->AddView(m_EditLine, 1);
@@ -50,11 +51,11 @@ void NumericValuator::InitializeWidgets()
 
 void NumericValuator::InitializeLayout() { hlayout = new HLayout(); }
 
-void NumericValuator::Draw(Renderer2D& render, bool)
+void NumericValuator::Draw(Renderer2D &render, bool)
 {
     GeometryPositioning gp(eHALeft, eVACenter);
-    Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
-                                                GetTheme().GetImageGeometry(eTRIANGLE_RIGHT), gp);
+    Rect GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
+                                            GetTheme().GetImageGeometry(eTRIANGLE_RIGHT), gp);
     GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_RIGHT);
 
     GeoPo = ComputeGeometryPositioning(m_SpinnerDownBtn->GetGeometry(),

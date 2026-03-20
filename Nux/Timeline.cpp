@@ -18,7 +18,7 @@ Timeline::Timeline(unsigned int msecs, const char * )
     nux::GetWindowThread()->AddTimeline(this);
 }
 
-Timeline::~Timeline() {}
+Timeline::~Timeline() = default;
 
 void Timeline::Stop()
 {

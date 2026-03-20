@@ -22,7 +22,7 @@
 #include <unity-protocol.h>
 
 
-#include "GLibWrapper.h"
+
 
 
 namespace unity::dash
@@ -38,7 +38,7 @@ namespace
 }
 
 ScopeData::ScopeData()
-: visible(true) {}
+: visible(true) = default;
 
 ScopeData::Ptr ScopeData::ReadProtocolDataForId(std::string const& scope_id, glib::Error& error)
 {

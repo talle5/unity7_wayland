@@ -21,7 +21,7 @@
 #define UNITY_SCOPE_DATA_H
 
 #include "../NuxCore/ModernSignals.h"
-#include "GLibWrapper.h"
+
 
 
 namespace unity::dash

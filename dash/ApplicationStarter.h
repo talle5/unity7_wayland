@@ -31,7 +31,7 @@ class ApplicationStarter
 public:
   using Ptr = std::shared_ptr<ApplicationStarter>;
 
-  virtual ~ApplicationStarter() {}
+  virtual ~ApplicationStarter() = default;
 
   virtual bool Launch(std::string const& application_name, unsigned long timestamp) = 0;
 };

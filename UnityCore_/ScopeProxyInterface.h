@@ -21,12 +21,12 @@
 #define UNITY_SCOPE_PROXY_INTERFACE_H
 
 #include "../NuxCore/ModernSignals.h"
-#include "GLibWrapper.h"
+
 #include <dee.h>
 
 #include "Categories.h"
 #include "Filters.h"
-#include "GLibWrapper.h"
+
 #include "Results.h"
 #include "ScopeData.h"
 

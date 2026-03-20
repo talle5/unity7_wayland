@@ -39,11 +39,11 @@ struct StandaloneWindow : sigc::trackable {
     [[nodiscard]] unsigned long Xid() const { return xid; }
 
     std::string name;
-    nux::Property<nux::Geometry> geo;
+    nux::Property<nux::Rect> geo;
     nux::Size deco_sizes[4];
     unsigned current_desktop{0};
     unsigned monitor{0};
-    unsigned long active_number;
+    unsigned long active_number{0};
     nux::Property<bool> active;
     nux::Property<bool> mapped;
     nux::Property<bool> visible;
@@ -72,7 +72,7 @@ class StandaloneWindowManager : public WindowManager
     [[nodiscard]] virtual unsigned long GetActiveWindow() const;
     [[nodiscard]] std::vector<unsigned long> GetWindowsInStackingOrder() const override;
 
-    [[nodiscard]] int MonitorGeometryIn(nux::Geometry const &geo) const override;
+    [[nodiscard]] int MonitorGeometryIn(nux::Rect const &geo) const override;
     [[nodiscard]] bool IsTopWindowFullscreenOnMonitorWithMouse() const override;
 
     [[nodiscard]] virtual bool IsWindowMaximized(unsigned long window_id) const;
@@ -136,22 +136,22 @@ class StandaloneWindowManager : public WindowManager
     [[nodiscard]] virtual bool IsScreenGrabbed() const;
     [[nodiscard]] virtual bool IsViewPortSwitchStarted() const;
 
-    virtual void MoveResizeWindow(unsigned long window_id, nux::Geometry geometry);
+    virtual void MoveResizeWindow(unsigned long window_id, nux::Rect geometry);
     virtual void StartMove(unsigned long window_id, int x, int y);
     virtual void UnGrabMousePointer(unsigned long, int button, int x, int y) {}
 
     [[nodiscard]] virtual int GetWindowMonitor(unsigned long window_id) const;
-    [[nodiscard]] virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const;
-    [[nodiscard]] virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Rect GetWindowGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Rect GetWindowSavedGeometry(unsigned long window_id) const;
     [[nodiscard]] virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const;
-    [[nodiscard]] virtual nux::Geometry GetScreenGeometry() const;
-    [[nodiscard]] virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id) const;
+    [[nodiscard]] virtual nux::Rect GetScreenGeometry() const;
+    [[nodiscard]] virtual nux::Rect GetWorkAreaGeometry(unsigned long window_id) const;
 
     [[nodiscard]] virtual unsigned long GetWindowActiveNumber(unsigned long window_id) const;
 
-    virtual void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo);
+    virtual void SetWindowIconGeometry(unsigned long window, nux::Rect const &geo);
 
-    virtual void CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any);
+    virtual void CheckWindowIntersections(nux::Rect const &region, bool &active, bool &any);
 
     [[nodiscard]] virtual int WorkspaceCount() const;
 
@@ -183,7 +183,7 @@ class StandaloneWindowManager : public WindowManager
     void SetExpoActive(bool expo_active);
     void SetCurrentDesktop(unsigned desktop_id);
 
-    void SetWorkareaGeometry(nux::Geometry const &geo);
+    void SetWorkareaGeometry(nux::Rect const &geo);
 
     [[nodiscard]] unsigned long GetCachedCursor(unsigned int cursor_name) const;
 
@@ -201,7 +201,7 @@ class StandaloneWindowManager : public WindowManager
     unsigned current_desktop_{0};
     nux::Size viewport_size_;
     nux::Point2D<float> current_vp_;
-    nux::Geometry workarea_geo_;
+    nux::Rect workarea_geo_;
     std::list<StandaloneWindow::Ptr> standalone_windows_;
 };
 

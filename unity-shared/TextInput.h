@@ -21,7 +21,7 @@
 #define TEXTINPUT_H
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibSource.h>
+
 
 #include "IMTextEntry.h"
 #include "Introspectable.h"

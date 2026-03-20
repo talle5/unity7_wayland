@@ -2,7 +2,6 @@
 
 #include "ComboBoxSimple.h"
 
-
 namespace nux
 {
 ComboBoxSimple::ComboBoxSimple())
@@ -15,35 +14,40 @@ ComboBoxSimple::ComboBoxSimple())
     m_CurrentMenu->SinkReference();
     m_CurrentMenu->SetParentObject(this);
 
+    _combo_box_opening_area->mouse_down.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvMouseDown(args...);
+    })... args) { ComboBoxSimple::RecvMouseDown(args...); });
+    _combo_box_opening_area->mouse_up.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvMouseUp(args...);
+    })... args) { ComboBoxSimple::RecvMouseUp(args...); });
+    _combo_box_area->mouse_down.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvMouseDown(args...);
+    })... args) { ComboBoxSimple::RecvMouseDown(args...); });
+    _combo_box_area->mouse_up.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvMouseUp(args...);
+    })... args) { ComboBoxSimple::RecvMouseUp(args...); });
 
-    _combo_box_opening_area->mouse_down.connect(
-        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseDown(args...); })... args) { ComboBoxSimple::RecvMouseDown(args...); });
-    _combo_box_opening_area->mouse_up.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseUp(args...); })... args) { ComboBoxSimple::RecvMouseUp(args...); });
-    _combo_box_area->mouse_down.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseDown(args...); })... args) { ComboBoxSimple::RecvMouseDown(args...); });
-    _combo_box_area->mouse_up.connect([this](auto const([this](auto const&... args) { ComboBoxSimple::RecvMouseUp(args...); })... args) { ComboBoxSimple::RecvMouseUp(args...); });
-
-
-
-
-    _combo_box_opening_area->SetGeometry(Geometry(0, 0, 20, DEFAULT_WIDGET_HEIGHT));
+    _combo_box_opening_area->SetGeometry(Rect(0, 0, 20, DEFAULT_WIDGET_HEIGHT));
 
     _combo_box_opening_area->SetMinimumSize(20, DEFAULT_WIDGET_HEIGHT);
 
     _combo_box_area->SetMinimumSize(2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
-    _combo_box_area->SetGeometry(
-        Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
+    _combo_box_area->SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
-    _combo_box_area->geometry_changed.connect(
-        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvGeometryChanged(args...); })... args) { ComboBoxSimple::RecvGeometryChanged(args...); });
-
+    _combo_box_area->geometry_changed.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvGeometryChanged(args...);
+    })... args) { ComboBoxSimple::RecvGeometryChanged(args...); });
 
     m_CurrentMenu->SetParentMenu(0);
-    m_CurrentMenu->sigActionTriggered.connect(
-        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvSigActionTriggered(args...); })... args) { ComboBoxSimple::RecvSigActionTriggered(args...); });
-    m_CurrentMenu->sigTerminateMenuCascade.connect(
-        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvSigTerminateMenuCascade(args...); })... args) { ComboBoxSimple::RecvSigTerminateMenuCascade(args...); });
-    m_CurrentMenu->sigClosingMenu.connect(
-        [this](auto const([this](auto const&... args) { ComboBoxSimple::RecvClosingMenuSignal(args...); })... args) { ComboBoxSimple::RecvClosingMenuSignal(args...); });
+    m_CurrentMenu->sigActionTriggered.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvSigActionTriggered(args...);
+    })... args) { ComboBoxSimple::RecvSigActionTriggered(args...); });
+    m_CurrentMenu->sigTerminateMenuCascade.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvSigTerminateMenuCascade(args...);
+    })... args) { ComboBoxSimple::RecvSigTerminateMenuCascade(args...); });
+    m_CurrentMenu->sigClosingMenu.connect([this](auto const([this](auto const &...args) {
+        ComboBoxSimple::RecvClosingMenuSignal(args...);
+    })... args) { ComboBoxSimple::RecvClosingMenuSignal(args...); });
 }
 
 ComboBoxSimple::~ComboBoxSimple()
@@ -86,7 +90,6 @@ ActionItem *ComboBoxSimple::AddItem(const char *label, int Uservalue)
 {
     if (m_CurrentMenu->GetNumItem() == 0) {
 
-
         m_SelectedAction = m_CurrentMenu->AddAction(label, Uservalue);
         _combo_box_area->SetBaseString(m_SelectedAction->GetLabel());
 
@@ -110,11 +113,10 @@ void ComboBoxSimple::RecvMouseDown(int x, int y, unsigned long button_flags,
         m_MenuIsActive  = true;
         m_IsOpeningMenu = true;
 
-        Geometry geo = m_CurrentMenu->GetGeometry();
+        Rect geo = m_CurrentMenu->GetGeometry();
         geo.SetX(_combo_box_area->GetAbsoluteX());
         geo.SetY(_combo_box_area->GetAbsoluteY() + _combo_box_area->GetBaseHeight());
         geo.SetWidth(_combo_box_area->GetBaseWidth());
-
 
         m_CurrentMenu->SetGeometry(geo);
         m_CurrentMenu->ComputeContentSize();
@@ -122,7 +124,6 @@ void ComboBoxSimple::RecvMouseDown(int x, int y, unsigned long button_flags,
             _combo_box_area->GetAbsoluteX(),
             _combo_box_area->GetAbsoluteY() + _combo_box_area->GetBaseHeight(), 0, 0);
     } else {
-
 
         m_IsOpeningMenu = false;
     }
@@ -137,7 +138,6 @@ void ComboBoxSimple::RecvMouseUp(int x, int y, unsigned long button_flags, unsig
                 m_CurrentMenu->StopMenu(0, 0);
                 m_MenuIsActive = false;
             } else {
-
 
                 m_IsOpeningMenu = false;
                 m_MenuIsActive  = true;
@@ -167,8 +167,6 @@ void ComboBoxSimple::RecvSigActionTriggered(MenuPage *menu, ActionItem *action)
 
     sigTriggered.emit(this);
     sigActionTriggered.emit(m_SelectedAction);
-
-
 }
 
 void ComboBoxSimple::RecvSigActionTriggered2(TableCtrl *table, TableItem *item, unsigned int row,
@@ -177,8 +175,6 @@ void ComboBoxSimple::RecvSigActionTriggered2(TableCtrl *table, TableItem *item, 
     m_MenuIsActive = false;
     m_CurrentMenu->StopMenu();
     m_IsOpeningMenu = false;
-
-
 }
 
 void ComboBoxSimple::RecvSigTerminateMenuCascade()
@@ -194,8 +190,6 @@ void ComboBoxSimple::RecvClosingMenuSignal(MenuPage *menu_page)
     m_IsOpeningMenu = false;
     m_MenuIsActive  = false;
 
-
-
     if (!_combo_box_area->TestMousePointerInclusion(
             nux::GraphicsEngine::GetWindowCompositor().GetMousePosition(), NUX_NO_EVENT)) {
         _combo_box_area->mouse_in_ = false;
@@ -207,10 +201,7 @@ void ComboBoxSimple::RecvClosingMenuSignal(MenuPage *menu_page)
     }
 }
 
-void ComboBoxSimple::RecvGeometryChanged(Area *area, Geometry &geo)
-{
-
-}
+void ComboBoxSimple::RecvGeometryChanged(Area *area, Rect &geo) {}
 
 const char *ComboBoxSimple::GetSelectionLabel() const
 {

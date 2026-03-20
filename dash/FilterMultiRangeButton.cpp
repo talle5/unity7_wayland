@@ -27,9 +27,8 @@
 #include "../NuxCore/color/Color.h"
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <string>
-#include <utility>
 
 namespace unity::dash
 {
@@ -97,8 +96,8 @@ void FilterMultiRangeButton::SetHasArrow(MultiRangeArrow value)
 
 long FilterMultiRangeButton::ComputeContentSize()
 {
-    long ret                 = nux::ToggleButton::ComputeContentSize();
-    nux::Geometry const &geo = GetGeometry();
+    long ret             = nux::ToggleButton::ComputeContentSize();
+    nux::Rect const &geo = GetGeometry();
     if (theme_init_ && cached_geometry_ != geo) {
         cached_geometry_ = geo;
 
@@ -121,7 +120,7 @@ long FilterMultiRangeButton::ComputeContentSize()
 
 void FilterMultiRangeButton::InitTheme()
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     std::vector<MultiRangeSide> sides
         = {MultiRangeSide::LEFT, MultiRangeSide::RIGHT, MultiRangeSide::CENTER};
@@ -164,7 +163,7 @@ void FilterMultiRangeButton::InitTheme()
     QueueDraw();
 }
 
-void FilterMultiRangeButton::RedrawTheme(nux::Geometry const &geom, cairo_t *cr,
+void FilterMultiRangeButton::RedrawTheme(nux::Rect const &geom, cairo_t *cr,
                                          nux::ButtonVisualState faked_state,
                                          MultiRangeArrow faked_arrow, MultiRangeSide faked_side)
 {
@@ -197,7 +196,7 @@ void FilterMultiRangeButton::RedrawTheme(nux::Geometry const &geom, cairo_t *cr,
     QueueDraw();
 }
 
-void FilterMultiRangeButton::RedrawFocusOverlay(nux::Geometry const &geom, cairo_t *cr,
+void FilterMultiRangeButton::RedrawFocusOverlay(nux::Rect const &geom, cairo_t *cr,
                                                 MultiRangeArrow faked_arrow,
                                                 MultiRangeSide faked_side)
 {
@@ -226,7 +225,7 @@ void FilterMultiRangeButton::RedrawFocusOverlay(nux::Geometry const &geom, cairo
 
 void FilterMultiRangeButton::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     gPainter.PaintBackground(GfxContext, geo);
     // set up our texture mode

@@ -14,16 +14,16 @@ class VScrollBar : public ScrollBar
 {
     public:
     VScrollBar();
-    ~VScrollBar() override;
+    ~VScrollBar();
 
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    void DrawDownTriangle(GraphicsEngine &render, int width, int height,
-                          const Geometry &geo, BasePainter &painter);
-    void DrawUpTriangle(GraphicsEngine &render, int width, int height,
-                        const Geometry &geo, BasePainter &painter);
+    void DrawDownTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
+                          BasePainter &painter);
+    void DrawUpTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
+                        BasePainter &painter);
 
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
 
     private:
     void DrawContent(GraphicsEngine &, bool) override {};

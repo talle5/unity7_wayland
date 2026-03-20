@@ -36,8 +36,6 @@
 
 #include "ApplicationPreview.h"
 
-
-
 namespace unity::dash::previews
 {
 
@@ -53,16 +51,16 @@ const RawPixel ICON_SIZE                = 72_em;
 DECLARE_LOGGER(logger, "unity.dash.preview.application");
 
 ApplicationPreview::ApplicationPreview(dash::Preview::Ptr preview_model)
-    : Preview(preview_model),  image_data_layout_(nullptr),
-      main_app_info_(nullptr),  app_info_scroll_(nullptr)
-      
+    : Preview(preview_model), image_data_layout_(nullptr), main_app_info_(nullptr),
+      app_info_scroll_(nullptr)
+
 { SetupViews(); }
 
-ApplicationPreview::~ApplicationPreview() {}
+ApplicationPreview::~ApplicationPreview() = default;
 
 void ApplicationPreview::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     gfx_engine.PushClippingRectangle(base);
     nux::GetPainter().PaintBackground(gfx_engine, base);
@@ -72,7 +70,7 @@ void ApplicationPreview::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 
 void ApplicationPreview::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     unsigned int alpha, src, dest = 0;
@@ -292,11 +290,11 @@ void ApplicationPreview::SetupViews()
 
 void ApplicationPreview::PreLayoutManagement()
 {
-    nux::Geometry geo = GetGeometry();
+    nux::Rect geo = GetGeometry();
 
     previews::Style &style = dash::previews::Style::Instance();
 
-    nux::Geometry geo_art(geo.x, geo.y, style.GetAppImageAspectRatio() * geo.height, geo.height);
+    nux::Rect geo_art(geo.x, geo.y, style.GetAppImageAspectRatio() * geo.height, geo.height);
 
     int content_width = geo.width - style.GetPanelSplitWidth().CP(scale)
                         - style.GetDetailsLeftMargin().CP(scale)

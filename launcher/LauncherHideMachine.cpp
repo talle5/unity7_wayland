@@ -70,7 +70,7 @@ void LauncherHideMachine::SetShouldHide(bool value, bool skip_delay)
   {
     _should_hide = value;
 
-    _hide_changed_emit_idle.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+    _hide_changed_emit_idle.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
     _hide_changed_emit_idle->Run([this](auto const([this](auto const&... args) { LauncherHideMachine::EmitShouldHideChanged(args...); })... args) { LauncherHideMachine::EmitShouldHideChanged(args...); });
   }
 }

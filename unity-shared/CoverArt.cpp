@@ -29,13 +29,14 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
 #include "../NuxGraphics/GraphicsEngine.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/StaticText.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"
 
 #include "../Nux/VLayout.h"
 #include "IconLoader.h"
 #include "PreviewStyle.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <cstddef>
 #include <glib/gi18n-lib.h>
 #include <string>
@@ -289,7 +290,7 @@ void CoverArt::TextureLoaded(std::string const &texid, int max_width, int max_he
 
 void CoverArt::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     bool enable_bg_shadows = dash::previews::Style::Instance().GetShadowBackgroundEnabled();
 
@@ -313,7 +314,7 @@ void CoverArt::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 
 void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     bool enable_bg_shadows = dash::previews::Style::Instance().GetShadowBackgroundEnabled();
@@ -326,7 +327,7 @@ void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
     gfx_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
     if (IsFullRedraw() && texture_screenshot_) {
-        nux::Geometry imageDest = base;
+        nux::Rect imageDest = base;
         nux::TexCoordXForm texxform;
 
         if (stretch_image_ || base.GetWidth() < texture_screenshot_->GetWidth()
@@ -342,8 +343,8 @@ void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
                 imageDest.SetWidth(image_aspect * imageDest.GetHeight());
             }
         } else {
-            imageDest = nux::Geometry(0, 0, texture_screenshot_->GetWidth(),
-                                      texture_screenshot_->GetHeight());
+            imageDest = nux::Rect(0, 0, texture_screenshot_->GetWidth(),
+                                  texture_screenshot_->GetHeight());
         }
 
         texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_SCALE_COORD);
@@ -363,10 +364,10 @@ void CoverArt::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
             texxform.SetFilter(nux::TEXFILTER_LINEAR, nux::TEXFILTER_LINEAR);
 
             nux::Size spin_size(spin_->GetWidth(), spin_->GetHeight());
-            nux::Geometry spin_geo(base.x + ((base.width - spin_size.width) / 2),
-                                   base.y + ((base.height - spin_size.height) / 2),
-                                   spin_size.width, spin_size.height);
-            // Geometry (== Rect) uses integers which were rounded above,
+            nux::Rect spin_geo(base.x + ((base.width - spin_size.width) / 2),
+                               base.y + ((base.height - spin_size.height) / 2), spin_size.width,
+                               spin_size.height);
+            // Rect (== Rect) uses integers which were rounded above,
             // hence an extra 0.5 offset for odd sizes is needed
             // because pure floating point is not being used.
             int spin_offset_w = !(base.width % 2) ? 0 : 1;

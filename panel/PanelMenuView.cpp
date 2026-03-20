@@ -19,7 +19,7 @@
  */
 
 #include <GLES2/gl2.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <boost/algorithm/string/erase.hpp>
 
 #include "../Nux/Area.h"
@@ -518,7 +518,7 @@ nux::Area *PanelMenuView::FindAreaUnderMouse(const nux::Point2D<float> &mouse_po
 void PanelMenuView::PreLayoutManagement()
 {
     PanelIndicatorsView::PreLayoutManagement();
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     window_buttons_->ComputeContentSize();
     int buttons_diff = geo.height - window_buttons_->GetContentHeight();
@@ -665,7 +665,7 @@ double PanelMenuView::GetTitleOpacity() const
     return title_opacity;
 }
 
-void PanelMenuView::UpdateLastGeometry(nux::Geometry const &geo)
+void PanelMenuView::UpdateLastGeometry(nux::Rect const &geo)
 {
     if (geo != last_geo_) {
         last_geo_ = geo;
@@ -678,7 +678,7 @@ void PanelMenuView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
     if (overlay_showing_ || spread_showing_)
         return;
 
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     UpdateLastGeometry(geo);
 
     GfxContext.PushClippingRectangle(geo);
@@ -814,9 +814,9 @@ void PanelMenuView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw
     if (overlay_showing_ && !spread_showing_)
         return;
 
-    nux::Geometry const &geo = GetGeometry();
-    bool draw_menus          = ShouldDrawMenus();
-    bool draw_buttons        = ShouldDrawButtons();
+    nux::Rect const &geo = GetGeometry();
+    bool draw_menus      = ShouldDrawMenus();
+    bool draw_buttons    = ShouldDrawButtons();
 
     GfxContext.PushClippingRectangle(geo);
 
@@ -912,7 +912,7 @@ std::string PanelMenuView::GetMaximizedViewName(bool use_appname) const
     return label;
 }
 
-void PanelMenuView::UpdateTitleTexture(nux::Geometry const &geo, std::string const &label)
+void PanelMenuView::UpdateTitleTexture(nux::Rect const &geo, std::string const &label)
 {
     using namespace decoration;
     auto const &style = decoration::Style::Get();
@@ -942,7 +942,7 @@ void PanelMenuView::UpdateTitleTexture(nux::Geometry const &geo, std::string con
     auto *style_ctx = panel::Style::Instance().GetStyleContext(panel::PanelItem::TITLE);
     gtk_style_context_save(style_ctx);
     gtk_style_context_add_class(style_ctx, "panel-title");
-    nux::Geometry text_bg(-title_geo_.x, -title_geo_.y, geo.width, geo.height);
+    nux::Rect text_bg(-title_geo_.x, -title_geo_.y, geo.width, geo.height);
     style->DrawTitle(label, state, cr, title_geo_.width / dpi_scale, title_geo_.height / dpi_scale,
                      text_bg * (1.0 / dpi_scale), style_ctx);
     title_texture_ = texture_ptr_from_cairo_graphics(cairo_graphics);
@@ -975,7 +975,7 @@ std::string PanelMenuView::GetCurrentTitle() const
 
 bool PanelMenuView::Refresh(bool force)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     // We can get into a race that causes the geometry to be wrong as there hasn't been a
     // layout cycle before the first callback. This is to protect from that.
@@ -1370,9 +1370,9 @@ void PanelMenuView::OnWindowMoved(unsigned long xid)
 bool PanelMenuView::IsWindowUnderOurControl(unsigned long xid) const
 {
     if (UScreen::GetDefault()->GetMonitors().size() > 1) {
-        WindowManager &wm               = WindowManager::Default();
-        nux::Geometry const &window_geo = wm.GetWindowGeometry(xid);
-        nux::Geometry const &intersect  = monitor_geo_.Intersect(window_geo);
+        WindowManager &wm           = WindowManager::Default();
+        nux::Rect const &window_geo = wm.GetWindowGeometry(xid);
+        nux::Rect const &intersect  = monitor_geo_.Intersect(window_geo);
 
         /* We only care of the horizontal window portion */
         return (intersect.width > window_geo.width / 2 && intersect.height > 0);
@@ -1575,12 +1575,12 @@ void PanelMenuView::OnMaximizedGrabMove(int x, int y)
      * This is a workaround to avoid that the grid plugin would be fired
      * showing the window shape preview effect. See bug #838923 */
     if (maximized != 0) {
-        nux::Geometry const &panel_geo = panel->GetAbsoluteGeometry();
+        nux::Rect const &panel_geo = panel->GetAbsoluteGeometry();
 
         if (!panel_geo.IsPointInside(x, y)) {
-            WindowManager &wm                 = WindowManager::Default();
-            nux::Geometry const &restored_geo = wm.GetWindowSavedGeometry(maximized);
-            nux::Geometry const &workarea_geo = wm.GetWorkAreaGeometry(maximized);
+            WindowManager &wm             = WindowManager::Default();
+            nux::Rect const &restored_geo = wm.GetWindowSavedGeometry(maximized);
+            nux::Rect const &workarea_geo = wm.GetWorkAreaGeometry(maximized);
 
             /* By default try to restore the window horizontally-centered respect to the
              * pointer position, if it doesn't fit on that area try to keep it into the

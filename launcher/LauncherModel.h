@@ -24,7 +24,7 @@
 #include "AbstractLauncherIcon.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/IntrospectionData.h"
-#include <UnityCore/GLibSource.h>
+
 
 
 namespace unity::launcher
@@ -93,14 +93,13 @@ class LauncherModel : public unity::debug::Introspectable
     // Introspectable methods
     [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
-    debug::IntrospectableList GetIntrospectableChildren();
+    std::list<Introspectable *> GetIntrospectableChildren();
 
     private:
     Base _inner;
     Base _inner_shelf;
     Base _inner_main;
     int selection_{0};
-    glib::SourceManager timeouts_;
 
     bool Populate();
     void PopulatePart(iterator begin, iterator end);

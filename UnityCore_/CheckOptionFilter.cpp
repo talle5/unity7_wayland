@@ -19,7 +19,6 @@
 
 #include "CheckOptionFilter.h"
 #include "Filter.h"
-#include <cstddef>
 #include <string>
 
 

@@ -48,14 +48,14 @@ ToolButton::ToolButton(const char *BitmapFilename) : View()
     { ToolButton::RecvMouseLeave(args...); });
 
     SetMinimumSize(28, 28);
-    SetGeometry(Geometry(0, 0, 24, 24));
+    SetGeometry(Rect(0, 0, 24, 24));
 }
 
-ToolButton::~ToolButton() {}
+ToolButton::~ToolButton() = default;
 
-void ToolButton::Draw(Renderer2D& render, bool)
+void ToolButton::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     if (IsMouseInside() && !IsMouseOwner()) {
         GetPainter().PaintBackground(render, base);
@@ -66,8 +66,7 @@ void ToolButton::Draw(Renderer2D& render, bool)
         GetPainter().PaintShape(render, base, RGB(0xFF2A2A2A), eSHAPE_CORNER_ROUND2);
     } else {
         GetPainter().PaintBackground(render, base);
-        GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_PRIMARY),
-                                eSHAPE_CORNER_ROUND2);
+        GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_PRIMARY), eSHAPE_CORNER_ROUND2);
     }
 
     if (m_Texture)

@@ -34,8 +34,8 @@ class Volume
     public:
     using Ptr = std::shared_ptr<Volume>;
 
-    Volume() {}
-    virtual ~Volume() {}
+    Volume() = default;
+    virtual ~Volume() = default;
 
     [[nodiscard]] virtual bool CanBeEjected() const             = 0;
     [[nodiscard]] virtual bool CanBeFormatted() const           = 0;

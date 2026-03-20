@@ -21,9 +21,9 @@
  *
  */
 
-#include "PaymentPreview.h"
 #include "ActionButton.h"
 #include "ActionLink.h"
+#include "PaymentPreview.h"
 #include "Preview.h"
 #include "TabIterator.h"
 #include "unity-shared/CoverArt.h"
@@ -38,10 +38,7 @@
 
 #include "ErrorPreview.h"
 
-
 #include <glib/gi18n-lib.h>
-
-
 
 namespace unity::dash::previews
 {
@@ -74,7 +71,7 @@ ErrorPreview::ErrorPreview(dash::Preview::Ptr preview_model) : PaymentPreview(pr
     { ErrorPreview::UpdateScale(args...); });
 }
 
-ErrorPreview::~ErrorPreview() {}
+ErrorPreview::~ErrorPreview() = default;
 
 nux::Area *ErrorPreview::FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
                                           unsigned long special_keys_state)
@@ -222,7 +219,7 @@ nux::Layout *ErrorPreview::GetFooter()
 
 void ErrorPreview::PreLayoutManagement()
 {
-    nux::Geometry geo = GetGeometry();
+    nux::Rect geo = GetGeometry();
     GetLayout()->SetGeometry(geo);
 
     previews::Style &style = dash::previews::Style::Instance();
@@ -289,5 +286,3 @@ void ErrorPreview::UpdateScale(double scale)
 }
 
 }
-
-

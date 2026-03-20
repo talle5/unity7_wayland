@@ -20,7 +20,7 @@
 #ifndef LAUNCHERHIDEMACHINE
 #define LAUNCHERHIDEMACHINE
 
-#include <UnityCore/GLibSource.h>
+
 
 #include <string>
 

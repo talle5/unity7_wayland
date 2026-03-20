@@ -40,7 +40,8 @@ StaticText::StaticText(const std::string &text) : View(), text_color_(0)
     layout_left_ = 0;
     layout_top_  = 0;
 
-    nux::GraphicsEngine::GetInstance().GetDirect2DFactory()->GetDesktopDpi(&dpi_scale_x, &dpi_scale_y);
+    nux::GraphicsEngine::GetInstance().GetDirect2DFactory()->GetDesktopDpi(&dpi_scale_x,
+                                                                           &dpi_scale_y);
     dpi_scale_x /= 96.0f;
     dpi_scale_y /= 96.0f;
 
@@ -159,7 +160,7 @@ void StaticText::SetClipping(int clipping)
 
 int StaticText::GetClipping() const { return clip_to_width_; }
 
-void StaticText::Draw(Renderer2D& render, bool)
+void StaticText::Draw(Renderer2D &render, bool)
 {
     if (update_text_rendering_) {
         UpdateTextRendering();
@@ -168,7 +169,7 @@ void StaticText::Draw(Renderer2D& render, bool)
     if (!dw_texture_.IsValid())
         return;
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     nux::GetPainter().PaintBackground(render, base);

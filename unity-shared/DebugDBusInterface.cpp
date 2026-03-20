@@ -296,7 +296,7 @@ DebugDBusInterface::DebugDBusInterface(Introspectable *root)
 {
 }
 
-DebugDBusInterface::~DebugDBusInterface() {}
+DebugDBusInterface::~DebugDBusInterface() = default;
 
 DebugDBusInterface::Impl::Impl(Introspectable *root)
     : introspection_root_(root),

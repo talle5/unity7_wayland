@@ -36,8 +36,8 @@ class FileManager
     public:
     using Ptr = std::shared_ptr<FileManager>;
 
-    FileManager() {}
-    virtual ~FileManager() {}
+    FileManager() = default;
+    virtual ~FileManager() = default;
 
     virtual void Open(std::string const &uri, unsigned long timestamp = 0)                  = 0;
     virtual void OpenTrash(unsigned long timestamp)                                         = 0;

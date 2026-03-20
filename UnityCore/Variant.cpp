@@ -1,5 +1,8 @@
 #include "Variant.h"
+#include <cstdint>
 #include <iostream>
+#include <string>
+#include <variant>
 
 namespace unity::glib
 {

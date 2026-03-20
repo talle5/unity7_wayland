@@ -27,7 +27,7 @@ namespace unity::json
 {
 DECLARE_LOGGER(logger, "unity.json");
 
-Parser::Parser() : root_(nullptr) {}
+Parser::Parser() : root_(nullptr) = default;
 
 bool Parser::Open(std::string const &filename)
 {

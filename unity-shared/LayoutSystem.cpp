@@ -22,14 +22,13 @@
 #include <limits>
 #include <string>
 
-
 namespace unity::ui
 {
 
-LayoutSystem::LayoutSystem() : spacing(8), max_row_height(400) {}
+LayoutSystem::LayoutSystem() : spacing(8), max_row_height(400) = default;
 
-void LayoutSystem::LayoutWindows(LayoutWindow::Vector const &windows,
-                                 nux::Geometry const &max_bounds, nux::Geometry &final_bounds)
+void LayoutSystem::LayoutWindows(LayoutWindow::Vector const &windows, nux::Rect const &max_bounds,
+                                 nux::Rect &final_bounds)
 {
     if (windows.empty())
         return;
@@ -37,9 +36,8 @@ void LayoutSystem::LayoutWindows(LayoutWindow::Vector const &windows,
     LayoutGridWindows(windows, GetRows(windows, max_bounds), max_bounds, final_bounds);
 }
 
-void LayoutSystem::LayoutWindowsNearest(LayoutWindow::Vector &windows,
-                                        nux::Geometry const &max_bounds,
-                                        nux::Geometry &final_bounds)
+void LayoutSystem::LayoutWindowsNearest(LayoutWindow::Vector &windows, nux::Rect const &max_bounds,
+                                        nux::Rect &final_bounds)
 {
     if (windows.empty())
         return;
@@ -67,7 +65,7 @@ void LayoutSystem::LayoutWindowsNearest(LayoutWindow::Vector &windows,
 }
 
 nux::Size LayoutSystem::GridSizeForWindows(LayoutWindow::Vector const &windows,
-                                           nux::Geometry const &max_bounds) const
+                                           nux::Rect const &max_bounds) const
 {
     unsigned count = windows.size();
 
@@ -97,8 +95,8 @@ nux::Size LayoutSystem::GridSizeForWindows(LayoutWindow::Vector const &windows,
     return nux::Size(width, height);
 }
 
-nux::Geometry LayoutSystem::CompressAndPadRow(LayoutWindow::Vector const &windows,
-                                              nux::Geometry const &max_bounds)
+nux::Rect LayoutSystem::CompressAndPadRow(LayoutWindow::Vector const &windows,
+                                          nux::Rect const &max_bounds)
 {
     int total_width = 0;
     int max_height  = 0;
@@ -126,14 +124,13 @@ nux::Geometry LayoutSystem::CompressAndPadRow(LayoutWindow::Vector const &window
         y2 = std::max(window->result.y + window->result.height, y2);
     }
 
-    return nux::Geometry(x1, y1, x2 - x1, y2 - y1);
+    return nux::Rect(x1, y1, x2 - x1, y2 - y1);
 }
 
-nux::Geometry LayoutSystem::LayoutRow(LayoutWindow::Vector const &row,
-                                      nux::Geometry const &row_bounds)
+nux::Rect LayoutSystem::LayoutRow(LayoutWindow::Vector const &row, nux::Rect const &row_bounds)
 {
-    nux::Geometry unpadded_bounds  = row_bounds;
-    unpadded_bounds.width         -= spacing * (row.size() - 1);
+    nux::Rect unpadded_bounds  = row_bounds;
+    unpadded_bounds.width     -= spacing * (row.size() - 1);
 
     int combined_width = 0;
     for (LayoutWindow::Ptr const &window : row) {
@@ -141,7 +138,8 @@ nux::Geometry LayoutSystem::LayoutRow(LayoutWindow::Vector const &row,
         combined_width += window->geo.width * scalar;
     }
 
-    float global_scalar = std::min(1.0f, unpadded_bounds.width / static_cast<float>(combined_width));
+    float global_scalar
+        = std::min(1.0f, unpadded_bounds.width / static_cast<float>(combined_width));
 
     int x = unpadded_bounds.x;
     int y = unpadded_bounds.y;
@@ -165,7 +163,7 @@ nux::Geometry LayoutSystem::LayoutRow(LayoutWindow::Vector const &row,
 }
 
 std::vector<int> LayoutSystem::GetRowSizes(LayoutWindow::Vector const &windows,
-                                           nux::Geometry const &max_bounds) const
+                                           nux::Rect const &max_bounds) const
 {
     std::vector<LayoutWindow::Vector> const &rows = GetRows(windows, max_bounds);
     std::vector<int> row_sizes;
@@ -177,7 +175,7 @@ std::vector<int> LayoutSystem::GetRowSizes(LayoutWindow::Vector const &windows,
 }
 
 std::vector<LayoutWindow::Vector> LayoutSystem::GetRows(LayoutWindow::Vector const &windows,
-                                                        nux::Geometry const &max_bounds) const
+                                                        nux::Rect const &max_bounds) const
 {
     std::vector<LayoutWindow::Vector> rows;
 
@@ -252,7 +250,7 @@ std::vector<LayoutWindow::Vector> LayoutSystem::GetRows(LayoutWindow::Vector con
 
 void LayoutSystem::LayoutGridWindows(LayoutWindow::Vector const &windows,
                                      std::vector<LayoutWindow::Vector> const &rows,
-                                     nux::Geometry const &max_bounds, nux::Geometry &final_bounds)
+                                     nux::Rect const &max_bounds, nux::Rect &final_bounds)
 {
     int height             = rows.size();
     int non_spacing_height = max_bounds.height - ((height - 1) * spacing);
@@ -261,8 +259,8 @@ void LayoutSystem::LayoutGridWindows(LayoutWindow::Vector const &windows,
     int low_y              = 0;
 
     for (LayoutWindow::Vector const &row : rows) {
-        nux::Geometry row_max_bounds(max_bounds.x, start_y, max_bounds.width, row_height);
-        nux::Geometry const &row_final_bounds = LayoutRow(row, row_max_bounds);
+        nux::Rect row_max_bounds(max_bounds.x, start_y, max_bounds.width, row_height);
+        nux::Rect const &row_final_bounds = LayoutRow(row, row_max_bounds);
 
         low_y = row_final_bounds.y + row_final_bounds.height;
 
@@ -285,12 +283,13 @@ void LayoutSystem::LayoutGridWindows(LayoutWindow::Vector const &windows,
         y2 = std::max(window->result.y + window->result.height, y2);
     }
 
-    final_bounds = nux::Geometry(x1, y1, x2 - x1, y2 - y1);
+    final_bounds = nux::Rect(x1, y1, x2 - x1, y2 - y1);
 }
 
 LayoutWindow::LayoutWindow(unsigned long xid)
-    : xid(xid), geo(WindowManager::Default().GetWindowGeometry(xid)),  aspect_ratio(geo.width / static_cast<float>(geo.height))
-      
+    : xid(xid), geo(WindowManager::Default().GetWindowGeometry(xid)),
+      aspect_ratio(geo.width / static_cast<float>(geo.height))
+
 {
 }
 
@@ -315,4 +314,3 @@ void LayoutWindow::AddProperties(debug::IntrospectionData &introspection)
 { introspection.add(result); }
 
 }
-

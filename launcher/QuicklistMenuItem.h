@@ -24,7 +24,7 @@
 
 #include "../Nux/View.h"
 
-#include <UnityCore/GLibWrapper.h>
+
 
 #include <pango/pango.h>
 #include <pango/pangocairo.h>

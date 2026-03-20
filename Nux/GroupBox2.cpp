@@ -33,13 +33,13 @@ GroupBox2::GroupBox2(const char *Caption) : View(), m_layout(0)
 
 GroupBox2::~GroupBox2() { m_CaptionArea->Dispose(); }
 
-void GroupBox2::Draw(Renderer2D& render, bool)
+void GroupBox2::Draw(Renderer2D &render, bool)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
-    Geometry header = GetGeometry();
+    Rect header = GetGeometry();
     header.SetHeight(TOP_HEADER_HEIGHT);
-    Geometry layoutgeomerty = GetGeometry();
+    Rect layoutgeomerty = GetGeometry();
     layoutgeomerty.OffsetPosition(0, TOP_HEADER_HEIGHT);
     layoutgeomerty.OffsetSize(0, -TOP_HEADER_HEIGHT);
     GetPainter().PaintShapeCorner(render, header, RGB(0xFF000000), eSHAPE_CORNER_ROUND4,
@@ -49,9 +49,8 @@ void GroupBox2::Draw(Renderer2D& render, bool)
                                     GROUPBOX2_HEADER_BASE_COLOR,
                                     eCornerBottomLeft | eCornerBottomRight);
 
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
-                                     m_CaptionArea->GetGeometry(), m_CaptionArea->GetBaseString(),
-                                     GROUPBOX2_HEADER__COLOR);
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_CaptionArea->GetGeometry(),
+                                     m_CaptionArea->GetBaseString(), GROUPBOX2_HEADER__COLOR);
 
     if (m_layout != 0) {
         m_layout->
@@ -67,7 +66,7 @@ void GroupBox2::DrawContent(GraphicsEngine &render, bool force_draw)
         return;
 
     graphics_engine.PushClippingRectangle(m_layout->GetGeometry());
-    Geometry layoutgeomerty = GetGeometry();
+    Rect layoutgeomerty = GetGeometry();
     layoutgeomerty.OffsetPosition(0, TOP_HEADER_HEIGHT);
     layoutgeomerty.OffsetSize(0, -TOP_HEADER_HEIGHT);
 
@@ -103,7 +102,7 @@ void GroupBox2::PreLayoutManagement()
 {
 
     if (GetCompositionLayout()) {
-        Geometry layout_geo = GetGeometry();
+        Rect layout_geo = GetGeometry();
         layout_geo.OffsetPosition(X_MARGIN, TOP_HEADER_HEIGHT + Y_MARGIN);
         layout_geo.OffsetSize(-2 * X_MARGIN, -TOP_HEADER_HEIGHT - 2 * Y_MARGIN);
         GetCompositionLayout()->SetGeometry(layout_geo);
@@ -113,17 +112,17 @@ void GroupBox2::PreLayoutManagement()
 long GroupBox2::PostLayoutManagement(long)
 {
 
-    long ret         = 0;
-    Geometry old_geo = Area::GetGeometry();
+    long ret     = 0;
+    Rect old_geo = Area::GetGeometry();
 
     if (GetCompositionLayout()) {
-        Geometry base = GetCompositionLayout()->GetGeometry();
+        Rect base = GetCompositionLayout()->GetGeometry();
         base.OffsetPosition(-X_MARGIN, -TOP_HEADER_HEIGHT - Y_MARGIN);
         base.OffsetSize(2 * X_MARGIN, TOP_HEADER_HEIGHT + 2 * Y_MARGIN);
         Area::SetGeometry(base);
     }
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     m_CaptionArea->SetBaseXY(base.x + CAPTION_X_MARGIN,
                              base.y + (TOP_HEADER_HEIGHT - m_CaptionArea->GetBaseHeight()) / 2);
 
@@ -152,7 +151,7 @@ void GroupBox2::ComputeContentPosition(float offsetX, float offsetY)
         GetCompositionLayout()->ComputeContentPosition(offsetX, offsetY);
     }
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     m_CaptionArea->SetBaseXY(base.x + CAPTION_X_MARGIN,
                              base.y + (TOP_HEADER_HEIGHT - m_CaptionArea->GetBaseHeight()) / 2);
 }

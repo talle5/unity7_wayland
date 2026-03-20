@@ -33,7 +33,7 @@ BaseKeyboardHandler::BaseKeyboardHandler()
     m_insert_mode               = true;
 }
 
-BaseKeyboardHandler::~BaseKeyboardHandler() {}
+BaseKeyboardHandler::~BaseKeyboardHandler() = default;
 
 void BaseKeyboardHandler::DeleteSelectionText()
 {
@@ -170,7 +170,7 @@ void BaseKeyboardHandler::ResolveCaretPosition(int x, int)
     }
 }
 
-void BaseKeyboardHandler::CaretAutoScroll(int x, int, Geometry geo)
+void BaseKeyboardHandler::CaretAutoScroll(int x, int, Rect geo)
 {
     if (m_entering_focus)
         return;
@@ -218,7 +218,7 @@ void BaseKeyboardHandler::CaretAutoScroll(int x, int, Geometry geo)
 }
 
 long BaseKeyboardHandler::ProcessKey(unsigned long eventType, unsigned long keysym,
-                                     unsigned long state, char character, const Geometry &)
+                                     unsigned long state, char character, const Rect &)
 {
 
     if (eventType != NUX_KEYDOWN)
@@ -624,7 +624,7 @@ void BaseKeyboardHandler::SetText(const char *str)
 
 void BaseKeyboardHandler::SetText(const std::string &s) { SetText(s.c_str()); }
 
-void BaseKeyboardHandler::SetClipRegion(const Geometry &g) { m_clip_region = g; }
+void BaseKeyboardHandler::SetClipRegion(const Rect &g) { m_clip_region = g; }
 
 void BaseKeyboardHandler::GetTextSelection(int *start, int *end) const
 {

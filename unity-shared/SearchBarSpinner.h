@@ -23,7 +23,7 @@
 
 #include "../Nux/View.h"
 #include "../NuxCore/Math/Matrix4.h"
-#include <UnityCore/GLibSource.h>
+
 #include "unity-shared/Introspectable.h"
 
 namespace unity

@@ -791,7 +791,7 @@ DeeFilter *ScopeProxy::Impl::GetFilterForCategory(unsigned category, DeeFilter *
 
 ScopeProxy::ScopeProxy(ScopeData::Ptr const &scope_data) : pimpl(new Impl(this, scope_data)) {}
 
-ScopeProxy::~ScopeProxy() {}
+ScopeProxy::~ScopeProxy() = default;
 
 void ScopeProxy::ConnectProxy() { pimpl->CreateProxy(); }
 

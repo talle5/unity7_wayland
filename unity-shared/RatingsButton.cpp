@@ -109,8 +109,8 @@ void RatingsButton::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
     //    int total_full_stars = rating / 2;
     int total_full_stars = rating;
 
-    nux::Geometry const &geo = GetGeometry();
-    nux::Geometry geo_star(geo);
+    nux::Rect const &geo = GetGeometry();
+    nux::Rect geo_star(geo);
     geo_star.width  = star_size_.CP(scale);
     geo_star.height = star_size_.CP(scale);
 

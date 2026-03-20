@@ -12,19 +12,17 @@ class StaticTextBox : public View
 {
 
     public:
-    StaticTextBox(const char *Caption,
-                  std::source_location location = std::source_location::current());
-    ~StaticTextBox() ;
-    void Draw(Renderer2D& render, bool force_draw) override;
+    StaticTextBox(const char *Caption, stdActionArg::Source_location location
+                                       = stdActionArg::Source_location::current());
+    ~StaticTextBox();
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &render, bool force_draw) override;
-
 
     void SetText(const char *Caption);
     void SetText(const std::string &Caption);
     [[nodiscard]] const char *GetText() const;
-    [[nodiscard]] unsigned int GetTextSize() const { return static_cast<unsigned int>(m_Text.length()); }
-
-
+    [[nodiscard]] unsigned int GetTextSize() const
+    { return static_cast<unsigned int>(m_Text.length()); }
 
     void SetMinWidthMatchText(bool b);
 
@@ -42,14 +40,10 @@ class StaticTextBox : public View
     void SetDrawBackground(bool b) { m_bDrawBackground = b; }
     void SetBackground(AbstractPaintLayer *bkg);
 
-
-
-
-
     virtual void SetFont(std::shared_ptr<FontTexture> Font);
 
     protected:
-    bool AcceptKeyNavFocus() ;
+    bool AcceptKeyNavFocus();
     void AdjustMinWidthToMatchText();
 
     std::string m_Text;
@@ -62,11 +56,10 @@ class StaticTextBox : public View
     bool m_bMinimumWidthMatchText;
     bool m_bDrawBackground;
 
-
     bool m_WriteAlpha;
 
     public:
-    void SetGeometry(const Geometry &geo) override
+    void SetGeometry(const Rect &geo) override
     {
         Area::SetGeometry(geo);
         ComputeContentSize();

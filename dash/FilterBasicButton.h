@@ -25,7 +25,6 @@
 #include "../Nux/CairoWrapper.h"
 #include "../Nux/ToggleButton.h"
 
-
 namespace unity::dash
 {
 
@@ -48,8 +47,8 @@ class FilterBasicButton : public nux::ToggleButton
 
     void InitTheme();
     void SetClearBeforeDraw(bool clear_before_draw);
-    void RedrawTheme(nux::Geometry const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
-    void RedrawFocusOverlay(nux::Geometry const &geom, cairo_t *cr);
+    void RedrawTheme(nux::Rect const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
+    void RedrawFocusOverlay(nux::Rect const &geom, cairo_t *cr);
 
     using NuxCairoPtr = ;
 
@@ -58,7 +57,7 @@ class FilterBasicButton : public nux::ToggleButton
     NuxCairoPtr normal_;
     NuxCairoPtr focus_;
 
-    nux::Geometry cached_geometry_;
+    nux::Rect cached_geometry_;
 
     private:
     void UpdateScale(double);
@@ -68,6 +67,5 @@ class FilterBasicButton : public nux::ToggleButton
 };
 
 } // namespace unity::dash
-
 
 #endif // UNITYSHELL_FILTERBASICBUTTON_H

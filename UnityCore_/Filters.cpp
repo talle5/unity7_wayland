@@ -110,7 +110,7 @@ void FilterAdaptor::MergeState(std::map<std::string, Variant> const& hints)
 
 
 Filters::Filters()
-: Filters(ModelType::REMOTE) {}
+: Filters(ModelType::REMOTE) = default;
 
 Filters::Filters(ModelType model_type)
 : Model<FilterAdaptor>::Model(model_type)
@@ -120,7 +120,7 @@ Filters::Filters(ModelType model_type)
   row_removed.connect([this](auto const([this](auto const&... args) { Filters::OnRowRemoved(args...); })... args) { Filters::OnRowRemoved(args...); });
 }
 
-Filters::~Filters() {}
+Filters::~Filters() = default;
 
 Filter::Ptr Filters::FilterAtIndex(std::size_t index)
 {

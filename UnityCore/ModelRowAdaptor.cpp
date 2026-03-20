@@ -20,6 +20,7 @@
 #include "ModelRowAdaptor.h"
 #include <string>
 #include "Variant.h"
+#include "dee.h"
 #include "glib.h"
 
 
@@ -38,16 +39,10 @@ RowAdaptorBase::RowAdaptorBase(RowAdaptorBase const& other)
   tag_ = other.tag_;
 }
 
-RowAdaptorBase::~RowAdaptorBase() {}
+RowAdaptorBase::~RowAdaptorBase() = default;
 
 RowAdaptorBase& RowAdaptorBase::operator=(RowAdaptorBase const& other)
-{
-  model_ = other.model_;
-  iter_ = other.iter_;
-  tag_ = other.tag_;
-
-  return *this;
-}
+= default;
 
 void RowAdaptorBase::SetTarget(DeeModel* model, DeeModelIter* iter, DeeModelTag* tag)
 {

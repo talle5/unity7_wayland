@@ -17,7 +17,7 @@ class MouseAreaCtrl : public View
     MouseAreaCtrl();
     ~MouseAreaCtrl();
 
-    virtual void Draw(Renderer2D& render, bool force_draw);
+    virtual void Draw(Renderer2D &render, bool force_draw);
     virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
     int getAreaPosY();
@@ -40,7 +40,7 @@ class MouseAreaCtrl : public View
     BasicView *m_Area;
 
     public:
-    virtual void SetGeometry(const Geometry &geo)
+    virtual void SetGeometry(const Rect &geo)
     {
         Area::SetGeometry(geo);
         ComputeContentSize();

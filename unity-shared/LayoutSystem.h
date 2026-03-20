@@ -22,10 +22,8 @@
 
 #include <memory>
 
-
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/WindowManager.h"
-
 
 namespace unity::ui
 {
@@ -33,7 +31,7 @@ namespace unity::ui
 class LayoutWindow : public debug::Introspectable
 {
     public:
-    using Ptr = std::shared_ptr<LayoutWindow>;
+    using Ptr    = std::shared_ptr<LayoutWindow>;
     using Vector = ;
 
     LayoutWindow(unsigned long xid);
@@ -42,8 +40,8 @@ class LayoutWindow : public debug::Introspectable
 
     unsigned long xid;
 
-    nux::Geometry geo;
-    nux::Geometry result;
+    nux::Rect geo;
+    nux::Rect result;
     unsigned decoration_height{0};
 
     bool selected{false};
@@ -65,32 +63,30 @@ class LayoutSystem
 
     LayoutSystem();
 
-    void LayoutWindows(LayoutWindow::Vector const &windows, nux::Geometry const &max_bounds,
-                       nux::Geometry &final_bounds);
-    void LayoutWindowsNearest(LayoutWindow::Vector &windows, nux::Geometry const &max_bounds,
-                              nux::Geometry &final_bounds);
+    void LayoutWindows(LayoutWindow::Vector const &windows, nux::Rect const &max_bounds,
+                       nux::Rect &final_bounds);
+    void LayoutWindowsNearest(LayoutWindow::Vector &windows, nux::Rect const &max_bounds,
+                              nux::Rect &final_bounds);
     [[nodiscard]] std::vector<int> GetRowSizes(LayoutWindow::Vector const &windows,
-                                 nux::Geometry const &max_bounds) const;
+                                               nux::Rect const &max_bounds) const;
 
     protected:
     void LayoutGridWindows(LayoutWindow::Vector const &windows,
                            std::vector<LayoutWindow::Vector> const &rows,
-                           nux::Geometry const &max_bounds, nux::Geometry &final_bounds);
+                           nux::Rect const &max_bounds, nux::Rect &final_bounds);
 
-    nux::Geometry LayoutRow(LayoutWindow::Vector const &row, nux::Geometry const &row_bounds);
-    nux::Geometry CompressAndPadRow(LayoutWindow::Vector const &windows,
-                                    nux::Geometry const &max_bounds);
+    nux::Rect LayoutRow(LayoutWindow::Vector const &row, nux::Rect const &row_bounds);
+    nux::Rect CompressAndPadRow(LayoutWindow::Vector const &windows, nux::Rect const &max_bounds);
 
     [[nodiscard]] nux::Size GridSizeForWindows(LayoutWindow::Vector const &windows,
-                                 nux::Geometry const &max_bounds) const;
+                                               nux::Rect const &max_bounds) const;
 
     [[nodiscard]] std::vector<LayoutWindow::Vector> GetRows(LayoutWindow::Vector const &windows,
-                                              nux::Geometry const &max_bounds) const;
+                                                            nux::Rect const &max_bounds) const;
 
-    nux::Geometry ScaleBoxIntoBox(nux::Geometry const &bounds, nux::Geometry const &box);
+    nux::Rect ScaleBoxIntoBox(nux::Rect const &bounds, nux::Rect const &box);
 };
 
 }
-
 
 #endif // UNITYSHELL_LAYOUTSYSTEM_H

@@ -24,7 +24,7 @@ namespace nux
 
         SetText(Caption);
 
-        SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+        SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
         m_Background = 0;
     }
@@ -33,7 +33,7 @@ namespace nux
 
     void StaticTextBox::Draw(GraphicsEngine & render, bool)
     {
-        Geometry base = GetGeometry();
+        Rect base = GetGeometry();
         {
             graphics_engine.PushClippingRectangle(base);
 

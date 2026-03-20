@@ -20,6 +20,7 @@
  */
 
 #include <bits/pthreadtypes.h>
+#include <ctime>
 #include <memory>
 #include <cstddef>
 #include <pthread.h>
@@ -161,7 +162,7 @@ ThumbnailNotifier::Ptr ThumbnailGeneratorImpl::GetThumbnail(std::string const &u
                 ThumbnailGeneratorImpl::OnThumbnailComplete(args...);
             })... args)
             { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); },
-                glib::Source::Priority::LOW));
+                unity::launcher::ActionArg::Source::Priority::LOW));
         }
 
         pthread_mutex_unlock(&thumbnails_mutex_);
@@ -185,7 +186,7 @@ ThumbnailNotifier::Ptr ThumbnailGeneratorImpl::GetThumbnail(std::string const &u
                 thread_create_timer_.reset();
                 return false;
             },
-            glib::Source::Priority::LOW));
+            unity::launcher::ActionArg::Source::Priority::LOW));
     }
 
     auto notifier = std::make_shared<ThumbnailNotifier>();
@@ -256,7 +257,7 @@ void ThumbnailGeneratorImpl::RunGenerate()
                 ThumbnailGeneratorImpl::OnThumbnailComplete(args...);
             })... args)
             { ThumbnailGeneratorImpl::OnThumbnailComplete(args...); },
-                glib::Source::Priority::LOW));
+                unity::launcher::ActionArg::Source::Priority::LOW));
         }
 
         pthread_mutex_unlock(&thumbnails_mutex_);
@@ -362,7 +363,7 @@ void ThumbnailGeneratorImpl::DoCleanup()
 
 void ThumbnailGeneratorImpl::RunManagement()
 {
-    unsigned long time                = std::time(NULL) - CLEANUP_PREVIEW_AGE;
+    unsigned long time                = std::time(nullptr) - CLEANUP_PREVIEW_AGE;
     std::string thumbnail_folder_name = get_preview_dir();
 
     glib::Error err;

@@ -87,7 +87,7 @@ class LayeredLayout : public Layout
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type);
 
     Area *KeyNavIteration(KeyNavDirection direction) override;
-    void OnLayerGeometryChanged(Area *area, Geometry geo);
+    void OnLayerGeometryChanged(Area *area, Rect geo);
 
     private:
     void PaintOne(Area *area, GraphicsEngine &render, bool force_draw);

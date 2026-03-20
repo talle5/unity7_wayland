@@ -34,10 +34,10 @@ const float sigma_low  = 1.0f;
 using namespace unity;
 
 nux::Property<BlurType> BackgroundEffectHelper::blur_type(BLUR_ACTIVE);
-nux::Geometry BackgroundEffectHelper::monitor_rect_;
+nux::Rect BackgroundEffectHelper::monitor_rect_;
 std::list<BackgroundEffectHelper *> BackgroundEffectHelper::registered_list_;
-std::vector<nux::Geometry> BackgroundEffectHelper::blur_geometries_;
-nux::SimpleSignal<void(nux::Geometry const &)> BackgroundEffectHelper::blur_region_needs_update_;
+std::vector<nux::Rect> BackgroundEffectHelper::blur_geometries_;
+nux::SimpleSignal<void(nux::Rect const &)> BackgroundEffectHelper::blur_region_needs_update_;
 
 BackgroundEffectHelper::BackgroundEffectHelper(nux::View *view)
     : owner(view), enabled(false), cache_dirty(true)
@@ -88,7 +88,7 @@ void BackgroundEffectHelper::SetupOwner(nux::View *view)
     if (!view)
         return;
 
-    auto cb = [this](nux::Area *, nux::Geometry &) { UpdateOwnerGeometry(); };
+    auto cb = [this](nux::Area *, nux::Rect &) { UpdateOwnerGeometry(); };
     connections_.Add(view->geometry_changed.connect(cb));
 
     auto *parent = view->GetTopLevelViewWindow();
@@ -145,7 +145,7 @@ void BackgroundEffectHelper::UpdateBlurGeometries()
     }
 }
 
-void BackgroundEffectHelper::ProcessDamage(nux::Geometry const &geo)
+void BackgroundEffectHelper::ProcessDamage(nux::Rect const &geo)
 {
     for (BackgroundEffectHelper *bg_effect_helper : registered_list_) {
         if (bg_effect_helper->cache_dirty)
@@ -169,7 +169,7 @@ float BackgroundEffectHelper::GetBlurSigma()
 int BackgroundEffectHelper::GetBlurRadius()
 { return (blur_type != BLUR_NONE) ? GetBlurSigma() * BLUR_RADIUS : 0; }
 
-std::vector<nux::Geometry> const &BackgroundEffectHelper::GetBlurGeometries()
+std::vector<nux::Rect> const &BackgroundEffectHelper::GetBlurGeometries()
 {
     /* TODO: to reduce useless glCopyTexSubImage2D during paint we should return
      * here only damaged geometries */
@@ -230,9 +230,9 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(b
     int monitor_width  = BackgroundEffectHelper::monitor_rect_.width;
     int monitor_height = BackgroundEffectHelper::monitor_rect_.height;
 
-    nux::Geometry temp = requested_blur_geometry_;
+    nux::Rect temp = requested_blur_geometry_;
     temp.OffsetPosition(-monitor_rect_.x, -monitor_rect_.y);
-    blur_geometry_ = nux::Geometry(0, 0, monitor_width, monitor_height).Intersect(temp);
+    blur_geometry_ = nux::Rect(0, 0, monitor_width, monitor_height).Intersect(temp);
 
     nux::GpuDevice *gpu_device = nux::GetGraphicsDisplay()->GetGpuDevice();
     if (!blur_geometry_ || blur_type == BLUR_NONE || !gpu_device->backup_texture0_.IsValid()) {
@@ -242,7 +242,7 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(b
     const int radius = GetBlurRadius();
 
     // Define a larger region of that account for the blur radius
-    nux::Geometry larger_blur_geometry;
+    nux::Rect larger_blur_geometry;
     larger_blur_geometry.x = std::max(blur_geometry_.x - radius, 0);
     larger_blur_geometry.y = std::max(blur_geometry_.y - radius, 0);
 
@@ -277,9 +277,9 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetBlurRegion(b
     texxform__bg.flip_v_coord = false;
     texxform__bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
     texxform__bg.uoffset = ((float)larger_blur_geometry.x) / monitor_width;
-    texxform__bg.voffset
-        = (static_cast<float>(monitor_height) - larger_blur_geometry.y - larger_blur_geometry.height)
-          / monitor_height;
+    texxform__bg.voffset = (static_cast<float>(monitor_height) - larger_blur_geometry.y
+                            - larger_blur_geometry.height)
+                           / monitor_height;
 
     bool support_frag = gpu_device->GetGpuInfo().Support_ARB_Fragment_Shader();
     bool support_vert = gpu_device->GetGpuInfo().Support_ARB_Vertex_Shader();
@@ -416,10 +416,10 @@ std::shared_ptr<nux::IOpenGLBaseTexture> BackgroundEffectHelper::GetRegion(bool 
     int monitor_width  = BackgroundEffectHelper::monitor_rect_.width;
     int monitor_height = BackgroundEffectHelper::monitor_rect_.height;
 
-    nux::Geometry temp = requested_blur_geometry_;
+    nux::Rect temp = requested_blur_geometry_;
     temp.OffsetPosition(-monitor_rect_.x, -monitor_rect_.y);
 
-    blur_geometry_ = nux::Geometry(0, 0, monitor_width, monitor_height).Intersect(temp);
+    blur_geometry_ = nux::Rect(0, 0, monitor_width, monitor_height).Intersect(temp);
 
     nux::GpuDevice *gpu_device = nux::GetGraphicsDisplay()->GetGpuDevice();
 

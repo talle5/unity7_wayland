@@ -10,16 +10,15 @@ namespace unity::debug
 {
 
     class Introspectable;
-    typedef std::list<Introspectable *> IntrospectableList;
 
     class Introspectable
     {
     public:
-        virtual ~Introspectable() {}
+        virtual ~Introspectable() = default;
         virtual GVariant *Introspect() { return nullptr; }
         virtual void AddProperties(IntrospectionData &) {}
         [[nodiscard]] virtual std::string GetName() const { return "stub"; }
-        virtual IntrospectableList GetIntrospectableChildren() { return IntrospectableList(); }
+        virtual std::list<Introspectable *> GetIntrospectableChildren() { return std::list<Introspectable *>(); }
         [[nodiscard]] virtual int GetIntrospectionId() const { return 0; }
     };
 

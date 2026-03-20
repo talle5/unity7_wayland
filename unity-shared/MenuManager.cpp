@@ -20,8 +20,8 @@
 
 #include <UnityCore/DBusIndicators.h>
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
+
+
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>
 
@@ -398,7 +398,7 @@ struct Manager::Impl : sigc::trackable {
     PositionTracker active_tracker_;
     nux::Point2D<float> tracked_pointer_pos_;
     unsigned long last_pointer_time_{0};
-    glib::Source::Ptr pointer_movement_timeout_;
+    unity::launcher::ActionArg::Source::Ptr pointer_movement_timeout_;
     connection::Manager appmenu_connections_;
     connection::Wrapper active_win_conn_;
     glib::Object<GSettings> settings_;
@@ -414,7 +414,7 @@ Manager::Manager(Indicators::Ptr const &indicators, key::Grabber::Ptr const &gra
 {
 }
 
-Manager::~Manager() {}
+Manager::~Manager() = default;
 
 bool Manager::HasAppMenu() const
 { return impl_->appmenu_ && !impl_->appmenu_->GetEntries().empty(); }

@@ -19,7 +19,7 @@ class TabView : public View
 
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void AddTab(const char *tab_name, Layout *tab_layout);
@@ -39,8 +39,8 @@ class TabView : public View
 
         void SetIndex(int index);
         [[nodiscard]] int GetIndex() const;
-        void SetGeometry(const Geometry &geo);
-        [[nodiscard]] Geometry const &GetGeometry() const;
+        void SetGeometry(const Rect &geo);
+        [[nodiscard]] Rect const &GetGeometry() const;
         [[nodiscard]] const std::string &GetName() const;
 
         std::string _tab_name;
@@ -104,7 +104,7 @@ class TabView : public View
     static int TAB_X_BORDER;
     static int TAB_Y_BORDER;
 
-    Geometry m_PreviousGeometry;
+    Rect m_PreviousGeometry;
     bool m_DrawBackgroundOnPreviousGeometry;
 };
 }

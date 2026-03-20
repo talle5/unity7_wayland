@@ -23,9 +23,7 @@
 #include "FileManager.h"
 
 #include <UnityCore/DesktopUtilities.h>
-#include <UnityCore/GLibDBusProxy.h>
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <gdk/gdk.h>
 #include <gio/gio.h>
 #include <string>
@@ -138,7 +136,7 @@ FileManager::Ptr GnomeFileManager::Get()
 
 GnomeFileManager::GnomeFileManager() : impl_(new Impl(this)) = default;
 
-GnomeFileManager::~GnomeFileManager() {}
+GnomeFileManager::~GnomeFileManager() = default;
 
 void GnomeFileManager::Open(std::string const &uri, unsigned long timestamp)
 {

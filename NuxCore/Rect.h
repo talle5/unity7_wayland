@@ -121,8 +121,8 @@ class Rect
 
     Rect operator*(float scalar) const
     {
-        return {static_cast<int>(this->x * scalar), static_cast<int>(this->y * scalar), static_cast<int>(this->width * scalar),
-                    static_cast<int>(this->height * scalar)};
+        return {static_cast<int>(this->x * scalar), static_cast<int>(this->y * scalar),
+                static_cast<int>(this->width * scalar), static_cast<int>(this->height * scalar)};
     }
 
     std::ostream &operator<<(std::ostream &os)
@@ -134,7 +134,8 @@ class Rect
     [[nodiscard]] int GetWidth() const { return width; }
     [[nodiscard]] int GetHeight() const { return height; }
 
-    [[nodiscard]] Point2D<float> GetCenter() const { return Point2D<float>(x + width / 2, y + height / 2); }
+    [[nodiscard]] Point2D<float> GetCenter() const
+    { return Point2D<float>(x + width / 2, y + height / 2); }
 
     [[nodiscard]] Point2D<float> GetPosition() const { return Point2D<float>(x, y); }
 
@@ -173,8 +174,6 @@ class Rect
     int x, y;
     int width, height;
 };
-
-using Geometry = Rect;
 }
 
 #endif

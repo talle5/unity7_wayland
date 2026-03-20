@@ -14,7 +14,7 @@ class ClientArea;
 
 struct ClientAreaDraw {
     ClientArea *clientarea;
-    Geometry clipgeometry;
+    Rect clipgeometry;
 };
 
 class ClientArea : public View
@@ -24,14 +24,13 @@ class ClientArea : public View
     ~ClientArea() override;
 
     virtual void BeginDraw(GraphicsEngine &render, bool force_draw);
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     void EnableClientDraw(bool b) { m_IsClientAreaEnabled = b; };
     [[nodiscard]] bool IsClientDrawEnabled() const { return m_IsClientAreaEnabled; };
 
-    virtual void ClientDraw(GraphicsEngine &render, DrawAreaContext &ctx,
-                            bool force_draw);
+    virtual void ClientDraw(GraphicsEngine &render, DrawAreaContext &ctx, bool force_draw);
     virtual void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     virtual void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
     virtual void RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,

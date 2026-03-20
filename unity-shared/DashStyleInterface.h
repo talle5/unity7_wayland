@@ -35,7 +35,7 @@ namespace unity::dash {
 class StyleInterface
 {
 public:
-  virtual ~StyleInterface() {}
+  virtual ~StyleInterface() = default;
 
   virtual nux::AbstractPaintLayer* FocusOverlay(int width, int height) = 0;
 

@@ -24,11 +24,11 @@ class ActionItem
                         bool draw_icone);
     void DrawAsToolButton(GraphicsEngine &GfxContext, InputArea &area);
     void Enable(bool b);
-    bool isEnabled() const;
+    [[nodiscard]] bool isEnabled() const;
 
     void SetLabel(const char *label);
-    const char *GetLabel() const;
-    int GetUserValue() const { return m_UserValue; }
+    [[nodiscard]] const char *GetLabel() const;
+    [[nodiscard]] int GetUserValue() const { return m_UserValue; }
 
     void SetFont(std::shared_ptr<FontTexture> font);
     void SetIcon(const IOpenGLBaseTexture *icon);
@@ -40,9 +40,9 @@ class ActionItem
     int m_UserValue;
     IOpenGLBaseTexture *m_Icon;
     std::string m_Label;
-    bool m_IsActivated;
-    MenuPage *m_Menu;
-    bool m_Enable;
+    bool m_IsActivated{true};
+    MenuPage *m_Menu{nullptr};
+    bool m_Enable{true};
 
     friend class MenuBar;
     friend class MenuPage;

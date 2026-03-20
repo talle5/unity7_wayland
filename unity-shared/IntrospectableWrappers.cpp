@@ -18,41 +18,29 @@
  */
 
 #include "IntrospectableWrappers.h"
-#include <string>
 #include "IntrospectionData.h"
-
+#include <string>
 
 namespace unity::debug
 {
 
-ResultWrapper::ResultWrapper(dash::Result const& result, nux::Geometry const& geo)
-: uri_(result.uri),
-  name_(result.name),
-  icon_hint_(result.icon_hint),
-  mime_type_(result.mimetype),
-  geo_(geo)
+ResultWrapper::ResultWrapper(dash::Result const &result, nux::Rect const &geo)
+    : uri_(result.uri), name_(result.name), icon_hint_(result.icon_hint),
+      mime_type_(result.mimetype), geo_(geo)
 {
 }
 
-std::string ResultWrapper::GetName() const
+std::string ResultWrapper::GetName() const { return "Result"; }
+
+void ResultWrapper::AddProperties(debug::IntrospectionData &introspection)
 {
-  return "Result";
+    introspection.add("uri", uri_)
+        .add("name", name_)
+        .add("icon_hint", icon_hint_)
+        .add("mimetype", mime_type_)
+        .add(geo_);
 }
 
-void ResultWrapper::AddProperties(debug::IntrospectionData& introspection)
-{
-  introspection
-    .add("uri", uri_)
-    .add("name", name_)
-    .add("icon_hint", icon_hint_)
-    .add("mimetype", mime_type_)
-    .add(geo_);
-}
-
-void ResultWrapper::UpdateGeometry(nux::Geometry const& geo)
-{
-  geo_ = geo;
-}
+void ResultWrapper::UpdateGeometry(nux::Rect const &geo) { geo_ = geo; }
 
 }
-

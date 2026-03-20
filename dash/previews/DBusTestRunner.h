@@ -21,12 +21,8 @@
 #ifndef DBUSTESTRUNNER_H
 #define DBUSTESTRUNNER_H
 
-#include <UnityCore/GLibDBusProxy.h>
-
 #include <UnityCore/Preview.h>
 #include <UnityCore/Results.h>
-
-
 
 namespace unity::dash::previews
 {
@@ -39,7 +35,7 @@ class DBusTestRunner
 
     DBusTestRunner(std::string const &dbus_name, std::string const &dbus_path,
                    std::string const &interface_name)
-        : proxy_(nullptr),  dbus_name_(dbus_name), dbus_path_(dbus_path)
+        : proxy_(nullptr), dbus_name_(dbus_name), dbus_path_(dbus_path)
     {
         proxy_ = new glib::DBusProxy(dbus_name, dbus_path, interface_name);
         proxy_->connected.connect([this](auto const([this](auto const &...args) {
@@ -49,7 +45,7 @@ class DBusTestRunner
             DBusTestRunner::OnProxyDisconnected(args...);
         })... args) { DBusTestRunner::OnProxyDisconnected(args...); });
     }
-    virtual ~DBusTestRunner() {}
+    virtual ~DBusTestRunner() = default;
 
     virtual void OnProxyConnectionChanged()
     {
@@ -69,7 +65,5 @@ class DBusTestRunner
 };
 
 } // namespace unity::dash::previews
-
-
 
 #endif // DBUSTESTRUNNER_H

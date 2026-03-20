@@ -45,7 +45,7 @@ HLayout::HLayout(std::string name) : LinearLayout()
     m_ContentStacking = eStackLeft;
 }
 
-HLayout::~HLayout() {}
+HLayout::~HLayout() = default;
 
 void HLayout::GetCompositeList(std::list<Area *> &ViewList)
 {
@@ -280,9 +280,9 @@ long HLayout::ComputeContentSize()
             int ret = 0;
 
             if (((*it)->IsLayout() || (*it)->IsView())) {
-                Geometry pre_geo  = (*it)->GetGeometry();
-                ret               = (*it)->ComputeContentSize();
-                Geometry post_geo = (*it)->GetGeometry();
+                Rect pre_geo  = (*it)->GetGeometry();
+                ret           = (*it)->ComputeContentSize();
+                Rect post_geo = (*it)->GetGeometry();
 
                 bool larger_width   = pre_geo.width < post_geo.width;
                 bool smaller_width  = pre_geo.width > post_geo.width;

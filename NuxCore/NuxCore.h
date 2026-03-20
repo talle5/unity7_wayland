@@ -61,8 +61,8 @@ namespace nux
     class NonCopyable
     {
     protected:
-        NonCopyable() {}
-        ~NonCopyable() {}
+        NonCopyable() = default;
+        ~NonCopyable() = default;
         NonCopyable(const NonCopyable&) = delete;
         void operator=(const NonCopyable&) = delete;
     };

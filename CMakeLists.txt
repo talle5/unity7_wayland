@@ -1,87 +1,39 @@
 cmake_minimum_required(VERSION 3.10)
-project(unity-shell-wayland)
+project(UnityShellPlugin)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON) 
 
+# 1. Encontra o Wayfire e as suas dependências no sistema
 find_package(PkgConfig REQUIRED)
+pkg_check_modules(WAYFIRE REQUIRED wayfire)
+find_package(glm REQUIRED) # Usar find_package para a GLM (pacote nativo do CMake)
 
-pkg_check_modules(WAYLAND REQUIRED wayland-client wayland-egl wayland-cursor)
-pkg_check_modules(EGL REQUIRED egl)
-pkg_check_modules(GLES REQUIRED glesv2)
-
-pkg_check_modules(GDK3 REQUIRED gdk-3.0)
-pkg_check_modules(GLIB REQUIRED glib-2.0 gobject-2.0)
-pkg_check_modules(CAIRO REQUIRED cairo)
-pkg_check_modules(SIGC REQUIRED sigc++-2.0)
-pkg_check_modules(AYATANA_INDICATOR REQUIRED ayatana-indicator3-0.4)
-
-add_executable(unity_shell 
-    nux_client.cpp
-    wlr-layer-shell-unstable-v1-protocol.c
-    xdg-shell-protocol.c
-
-    launcher/LauncherOptions.cpp
-    launcher/LauncherModel.cpp
-
-    unity-shared/UBusServer.cpp
-    unity-shared/UBusWrapper.cpp
-    unity-shared/IconTextureSource.cpp
-
-    UnityCore/GLibSignal.cpp
-    UnityCore/GLibSource.cpp
-    UnityCore/GLibWrapper.cpp
-    UnityCore/Variant.cpp
-    UnityCore/DesktopUtilities.cpp
-
-    Nux/View.cpp
-    Nux/Area.cpp
-    Nux/InputArea.cpp
-    Nux/Layout.cpp
+# 2. Criamos a biblioteca do plugin
+# No seu CMakeLists.txt, atualize a linha do add_library:
+add_library(unity_shell SHARED 
+    UnityPlugin.cpp 
+    Nux/Area.cpp 
+    Nux/View.cpp 
+    Nux/InputArea.cpp      # Necessário pois View herda de InputArea
+    Nux/Layout.cpp         # Necessário pois View usa Layout para posicionar elementos
+    Nux/WidgetMetrics.cpp  # Necessário para cálculos de tamanho do Area
     Nux/BaseWindow.cpp
-    Nux/WidgetMetrics.cpp
-    Nux/PaintLayer.cpp
-
-    stb_impl.cpp
-        NuxGraphics/shader.h
-        NuxGraphics/Renderer2D.h
-        launcher/Launcher.h
-        launcher/Launcher.h
 )
 
-target_include_directories(unity_shell PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/launcher
-    ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
-    ${CMAKE_CURRENT_SOURCE_DIR}/UnityCore
 
-    ${WAYLAND_INCLUDE_DIRS}
-    ${EGL_INCLUDE_DIRS}
-    ${GLES_INCLUDE_DIRS}
-    ${GDK3_INCLUDE_DIRS}
-    ${GLIB_INCLUDE_DIRS}
-    ${AYATANA_INDICATOR_INCLUDE_DIRS}
+# 3. Configuramos os diretórios de include (incluindo GLM agora)
+target_include_directories(unity_shell PRIVATE 
+    ${WAYFIRE_INCLUDE_DIRS} 
+    ${CMAKE_SOURCE_DIR}
 )
 
-target_link_libraries(unity_shell
-    ${WAYLAND_LIBRARIES}
-    ${EGL_LIBRARIES}
-    ${GLES_LIBRARIES}
-    ${GDK3_LIBRARIES}
-    ${GLIB_LIBRARIES}
-    ${CAIRO_LIBRARIES}
-    ${SIGC_LIBRARIES}
-    ${AYATANA_INDICATOR_LIBRARIES}
-    pthread
-    dl
+# GLM geralmente fornece um alvo (target) ou variáveis.
+# Como é header-only no seu sistema, apenas incluimos o caminho do wayfire e o GLM via link (que adiciona o include path).
+target_link_libraries(unity_shell PRIVATE glm::glm) 
+
+target_compile_options(unity_shell PRIVATE 
+    ${WAYFIRE_CFLAGS}
 )
 
-target_compile_definitions(unity_shell PRIVATE
-    GETTEXT_PACKAGE="unity"
-    PKGDATADIR="/usr/share/unity"
-)
-
-target_compile_options(unity_shell PRIVATE
-    -Wno-deprecated-declarations
-)
+set_target_properties(unity_shell PROPERTIES PREFIX "")

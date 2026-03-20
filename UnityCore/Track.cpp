@@ -19,6 +19,7 @@
 
 #include "Track.h"
 #include "ModelRowAdaptor.h"
+#include "dee.h"
 #include <cstddef>
 #include <sigc++/bind.h>
 

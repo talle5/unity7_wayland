@@ -75,7 +75,7 @@ class QuicklistView : public CairoBaseWindow, public debug::Introspectable
     // Introspection
     [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
-    debug::IntrospectableList GetIntrospectableChildren();
+    std::list<Introspectable *> GetIntrospectableChildren();
 
     void EnableQuicklistForTesting(bool enable_testing);
 

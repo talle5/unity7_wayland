@@ -62,7 +62,7 @@ AppmenuIndicator::AppmenuIndicator(std::string const& name)
   , impl_(new AppmenuIndicator::Impl(this))
 {}
 
-AppmenuIndicator::~AppmenuIndicator() {}
+AppmenuIndicator::~AppmenuIndicator() = default;
 
 void AppmenuIndicator::Sync(Indicator::Entries const& entries)
 {

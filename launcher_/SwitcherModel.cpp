@@ -18,7 +18,6 @@
  */
 
 #include <cstddef>
-#include <cmath>
 
 #include "SwitcherModel.h"
 #include "unity-shared/WindowManager.h"
@@ -229,9 +228,9 @@ void SwitcherModel::AddProperties(debug::IntrospectionData &introspection)
         .add("last-selection-index", LastSelectionIndex());
 }
 
-debug::Introspectable::IntrospectableList SwitcherModel::GetIntrospectableChildren()
+debug::Introspectable::std::list<Introspectable *> SwitcherModel::GetIntrospectableChildren()
 {
-    debug::Introspectable::IntrospectableList children;
+    debug::Introspectable::std::list<Introspectable *> children;
     unsigned order = 0;
 
     for (auto const &icon : applications_) {

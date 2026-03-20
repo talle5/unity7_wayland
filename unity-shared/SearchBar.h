@@ -23,7 +23,7 @@
 #include "../Nux/TextEntry.h"
 #include "../NuxCore/ModernSignals.h"
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibSource.h>
+
 
 #include "unity-shared/ExpanderView.h"
 #include "unity-shared/Introspectable.h"

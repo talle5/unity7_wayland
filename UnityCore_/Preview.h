@@ -32,7 +32,7 @@
 #include <sigc++/trackable.h>
 
 #include "GLibDBusProxy.h"
-#include "GLibWrapper.h"
+
 #include "Result.h"
 #include "ScopeProxyInterface.h"
 #include "Variant.h"
@@ -57,7 +57,7 @@ class Preview
         LayoutHint layout_hint;
         // TODO: there's also a HashTable here (although unused atm)
 
-        Action() {}
+        Action() = default;
         Action(const gchar *id_, const gchar *display_name_, const gchar *icon_hint_,
                LayoutHint layout_hint_, GHashTable *hints)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),
@@ -84,7 +84,7 @@ class Preview
         std::string icon_hint;
         unity::glib::Variant value;
 
-        InfoHint() {}
+        InfoHint() = default;
         InfoHint(const gchar *id_, const gchar *display_name_, const gchar *icon_hint_,
                  GVariant *value_)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),

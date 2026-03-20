@@ -24,7 +24,7 @@
 #define PANEL_TITLEBAR_GRAB_AREA_H_H
 
 #include "../Nux/View.h"
-#include <UnityCore/GLibSource.h>
+
 
 #include "unity-shared/Introspectable.h"
 

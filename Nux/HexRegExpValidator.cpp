@@ -45,7 +45,7 @@ namespace nux
     return *this;
   }
 
-  HexRegExpValidator::~HexRegExpValidator() {}
+  HexRegExpValidator::~HexRegExpValidator() = default;
 
   Validator *HexRegExpValidator::Clone()  const
   {

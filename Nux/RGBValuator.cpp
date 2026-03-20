@@ -170,16 +170,16 @@ void RGBValuator::InitializeWidgets()
                    })... args) { RGBValuator::OnComponentInput(args...); },
                    3));
 
-    red_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    red_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     red_caption_->SetMaximumHeight(15);
 
-    green_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    green_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     green_caption_->SetMaximumHeight(15);
 
-    blue_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    blue_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     blue_caption_->SetMaximumHeight(15);
 
-    alpha_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    alpha_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     alpha_caption_->SetMaximumHeight(15);
 
     m_ComponentLabel0->SetMinimumSize(10, DEFAULT_WIDGET_HEIGHT);
@@ -196,22 +196,22 @@ void RGBValuator::InitializeWidgets()
 
     red_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     red_valuator_->SetMaximumHeight(15);
-    red_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    red_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     green_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     green_valuator_->SetMaximumHeight(15);
-    green_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    green_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     blue_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     blue_valuator_->SetMaximumHeight(15);
-    blue_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    blue_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     alpha_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     alpha_valuator_->SetMaximumHeight(15);
-    alpha_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    alpha_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     color_square_->SetMinimumSize(32, 32);
-    color_square_->SetGeometry(Geometry(0, 0, 32, 32));
+    color_square_->SetGeometry(Rect(0, 0, 32, 32));
     m_ColorModel->SetMinimumSize(20, 16);
     m_ColorModel->SetLayoutPadding(0, 0, 0, 0);
     m_ColorFormat->SetMinimumSize(20, 16);
@@ -301,10 +301,9 @@ void RGBValuator::DrawRedMarker(GraphicsEngine &graphics_engine)
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y, RGB(0xFF000000));
 
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
-                                     marker_position_x, marker_position_y - 4,
-                                     marker_position_x + 4, marker_position_y,
-                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
+        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -329,15 +328,13 @@ void RGBValuator::DrawGreenMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = green_valuator_->GetBaseX() + percent * green_valuator_->GetBaseWidth();
     marker_position_y = green_valuator_->GetBaseY() + green_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
-                                     marker_position_x, marker_position_y - 5,
-                                     marker_position_x + 5, marker_position_y,
-                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
+        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
-                                     marker_position_x, marker_position_y - 4,
-                                     marker_position_x + 4, marker_position_y,
-                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
+        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -362,15 +359,13 @@ void RGBValuator::DrawBlueMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = blue_valuator_->GetBaseX() + percent * blue_valuator_->GetBaseWidth();
     marker_position_y = blue_valuator_->GetBaseY() + blue_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
-                                     marker_position_x, marker_position_y - 5,
-                                     marker_position_x + 5, marker_position_y,
-                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
+        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
-                                     marker_position_x, marker_position_y - 4,
-                                     marker_position_x + 4, marker_position_y,
-                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
+        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -384,22 +379,20 @@ void RGBValuator::DrawAlphaMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = alpha_valuator_->GetBaseX() + alpha_ * alpha_valuator_->GetBaseWidth();
     marker_position_y = alpha_valuator_->GetBaseY() + alpha_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
-                                     marker_position_x, marker_position_y - 5,
-                                     marker_position_x + 5, marker_position_y,
-                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
+        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
-                                     marker_position_x, marker_position_y - 4,
-                                     marker_position_x + 4, marker_position_y,
-                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
+        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
 
-void RGBValuator::Draw(Renderer2D& render, bool)
+void RGBValuator::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
     GetPainter().PushDrawShapeLayer(render, vlayout->GetGeometry(), eSHAPE_CORNER_ROUND4,
@@ -413,17 +406,13 @@ void RGBValuator::Draw(Renderer2D& render, bool)
         DrawHLS(graphics_engine);
     }
 
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
-                                     m_ComponentLabel0->GetGeometry(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel0->GetGeometry(),
                                      m_ComponentLabel0->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
-                                     m_ComponentLabel1->GetGeometry(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel1->GetGeometry(),
                                      m_ComponentLabel1->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
-                                     m_ComponentLabel2->GetGeometry(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel2->GetGeometry(),
                                      m_ComponentLabel2->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
-                                     m_ComponentAlpha->GetGeometry(),
+    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentAlpha->GetGeometry(),
                                      m_ComponentAlpha->GetBaseString(), RGB(0xFFFFFFFF));
 
     DrawRedMarker(graphics_engine);
@@ -437,7 +426,7 @@ void RGBValuator::Draw(Renderer2D& render, bool)
 
 void RGBValuator::DrawContent(GraphicsEngine &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     red_caption_->ProcessDraw(render, force_draw);
@@ -455,20 +444,17 @@ void RGBValuator::DrawContent(GraphicsEngine &render, bool force_draw)
 void RGBValuator::DrawRGB(GraphicsEngine &graphics_engine)
 {
 
-    Geometry P = red_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, rgb_.g, rgb_.b),
-                                  RGB(0.0f, rgb_.g, rgb_.b), RGB(1.0f, rgb_.g, rgb_.b),
-                                  RGB(1.0f, rgb_.g, rgb_.b));
+    Rect P = red_valuator_->GetGeometry();
+    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, rgb_.g, rgb_.b), RGB(0.0f, rgb_.g, rgb_.b),
+                                  RGB(1.0f, rgb_.g, rgb_.b), RGB(1.0f, rgb_.g, rgb_.b));
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, 0.0f, rgb_.b),
-                                  RGB(rgb_.r, 0.0f, rgb_.b), RGB(rgb_.r, 1.0f, rgb_.b),
-                                  RGB(rgb_.r, 1.0f, rgb_.b));
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, 0.0f, rgb_.b), RGB(rgb_.r, 0.0f, rgb_.b),
+                                  RGB(rgb_.r, 1.0f, rgb_.b), RGB(rgb_.r, 1.0f, rgb_.b));
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, 0.0f),
-                                  RGB(rgb_.r, rgb_.g, 0.0f), RGB(rgb_.r, rgb_.g, 1.0f),
-                                  RGB(rgb_.r, rgb_.g, 1.0f));
+    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, 0.0f), RGB(rgb_.r, rgb_.g, 0.0f),
+                                  RGB(rgb_.r, rgb_.g, 1.0f), RGB(rgb_.r, rgb_.g, 1.0f));
 
     P = alpha_valuator_->GetGeometry();
     m_CheckboardLayer->SetGeometry(P);
@@ -492,12 +478,12 @@ void RGBValuator::DrawRGB(GraphicsEngine &graphics_engine)
 void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
 {
 
-    Geometry P = red_valuator_->GetGeometry();
-    float s    = 0;
-    float v    = 1;
-    float fw   = P.GetWidth() / 6;
+    Rect P   = red_valuator_->GetGeometry();
+    float s  = 0;
+    float v  = 1;
+    float fw = P.GetWidth() / 6;
 
-    Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
+    Rect p = Rect(P.x, P.y, fw, P.GetHeight());
     GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, s * v, s * v),
                                   RGB(1.0f * v, s * v, s * v), RGB(1.0f * v, 1.0f * v, s * v),
                                   RGB(1.0f * v, 1.0f * v, s * v));
@@ -537,14 +523,12 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
     RGB value_color(RGB(rgb) * v);
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, value_gray, value_gray, value_color,
-                                  value_color);
+    GetPainter().Paint2DQuadColor(render, P, value_gray, value_gray, value_color, value_color);
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, 1));
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, color::Black, color::Black, RGB(rgb),
-                                  RGB(rgb));
+    GetPainter().Paint2DQuadColor(render, P, color::Black, color::Black, RGB(rgb), RGB(rgb));
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, hsv_.value));
 
@@ -567,12 +551,12 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
 void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
 {
 
-    Geometry P = red_valuator_->GetGeometry();
-    float s    = 0;
-    float l    = 1;
-    float fw   = P.GetWidth() / 6;
+    Rect P   = red_valuator_->GetGeometry();
+    float s  = 0;
+    float l  = 1;
+    float fw = P.GetWidth() / 6;
 
-    Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
+    Rect p = Rect(P.x, P.y, fw, P.GetHeight());
     GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, s * l, s * l),
                                   RGB(1.0f * l, s * l, s * l), RGB(1.0f * l, 1.0f * l, s * l),
                                   RGB(1.0f * l, 1.0f * l, s * l));
@@ -618,15 +602,14 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
 
     P  = green_valuator_->GetGeometry();
     fw = P.GetWidth() / 2;
-    p  = Geometry(P.x, P.y, fw, P.GetHeight());
+    p  = Rect(P.x, P.y, fw, P.GetHeight());
     GetPainter().Paint2DQuadColor(
         render, p, RGB(0.0f, 0.0f, 0.0f), RGB(0.0f, 0.0f, 0.0f),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s));
     p.SetX(P.x + fw);
     GetPainter().Paint2DQuadColor(
-        render, p,
-        RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
+        render, p, RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(1.0f, 1.0f, 1.0f), RGB(1.0f, 1.0f, 1.0f));
 

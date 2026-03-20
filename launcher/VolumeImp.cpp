@@ -200,7 +200,7 @@ class VolumeImp::Impl
 
 VolumeImp::VolumeImp(glib::Object<GVolume> const &volume) : pimpl(new Impl(volume, this)) {}
 
-VolumeImp::~VolumeImp() {}
+VolumeImp::~VolumeImp() = default;
 
 bool VolumeImp::CanBeEjected() const { return pimpl->CanBeEjected(); }
 

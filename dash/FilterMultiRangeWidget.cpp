@@ -223,7 +223,7 @@ nux::Area *FilterMultiRangeWidget::FindAreaUnderMouse(const nux::Point2D<float> 
 void FilterMultiRangeWidget::RecvMouseMove(int x, int y, int dx, int dy,
                                            unsigned long button_flags, unsigned long key_flags)
 {
-    nux::Geometry geo = GetAbsoluteGeometry();
+    nux::Rect geo = GetAbsoluteGeometry();
     nux::Point2D<float> abs_cursor(geo.x + x, geo.y + y);
     UpdateMouseFocus(abs_cursor);
 }
@@ -235,8 +235,8 @@ void FilterMultiRangeWidget::RecvMouseDown(int x, int y, unsigned long button_fl
     mouse_down_left_active_button_.Release();
     mouse_down_right_active_button_.Release();
 
-    dragging_         = false;
-    nux::Geometry geo = GetAbsoluteGeometry();
+    dragging_     = false;
+    nux::Rect geo = GetAbsoluteGeometry();
     nux::Point2D<float> abs_cursor(geo.x + x, geo.y + y);
 
     nux::Area *area = View::FindAreaUnderMouse(nux::Point2D<float>(abs_cursor.x, abs_cursor.y),
@@ -269,9 +269,9 @@ void FilterMultiRangeWidget::RecvMouseUp(int x, int y, unsigned long button_flag
         return;
     }
 
-    nux::Geometry geo = GetAbsoluteGeometry();
-    nux::Area *area   = View::FindAreaUnderMouse(nux::Point2D<float>(geo.x + x, geo.y + y),
-                                                 nux::NUX_MOUSE_RELEASED);
+    nux::Rect geo   = GetAbsoluteGeometry();
+    nux::Area *area = View::FindAreaUnderMouse(nux::Point2D<float>(geo.x + x, geo.y + y),
+                                               nux::NUX_MOUSE_RELEASED);
     if (!area || !area->Type().IsDerivedFromType(FilterMultiRangeButton::StaticObjectType))
         return;
 
@@ -284,7 +284,7 @@ void FilterMultiRangeWidget::RecvMouseUp(int x, int y, unsigned long button_flag
 void FilterMultiRangeWidget::RecvMouseDrag(int x, int y, int dx, int dy,
                                            unsigned long button_flags, unsigned long key_flags)
 {
-    nux::Geometry geo = GetAbsoluteGeometry();
+    nux::Rect geo = GetAbsoluteGeometry();
     nux::Point2D<float> abs_cursor(geo.x + x, geo.y + y);
     UpdateMouseFocus(abs_cursor);
 

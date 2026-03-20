@@ -31,8 +31,6 @@
 #include "unity-shared/RatingsButton.h"
 #include "unity-shared/StaticCairoText.h"
 
-
-
 namespace unity::dash::previews
 {
 
@@ -96,7 +94,7 @@ void PreviewRatingsWidget::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw
 
 void PreviewRatingsWidget::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     if (GetCompositionLayout())
@@ -122,5 +120,3 @@ void PreviewRatingsWidget::UpdateScale(double scale)
 }
 
 } // namespace unity::dash::previews
-
-

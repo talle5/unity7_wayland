@@ -20,9 +20,7 @@
 
 #include "PanelController.h"
 
-
 #include "unity-shared/UScreen.h"
-
 
 namespace unity::panel
 {
@@ -39,7 +37,7 @@ struct Controller::Impl : sigc::trackable {
     float opacity() const;
 
     std::shared_ptr<PanelView> CreatePanel();
-    void OnScreenChanged(unsigned int primary_monitor, std::vector<nux::Geometry> const &monitors);
+    void OnScreenChanged(unsigned int primary_monitor, std::vector<nux::Rect> const &monitors);
     void UpdatePanelGeometries();
 
     typedef std::shared_ptr<nux::BaseWindow> BaseWindowPtr;
@@ -50,7 +48,7 @@ struct Controller::Impl : sigc::trackable {
     menu::Manager::Ptr indicators_;
     ui::EdgeBarrierController::Ptr edge_barriers_;
     PanelVector panels_;
-    std::vector<nux::Geometry> panel_geometries_;
+    std::vector<nux::Rect> panel_geometries_;
     std::vector<unsigned long> tray_xids_;
     float opacity_;
     bool opacity_maximized_toggle_;
@@ -62,7 +60,9 @@ Controller::Impl::Impl(Controller *parent, menu::Manager::Ptr const &indicators,
       opacity_maximized_toggle_(false)
 {
     UScreen *screen = UScreen::GetDefault();
-    screen->changed.connect([this](auto const([this](auto const&... args) { Impl::OnScreenChanged(args...); })... args) { Impl::OnScreenChanged(args...); });
+    screen->changed.connect([this](auto const([this](auto const &...args) {
+        Impl::OnScreenChanged(args...);
+    })... args) { Impl::OnScreenChanged(args...); });
     OnScreenChanged(screen->GetPrimaryMonitor(), screen->GetMonitors());
 }
 
@@ -114,7 +114,7 @@ PanelView *Controller::Impl::ViewForWindow(BaseWindowPtr const &window) const
 
 // We need to put a panel on every monitor, and try and re-use the panels we already have
 void Controller::Impl::OnScreenChanged(unsigned int primary_monitor,
-                                       std::vector<nux::Geometry> const &monitors)
+                                       std::vector<nux::Rect> const &monitors)
 {
     unsigned int num_monitors = monitors.size();
     unsigned int num_panels   = num_monitors;
@@ -136,7 +136,7 @@ void Controller::Impl::OnScreenChanged(unsigned int primary_monitor,
 
         panels_[i]->SetMonitor(i);
         panels_[i]->geometry_changed.connect(
-            [this](nux::Area *, nux::Geometry &) { UpdatePanelGeometries(); });
+            [this](nux::Area *, nux::Rect &) { UpdatePanelGeometries(); });
         tray_xids_[i] = panels_[i]->GetTrayXid();
 
         edge_barriers_->AddHorizontalSubscriber(panels_[i].get(), panels_[i]->GetMonitor());
@@ -212,7 +212,7 @@ std::vector<unsigned long> const &Controller::GetTrayXids() const { return pimpl
 
 Controller::PanelVector &Controller::panels() const { return pimpl->panels_; }
 
-std::vector<nux::Geometry> const &Controller::GetGeometries() const
+std::vector<nux::Rect> const &Controller::GetGeometries() const
 { return pimpl->panel_geometries_; }
 
 float Controller::opacity() const { return pimpl->opacity(); }
@@ -223,4 +223,3 @@ void Controller::AddProperties(debug::IntrospectionData &introspection)
 { introspection.add("opacity", pimpl->opacity()); }
 
 } // namespace unity::panel
-

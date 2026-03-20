@@ -23,6 +23,7 @@
 #include "unity-shared/WindowManager.h"
 
 #include <glib/gi18n-lib.h>
+#include <limits>
 #include <string>
 
 namespace unity::launcher

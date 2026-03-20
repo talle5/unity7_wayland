@@ -19,7 +19,6 @@
  */
 
 #include <GLES2/gl2.h>
-#include <UnityCore/GLibWrapper.h>
 
 #include <cmath>
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -168,9 +167,9 @@ void PanelIndicatorEntryView::OnMouseUp(int x, int y, long button_flags, long ke
 
     int button = nux::GetEventButton(button_flags);
 
-    nux::Geometry geo = GetAbsoluteGeometry();
-    int px            = geo.x + x;
-    int py            = geo.y + y;
+    nux::Rect geo = GetAbsoluteGeometry();
+    int px        = geo.x + x;
+    int py        = geo.y + y;
 
     if (((IsLabelVisible() && IsLabelSensitive()) || (IsIconVisible() && IsIconSensitive()))
         && button == 2 && type_ == INDICATOR) {
@@ -472,7 +471,7 @@ void PanelIndicatorEntryView::Refresh()
 
 void PanelIndicatorEntryView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     GfxContext.PushClippingRectangle(geo);
 
     if (cached_geo_ != geo) {

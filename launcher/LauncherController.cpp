@@ -27,10 +27,10 @@
 #include "../Nux/HLayout.h"
 
 #include <UnityCore/DesktopUtilities.h>
+#include <ctime>
 #include <limits>
 #include <memory>
 #include <string>
-#include <time.h>
 
 #include "../Nux/Area.h"
 #include "ApplicationLauncherIcon.h"
@@ -223,7 +223,7 @@ Controller::Impl::~Impl()
     }
 }
 
-void Controller::Impl::EnsureLaunchers(int primary, std::vector<nux::Geometry> const &monitors)
+void Controller::Impl::EnsureLaunchers(int primary, std::vector<nux::Rect> const &monitors)
 {
     unsigned int num_monitors   = monitors.size();
     unsigned int num_launchers  = parent_->multiple_launchers ? num_monitors : 1;
@@ -1002,7 +1002,7 @@ Controller::Controller(XdndManager::Ptr const &xdnd_manager,
 {
 }
 
-Controller::~Controller() {}
+Controller::~Controller() = default;
 
 void Controller::UpdateNumWorkspaces(int workspaces) { pimpl->UpdateNumWorkspaces(workspaces); }
 
@@ -1160,9 +1160,10 @@ bool Controller::HandleLauncherKeyEvent(unsigned long key_state, unsigned int ke
             if ((key_state & nux::KEY_MODIFIER_SHIFT)
                 && icon->GetIconType() == AbstractLauncherIcon::IconType::APPLICATION) {
                 icon->OpenInstance(
-                    ActionArg(ActionArg::Source::LAUNCHER_KEYBINDING, 0, timestamp));
+                    ActionArg(ActionArgActionArg::Source::LAUNCHER_KEYBINDING, 0, timestamp));
             } else {
-                icon->Activate(ActionArg(ActionArg::Source::LAUNCHER_KEYBINDING, 0, timestamp));
+                icon->Activate(
+                    ActionArg(ActionArgActionArg::Source::LAUNCHER_KEYBINDING, 0, timestamp));
             }
 
             // disable the "tap on super" check
@@ -1286,7 +1287,7 @@ void Controller::KeyNavTerminate(bool activate)
 
         pimpl->sources_.AddIdle([this, timestamp] {
             pimpl->model_->Selection()->Activate(
-                ActionArg(ActionArg::Source::LAUNCHER, 0, timestamp));
+                ActionArg(ActionArgActionArg::Source::LAUNCHER, 0, timestamp));
             return false;
         });
     }
@@ -1401,7 +1402,8 @@ void Controller::Impl::ReceiveLauncherKeyPress(unsigned long eventType, unsigned
         // <SPACE> (open a new instance)
     case NUX_VK_SPACE: {
         auto timestamp = nux::GetGraphicsDisplay()->GetCurrentEvent().x11_timestamp;
-        model_->Selection()->OpenInstance(ActionArg(ActionArg::Source::LAUNCHER, 0, timestamp));
+        model_->Selection()->OpenInstance(
+            ActionArg(ActionArgActionArg::Source::LAUNCHER, 0, timestamp));
         parent_->KeyNavTerminate(false);
         break;
     }

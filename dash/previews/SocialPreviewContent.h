@@ -31,8 +31,6 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
 
-
-
 namespace unity::dash::previews
 {
 
@@ -47,7 +45,8 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
 
     void SetText(std::string const &text);
 
-    [[nodiscard]] nux::SimpleSignal<void()> request_close() const { return preview_container_.request_close; }
+    [[nodiscard]] nux::SimpleSignal<void()> request_close() const
+    { return preview_container_.request_close; }
 
     protected:
     virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw);
@@ -58,7 +57,7 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
 
     void SetupViews();
     void UpdateBaloonTexture();
-    void RedrawBubble(nux::Geometry const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
+    void RedrawBubble(nux::Rect const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
     void DrawBubble(cairo_t *cr, double line_width, double radius, double x, double y,
                     double width, double height, double tailPosition, double tailWidth);
 
@@ -77,7 +76,5 @@ class SocialPreviewContent : public nux::View, public unity::debug::Introspectab
 };
 
 }
-
-
 
 #endif // SOCIAL_PREVIEW_CONTENT_H

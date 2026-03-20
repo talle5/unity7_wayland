@@ -7,6 +7,8 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "Area.h"
+#include "BasicView.h"
+#include "Layout.h"
 #include "Theme.h"
 #include "Utils.h"
 
@@ -14,7 +16,6 @@
 
 namespace nux
 {
-
 
 FloatingWindow::FloatingWindow(const char *WindowName) : BaseWindow(WindowName)
 {
@@ -46,11 +47,11 @@ FloatingWindow::FloatingWindow(const char *WindowName) : BaseWindow(WindowName)
     _title_bar_layout = new HLayout();
 
     _minimize_button->SetMinMaxSize(20, 20);
-    _minimize_button->SetGeometry(Geometry(0, 0, 20, 20));
+    _minimize_button->SetGeometry(Rect(0, 0, 20, 20));
     _close_button->SetMinimumSize(20, 20);
-    _close_button->SetGeometry(Geometry(0, 0, 20, 20));
+    _close_button->SetGeometry(Rect(0, 0, 20, 20));
     _resize_handle->SetMinimumSize(_resize_handle_width, _resize_handle_height);
-    _resize_handle->SetGeometry(Geometry(0, 0, _resize_handle_width, _resize_handle_height));
+    _resize_handle->SetGeometry(Rect(0, 0, _resize_handle_width, _resize_handle_height));
 
     _title_bar->mouse_down.connect(
         [this](auto const &...args) { FloatingWindow::RecvTitleBarMouseDown(args...); });
@@ -76,7 +77,7 @@ FloatingWindow::FloatingWindow(const char *WindowName) : BaseWindow(WindowName)
     SetBorder(2);
 
     SetMinimumSize(32, 32);
-    SetGeometry(Geometry(100, 100, 320, 200));
+    SetGeometry(Rect(100, 100, 320, 200));
 
     std::string Path = NUX_FINDRESOURCELOCATION("UITextures/AddButton.png");
     MinimizeIcon = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
@@ -127,9 +128,9 @@ Area *FloatingWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position,
     return this;
 }
 
-void FloatingWindow::Draw(Renderer2D& render, bool)
+void FloatingWindow::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     base.SetX(0);
     base.SetY(0);
@@ -141,8 +142,8 @@ void FloatingWindow::Draw(Renderer2D& render, bool)
     if (HasTitleBar()) {
         GetPainter().PaintShapeCorner(
             render,
-            Geometry(_title_bar->GetBaseX(), _title_bar->GetBaseY(), _title_bar->GetBaseWidth(),
-                     _title_bar->GetBaseHeight()),
+            Rect(_title_bar->GetBaseX(), _title_bar->GetBaseY(), _title_bar->GetBaseWidth(),
+                 _title_bar->GetBaseHeight()),
             RGB(0xFF2f2f2f), eSHAPE_CORNER_ROUND10, eCornerTopLeft | eCornerTopRight);
 
         GetPainter().PaintTextLineStatic(render, GetSysBoldFont(),
@@ -158,7 +159,7 @@ void FloatingWindow::Draw(Renderer2D& render, bool)
 
 void FloatingWindow::DrawContent(GraphicsEngine &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     base.SetX(0);
     base.SetY(0);
@@ -207,7 +208,7 @@ void FloatingWindow::OnSizeGrigMouseDrag(int x, int y, int dx, int dy, unsigned 
         return;
     }
 
-    Geometry geo;
+    Rect geo;
     geo = GetGeometry();
 
     int ddx = 0;
@@ -241,20 +242,20 @@ void FloatingWindow::RecvTitleBarMouseDown(int x, int y, unsigned long, unsigned
 
 void FloatingWindow::RecvTitleBarMouseDrag(int, int, int dx, int dy, unsigned long, unsigned long)
 {
-    Geometry geo;
+    Rect geo;
     geo = GetGeometry();
     geo.OffsetPosition(dx, dy);
 
     Area::SetGeometry(geo);
 
-    _title_bar->SetGeometry(Geometry(0, 0, geo.GetWidth(), _title_bar_height));
+    _title_bar->SetGeometry(Rect(0, 0, geo.GetWidth(), _title_bar_height));
 }
 
 void FloatingWindow::RecvCloseButtonClick(int, int, unsigned long, unsigned long) { StopModal(); }
 
 void FloatingWindow::PreLayoutManagement()
 {
-    Geometry geo = GetGeometry();
+    Rect geo = GetGeometry();
 
     if (m_configure_notify_callback) {
         (*m_configure_notify_callback)(nux::GraphicsEngine::GetInstance().GetWindowWidth(),
@@ -263,7 +264,7 @@ void FloatingWindow::PreLayoutManagement()
 
         if (geo.Isnullptr()) {
             nuxDebugMsg("[FloatingWindow::PreLayoutManagement] Received an invalid "
-                        "Geometry.");
+                        "Rect.");
             geo = GetGeometry();
         } else {
             Area::SetGeometry(geo);
@@ -273,17 +274,17 @@ void FloatingWindow::PreLayoutManagement()
     }
 
     if (HasTitleBar()) {
-        _title_bar->SetGeometry(Geometry(0, 0, geo.GetWidth(), _title_bar_height));
+        _title_bar->SetGeometry(Rect(0, 0, geo.GetWidth(), _title_bar_height));
     }
 
-    Geometry SizeGripGeometry(geo.GetWidth() - _resize_handle_width,
-                              geo.GetHeight() - _resize_handle_height, _resize_handle_width,
-                              _resize_handle_height);
+    Rect SizeGripGeometry(geo.GetWidth() - _resize_handle_width,
+                          geo.GetHeight() - _resize_handle_height, _resize_handle_width,
+                          _resize_handle_height);
     _resize_handle->SetGeometry(SizeGripGeometry);
 
     if (m_layout) {
-        Geometry layout_geo = Geometry(m_Border, m_TopBorder, geo.GetWidth() - 2 * m_Border,
-                                       geo.GetHeight() - m_Border - m_TopBorder);
+        Rect layout_geo = Rect(m_Border, m_TopBorder, geo.GetWidth() - 2 * m_Border,
+                               geo.GetHeight() - m_Border - m_TopBorder);
         m_layout->SetGeometry(layout_geo);
     }
 }
@@ -291,23 +292,23 @@ void FloatingWindow::PreLayoutManagement()
 long FloatingWindow::PostLayoutManagement(long)
 {
     if (IsSizeMatchContent() && m_layout) {
-        Geometry layout_geometry = m_layout->GetGeometry();
+        Rect layout_geometry = m_layout->GetGeometry();
 
-        Geometry WindowGeometry
-            = Geometry(GetGeometry().x, GetGeometry().y, layout_geometry.GetWidth() + 2 * m_Border,
-                       layout_geometry.GetHeight() + m_Border + m_TopBorder);
+        Rect WindowGeometry
+            = Rect(GetGeometry().x, GetGeometry().y, layout_geometry.GetWidth() + 2 * m_Border,
+                   layout_geometry.GetHeight() + m_Border + m_TopBorder);
 
         Area::SetGeometry(WindowGeometry);
     }
 
-    Geometry geo = GetGeometry();
+    Rect geo = GetGeometry();
 
     if (HasTitleBar()) {
-        _title_bar->SetGeometry(Geometry(0, 0, geo.GetWidth(), _title_bar_height));
+        _title_bar->SetGeometry(Rect(0, 0, geo.GetWidth(), _title_bar_height));
     }
 
-    Geometry temp(geo.GetWidth() - _resize_handle_width, geo.GetHeight() - _resize_handle_height,
-                  _resize_handle_width, _resize_handle_height);
+    Rect temp(geo.GetWidth() - _resize_handle_width, geo.GetHeight() - _resize_handle_height,
+              _resize_handle_width, _resize_handle_height);
     _resize_handle->SetGeometry(temp);
 
     _title_bar_layout->SetGeometry(_title_bar->GetGeometry());
@@ -319,14 +320,14 @@ long FloatingWindow::PostLayoutManagement(long)
 void FloatingWindow::ComputeContentPosition(float, float)
 {
 
-    Geometry geo = GetGeometry();
+    Rect geo = GetGeometry();
 
     if (HasTitleBar()) {
-        _title_bar->SetGeometry(Geometry(0, 0, geo.GetWidth(), _title_bar_height));
+        _title_bar->SetGeometry(Rect(0, 0, geo.GetWidth(), _title_bar_height));
     }
 
-    Geometry temp(geo.GetWidth() - _resize_handle_width, geo.GetHeight() - _resize_handle_height,
-                  _resize_handle_width, _resize_handle_height);
+    Rect temp(geo.GetWidth() - _resize_handle_width, geo.GetHeight() - _resize_handle_height,
+              _resize_handle_width, _resize_handle_height);
     _resize_handle->SetGeometry(temp);
 
     _title_bar_layout->SetGeometry(_title_bar->GetGeometry());
@@ -336,14 +337,14 @@ void FloatingWindow::ComputeContentPosition(float, float)
 void FloatingWindow::LayoutWindowElements()
 {
 
-    Geometry base = GetGeometry();
-    _title_bar->SetGeometry(Geometry(0, 0, base.GetWidth(), _title_bar_height));
+    Rect base = GetGeometry();
+    _title_bar->SetGeometry(Rect(0, 0, base.GetWidth(), _title_bar_height));
 
     _title_bar_layout->SetGeometry(_title_bar->GetGeometry());
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(_title_bar_layout);
 
-    Geometry temp(base.GetWidth() - _resize_handle_width, base.GetHeight() - _resize_handle_height,
-                  _resize_handle_width, _resize_handle_height);
+    Rect temp(base.GetWidth() - _resize_handle_width, base.GetHeight() - _resize_handle_height,
+              _resize_handle_width, _resize_handle_height);
     _resize_handle->SetGeometry(temp);
 }
 

@@ -35,9 +35,10 @@
 #include "../NuxCore/color/Color.h"
 
 #include "../Nux/PaintLayer.h"
-#include <UnityCore/GLibWrapper.h>
+
 
 #include "../Nux/AbstractButton.h"
+#include "/home/talles/Documentos/code/c++/unity/Nux/StaticText.h"
 #include "JSONParser.h"
 #include "TextureCache.h"
 #include "UnitySettings.h"

@@ -19,7 +19,7 @@
  */
 
 #include <GLES2/gl2.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <cstdint>
 #include <string>
 
@@ -309,10 +309,10 @@ void PanelView::AddProperties(debug::IntrospectionData &introspection)
 
 void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo          = GetGeometry();
-    nux::Geometry const &geo_absolute = GetAbsoluteGeometry();
-    nux::Geometry const &mgeo         = UScreen::GetDefault()->GetMonitorGeometry(monitor_);
-    nux::Geometry isect               = mgeo.Intersect(geo_absolute);
+    nux::Rect const &geo          = GetGeometry();
+    nux::Rect const &geo_absolute = GetAbsoluteGeometry();
+    nux::Rect const &mgeo         = UScreen::GetDefault()->GetMonitorGeometry(monitor_);
+    nux::Rect isect               = mgeo.Intersect(geo_absolute);
 
     if (!isect.width || !isect.height)
         return;
@@ -398,9 +398,9 @@ void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
 void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
-    bool overlay_mode        = InOverlayMode();
-    int bgs                  = 1;
+    nux::Rect const &geo = GetGeometry();
+    bool overlay_mode    = InOverlayMode();
+    int bgs              = 1;
 
     GfxContext.PushClippingRectangle(geo);
 
@@ -408,7 +408,7 @@ void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
     GfxContext.GetRenderStates().SetPremultipliedBlend(nux::SRC_OVER);
 
     if (bg_blur_texture_.IsValid() && IsTransparent()) {
-        nux::Geometry const &geo_absolute = GetAbsoluteGeometry();
+        nux::Rect const &geo_absolute = GetAbsoluteGeometry();
         nux::TexCoordXForm texxform_blur_bg;
         texxform_blur_bg.flip_v_coord = true;
         texxform_blur_bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
@@ -447,7 +447,7 @@ void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
             nux::GetPainter().PushLayer(GfxContext, geo, bg_darken_layer_.get());
             bgs++;
 
-            nux::Geometry refine_geo = geo;
+            nux::Rect refine_geo = geo;
 
             int refine_x_pos
                 = geo.x
@@ -592,7 +592,7 @@ void PanelView::OnIndicatorViewUpdated()
 
 void PanelView::OnMenuPointerMoved(int x, int y, double speed)
 {
-    nux::Geometry const &geo = GetAbsoluteGeometry();
+    nux::Rect const &geo = GetAbsoluteGeometry();
 
     if (geo.IsPointInside(x, y)) {
         PanelIndicatorEntryView *view = nullptr;

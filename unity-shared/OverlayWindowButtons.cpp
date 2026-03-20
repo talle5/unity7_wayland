@@ -61,9 +61,9 @@ bool OverlayWindowButtons::IsVisibleOnMonitor(int monitor) const
 
 void OverlayWindowButtons::UpdateGeometry()
 {
-    int monitor              = unity::UScreen::GetDefault()->GetMonitorWithMouse();
-    int height               = panel::Style::Instance().PanelHeight(monitor);
-    nux::Geometry const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
+    int monitor          = unity::UScreen::GetDefault()->GetMonitorWithMouse();
+    int height           = panel::Style::Instance().PanelHeight(monitor);
+    nux::Rect const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
 
     SetX(geo.x + MAIN_LEFT_PADDING);
     SetY(geo.y);
@@ -99,8 +99,8 @@ void OverlayWindowButtons::Hide()
 
 nux::Point2D<float> GetRelativeMousePosition(nux::Point2D<float> const &pos)
 {
-    int monitor              = unity::UScreen::GetDefault()->GetMonitorWithMouse();
-    nux::Geometry const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
+    int monitor          = unity::UScreen::GetDefault()->GetMonitorWithMouse();
+    nux::Rect const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
 
     return nux::Point2D<float>(pos.x - geo.x, pos.y - geo.y);
 }

@@ -70,7 +70,7 @@ class DummyView : public nux::View
         layout->AddView(view, 1, nux::MINOR_POSITION_CENTER);
         SetLayout(layout);
     }
-    virtual ~DummyView() {}
+    virtual ~DummyView() = default;
 
     // Keyboard navigation
     bool AcceptKeyNavFocus() { return false; }
@@ -78,7 +78,7 @@ class DummyView : public nux::View
     protected:
     virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
     {
-        nux::Geometry const &base = GetGeometry();
+        nux::Rect const &base = GetGeometry();
 
         gfx_engine.PushClippingRectangle(base);
         nux::GetPainter().PaintBackground(gfx_engine, base);
@@ -97,7 +97,7 @@ class DummyView : public nux::View
 
     virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
     {
-        nux::Geometry const &base = GetGeometry();
+        nux::Rect const &base = GetGeometry();
         gfx_engine.PushClippingRectangle(base);
 
         if (!IsFullRedraw())

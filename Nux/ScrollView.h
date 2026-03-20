@@ -55,8 +55,8 @@ class ScrollView : public View
 
     int m_ViewHeight;
 
-    Geometry m_ViewGeometry;
-    Geometry m_ContentGeometry;
+    Rect m_ViewGeometry;
+    Rect m_ContentGeometry;
 
     nux::SimpleSignal<void(int(int))> scrolling;
 
@@ -71,10 +71,10 @@ class ScrollView : public View
     [[nodiscard]] int GetViewContentBottomMargin() const { return m_ViewContentBottomMargin; }
 
     protected:
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &render, bool force_draw) override;
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type) override;
+                             NuxEventType event_type) override;
 
     void RecvMouseWheel(int x, int y, int wheel_delta, long button_flags, unsigned long key_flags);
 

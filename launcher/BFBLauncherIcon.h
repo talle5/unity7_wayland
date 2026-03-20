@@ -21,7 +21,7 @@
 #define UNITYSHELL_BFBLAUNCHERICON_H
 
 // #include "GSettingsScopes.h"
-#include "GLibWrapper.h"
+
 #include "GLibSignal.h"
 
 #include "LauncherOptions.h"

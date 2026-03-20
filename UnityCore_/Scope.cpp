@@ -55,7 +55,7 @@ public:
   ScopeData::Ptr scope_data_;
   ScopeProxyInterface::Ptr proxy_;
   connection::Manager signals_conn_;
-  glib::SourceManager sources_;
+  unity::launcher::ActionArg::SourceManager sources_;
 };
 
 Scope::Impl::Impl(Scope* owner, ScopeData::Ptr const& scope_data)

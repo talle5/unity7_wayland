@@ -27,9 +27,7 @@
 #include "Introspectable.h"
 #include "UnityWindowStyle.h"
 
-
 #include "../NuxCore/ModernSignals.h"
-
 
 namespace unity::ui
 {
@@ -63,10 +61,10 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 
     virtual void PreDraw(nux::GraphicsEngine &GfxContext, bool force_draw) {};
     virtual void DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw,
-                             nux::Geometry const &clip) = 0;
-    nux::Geometry GetInternalBackground();
-    virtual nux::Geometry GetBackgroundGeometry() = 0;
-    virtual nux::Geometry GetBlurredBackgroundGeometry();
+                             nux::Rect const &clip) = 0;
+    nux::Rect GetInternalBackground();
+    virtual nux::Rect GetBackgroundGeometry() = 0;
+    virtual nux::Rect GetBlurredBackgroundGeometry();
     void SetBackgroundHelperGeometryGetter(BackgroundEffectHelper::GeometryGetterFunc const &);
 
     void ReloadCloseButtonTexture();
@@ -81,7 +79,7 @@ class UnityWindowView : public debug::Introspectable, public nux::View
     void OnDPIChanged();
     void OnClosableChanged(bool closable);
     void OnThemeChanged(std::string const &);
-    void DrawBackground(nux::GraphicsEngine &GfxContext, nux::Geometry const &geo);
+    void DrawBackground(nux::GraphicsEngine &GfxContext, nux::Rect const &geo);
 
     nux::Layout *internal_layout_;
     BackgroundEffectHelper bg_helper_;
@@ -91,6 +89,5 @@ class UnityWindowView : public debug::Introspectable, public nux::View
 };
 
 }
-
 
 #endif

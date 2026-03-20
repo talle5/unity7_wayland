@@ -23,7 +23,7 @@
 
 #include <vector>
 
-// To bring in nux::Geometry we first need the Rect header, then Utils.
+// To bring in nux::Rect we first need the Rect header, then Utils.
 #include "../Nux/Utils.h"
 #include "../NuxCore/ModernSignals.h"
 #include "../NuxCore/Rect.h"
@@ -62,8 +62,8 @@ class WindowManager : public debug::Introspectable
     [[nodiscard]] virtual unsigned long GetActiveWindow() const                        = 0;
     [[nodiscard]] virtual std::vector<unsigned long> GetWindowsInStackingOrder() const = 0;
 
-    [[nodiscard]] virtual int MonitorGeometryIn(nux::Geometry const &geo) const = 0;
-    [[nodiscard]] virtual bool IsTopWindowFullscreenOnMonitorWithMouse() const  = 0;
+    [[nodiscard]] virtual int MonitorGeometryIn(nux::Rect const &geo) const    = 0;
+    [[nodiscard]] virtual bool IsTopWindowFullscreenOnMonitorWithMouse() const = 0;
 
     [[nodiscard]] virtual bool IsWindowMaximized(unsigned long window_id) const             = 0;
     [[nodiscard]] virtual bool IsWindowVerticallyMaximized(unsigned long window_id) const   = 0;
@@ -123,24 +123,23 @@ class WindowManager : public debug::Introspectable
     [[nodiscard]] virtual bool IsScreenGrabbed() const         = 0;
     [[nodiscard]] virtual bool IsViewPortSwitchStarted() const = 0;
 
-    virtual void MoveResizeWindow(unsigned long window_id, nux::Geometry geometry) = 0;
-    virtual void StartMove(unsigned long window_id, int x, int y)                  = 0;
-    virtual void UnGrabMousePointer(unsigned long, int button, int x, int y)       = 0;
+    virtual void MoveResizeWindow(unsigned long window_id, nux::Rect geometry) = 0;
+    virtual void StartMove(unsigned long window_id, int x, int y)              = 0;
+    virtual void UnGrabMousePointer(unsigned long, int button, int x, int y)   = 0;
 
-    [[nodiscard]] virtual int GetWindowMonitor(unsigned long window_id) const                 = 0;
-    [[nodiscard]] virtual nux::Geometry GetWindowGeometry(unsigned long window_id) const      = 0;
-    [[nodiscard]] virtual nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const = 0;
+    [[nodiscard]] virtual int GetWindowMonitor(unsigned long window_id) const             = 0;
+    [[nodiscard]] virtual nux::Rect GetWindowGeometry(unsigned long window_id) const      = 0;
+    [[nodiscard]] virtual nux::Rect GetWindowSavedGeometry(unsigned long window_id) const = 0;
     [[nodiscard]] virtual nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const
         = 0;
-    [[nodiscard]] virtual nux::Geometry GetScreenGeometry() const                              = 0;
-    [[nodiscard]] virtual nux::Geometry GetWorkAreaGeometry(unsigned long window_id = 0) const = 0;
+    [[nodiscard]] virtual nux::Rect GetScreenGeometry() const                              = 0;
+    [[nodiscard]] virtual nux::Rect GetWorkAreaGeometry(unsigned long window_id = 0) const = 0;
 
     [[nodiscard]] virtual unsigned long GetWindowActiveNumber(unsigned long window_id) const = 0;
 
-    virtual void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo) = 0;
+    virtual void SetWindowIconGeometry(unsigned long window, nux::Rect const &geo) = 0;
 
-    virtual void CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any)
-        = 0;
+    virtual void CheckWindowIntersections(nux::Rect const &region, bool &active, bool &any) = 0;
 
     [[nodiscard]] virtual int WorkspaceCount() const = 0;
 

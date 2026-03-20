@@ -84,7 +84,7 @@ bool PangoText::GetSizeMatchText() const { return _size_match_text; }
 
 void PangoText::Draw(GraphicsEngine &gfxContext, bool forceDraw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     gfxContext.PushClippingRectangle(base);
 

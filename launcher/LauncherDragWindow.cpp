@@ -22,6 +22,7 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 
 #include "../Nux/PaintLayer.h"
+#include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxGraphics/Events.h"
 #include "../NuxGraphics/VirtualKeyCodes.h"
@@ -105,7 +106,7 @@ void LauncherDragWindow::StartAnimation()
 
 bool LauncherDragWindow::OnAnimationTimeout()
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     int half_size = geo.width / 2;
 
@@ -124,7 +125,7 @@ bool LauncherDragWindow::OnAnimationTimeout()
 
     SetBaseXY(geo.x + x_delta, geo.y + y_delta);
 
-    nux::Geometry const &new_geo = GetGeometry();
+    nux::Rect const &new_geo = GetGeometry();
 
     if (new_geo.x == target_x && new_geo.y == target_y) {
         animation_timer_.reset();
@@ -138,7 +139,7 @@ bool LauncherDragWindow::OnAnimationTimeout()
 
 void LauncherDragWindow::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry geo = GetGeometry();
+    nux::Rect geo = GetGeometry();
     geo.SetX(0);
     geo.SetY(0);
 

@@ -59,7 +59,7 @@ MusicPreview::MusicPreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-MusicPreview::~MusicPreview() {}
+MusicPreview::~MusicPreview() = default;
 
 Tracks::Ptr MusicPreview::GetTracksModel() const
 {

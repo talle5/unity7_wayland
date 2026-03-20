@@ -41,7 +41,7 @@ class PlacesOverlayVScrollBar : public PlacesVScrollBar
 {
     public:
     PlacesOverlayVScrollBar(NUX_FILE_LINE_PROTO);
-    virtual ~PlacesOverlayVScrollBar() {}
+    virtual ~PlacesOverlayVScrollBar() = default;
 
     void PerformPageNavigation(ScrollDir);
 

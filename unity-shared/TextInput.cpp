@@ -19,7 +19,7 @@
 
 #include "TextInput.h"
 
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <cairo/cairo.h>
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
@@ -417,14 +417,14 @@ void TextInput::OnInputHintChanged() { hint_->SetText(input_hint().c_str(), true
 
 void TextInput::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     UpdateBackground(false);
 
     GfxContext.PushClippingRectangle(base);
     nux::GetPainter().PaintBackground(GfxContext, base);
 
-    bg_layer_->SetGeometry(nux::Geometry(base.x, base.y, last_width_, last_height_));
+    bg_layer_->SetGeometry(nux::Rect(base.x, base.y, last_width_, last_height_));
     nux::GetPainter().RenderSinglePaintLayer(GfxContext, bg_layer_->GetGeometry(),
                                              bg_layer_.get());
 
@@ -433,7 +433,7 @@ void TextInput::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
 void TextInput::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     GfxContext.PushClippingRectangle(geo);
 
@@ -464,12 +464,12 @@ void TextInput::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 
 void TextInput::PaintWarningTooltip(nux::GraphicsEngine &graphics_engine)
 {
-    nux::Geometry const &warning_geo = warning_->GetGeometry();
+    nux::Rect const &warning_geo = warning_->GetGeometry();
 
     if (!warning_tooltip_.IsValid())
         LoadWarningTooltip();
 
-    nux::Geometry tooltip_geo
+    nux::Rect tooltip_geo
         = {warning_geo.x - (warning_tooltip_->GetWidth() + TOOLTIP_OFFSET.CP(scale) / 2),
            warning_geo.y - TOOLTIP_Y_OFFSET.CP(scale), warning_tooltip_->GetWidth(),
            warning_tooltip_->GetHeight()};
@@ -480,7 +480,7 @@ void TextInput::PaintWarningTooltip(nux::GraphicsEngine &graphics_engine)
 
 void TextInput::UpdateBackground(bool force)
 {
-    nux::Geometry geo(GetGeometry());
+    nux::Rect geo(GetGeometry());
 
     if (geo.width == last_width_ && geo.height == last_height_ && !force)
         return;

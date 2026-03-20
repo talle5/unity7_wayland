@@ -24,7 +24,7 @@
 
 #include "../Nux/BaseWindow.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include <UnityCore/GLibSource.h>
+
 
 #include "LauncherIcon.h"
 

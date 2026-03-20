@@ -29,6 +29,7 @@
 
 #include "../Nux/Area.h"
 #include "../Nux/Layout.h"
+#include "../Nux/StaticText.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/color/Color.h"
 #include "../NuxGraphics/Events.h"
@@ -71,7 +72,7 @@ QuicklistView::QuicklistView(int monitor)
     : CairoBaseWindow(monitor), _labelText("QuicklistView 1234567890"), _top_size(TOP_SIZE),
       _padding(decoration::Style::Get()->ActiveShadowRadius())
 {
-    SetGeometry(nux::Geometry(0, 0, 1, 1));
+    SetGeometry(nux::Rect(0, 0, 1, 1));
 
     int width  = 0;
     int height = 0;
@@ -440,7 +441,7 @@ void QuicklistView::Draw(nux::GraphicsEngine &gfxContext, bool forceDraw)
 {
     CairoBaseWindow::Draw(gfxContext, forceDraw);
 
-    nux::Geometry base(GetGeometry());
+    nux::Rect base(GetGeometry());
     base.x = 0;
     base.y = 0;
 
@@ -563,7 +564,7 @@ void QuicklistView::RecvItemMouseClick(QuicklistMenuItem *item, int x, int y)
 
 void QuicklistView::CheckAndEmitItemSignal(int x, int y)
 {
-    nux::Geometry geo;
+    nux::Rect geo;
     for (auto const &item : _item_list) {
         if (!item->GetVisible())
             continue;
@@ -606,7 +607,7 @@ void QuicklistView::CancelItemsPrelightStatus()
 
 void QuicklistView::RecvItemMouseDrag(QuicklistMenuItem *item, int x, int y)
 {
-    nux::Geometry geo;
+    nux::Rect geo;
     for (auto const &it : _item_list) {
         int item_index = GetItemIndex(it.get());
 
@@ -1193,9 +1194,9 @@ bool QuicklistView::InspectKeyEvent(unsigned int eventType, unsigned int keysym,
 QuicklistMenuItem *QuicklistView::GetSelectedMenuItem()
 { return GetNthItems(_current_item_index); }
 
-debug::Introspectable::IntrospectableList QuicklistView::GetIntrospectableChildren()
+debug::Introspectable::std::list<Introspectable *> QuicklistView::GetIntrospectableChildren()
 {
-    debug::Introspectable::IntrospectableList list(_item_list.size());
+    debug::Introspectable::std::list<Introspectable *> list(_item_list.size());
 
     for (auto const &item : _item_list)
         list.push_back(item.get());

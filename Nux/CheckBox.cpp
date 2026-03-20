@@ -2,25 +2,21 @@
 
 #include "CheckBox.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../NuxCore/color/Color.h"
 #include "AbstractCheckedButton.h"
-#include "AbstractPaintLayer.h"
-
 #include "Painter.h"
-#include "Rect.h"
 #include <string>
 
 namespace nux
 {
-(CheckBox);
 
 CheckBox::CheckBox(const std::string &str, bool state) : AbstractCheckedButton(str, state) {}
 
-CheckBox::~CheckBox() {}
+CheckBox::~CheckBox() = default;
 
-void CheckBox::Draw(Renderer2D& render, bool)
+void CheckBox::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     InteractState is;
@@ -37,8 +33,7 @@ void CheckBox::Draw(Renderer2D& render, bool)
 
     GetPainter().PushPaintLayerStack();
     {
-        GetPainter().PaintCheckBox(render, check_area_->GetGeometry(), is,
-                                   RGB(0xff000000));
+        GetPainter().PaintCheckBox(render, check_area_->GetGeometry(), is, RGB(0xff000000));
         static_text_->ProcessDraw(render, true);
     }
     GetPainter().PopPaintLayerStack();

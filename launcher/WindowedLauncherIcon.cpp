@@ -88,7 +88,7 @@ void WindowedLauncherIcon::ActivateLauncherIcon(ActionArg arg)
      * an unmapped (!= minimized) window around and
      * if so force "Focus" behaviour */
 
-    if (arg.source != ActionArg::Source::SWITCHER) {
+    if (arg.source != ActionArgActionArg::Source::SWITCHER) {
         user_visible = IsUserVisible();
 
         if (active) {
@@ -162,7 +162,7 @@ void WindowedLauncherIcon::ActivateLauncherIcon(ActionArg arg)
                 }
             } else // #2 above
             {
-                if (arg.source != ActionArg::Source::SWITCHER) {
+                if (arg.source != ActionArgActionArg::Source::SWITCHER) {
                     bool minimized = false;
 
                     if (minimize_window_on_click()) {
@@ -187,7 +187,7 @@ void WindowedLauncherIcon::ActivateLauncherIcon(ActionArg arg)
 
                 Focus(arg);
 
-                if (arg.source != ActionArg::Source::SWITCHER)
+                if (arg.source != ActionArgActionArg::Source::SWITCHER)
                     Spread(true, 0, false);
             } else // #3 above
             {
@@ -270,7 +270,7 @@ void WindowedLauncherIcon::OnWindowMinimized(unsigned long xid)
 
 void WindowedLauncherIcon::Focus(ActionArg arg)
 {
-    bool show_only_visible = (arg.source == ActionArg::Source::SWITCHER);
+    bool show_only_visible = (arg.source == ActionArgActionArg::Source::SWITCHER);
     ApplicationManager::Default().FocusWindowGroup(GetManagedWindows(), show_only_visible,
                                                    arg.monitor);
 }
@@ -312,14 +312,14 @@ void WindowedLauncherIcon::EnsureWindowsLocation()
 
 void WindowedLauncherIcon::UpdateIconGeometries(std::vector<nux::Point3D<float> > const &centers)
 {
-    nux::Geometry geo(0, 0, icon_size, icon_size);
+    nux::Rect geo(0, 0, icon_size, icon_size);
 
     for (auto &window : GetManagedWindows()) {
         unsigned long xid = window->window_id();
         int monitor       = GetCenterForMonitor(window->monitor()).first;
 
         if (monitor < 0) {
-            WindowManager::Default().SetWindowIconGeometry(xid, nux::Geometry());
+            WindowManager::Default().SetWindowIconGeometry(xid, nux::Rect());
             continue;
         }
 
@@ -348,7 +348,7 @@ void WindowedLauncherIcon::OnDndEnter()
                 return false;
 
             UBusManager::SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-            Focus(ActionArg(ActionArg::Source::LAUNCHER, 1, timestamp));
+            Focus(ActionArg(ActionArgActionArg::Source::LAUNCHER, 1, timestamp));
 
             if (to_spread)
                 Spread(true, COMPIZ_SCALE_DND_SPREAD, false);

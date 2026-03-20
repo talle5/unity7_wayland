@@ -22,7 +22,6 @@
 #include "StandaloneWindowManager.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include <cstdint>
 #include <glib.h>
 #include <string>
 
@@ -32,12 +31,12 @@ namespace unity
 {
 
 StandaloneWindow::StandaloneWindow(unsigned long xid)
-    : xid(xid), name("StandaloneWindow " + std::to_string(xid)), geo(nux::Geometry(0, 0, 10, 10)),
-      active_number(0), active(false), mapped(true), visible(true), v_maximized(false),
-      h_maximized(false), minimized(false), shaded(false), decorated(true), has_decorations(true),
-      on_top(false), closable(true), minimizable(true), maximizable(true)
+    : xid(xid), name("StandaloneWindow " + std::to_string(xid)), geo(nux::Rect(0, 0, 10, 10)),
+      active(false), mapped(true), visible(true), v_maximized(false), h_maximized(false),
+      minimized(false), shaded(false), decorated(true), has_decorations(true), on_top(false),
+      closable(true), minimizable(true), maximizable(true)
 {
-    geo.SetSetterFunction([this](nux::Geometry &target, nux::Geometry const &new_value) {
+    geo.SetSetterFunction([this](nux::Rect &target, nux::Rect const &new_value) {
         if (target.x != new_value.x || target.y != new_value.y)
             moved.emit();
 
@@ -70,7 +69,7 @@ StandaloneWindow::StandaloneWindow(unsigned long xid)
 
 WindowManagerPtr create_window_manager() { return WindowManagerPtr(new StandaloneWindowManager); }
 
-StandaloneWindowManager::StandaloneWindowManager() : viewport_size_(2, 2) {}
+StandaloneWindowManager::StandaloneWindowManager() : viewport_size_(2, 2) = default;
 
 unsigned long StandaloneWindowManager::GetActiveWindow() const
 {
@@ -104,7 +103,7 @@ std::vector<unsigned long> StandaloneWindowManager::GetWindowsInStackingOrder() 
     return ret;
 }
 
-int StandaloneWindowManager::MonitorGeometryIn(nux::Geometry const &geo) const
+int StandaloneWindowManager::MonitorGeometryIn(nux::Rect const &geo) const
 {
     // TODO
     return 0;
@@ -289,7 +288,7 @@ void StandaloneWindowManager::Restore(unsigned long window_id)
 
 void StandaloneWindowManager::RestoreAt(unsigned long window_id, int x, int y)
 {
-    nux::Geometry new_geo = GetWindowGeometry(window_id);
+    nux::Rect new_geo = GetWindowGeometry(window_id);
     new_geo.SetPosition(x, y);
     Restore(window_id);
     MoveResizeWindow(window_id, new_geo);
@@ -403,7 +402,7 @@ bool StandaloneWindowManager::IsScreenGrabbed() const { return false; }
 
 bool StandaloneWindowManager::IsViewPortSwitchStarted() const { return false; }
 
-void StandaloneWindowManager::MoveResizeWindow(unsigned long window_id, nux::Geometry geometry)
+void StandaloneWindowManager::MoveResizeWindow(unsigned long window_id, nux::Rect geometry)
 {
     auto window = GetWindowByXid(window_id);
     if (window)
@@ -425,7 +424,7 @@ int StandaloneWindowManager::GetWindowMonitor(unsigned long window_id) const
     return -1;
 }
 
-nux::Geometry StandaloneWindowManager::GetWindowGeometry(unsigned long window_id) const
+nux::Rect StandaloneWindowManager::GetWindowGeometry(unsigned long window_id) const
 {
     auto window = GetWindowByXid(window_id);
     if (window)
@@ -434,7 +433,7 @@ nux::Geometry StandaloneWindowManager::GetWindowGeometry(unsigned long window_id
     return {0, 0, 1, 1};
 }
 
-nux::Geometry StandaloneWindowManager::GetWindowSavedGeometry(unsigned long window_id) const
+nux::Rect StandaloneWindowManager::GetWindowSavedGeometry(unsigned long window_id) const
 {
     auto window = GetWindowByXid(window_id);
     if (window)
@@ -443,13 +442,12 @@ nux::Geometry StandaloneWindowManager::GetWindowSavedGeometry(unsigned long wind
     return {};
 }
 
-nux::Geometry StandaloneWindowManager::GetScreenGeometry() const { return {0, 0, 1024, 768}; }
+nux::Rect StandaloneWindowManager::GetScreenGeometry() const { return {0, 0, 1024, 768}; }
 
-nux::Geometry StandaloneWindowManager::GetWorkAreaGeometry(unsigned long window_id) const
+nux::Rect StandaloneWindowManager::GetWorkAreaGeometry(unsigned long window_id) const
 { return workarea_geo_; }
 
-void StandaloneWindowManager::SetWorkareaGeometry(nux::Geometry const &geo)
-{ workarea_geo_ = geo; }
+void StandaloneWindowManager::SetWorkareaGeometry(nux::Rect const &geo) { workarea_geo_ = geo; }
 
 nux::Size StandaloneWindowManager::GetWindowDecorationSize(unsigned long window_id,
                                                            WindowManager::Edge edge) const
@@ -470,11 +468,9 @@ unsigned long StandaloneWindowManager::GetWindowActiveNumber(unsigned long windo
     return 0;
 }
 
-void StandaloneWindowManager::SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo)
-{
-}
+void StandaloneWindowManager::SetWindowIconGeometry(unsigned long window, nux::Rect const &geo) {}
 
-void StandaloneWindowManager::CheckWindowIntersections(nux::Geometry const &region, bool &active,
+void StandaloneWindowManager::CheckWindowIntersections(nux::Rect const &region, bool &active,
                                                        bool &any)
 {
 }
@@ -624,7 +620,7 @@ void StandaloneWindowManager::AddStandaloneWindow(StandaloneWindow::Ptr const &w
         [this, xid](bool v) { v ? window_minimized(xid) : window_unminimized(xid); });
     window->fullscreen.changed.connect(
         [this, xid](bool v) { v ? window_fullscreen(xid) : window_unfullscreen(xid); });
-    window->geo.changed.connect([this, xid](nux::Geometry const &) {
+    window->geo.changed.connect([this, xid](nux::Rect const &) {
         window_resized(xid);
         window_moved(xid);
     });

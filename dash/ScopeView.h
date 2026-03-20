@@ -28,7 +28,7 @@
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
 
-#include <UnityCore/GLibSource.h>
+
 #include <UnityCore/Scope.h>
 
 #include "FilterBar.h"

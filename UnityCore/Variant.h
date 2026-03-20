@@ -62,7 +62,7 @@ public:
     [[nodiscard]] float GetFloat() const;
 
     // Utilitários
-    bool IsEmpty() const { return std::holds_alternative<std::monostate>(data_); }
+    [[nodiscard]] bool IsEmpty() const { return std::holds_alternative<std::monostate>(data_); }
     operator bool() const { return !IsEmpty(); }
 
     void swap(Variant& other) { std::swap(data_, other.data_); }

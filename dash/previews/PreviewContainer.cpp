@@ -32,11 +32,8 @@
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/TimeUtil.h"
 #include "unity-shared/UnitySettings.h"
-#include <string>
-#include <cstddef>
 #include <cmath>
-
-
+#include <string>
 
 namespace unity::dash::previews
 {
@@ -55,11 +52,10 @@ const RawPixel CHILDREN_SPACE = 6_em;
 class PreviewContent : public nux::Layout, public debug::Introspectable
 {
     public:
-    PreviewContent(PreviewContainer *const parent)
-        : scale(1.0), parent_(parent)
-          
+    PreviewContent(PreviewContainer *const parent) : scale(1.0), parent_(parent)
+
     {
-        geometry_changed.connect([this](nux::Area *, nux::Geometry &geo) {
+        geometry_changed.connect([this](nux::Area *, nux::Rect &geo) {
             // Need to update the preview geometries when updating the container geo.
             UpdateAnimationProgress(progress_, curve_progress_);
         });
@@ -145,13 +141,13 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
             }
         }
 
-        nux::Geometry const &geometry = GetGeometry();
+        nux::Rect const &geometry = GetGeometry();
         if (animating_) {
             // swipe out.
             if (current_preview_) {
                 current_preview_->SetVisible(true);
 
-                nux::Geometry swipeOut = geometry;
+                nux::Rect swipeOut = geometry;
                 if (swipe_.direction == Navigation::RIGHT)
                     swipeOut.OffsetPosition(
                         -(curve_progress * (parent_->GetGeometry().width - geometry.x)), 0);
@@ -165,7 +161,7 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
             if (swipe_.preview) {
                 swipe_.preview->SetVisible(true);
 
-                nux::Geometry swipeIn = geometry;
+                nux::Rect swipeIn = geometry;
                 if (swipe_.direction == Navigation::RIGHT)
                     swipeIn.OffsetPosition(
                         float(parent_->GetGeometry().width - geometry.x)
@@ -267,7 +263,7 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
         }
 
         if (waiting_preview_) {
-            nux::Geometry const &base = GetGeometry();
+            nux::Rect const &base = GetGeometry();
 
             unsigned int alpha, src, dest = 0;
             gfx_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -279,10 +275,10 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
             texxform.min_filter = nux::TEXFILTER_LINEAR;
             texxform.mag_filter = nux::TEXFILTER_LINEAR;
 
-            nux::Geometry spin_geo(base.x + ((base.width - spin_->GetWidth()) / 2),
-                                   base.y + ((base.height - spin_->GetHeight()) / 2),
-                                   spin_->GetWidth(), spin_->GetHeight());
-            // Geometry (== Rect) uses integers which were rounded above,
+            nux::Rect spin_geo(base.x + ((base.width - spin_->GetWidth()) / 2),
+                               base.y + ((base.height - spin_->GetHeight()) / 2),
+                               spin_->GetWidth(), spin_->GetHeight());
+            // Rect (== Rect) uses integers which were rounded above,
             // hence an extra 0.5 offset for odd sizes is needed
             // because pure floating point is not being used.
             int spin_offset_w = !(base.width % 2) ? 0 : 1;
@@ -366,12 +362,12 @@ class PreviewContent : public nux::Layout, public debug::Introspectable
     float curve_progress_{0.0};
     bool animating_{false};
     // wait animation
-    std::unique_ptr<Source>preview_wait_timer_;
-    std::unique_ptr<Source>_frame_timeout;
+    std::unique_ptr<Source> preview_wait_timer_;
+    std::unique_ptr<Source> _frame_timeout;
     bool waiting_preview_{false};
     std::shared_ptr<nux::IOpenGLBaseTexture> spin_;
 
-    std::unique_ptr<Source>frame_timeout_;
+    std::unique_ptr<Source> frame_timeout_;
     nux::Matrix4 rotate_matrix_;
     float rotation_{0.0};
 
@@ -508,7 +504,7 @@ void PreviewContainer::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw) {}
 
 void PreviewContainer::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     bool redirect_to_texture = RedirectRenderingToTexture();
@@ -641,7 +637,7 @@ void PreviewContainer::OnMouseDown(int x, int y, unsigned long button_flags,
     }
 }
 
-nux::Geometry PreviewContainer::GetLayoutGeometry() const
+nux::Rect PreviewContainer::GetLayoutGeometry() const
 { return layout_content_->GetAbsoluteGeometry(); }
 
 void PreviewContainer::UpdateScale(double scale)
@@ -669,5 +665,3 @@ void PreviewContainer::UpdateScale(double scale)
 }
 
 } // namespace unity::dash::previews
-
-

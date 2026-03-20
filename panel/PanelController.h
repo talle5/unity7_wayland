@@ -26,7 +26,6 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/MenuManager.h"
 
-
 namespace unity::panel
 {
 class PanelView;
@@ -42,7 +41,7 @@ class Controller, public unity::debug::Introspectable
 
     std::vector<unsigned long> const &GetTrayXids() const;
     PanelVector &panels() const;
-    std::vector<nux::Geometry> const &GetGeometries() const;
+    std::vector<nux::Rect> const &GetGeometries() const;
 
     // NOTE: nux::Property maybe?
     void SetOpacity(float opacity);
@@ -62,6 +61,5 @@ class Controller, public unity::debug::Introspectable
 };
 
 }
-
 
 #endif // _PANEL_CONTROLLER_H_

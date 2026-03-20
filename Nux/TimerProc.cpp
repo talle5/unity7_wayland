@@ -54,13 +54,13 @@ class TimerObject
 
 TimerObject::TimerObject()
     : Type(0), ms_time(0), unsigned int(nullptr), glibid(0), uid(0),
-      state_(TimerHandler::TIMER_STATE_STOPED) {}
+      state_(TimerHandler::TIMER_STATE_STOPED) = default;
 
-TimerHandle::TimerHandle() {}
+TimerHandle::TimerHandle() = default;
 
 TimerHandle::TimerHandle(TimerObject *timer_object) : m_d(timer_object) {}
 
-TimerHandle::TimerHandle(const TimerHandle &timer_handle) : m_d(timer_handle.m_d) {}
+TimerHandle::TimerHandle(const TimerHandle &timer_handle)  = default;
 
 TimerHandle &TimerHandle::operator=(const TimerHandle &timer_handle)
 {
@@ -272,12 +272,12 @@ bool TimerHandler::PauseTimer(TimerHandle &handle)
 
                 if (handle->Type == TIMERTYPE_PERIODIC) {
                     handle->ElapsedTime   += (ms_time_now - handle->ms_time);
-                    handle->ProgressDelta  = float(handle->ElapsedTime) / float(handle->Period);
+                    handle->ProgressDelta  = static_cast<float>(handle->ElapsedTime) / static_cast<float>(handle->Period);
 
                     if (handle->Param + handle->ProgressDelta > 1.0f)
                         handle->ProgressDelta = 1.0f - handle->Param;
 
-                    handle->Param = float(handle->ElapsedTime) / float(handle->Period);
+                    handle->Param = static_cast<float>(handle->ElapsedTime) / static_cast<float>(handle->Period);
                 }
             }
 
@@ -339,17 +339,17 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
 
             if (timer_object->Type == TIMERTYPE_PERIODIC) {
                 timer_object->ProgressDelta
-                    = float(timer_object->ElapsedTime) / float(timer_object->Period)
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(timer_object->Period)
                       - timer_object->Param;
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
                     timer_object->ProgressDelta = 1.0f - timer_object->Param;
 
                 timer_object->Param
-                    = float(timer_object->ElapsedTime) / float(timer_object->Period);
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(timer_object->Period);
             } else if (timer_object->Type == TIMERTYPE_DURATION) {
                 timer_object->ProgressDelta
-                    = float(timer_object->ElapsedTime) / float(timer_object->Duration)
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(timer_object->Duration)
                       - timer_object->Param;
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
@@ -359,20 +359,20 @@ int TimerHandler::ExecTimerHandler(unsigned int timer_id)
                     timer_object->ProgressDelta = 0.0f;
 
                 timer_object->Param
-                    = float(timer_object->ElapsedTime) / float(timer_object->Duration);
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(timer_object->Duration);
             } else if (timer_object->Type == TIMERTYPE_ITERATION) {
                 timer_object->ProgressIterationCount += 1;
                 int duration = timer_object->Period * timer_object->ScheduledIteration;
 
                 timer_object->ProgressDelta
-                    = float(timer_object->ElapsedTime) / static_cast<float>(duration)
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(duration)
                       - timer_object->Param;
 
                 if (timer_object->Param + timer_object->ProgressDelta > 1.0f)
                     timer_object->ProgressDelta = 1.0f - timer_object->Param;
 
                 timer_object->Param
-                    = float(timer_object->ElapsedTime) / static_cast<float>(duration);
+                    = static_cast<float>(timer_object->ElapsedTime) / static_cast<float>(duration);
             } else {
                 nuxAssertMsg(false, "[TimerHandler::ExecTimerHandler] Unknown timer type.");
             }

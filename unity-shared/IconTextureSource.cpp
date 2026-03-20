@@ -34,8 +34,7 @@ IconTextureSource::IconTextureSource()
       last_logical_center_(RENDERERS_SIZE), last_rotation_(RENDERERS_SIZE),
       transformations_(RENDERERS_SIZE, decltype(transformations_)::value_type(
                                            TRANSFORM_SIZE, std::vector<nux::Vec4<float> >(4)))
-{
-}
+{}
 
 std::vector<nux::Vec4<float> > &IconTextureSource::GetTransform(TransformIndex index, int monitor)
 { return transformations_[monitor][index]; }

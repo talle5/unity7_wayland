@@ -364,7 +364,7 @@ GnomeGrabber::GnomeGrabber(TestMode const& dummy)
   : impl_(new Impl(this, true))
 {}
 
-GnomeGrabber::~GnomeGrabber() {}
+GnomeGrabber::~GnomeGrabber() = default;
 
 CompAction::Vector& GnomeGrabber::GetActions()
 {

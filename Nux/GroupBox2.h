@@ -38,7 +38,7 @@ class GroupBox2 : public View
 
     static RGB GROUPBOX2_HEADER_BASE_COLOR;
     static RGB GROUPBOX2_HEADER__COLOR;
-    static int TOP_HEADER_HEIGHT;;;;
+    static int TOP_HEADER_HEIGHT;;;;;
 };
 }
 

@@ -22,14 +22,12 @@ SpinBox::SpinBox(int Value, int Step, int MinValue, int MaxValue,
     m_EditLine->SetText(std::to_string((long long)m_IntValidator.GetMinimum()));
 
     m_EditLine->SetMinimumSize(1.5 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT);
-    m_EditLine->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    m_EditLine->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     m_SpinnerUpBtn->SetMinimumSize(15, 10);
-    m_SpinnerUpBtn->SetGeometry(Geometry(0, 0, 15, 10));
+    m_SpinnerUpBtn->SetGeometry(Rect(0, 0, 15, 10));
     m_SpinnerDownBtn->SetMinimumSize(15, 10);
-    m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, 15, 10));
-
-
+    m_SpinnerDownBtn->SetGeometry(Rect(0, 0, 15, 10));
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -50,9 +48,9 @@ void SpinBox::InitializeWidgets() {}
 
 void SpinBox::InitializeLayout() {}
 
-void SpinBox::Draw(Renderer2D& render, bool )
+void SpinBox::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     GetPainter().PaintBackground(render, base);
 
     if (m_EditLine->IsMouseInside() || m_SpinnerUpBtn->IsMouseInside()
@@ -65,17 +63,16 @@ void SpinBox::Draw(Renderer2D& render, bool )
                                       SPINBOX_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     } else {
-        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(),
-                                      SPINBOX_BUTTON_COLOR, eSHAPE_CORNER_ROUND4, eCornerTopRight,
-                                      false);
+        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(), SPINBOX_BUTTON_COLOR,
+                                      eSHAPE_CORNER_ROUND4, eCornerTopRight, false);
         GetPainter().PaintShapeCorner(render, m_SpinnerDownBtn->GetGeometry(),
                                       SPINBOX_BUTTON_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     }
 
     GeometryPositioning gp(eHACenter, eVACenter);
-    Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
-                                                GetTheme().GetImageGeometry(eSPINER_UP), gp);
+    Rect GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
+                                            GetTheme().GetImageGeometry(eSPINER_UP), gp);
 
     if (m_SpinnerUpBtn->IsMouseInside())
         GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
@@ -171,24 +168,7 @@ void SpinBox::ImplementValidateEntry()
         m_EditLine->SetText(std::to_string((long long)m_iValue));
         sigValueChanged.emit(this);
         sigValue.emit(m_iValue);
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
-
-
-
 }
 
 }

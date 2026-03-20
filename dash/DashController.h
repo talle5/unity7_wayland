@@ -33,14 +33,13 @@
 #include "unity-shared/ResizingBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
 
-
 namespace unity::dash
 {
 
 class Controller : public unity::debug::Introspectable
 {
     public:
-    using Ptr = std::shared_ptr<Controller>;
+    using Ptr           = std::shared_ptr<Controller>;
     using WindowCreator = ;
 
     Controller(WindowCreator const &create_window = nullptr);
@@ -62,7 +61,7 @@ class Controller : public unity::debug::Introspectable
 
     [[nodiscard]] bool IsVisible() const;
     [[nodiscard]] bool IsCommandLensOpen() const;
-    nux::Geometry GetInputWindowGeometry();
+    nux::Rect GetInputWindowGeometry();
     [[nodiscard]] std::shared_ptr<DashView> const &Dash() const;
 
     [[nodiscard]] int Monitor() const;
@@ -77,9 +76,9 @@ class Controller : public unity::debug::Introspectable
     void SetupDashView();
     void RegisterUBusInterests();
 
-    nux::Geometry GetIdealWindowGeometry();
+    nux::Rect GetIdealWindowGeometry();
     int GetIdealMonitor();
-    void OnMonitorChanged(int primary, std::vector<nux::Geometry> const &);
+    void OnMonitorChanged(int primary, std::vector<nux::Rect> const &);
     void UpdateDashPosition();
     void Relayout();
 
@@ -93,7 +92,7 @@ class Controller : public unity::debug::Introspectable
     void StartShowHideTimeline();
     void OnViewShowHideFrame(double progress);
 
-    static void OnWindowConfigure(int width, int height, nux::Geometry &geo, void *data);
+    static void OnWindowConfigure(int width, int height, nux::Rect &geo, void *data);
 
     private:
     WindowCreator create_window_;
@@ -106,7 +105,7 @@ class Controller : public unity::debug::Introspectable
     connection::Wrapper form_factor_changed_;
     glib::DBusServer dbus_server_;
     glib::TimeoutSeconds ensure_timeout_;
-    std::unique_ptr<Source>grab_wait_;
+    std::unique_ptr<Source> grab_wait_;
     nux::animation::AnimateValue<double> timeline_animator_;
     UBusManager ubus_manager_;
 };

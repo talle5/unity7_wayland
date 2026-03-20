@@ -22,7 +22,6 @@
 
 #include "PanelTitlebarGrabAreaView.h"
 #include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DecorationStyle.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
@@ -85,7 +84,7 @@ void PanelTitlebarGrabArea::OnMouseDown(int x, int y, unsigned long button_flags
             if (!grab_started_) {
                 nux::Point2D<float> const &mouse
                     = nux::GetGraphicsDisplay()->GetMouseScreenCoord();
-                nux::Geometry const &geo = GetAbsoluteGeometry();
+                nux::Rect const &geo = GetAbsoluteGeometry();
                 grab_started.emit(mouse.x - geo.x, mouse.y - geo.y);
                 grab_started_ = true;
             }

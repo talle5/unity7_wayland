@@ -12,7 +12,7 @@ LayeredLayout::LayeredChildProperties::LayeredChildProperties(bool expand, int x
 {
 }
 
-LayeredLayout::LayeredChildProperties::~LayeredChildProperties() {}
+LayeredLayout::LayeredChildProperties::~LayeredChildProperties() = default;
 
 void LayeredLayout::LayeredChildProperties::Update(bool expand, int x, int y, int width,
                                                    int height)
@@ -32,7 +32,9 @@ LayeredLayout::LayeredLayout())
       m_child_draw_queued(false)
 {
     m_ContentStacking = eStackLeft;
-    child_queue_draw.connect([this](auto const([this](auto const&... args) { LayeredLayout::ChildQueueDraw(args...); })... args) { LayeredLayout::ChildQueueDraw(args...); });
+    child_queue_draw.connect([this](auto const([this](auto const &...args) {
+        LayeredLayout::ChildQueueDraw(args...);
+    })... args) { LayeredLayout::ChildQueueDraw(args...); });
 }
 
 LayeredLayout::~LayeredLayout() {}
@@ -43,18 +45,18 @@ void LayeredLayout::GetCompositeList(std::list<Area *> *ViewList)
 
     for (it = _layout_element_list.begin(); it != _layout_element_list.end(); it++) {
         if ((*it)->IsView()) {
-        View *ic = static_cast<\1>(\2);
-        ViewList->push_back(ic);
+            View *ic = static_cast<\1>(\2);
+            ViewList->push_back(ic);
         } else if ((*it)->IsLayout()) {
-        Layout *layout = static_cast<\1>(\2);
-        layout->GetCompositeList(ViewList);
+            Layout *layout = static_cast<\1>(\2);
+            layout->GetCompositeList(ViewList);
         }
     }
 }
 
 long LayeredLayout::ComputeContentSize()
 {
-    nux::Geometry base = GetGeometry();
+    nux::Rect base = GetGeometry();
     std::list<Area *>::iterator it;
     int total_max_width  = 0;
     int total_max_height = 0;
@@ -63,7 +65,7 @@ long LayeredLayout::ComputeContentSize()
     for (it = _layout_element_list.begin(); it != _layout_element_list.end(); ++it) {
         Area *area = *it;
         std::shared_ptr<LayeredChildProperties> props;
-        Geometry geo = base;
+        Rect geo = base;
 
         AreaPropertyMap::iterator prop_it = area_property_map_.find(area);
         if (prop_it != area_property_map_.end()) {
@@ -74,8 +76,6 @@ long LayeredLayout::ComputeContentSize()
 
         if (props && props->m_expand) {
             int max_width, max_height;
-
-
 
             max_width
                 = base.width >= area->GetMinimumWidth() ? base.width : area->GetMinimumWidth();
@@ -126,7 +126,7 @@ void LayeredLayout::PaintOne(Area *_area, GraphicsEngine &render, bool force_dra
 
 void LayeredLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     if (m_paint_all) {
@@ -188,16 +188,12 @@ Area *LayeredLayout::FindAreaUnderMouse(const Point2D<float> &mouse_position,
     return nullptr;
 }
 
-void LayeredLayout::AddLayout(Layout *layout, unsigned int ,
-                              MinorDimensionPosition ,
-                              MinorDimensionSize , float ,
-                              LayoutPosition )
+void LayeredLayout::AddLayout(Layout *layout, unsigned int, MinorDimensionPosition,
+                              MinorDimensionSize, float, LayoutPosition)
 { AddLayer(layout); }
 
-void LayeredLayout::AddView(Area *view, unsigned int ,
-                            MinorDimensionPosition ,
-                            MinorDimensionSize , float ,
-                            LayoutPosition )
+void LayeredLayout::AddView(Area *view, unsigned int, MinorDimensionPosition, MinorDimensionSize,
+                            float, LayoutPosition)
 { AddLayer(view); }
 
 void LayeredLayout::RemoveChildObject(Area *area) { RemoveLayer(area); }
@@ -210,12 +206,9 @@ void LayeredLayout::Clear()
     Layout::Clear();
 }
 
-void LayeredLayout::ChildQueueDraw(Area * ) { m_child_draw_queued = true; }
+void LayeredLayout::ChildQueueDraw(Area *) { m_child_draw_queued = true; }
 
-void LayeredLayout::ChildVisibilityChanged(Area * , bool ) {}
-
-
-
+void LayeredLayout::ChildVisibilityChanged(Area *, bool) {}
 
 void LayeredLayout::AddLayer(Area *area, bool expand, int x, int y, int width, int height)
 {
@@ -239,8 +232,10 @@ void LayeredLayout::AddLayer(Area *area, bool expand, int x, int y, int width, i
         m_active_area = area;
     }
 
-    props->m_vis_it = area->OnVisibleChanged.connect(
-        [this](auto const([this](auto const&... args) { LayeredLayout::ChildVisibilityChanged(args...); })... args) { LayeredLayout::ChildVisibilityChanged(args...); });
+    props->m_vis_it
+        = area->OnVisibleChanged.connect([this](auto const([this](auto const &...args) {
+              LayeredLayout::ChildVisibilityChanged(args...);
+          })... args) { LayeredLayout::ChildVisibilityChanged(args...); });
 
     if (area->IsLayout())
         Layout::AddLayout(static_cast<Layout *>(area));
@@ -353,7 +348,7 @@ void LayeredLayout::SetActiveLayer(Area *area)
                 area, this);
 }
 
-void LayeredLayout::OnLayerGeometryChanged(Area *area, Geometry geo)
+void LayeredLayout::OnLayerGeometryChanged(Area *area, Rect geo)
 {
 
     if (area && (area == m_active_area)) {

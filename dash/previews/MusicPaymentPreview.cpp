@@ -20,9 +20,9 @@
  *
  */
 
-#include "PaymentPreview.h"
 #include "ActionButton.h"
 #include "ActionLink.h"
+#include "PaymentPreview.h"
 #include "Preview.h"
 #include "unity-shared/CoverArt.h"
 #include "unity-shared/IntrospectableWrappers.h"
@@ -39,8 +39,6 @@
 #include "PreviewInfoHintWidget.h"
 
 #include <cstdio>
-
-
 
 namespace unity::dash::previews
 {
@@ -372,7 +370,7 @@ const std::string MusicPaymentPreview::GetErrorMessage(GVariant *dict)
 
 void MusicPaymentPreview::PreLayoutManagement()
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     GetLayout()->SetGeometry(geo);
 
     previews::Style &style = dash::previews::Style::Instance();
@@ -477,5 +475,3 @@ void MusicPaymentPreview::UpdateScale(double scale)
 }
 
 }
-
-

@@ -23,11 +23,8 @@
 #ifndef UNITYSHELL_RESULTVIEWGRID_H
 #define UNITYSHELL_RESULTVIEWGRID_H
 
-#include <UnityCore/GLibSource.h>
-
 #include "ResultView.h"
 #include "unity-shared/UBusWrapper.h"
-
 
 namespace unity::dash
 {
@@ -70,7 +67,7 @@ class ResultViewGrid : public ResultView
     virtual void DndSourceDragFinished(nux::DndAction result);
 
     bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
-                                 const char *character) override;
+                         const char *character) override;
     bool AcceptKeyNavFocus() override;
     nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
     virtual void OnKeyNavFocusChange(nux::Area *area, bool has_focus,
@@ -97,7 +94,7 @@ class ResultViewGrid : public ResultView
     ResultListBounds GetVisableResults();
 
     void DrawRow(nux::GraphicsEngine &GfxContext, ResultListBounds const &visible_bounds,
-                 int row_index, int y_position, nux::Geometry const &absolute_position);
+                 int row_index, int y_position, nux::Rect const &absolute_position);
 
     void QueueLazyLoad();
     void QueueResultsChanged();
@@ -132,12 +129,11 @@ class ResultViewGrid : public ResultView
     int extra_horizontal_spacing_;
 
     UBusManager ubus_;
-    std::unique_ptr<Source>lazy_load_source_;
-    std::unique_ptr<Source>results_changed_idle_;
-    std::unique_ptr<Source>activate_timer_;
+    std::unique_ptr<Source> lazy_load_source_;
+    std::unique_ptr<Source> results_changed_idle_;
+    std::unique_ptr<Source> activate_timer_;
 };
 
 } // namespace unity::dash
-
 
 #endif // UNITYSHELL_RESULTVIEWGRID_H

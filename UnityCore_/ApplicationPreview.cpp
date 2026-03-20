@@ -95,7 +95,7 @@ ApplicationPreview::ApplicationPreview(unity::glib::Object<GObject> const& proto
 {
 }
 
-ApplicationPreview::~ApplicationPreview() {}
+ApplicationPreview::~ApplicationPreview() = default;
 
 }
 

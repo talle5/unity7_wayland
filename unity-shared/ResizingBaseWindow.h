@@ -32,41 +32,40 @@ namespace unity
  */
 class ResizingBaseWindow : public MockableBaseWindow
 {
-public:
-  /**
-   * A function for adjusting the input window geometry relative to the
-   * displayed window geometry in some way.
-   */
-  using GeometryAdjuster = std::function<nux::Geometry (nux::Geometry const&)>;
-  using Ptr = std::shared_ptr<ResizingBaseWindow>;
+    public:
+    /**
+     * A function for adjusting the input window geometry relative to the
+     * displayed window geometry in some way.
+     */
+    using GeometryAdjuster = std::function<nux::Rect(nux::Rect const &)>;
+    using Ptr              = std::shared_ptr<ResizingBaseWindow>;
 
-public:
-  /**
-   * Constructs display and input regions.
-   * @param[in] window_name       The name of the window.
-   * @param[in] input_adjustment  A bound function for adjusting the input area
-   *                              geometry.
-   */
-  ResizingBaseWindow(char const* window_name,
-                     GeometryAdjuster const& input_adjustment);
+    public:
+    /**
+     * Constructs display and input regions.
+     * @param[in] window_name       The name of the window.
+     * @param[in] input_adjustment  A bound function for adjusting the input area
+     *                              geometry.
+     */
+    ResizingBaseWindow(char const *window_name, GeometryAdjuster const &input_adjustment);
 
-  ~ResizingBaseWindow() override = default;
+    ~ResizingBaseWindow() override = default;
 
-  /**
-   * Recalculates the input window geometry.
-   *
-   * Useful if the underlying base window geometry has changed.
-   */
-  void UpdateInputWindowGeometry();
+    /**
+     * Recalculates the input window geometry.
+     *
+     * Useful if the underlying base window geometry has changed.
+     */
+    void UpdateInputWindowGeometry();
 
-  /**
-   * Sets the base window and input window geometry.
-   * @param[in] geometry The new window geometry.
-   */
-  void SetGeometry(const nux::Geometry &geometry) override;
+    /**
+     * Sets the base window and input window geometry.
+     * @param[in] geometry The new window geometry.
+     */
+    void SetGeometry(const nux::Rect &geometry) override;
 
-private:
-  GeometryAdjuster input_adjustment_;
+    private:
+    GeometryAdjuster input_adjustment_;
 };
 
 }

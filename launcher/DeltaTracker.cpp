@@ -24,8 +24,7 @@ namespace unity
 
 DeltaTracker::DeltaTracker()
    
-{
-}
+= default;
 
 void DeltaTracker::HandleNewMouseDelta(int dx, int dy)
 {

@@ -15,21 +15,19 @@ namespace nux
 
 (ActionItem);
 
-ActionItem::ActionItem(const char *label, int UserValue)
-    : m_UserValue(UserValue), m_Label(""), m_IsActivated(true), m_Menu(0), m_Enable(true)
+ActionItem::ActionItem(const char *label, int UserValue) : m_UserValue(UserValue), m_Label("")
 {
     m_Icon = 0;
     SetLabel(label);
 }
 
-ActionItem::~ActionItem() {}
+ActionItem::~ActionItem() = default;
 
-void ActionItem::DrawAsMenuItem(GraphicsEngine &render, InputArea &area,
-                                bool is_highlighted, bool)
+void ActionItem::DrawAsMenuItem(GraphicsEngine &render, InputArea &area, bool is_highlighted, bool)
 {
-    Geometry geo = area.GetGeometry();
-    Geometry icon_geo(0, 0, 20, 20);
-    Geometry text_geo = geo;
+    Rect geo = area.GetGeometry();
+    Rect icon_geo(0, 0, 20, 20);
+    Rect text_geo = geo;
 
     text_geo.OffsetPosition(24, 2);
     text_geo.OffsetSize(2 * 24, 2 * 2);
@@ -53,31 +51,27 @@ void ActionItem::DrawAsMenuItem(GraphicsEngine &render, InputArea &area,
 
 void ActionItem::DrawAsToolButton(GraphicsEngine &render, InputArea &area)
 {
-    Geometry base = area.GetGeometry();
+    Rect base = area.GetGeometry();
 
     if (area.IsMouseOwner()) {
         if (area.IsMouseInside()) {
             GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_SECONDARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
-                                    eSTROKE_CORNER_ROUND2);
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK), eSTROKE_CORNER_ROUND2);
         } else {
             GetPainter().PaintShape(render, base, RGB(COLOR_FOREGROUND_PRIMARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
-                                    eSTROKE_CORNER_ROUND2);
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK), eSTROKE_CORNER_ROUND2);
         }
     } else {
         if (area.IsMouseInside()) {
             GetPainter().PaintShape(render, base, RGB(COLOR_FOREGROUND_PRIMARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
-                                    eSTROKE_CORNER_ROUND2);
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK), eSTROKE_CORNER_ROUND2);
         } else {
             GetPainter().PaintShape(render, base, RGB(COLOR_BACKGROUND_SECONDARY),
                                     eSHAPE_CORNER_ROUND2);
-            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK),
-                                    eSTROKE_CORNER_ROUND2);
+            GetPainter().PaintShape(render, base, RGB(COLOR_BLACK), eSTROKE_CORNER_ROUND2);
         }
     }
 

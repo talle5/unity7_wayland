@@ -40,7 +40,6 @@
 #include <glib/gi18n-lib.h>
 #include <string>
 
-#include <sstream>
 #include <utility>
 
 namespace unity::dash
@@ -70,10 +69,10 @@ class ScopeScrollView : public dash::ScrollView
         });
     }
 
-    void ScrollToPosition(nux::Geometry const &position)
+    void ScrollToPosition(nux::Rect const &position)
     {
         // much of this code is copied from Nux/ScrollView.cpp
-        nux::Geometry const &geo = GetGeometry();
+        nux::Rect const &geo = GetGeometry();
 
         int child_y      = position.y - geo.y;
         int child_y_diff = child_y - abs(_delta_y);
@@ -187,7 +186,7 @@ ScopeView::ScopeView(Scope::Ptr const &scope, nux::Area *show_filters)
         // we get this signal when a result view keynav changes,
         // its a bad way of doing this but nux ABI needs to be broken
         // to do it properly
-        nux::Geometry focused_pos;
+        nux::Rect focused_pos;
         g_variant_get(data, "(iiii)", &focused_pos.x, &focused_pos.y, &focused_pos.width,
                       &focused_pos.height);
 
@@ -664,7 +663,7 @@ void ScopeView::QueueReinitializeFilterCategoryModels(unsigned int start_categor
             ScopeView::ReinitializeCategoryResultModels(args...);
         })... args)
         { ScopeView::ReinitializeCategoryResultModels(args...); },
-                           glib::Source::Priority::HIGH));
+                           unity::launcher::ActionArg::Source::Priority::HIGH));
     }
 }
 
@@ -779,7 +778,7 @@ void ScopeView::QueueCategoryCountsCheck()
                 model_updated_timeout_.reset();
                 return false;
             },
-            glib::Source::Priority::HIGH));
+            unity::launcher::ActionArg::Source::Priority::HIGH));
     }
 }
 
@@ -921,7 +920,7 @@ void ScopeView::Draw(nux::GraphicsEngine &render, bool force_draw)
 
 void ScopeView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     graphics_engine.PushClippingRectangle(geo);
     CheckScrollBarState();
 
@@ -965,7 +964,7 @@ void ScopeView::AboutToShow()
     OnScopeFilterExpanded(filters_expanded);
 }
 
-void ScopeView::JumpToTop() { scroll_view_->ScrollToPosition(nux::Geometry(0, 0, 0, 0)); }
+void ScopeView::JumpToTop() { scroll_view_->ScrollToPosition(nux::Rect(0, 0, 0, 0)); }
 
 void ScopeView::PerformPageNavigation(ScrollDir dir) { scroll_view_->page_direction.emit(dir); }
 

@@ -22,31 +22,29 @@
 
 #include "../Nux/VScrollBar.h"
 
-
 namespace unity::dash
 {
 
 class PlacesVScrollBar : public nux::VScrollBar
 {
-public:
-  PlacesVScrollBar(NUX_FILE_LINE_PROTO);
+    public:
+    PlacesVScrollBar(NUX_FILE_LINE_PROTO);
 
-  nux::Property<double> scale;
-  nux::Property<bool> hovering;
+    nux::Property<double> scale;
+    nux::Property<bool> hovering;
 
-protected:
-  void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw);
-  void DrawContent(nux::GraphicsEngine& gfxContext, bool forceDraw);
+    protected:
+    void Draw(nux::GraphicsEngine &gfxContext, bool forceDraw);
+    void DrawContent(nux::GraphicsEngine &gfxContext, bool forceDraw);
 
-private:
-  void UpdateTexture(nux::Geometry const&);
-  void OnStyleChanged();
+    private:
+    void UpdateTexture(nux::Rect const &);
+    void OnStyleChanged();
 
-private:
-  std::shared_ptr<nux::IOpenGLBaseTexture> slider_texture_;
+    private:
+    std::shared_ptr<nux::IOpenGLBaseTexture> slider_texture_;
 };
 
 } // namespace unity::dash
-
 
 #endif // PLACES_VSCROLLBAR_H

@@ -22,10 +22,9 @@
 #include "../Nux/Area.h"
 #include "../Nux/HLayout.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
 #include "DashView.h"
 #include "UnityCore/GSettingsScopes.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include <memory>
 #include <string>
 
@@ -81,7 +80,7 @@ Controller::Controller(Controller::WindowCreator const &create_window)
     // As a default. the create_window_ function should just create a base window.
     if (create_window_ == nullptr) {
         create_window_ = [this]() {
-            return new ResizingBaseWindow(dash::window_title, [this](nux::Geometry const &geo) {
+            return new ResizingBaseWindow(dash::window_title, [this](nux::Rect const &geo) {
                 if (view_)
                     return GetInputWindowGeometry();
                 return geo;
@@ -217,8 +216,7 @@ int Controller::Monitor() const { return monitor_; }
 nux::BaseWindow *Controller::window() const { return window_.get(); }
 
 // We update the @geo that's sent in with our desired width and height
-void Controller::OnWindowConfigure(int window_width, int window_height, nux::Geometry &geo,
-                                   void *data)
+void Controller::OnWindowConfigure(int window_width, int window_height, nux::Rect &geo, void *data)
 {
     auto *self = static_cast<Controller *>(data);
     geo        = self->GetIdealWindowGeometry();
@@ -238,7 +236,7 @@ int Controller::GetIdealMonitor()
     return primary_monitor;
 }
 
-nux::Geometry Controller::GetIdealWindowGeometry()
+nux::Rect Controller::GetIdealWindowGeometry()
 {
     UScreen *uscreen  = UScreen::GetDefault();
     auto monitor_geo  = uscreen->GetMonitorGeometry(GetIdealMonitor());
@@ -256,7 +254,7 @@ nux::Geometry Controller::GetIdealWindowGeometry()
     return monitor_geo;
 }
 
-void Controller::OnMonitorChanged(int primary, std::vector<nux::Geometry> const &monitors)
+void Controller::OnMonitorChanged(int primary, std::vector<nux::Rect> const &monitors)
 {
     if (!visible_ || !window_ || !view_)
         return;
@@ -350,7 +348,7 @@ bool Controller::ShowDash()
     visible_ = true;
     StartShowHideTimeline();
 
-    nux::Geometry const &view_content_geo = view_->GetContentGeometry();
+    nux::Rect const &view_content_geo = view_->GetContentGeometry();
 
     GVariant *info = g_variant_new(UBUS_OVERLAY_FORMAT_STRING, "dash", TRUE, monitor_,
                                    view_content_geo.width, view_content_geo.height);
@@ -404,7 +402,7 @@ void Controller::HideDash()
 
     StartShowHideTimeline();
 
-    nux::Geometry const &view_content_geo = view_->GetContentGeometry();
+    nux::Rect const &view_content_geo = view_->GetContentGeometry();
 
     GVariant *info = g_variant_new(UBUS_OVERLAY_FORMAT_STRING, "dash", TRUE, monitor_,
                                    view_content_geo.width, view_content_geo.height);
@@ -480,16 +478,16 @@ bool Controller::IsVisible() const { return visible_; }
 
 bool Controller::IsCommandLensOpen() const { return visible_ && view_->IsCommandLensOpen(); }
 
-nux::Geometry Controller::GetInputWindowGeometry()
+nux::Rect Controller::GetInputWindowGeometry()
 {
     EnsureDash();
     int launcher_size       = Settings::Instance().LauncherSize(monitor_);
     auto const &monitor_geo = UScreen::GetDefault()->GetMonitorGeometry(monitor_);
     dash::Style &style      = dash::Style::Instance();
-    nux::Geometry const &window_geo(window_->GetGeometry());
-    nux::Geometry const &view_content_geo(view_->GetContentGeometry());
+    nux::Rect const &window_geo(window_->GetGeometry());
+    nux::Rect const &view_content_geo(view_->GetContentGeometry());
 
-    nux::Geometry geo(window_geo.x, window_geo.y, view_content_geo.width, view_content_geo.height);
+    nux::Rect geo(window_geo.x, window_geo.y, view_content_geo.width, view_content_geo.height);
 
     if (Settings::Instance().form_factor() == FormFactor::DESKTOP) {
         geo.width  += style.GetDashVerticalBorderWidth().CP(view_->scale());

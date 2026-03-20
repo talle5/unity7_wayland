@@ -98,7 +98,7 @@ SocialPreview::CommentPtrList SocialPreview::GetComments() const
 }
 
 
-SocialPreview::~SocialPreview() {}
+SocialPreview::~SocialPreview() = default;
 
 }
 

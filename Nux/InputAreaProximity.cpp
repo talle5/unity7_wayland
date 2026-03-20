@@ -49,8 +49,8 @@ void InputAreaProximity::CheckMousePosition(Point2D<float> const &mouse)
     if (!area_.IsValid())
         return;
 
-    Geometry const &geo      = area_->GetAbsoluteGeometry();
-    Geometry const &expanded = geo.GetExpand(proximity_, proximity_);
+    Rect const &geo      = area_->GetAbsoluteGeometry();
+    Rect const &expanded = geo.GetExpand(proximity_, proximity_);
 
     if (!is_mouse_near_ && expanded.IsInside(mouse)) {
         is_mouse_near_ = true;

@@ -22,11 +22,11 @@
 #include "../NuxCore/Colors.h"
 
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibWrapper.h>
+
 #include <array>
 #include <cairo/cairo.h>
-#include <cmath>
 #include <cstddef>
+#include <math.h>
 #include <memory>
 #include <string>
 
@@ -657,7 +657,7 @@ Style::Ptr const &Style::Get()
 
 Style::Style() : impl_(new Impl(this)) {}
 
-Style::~Style() {}
+Style::~Style() = default;
 
 Alignment Style::TitleAlignment() const
 {

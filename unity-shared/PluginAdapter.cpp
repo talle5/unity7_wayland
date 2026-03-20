@@ -387,11 +387,11 @@ std::vector<unsigned long> PluginAdapter::GetWindowsInStackingOrder() const
     return ret;
 }
 
-int PluginAdapter::MonitorGeometryIn(nux::Geometry const &geo) const
+int PluginAdapter::MonitorGeometryIn(nux::Rect const &geo) const
 {
-    std::vector<nux::Geometry> const &monitors = unity::UScreen::GetDefault()->GetMonitors();
+    std::vector<nux::Rect> const &monitors = unity::UScreen::GetDefault()->GetMonitors();
     for (unsigned i = 0; i < monitors.size(); ++i) {
-        nux::Geometry const &i_g = geo.Intersect(monitors[i]);
+        nux::Rect const &i_g = geo.Intersect(monitors[i]);
 
         if (i_g.width > geo.width / 2 && i_g.height > geo.height / 2)
             return i;
@@ -414,16 +414,16 @@ bool PluginAdapter::IsTopWindowFullscreenOnMonitorWithMouse() const
 
 unsigned long PluginAdapter::GetTopMostWindowInMonitor(int monitor) const
 {
-    CompWindow *window         = nullptr;
-    nux::Geometry const &m_geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
+    CompWindow *window     = nullptr;
+    nux::Rect const &m_geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
 
     CompPoint screen_vp = m_Screen->vp();
 
     auto const &windows = m_Screen->windows();
     for (auto it = windows.rbegin(); it != windows.rend(); ++it) {
-        window                             = *it;
-        nux::Geometry const &win_geo       = GetWindowGeometry(window->id());
-        nux::Geometry const &intersect_geo = win_geo.Intersect(m_geo);
+        window                         = *it;
+        nux::Rect const &win_geo       = GetWindowGeometry(window->id());
+        nux::Rect const &intersect_geo = win_geo.Intersect(m_geo);
 
         if (intersect_geo.width > 0 && intersect_geo.height > 0
             && window->defaultViewport() == screen_vp && window->isViewable() && window->isMapped()
@@ -676,7 +676,7 @@ void PluginAdapter::RestoreAt(unsigned long window_id, int x, int y)
 {
     CompWindow *window = m_Screen->findWindow(window_id);
     if (window && (window->state() & MAXIMIZE_STATE)) {
-        nux::Geometry new_geo(GetWindowSavedGeometry(window_id));
+        nux::Rect new_geo(GetWindowSavedGeometry(window_id));
         window->maximize(0);
 
         auto const &border  = window->border();
@@ -896,7 +896,7 @@ bool PluginAdapter::ScaleWindowGroup(std::vector<unsigned long> const &windows, 
     return false;
 }
 
-void PluginAdapter::SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo)
+void PluginAdapter::SetWindowIconGeometry(unsigned long window, nux::Rect const &geo)
 {
     long data[4] = {geo.x, geo.y, geo.width, geo.height};
 
@@ -951,7 +951,7 @@ void PluginAdapter::UpdateShowDesktopState()
 int PluginAdapter::GetWindowMonitor(unsigned long window_id) const
 {
     // FIXME, we should use window->outputDevice() but this is not UScreen friendly
-    nux::Geometry const &geo = GetWindowGeometry(window_id);
+    nux::Rect const &geo = GetWindowGeometry(window_id);
 
     if (!!geo) {
         int x = geo.x + geo.width / 2;
@@ -963,28 +963,28 @@ int PluginAdapter::GetWindowMonitor(unsigned long window_id) const
     return -1;
 }
 
-nux::Geometry PluginAdapter::GetWindowGeometry(unsigned long window_id) const
+nux::Rect PluginAdapter::GetWindowGeometry(unsigned long window_id) const
 {
     if (CompWindow *window = m_Screen->findWindow(window_id)) {
         auto const &b = window->borderRect();
-        return nux::Geometry(b.x(), b.y(), b.width(), b.height());
+        return nux::Rect(b.x(), b.y(), b.width(), b.height());
     }
 
-    return nux::Geometry();
+    return nux::Rect();
 }
 
-nux::Geometry PluginAdapter::GetWindowSavedGeometry(unsigned long window_id) const
+nux::Rect PluginAdapter::GetWindowSavedGeometry(unsigned long window_id) const
 {
     if (CompWindow *window = m_Screen->findWindow(window_id)) {
         XWindowChanges &wc = window->saveWc();
-        return nux::Geometry(wc.x, wc.y, wc.width, wc.height);
+        return nux::Rect(wc.x, wc.y, wc.width, wc.height);
     }
 
-    return nux::Geometry(0, 0, 1, 1);
+    return nux::Rect(0, 0, 1, 1);
 }
 
-nux::Geometry PluginAdapter::GetScreenGeometry() const
-{ return nux::Geometry(0, 0, m_Screen->width(), m_Screen->height()); }
+nux::Rect PluginAdapter::GetScreenGeometry() const
+{ return nux::Rect(0, 0, m_Screen->width(), m_Screen->height()); }
 
 template <typename T>
 nux::Size get_edge_size(WindowManager::Edge edge, CompRect const &win_rect, T const &extents)
@@ -1012,8 +1012,7 @@ nux::Size PluginAdapter::GetWindowDecorationSize(unsigned long window_id,
 
             if ((window->state() & MAXIMIZE_STATE) == MAXIMIZE_STATE) {
                 auto const &extents = decoration::Style::Get()->Border();
-                nux::Geometry win_geo(win_rect.x(), win_rect.y(), win_rect.width(),
-                                      win_rect.height());
+                nux::Rect win_geo(win_rect.x(), win_rect.y(), win_rect.width(), win_rect.height());
                 auto deco_size = get_edge_size(edge, win_rect, extents);
                 double scale   = Settings::Instance().em(MonitorGeometryIn(win_geo))->DPIScale();
                 return nux::Size(deco_size.width * scale, deco_size.height * scale);
@@ -1027,7 +1026,7 @@ nux::Size PluginAdapter::GetWindowDecorationSize(unsigned long window_id,
     return nux::Size();
 }
 
-nux::Geometry PluginAdapter::GetWorkAreaGeometry(unsigned long window_id) const
+nux::Rect PluginAdapter::GetWorkAreaGeometry(unsigned long window_id) const
 {
     CompWindow *window  = nullptr;
     unsigned int output = 0;
@@ -1045,10 +1044,10 @@ nux::Geometry PluginAdapter::GetWorkAreaGeometry(unsigned long window_id) const
 
     CompRect workarea = m_Screen->getWorkareaForOutput(output);
 
-    return nux::Geometry(workarea.x(), workarea.y(), workarea.width(), workarea.height());
+    return nux::Rect(workarea.x(), workarea.y(), workarea.width(), workarea.height());
 }
 
-bool PluginAdapter::CheckWindowIntersection(nux::Geometry const &region, CompWindow *window) const
+bool PluginAdapter::CheckWindowIntersection(nux::Rect const &region, CompWindow *window) const
 {
     int intersect_types = CompWindowTypeNormalMask | CompWindowTypeDialogMask
                           | CompWindowTypeModalDialogMask | CompWindowTypeUtilMask;
@@ -1064,7 +1063,7 @@ bool PluginAdapter::CheckWindowIntersection(nux::Geometry const &region, CompWin
     return false;
 }
 
-void PluginAdapter::CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any)
+void PluginAdapter::CheckWindowIntersections(nux::Rect const &region, bool &active, bool &any)
 {
     // prime to false so we can assume values later one
     active = false;
@@ -1289,7 +1288,7 @@ bool PluginAdapter::RestoreInputFocus()
     return false;
 }
 
-void PluginAdapter::MoveResizeWindow(unsigned long window_id, nux::Geometry geometry)
+void PluginAdapter::MoveResizeWindow(unsigned long window_id, nux::Rect geometry)
 {
     int w, h;
     CompWindow *window = m_Screen->findWindow(window_id);

@@ -28,8 +28,8 @@
 #include <utility>
 #include <unity-protocol.h>
 
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
+
+
 
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/Timer.h"
@@ -92,7 +92,7 @@ class IconLoader::Impl
         std::list<IconLoaderTask::Ptr> shadow_tasks;
         glib::Object<GdkPixbuf> result;
         glib::Error error;
-        glib::SourceManager idles;
+        unity::launcher::ActionArg::SourceManager idles;
 
         IconLoaderTask(IconLoaderRequestType type_, std::string data_, int max_width_,
                        int max_height_, std::string key_, IconLoaderCallback const &slot_,
@@ -719,8 +719,8 @@ class IconLoader::Impl
             if (!impl->coalesce_timeout_) {
                 // we're using lower priority than the GIOSchedulerJob uses to deliver
                 // results to the mainloop
-                auto prio = static_cast<glib::Source::Priority>(
-                    glib::Source::Priority::DEFAULT_IDLE + 40);
+                auto prio = static_cast<unity::launcher::ActionArg::Source::Priority>(
+                    unity::launcher::ActionArg::Source::Priority::DEFAULT_IDLE + 40);
                 impl->coalesce_timeout_.reset(new glib::Timeout(40, prio));
                 impl->coalesce_timeout_->Run(sigc::mem_fun(impl, &Impl::CoalesceTasksCb));
             }
@@ -949,7 +949,7 @@ IconLoader::Handle IconLoader::Impl::QueueTask(std::string const &key, std::stri
         idle_.reset(
             new glib::Idle([this](auto const &...args) { Impl::Iteration(args...); })... args)
         { Impl::Iteration(args...); },
-                                   glib::Source::Priority::LOW));
+                                   unity::launcher::ActionArg::Source::Priority::LOW));
     }
     return task->handle;
 }
@@ -1028,7 +1028,7 @@ bool IconLoader::Impl::Iteration()
 
 IconLoader::IconLoader() : pimpl(new Impl()) = default;
 
-IconLoader::~IconLoader() {}
+IconLoader::~IconLoader() = default;
 
 IconLoader &IconLoader::GetDefault()
 {

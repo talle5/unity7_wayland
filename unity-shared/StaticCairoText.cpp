@@ -22,7 +22,7 @@
 
 #include "StaticCairoText.h"
 
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <cmath>
 #include <cstddef>
 #include <gdk/gdk.h>
@@ -34,7 +34,6 @@
 #include <memory>
 #include <pango/pangocairo.h>
 
-#include <UnityCore/GLibWrapper.h>
 #include <string>
 
 #include "../Nux/Area.h"
@@ -57,8 +56,8 @@ struct StaticCairoText::Impl : sigc::trackable {
     std::string GetEffectiveFont() const;
 
     struct CacheTexture {
-        using Ptr = std::shared_ptr<CacheTexture>;
-        CacheTexture() : length((unsigned)std::string::npos) {}
+        using Ptr                                            = std::shared_ptr<CacheTexture>;
+        CacheTexture() : length((unsigned)std::string::npos) = default;
 
         unsigned start_index{0};
         unsigned length;
@@ -191,7 +190,7 @@ void StaticCairoText::SetLineSpacing(float line_spacing)
 
 void StaticCairoText::PreLayoutManagement()
 {
-    Geometry const &geo = GetGeometry();
+    Rect const &geo = GetGeometry();
 
     pimpl->pre_layout_size_.width  = geo.width;
     pimpl->pre_layout_size_.height = geo.height;
@@ -207,7 +206,7 @@ long StaticCairoText::PostLayoutManagement(long layoutResult)
 {
     long result = 0;
 
-    Geometry const &geo = GetGeometry();
+    Rect const &geo = GetGeometry();
 
     int old_width = pimpl->pre_layout_size_.width;
     if (old_width < geo.width)
@@ -230,7 +229,7 @@ long StaticCairoText::PostLayoutManagement(long layoutResult)
 
 void StaticCairoText::Draw(GraphicsEngine &gfxContext, bool forceDraw)
 {
-    Geometry const &base = GetGeometry();
+    Rect const &base = GetGeometry();
 
     if (pimpl->textures2D_.empty() || pimpl->cached_base_.width != base.width
         || pimpl->cached_base_.height != base.height) {

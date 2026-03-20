@@ -28,7 +28,7 @@
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/UnitySettings.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <memory>
 
 namespace unity
@@ -94,7 +94,7 @@ bool CairoBaseWindow::HasBlurredBackground() const { return use_blurred_backgrou
 
 void CairoBaseWindow::Draw(nux::GraphicsEngine &gfxContext, bool forceDraw)
 {
-    nux::Geometry base(GetGeometry());
+    nux::Rect base(GetGeometry());
 
     // Get the background and apply some blur
     if (use_blurred_background_ && compute_blur_bkg_) {

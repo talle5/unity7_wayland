@@ -20,7 +20,7 @@
 #define LAUNCHER_ENTRY_REMOTE_H
 
 #include "unity-shared/Introspectable.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include <glib.h>
 #include <memory>
 

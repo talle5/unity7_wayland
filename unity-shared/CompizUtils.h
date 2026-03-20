@@ -32,7 +32,7 @@ struct TextureQuad
 {
   TextureQuad()
   : matrices(1)
-  , matrix(matrices[0]) {}
+  , matrix(matrices[0]) = default;
 
   CompRect box;
   CompRegion region;
@@ -44,9 +44,9 @@ struct SimpleTexture
 {
   using Ptr = std::shared_ptr<SimpleTexture>;
 
-  SimpleTexture() {}
+  SimpleTexture() = default;
   SimpleTexture(GLTexture::List const&);
-  virtual ~SimpleTexture() {}
+  virtual ~SimpleTexture() = default;
 
   [[nodiscard]] GLTexture::List const& texture_list() const { return texture_; }
   [[nodiscard]] GLTexture* texture() const { return texture_.empty() ? nullptr : texture_[0]; }

@@ -13,7 +13,7 @@ Layout::Layout()
     // Inicialização básica, sem eStackExpand antigo
 }
 
-Layout::~Layout() {}
+Layout::~Layout() = default;
 
 void Layout::ProcessDraw(Renderer2D& render, bool force_draw)
 {

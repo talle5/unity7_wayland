@@ -49,7 +49,7 @@ namespace nux
     return *this;
   }
 
-  DoubleValidator::~DoubleValidator() {}
+  DoubleValidator::~DoubleValidator() = default;
 
   Validator *DoubleValidator::Clone()  const
   {

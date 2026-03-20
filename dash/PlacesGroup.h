@@ -25,15 +25,11 @@
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
 
-
-
 #include "unity-shared/DashStyleInterface.h"
 #include "unity-shared/IconTexture.h"
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusWrapper.h"
-
-#include <UnityCore/GLibSource.h>
 
 #include "ResultView.h"
 
@@ -42,7 +38,6 @@ namespace nux
 class AbstractPaintLayer;
 class TextureLayer;
 }
-
 
 namespace unity::dash
 {
@@ -156,19 +151,18 @@ class PlacesGroup : public nux::View, public debug::Introspectable
     unsigned _n_visible_items_in_unexpand_mode;
     unsigned _n_total_items;
     std::string _cached_name;
-    nux::Geometry _cached_geometry;
+    nux::Rect _cached_geometry;
 
     bool _coverflow_enabled;
 
     bool _disabled_header_count;
 
-    std::unique_ptr<Source>_relayout_idle;
+    std::unique_ptr<Source> _relayout_idle;
     UBusManager _ubus;
 
     friend class TestScopeView;
 };
 
 } // namespace unity::dash
-
 
 #endif

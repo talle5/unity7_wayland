@@ -69,8 +69,8 @@ class ActionButton : public nux::AbstractButton, public debug::Introspectable
 
     void Init();
     void InitTheme();
-    void RedrawTheme(nux::Geometry const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
-    void RedrawFocusOverlay(nux::Geometry const &geom, cairo_t *cr);
+    void RedrawTheme(nux::Rect const &geom, cairo_t *cr, nux::ButtonVisualState faked_state);
+    void RedrawFocusOverlay(nux::Rect const &geom, cairo_t *cr);
 
     void BuildLayout(std::string const &label, std::string const &icon_hint,
                      std::string const &extra_hint);
@@ -87,7 +87,7 @@ class ActionButton : public nux::AbstractButton, public debug::Introspectable
     NuxCairoPtr cr_normal_;
     NuxCairoPtr cr_focus_;
 
-    nux::Geometry cached_geometry_;
+    nux::Rect cached_geometry_;
 
     std::string action_hint_;
     std::string icon_hint_;

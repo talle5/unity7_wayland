@@ -23,7 +23,7 @@
 #include "MultiRangeFilter.h"
 #include "RadioOptionFilter.h"
 #include "RatingsFilter.h"
-#include "GLibWrapper.h"
+
 #include <string>
 #include <cstddef>
 

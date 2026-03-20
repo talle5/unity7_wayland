@@ -204,11 +204,11 @@ void ResultViewGrid::Activate(LocalResult const &local_result, int index,
     // FIXME - just uses y right now, needs to use the absolute position of the bottom of the
     // result
     //  (jay) Here is the fix: Compute the y position of the row where the item is located.
-    nux::Geometry abs_geo = GetAbsoluteGeometry();
-    int row_y             = padding + abs_geo.y;
-    int column_x          = padding + abs_geo.x;
-    int row_height        = renderer_->height + vertical_spacing;
-    int column_width      = renderer_->width + horizontal_spacing;
+    nux::Rect abs_geo = GetAbsoluteGeometry();
+    int row_y         = padding + abs_geo.y;
+    int column_x      = padding + abs_geo.x;
+    int row_height    = renderer_->height + vertical_spacing;
+    int column_width  = renderer_->width + horizontal_spacing;
 
     if (GetItemsPerRow()) {
         int num_results   = GetNumResults();
@@ -246,7 +246,8 @@ void ResultViewGrid::QueueLazyLoad()
         return;
 
     if (!lazy_load_source_) {
-        lazy_load_source_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+        lazy_load_source_.reset(
+            new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
         // dont need to reset the last start index as all the previous ones would have been
         // preloaded already.
         lazy_load_source_->Run([this](auto const&...args) {
@@ -263,8 +264,10 @@ void ResultViewGrid::QueueResultsChanged()
     last_lazy_loaded_result_ = 0;
 
     if (!results_changed_idle_) {
-        // using glib::Source::Priority::HIGH because this needs to happen *before* next draw
-        results_changed_idle_.reset(new glib::Idle(glib::Source::Priority::HIGH));
+        // using unity::launcher::ActionArg::Source::Priority::HIGH because this needs to happen
+        // *before* next draw
+        results_changed_idle_.reset(
+            new glib::Idle(unity::launcher::ActionArg::Source::Priority::HIGH));
         results_changed_idle_->Run([this]() {
             SizeReallocate();
             results_changed_idle_.reset();
@@ -309,7 +312,8 @@ bool ResultViewGrid::DoLazyLoad()
         all_results_preloaded_ = true;
         lazy_load_source_.reset();
     } else if (!lazy_load_source_) {
-        lazy_load_source_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+        lazy_load_source_.reset(
+            new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
         lazy_load_source_->Run([this](auto const&...args) {
             ResultViewGrid::DoLazyLoad(args...);
         })... args)
@@ -657,7 +661,7 @@ void ResultViewGrid::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
     ResultListBounds visible_bounds = GetVisableResults();
 
-    nux::Geometry absolute_geometry(GetAbsoluteGeometry());
+    nux::Rect absolute_geometry(GetAbsoluteGeometry());
 
     for (int row_index = 0; row_index <= total_rows; row_index++) {
         DrawRow(GfxContext, visible_bounds, row_index, y_position, absolute_geometry);
@@ -668,7 +672,7 @@ void ResultViewGrid::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 
 void ResultViewGrid::DrawRow(nux::GraphicsEngine &GfxContext,
                              ResultListBounds const &visible_bounds, int row_index, int y_position,
-                             nux::Geometry const &absolute_position)
+                             nux::Rect const &absolute_position)
 {
     unsigned int current_alpha_blend;
     unsigned int current_src_blend_factor;
@@ -744,7 +748,7 @@ void ResultViewGrid::DrawRow(nux::GraphicsEngine &GfxContext,
                            opacity + (1.0f - opacity) * bg_color.green,
                            opacity + (1.0f - opacity) * bg_color.blue, opacity);
 
-            nux::Geometry render_geo(x_position, y_position, renderer_->width, renderer_->height);
+            nux::Rect render_geo(x_position, y_position, renderer_->width, renderer_->height);
             Result result(*GetIteratorAtRow(index));
             renderer_->Render(GfxContext, result, state, render_geo, offset_x, offset_y, tint,
                               saturation);
@@ -759,7 +763,7 @@ void ResultViewGrid::DrawRow(nux::GraphicsEngine &GfxContext,
 
 void ResultViewGrid::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry base = GetGeometry();
+    nux::Rect base = GetGeometry();
     GfxContext.PushClippingRectangle(base);
 
     if (GetCompositionLayout()) {
@@ -942,7 +946,7 @@ void ResultViewGrid::UpdateScale(double scale) { UpdateRenderTextures(); }
 
 void ResultViewGrid::UpdateRenderTextures()
 {
-    nux::Geometry root_geo(GetAbsoluteGeometry());
+    nux::Rect root_geo(GetAbsoluteGeometry());
 
     int items_per_row    = GetItemsPerRow();
     unsigned num_results = GetNumResults();
@@ -1008,7 +1012,7 @@ void ResultViewGrid::RenderResultTexture(ResultViewTexture::Ptr const &result_te
     CHECKGL(glClear(GL_COLOR_BUFFER_BIT));
 
     nux::GraphicsEngine &graphics_engine(nux::GetWindowThread()->GetGraphicsEngine());
-    nux::Geometry offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
+    nux::Rect offset_rect = graphics_engine.ModelViewXFormRect(GetGeometry());
     graphics_engine.PushModelViewMatrix(nux::Matrix4::TRANSLATE(-offset_rect.x, 0, 0));
 
     DrawRow(render, visible_bounds, result_texture->row_index, 0, GetAbsoluteGeometry());
@@ -1025,8 +1029,8 @@ debug::ResultWrapper *ResultViewGrid::CreateResultWrapper(Result const &result, 
 
     std::tuple<int, int> result_coord = GetResultPosition(index);
 
-    nux::Geometry geo(std::get<0>(result_coord) + x_offset, std::get<1>(result_coord) + y_offset,
-                      renderer_->width, renderer_->height);
+    nux::Rect geo(std::get<0>(result_coord) + x_offset, std::get<1>(result_coord) + y_offset,
+                  renderer_->width, renderer_->height);
     return new debug::ResultWrapper(result, geo);
 }
 
@@ -1041,8 +1045,8 @@ void ResultViewGrid::UpdateResultWrapper(debug::ResultWrapper *wrapper, Result c
 
     std::tuple<int, int> result_coord = GetResultPosition(index);
 
-    nux::Geometry geo(std::get<0>(result_coord) + x_offset, std::get<1>(result_coord) + y_offset,
-                      renderer_->width, renderer_->height);
+    nux::Rect geo(std::get<0>(result_coord) + x_offset, std::get<1>(result_coord) + y_offset,
+                  renderer_->width, renderer_->height);
 
     wrapper->UpdateGeometry(geo);
 }

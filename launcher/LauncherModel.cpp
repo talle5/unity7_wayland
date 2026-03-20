@@ -21,13 +21,11 @@
 #include "AbstractLauncherIcon.h"
 #include <string>
 #include <cstddef>
-#include <cstdio>
 
 namespace unity::launcher
 {
     LauncherModel::LauncherModel()  
-    {
-    }
+    = default;
 
     std::string LauncherModel::GetName() const { return "LauncherModel"; }
 
@@ -36,7 +34,7 @@ namespace unity::launcher
         introspection.add("selection", selection_);
     }
 
-    debug::IntrospectableList LauncherModel::GetIntrospectableChildren()
+    std::list<debug::Introspectable *> LauncherModel::GetIntrospectableChildren()
     {
         int order = 0;
         std::list<unity::debug::Introspectable*> children;
@@ -119,14 +117,11 @@ namespace unity::launcher
 
     void LauncherModel::RemoveIcon(AbstractLauncherIcon::Ptr const& icon)
     {
-        size_t size;
-
         std::erase(_inner_shelf, icon);
-        _inner_main.erase(std::remove(_inner_main.begin(), _inner_main.end(), icon),
-                          _inner_main.end());
+        std::erase(_inner_main, icon);
 
-        size = _inner.size();
-        _inner.erase(std::remove(_inner.begin(), _inner.end(), icon), _inner.end());
+        size_t size = _inner.size();
+        std::erase(_inner, icon);
 
         if (size != _inner.size())
         {
@@ -137,12 +132,6 @@ namespace unity::launcher
     void LauncherModel::OnIconRemove(AbstractLauncherIcon::Ptr const& icon)
     {
         icon->removed = true;
-
-        timeouts_.AddTimeout(1000, [this, icon]
-        {
-            RemoveIcon(icon);
-            return false;
-        });
     }
 
     void LauncherModel::Save() { saved.emit(); }

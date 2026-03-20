@@ -26,7 +26,7 @@
 
 #include "../Nux/View.h"
 #include <UnityCore/ApplicationPreview.h>
-#include <UnityCore/GLibSource.h>
+
 
 #include "ThumbnailGenerator.h"
 #include "unity-shared/Introspectable.h"

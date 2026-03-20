@@ -98,7 +98,7 @@ unsigned long PanelTray::xid()
 
 void PanelTray::Draw(nux::GraphicsEngine &gfx_context, bool force_draw)
 {
-    nux::Geometry const &geo = GetAbsoluteGeometry();
+    nux::Rect const &geo = GetAbsoluteGeometry();
 
     gfx_context.PushClippingRectangle(geo);
     nux::GetPainter().PaintBackground(gfx_context, geo);

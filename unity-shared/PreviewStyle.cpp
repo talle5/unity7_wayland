@@ -22,13 +22,13 @@
 
 #include "PreviewStyle.h"
 
+#include <GLES3/gl3.h>
 #include <utility>
 
 #include "../Nux/PaintLayer.h"
 
 #include "unity-shared/ThemeSettings.h"
 #include <string>
-#include <GLES2/gl2.h>
 
 
 

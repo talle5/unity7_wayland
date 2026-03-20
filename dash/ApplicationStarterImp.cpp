@@ -22,7 +22,7 @@
 #include <gio/gdesktopappinfo.h>
 
 
-#include <UnityCore/GLibWrapper.h>
+
 #include <string>
 
 namespace unity {

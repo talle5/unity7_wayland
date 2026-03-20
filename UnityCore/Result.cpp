@@ -23,6 +23,7 @@
 #include <string>
 #include "ModelRowAdaptor.h"
 #include "Variant.h"
+#include "dee.h"
 
 
 namespace unity::dash
@@ -93,7 +94,7 @@ std::map<std::string, Variant> Result::GetHints() const
   return hints;
 }
 
-LocalResult::LocalResult() {}
+LocalResult::LocalResult() = default;
 
 LocalResult::LocalResult(LocalResult const& other)
 {

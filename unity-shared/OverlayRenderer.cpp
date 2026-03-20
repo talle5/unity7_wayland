@@ -35,7 +35,7 @@
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <memory>
 #include <string>
 
@@ -69,22 +69,22 @@ class OverlayRendererImpl
 
     void UpdateTextures();
     void LoadScaledTextures();
-    void ComputeLargerGeometries(nux::Geometry &larger_absolute_geo,
-                                 nux::Geometry &larger_content_geo, bool force_edges);
+    void ComputeLargerGeometries(nux::Rect &larger_absolute_geo, nux::Rect &larger_content_geo,
+                                 bool force_edges);
     void OnBgColorChanged(nux::RGBA const &new_color);
 
-    void Draw(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-              nux::Geometry const &absolute_geo, nux::Geometry const &geometry, bool force_draw);
-    void DrawContent(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                     nux::Geometry const &absolute_geo, nux::Geometry const &geometry);
-    void DrawContentCleanup(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                            nux::Geometry const &absolute_geo, nux::Geometry const &geometry);
+    void Draw(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+              nux::Rect const &absolute_geo, nux::Rect const &geometry, bool force_draw);
+    void DrawContent(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                     nux::Rect const &absolute_geo, nux::Rect const &geometry);
+    void DrawContentCleanup(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                            nux::Rect const &absolute_geo, nux::Rect const &geometry);
 
     BackgroundEffectHelper bg_effect_helper_;
     std::shared_ptr<nux::ColorLayer> bg_layer_;
     std::shared_ptr<nux::ColorLayer> bg_darken_layer_;
 
-    nux::Geometry blur_geo_;
+    nux::Rect blur_geo_;
     std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
     std::shared_ptr<nux::IOpenGLBaseTexture> bg_shine_texture_;
 
@@ -489,9 +489,8 @@ void OverlayRendererImpl::RenderInverseMask(nux::GraphicsEngine &gfx_context, in
     }
 }
 
-void OverlayRendererImpl::ComputeLargerGeometries(nux::Geometry &larger_absolute_geo,
-                                                  nux::Geometry &larger_content_geo,
-                                                  bool force_edges)
+void OverlayRendererImpl::ComputeLargerGeometries(nux::Rect &larger_absolute_geo,
+                                                  nux::Rect &larger_content_geo, bool force_edges)
 {
     int excess_border = (Settings::Instance().form_factor() != FormFactor::NETBOOK || force_edges)
                             ? EXCESS_BORDER.CP(parent->scale)
@@ -500,15 +499,15 @@ void OverlayRendererImpl::ComputeLargerGeometries(nux::Geometry &larger_absolute
     larger_content_geo.OffsetSize(excess_border, excess_border);
 }
 
-void OverlayRenderer::UpdateBlurBackgroundSize(nux::Geometry const &content_geo,
-                                               nux::Geometry const &absolute_geo, bool force_edges)
+void OverlayRenderer::UpdateBlurBackgroundSize(nux::Rect const &content_geo,
+                                               nux::Rect const &absolute_geo, bool force_edges)
 {
-    nux::Geometry larger_absolute_geo = absolute_geo;
-    nux::Geometry larger_content_geo  = content_geo;
+    nux::Rect larger_absolute_geo = absolute_geo;
+    nux::Rect larger_content_geo  = content_geo;
     pimpl_->ComputeLargerGeometries(larger_absolute_geo, larger_content_geo, force_edges);
 
-    nux::Geometry blur_geo(larger_absolute_geo.x, larger_absolute_geo.y, larger_content_geo.width,
-                           larger_content_geo.height);
+    nux::Rect blur_geo(larger_absolute_geo.x, larger_absolute_geo.y, larger_content_geo.width,
+                       larger_content_geo.height);
 
     if (pimpl_->blur_geo_ != blur_geo) {
         pimpl_->blur_geo_ = blur_geo;
@@ -521,15 +520,15 @@ void OverlayRenderer::UpdateBlurBackgroundSize(nux::Geometry const &content_geo,
     }
 }
 
-void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                               nux::Geometry const &absolute_geo, nux::Geometry const &geometry,
+void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                               nux::Rect const &absolute_geo, nux::Rect const &geometry,
                                bool force_edges)
 {
-    nux::Geometry geo(content_geo);
+    nux::Rect geo(content_geo);
     double scale = parent->scale;
 
-    nux::Geometry larger_content_geo  = content_geo;
-    nux::Geometry larger_absolute_geo = absolute_geo;
+    nux::Rect larger_content_geo  = content_geo;
+    nux::Rect larger_absolute_geo = absolute_geo;
     ComputeLargerGeometries(larger_absolute_geo, larger_content_geo, force_edges);
 
     nux::TexCoordXForm texxform_absolute_bg;
@@ -579,8 +578,8 @@ void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry c
     // Vertical lancher/dash separator
     nux::GetPainter().Paint2DQuadColor(
         gfx_context,
-        nux::Geometry(geometry.x, geometry.y + VERTICAL_PADDING.CP(scale),
-                      style.GetVSeparatorSize().CP(scale), GRADIENT_HEIGHT.CP(scale)),
+        nux::Rect(geometry.x, geometry.y + VERTICAL_PADDING.CP(scale),
+                  style.GetVSeparatorSize().CP(scale), GRADIENT_HEIGHT.CP(scale)),
         nux::color::Transparent, LINE_COLOR, LINE_COLOR, nux::color::Transparent);
     nux::GetPainter().Draw2DLine(
         gfx_context, geometry.x,
@@ -628,9 +627,8 @@ void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry c
             int gradien_height = std::min(bg_refine_gradient_->GetDeviceTexture()->GetHeight(),
                                           larger_content_geo.height);
 
-            nux::Geometry geo_refine(larger_content_geo.x + larger_content_geo.width
-                                         - gradien_width,
-                                     larger_content_geo.y, gradien_width, gradien_height);
+            nux::Rect geo_refine(larger_content_geo.x + larger_content_geo.width - gradien_width,
+                                 larger_content_geo.y, gradien_width, gradien_height);
 
             bg_refine_gradient_->SetGeometry(geo_refine);
             bg_refine_gradient_->Renderlayer(gfx_context);
@@ -653,8 +651,8 @@ void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry c
             dash_position = OverlayPosition::BOTTOM;
         }
 
-        nux::Geometry geo_border(content_geo.x, border_y,
-                                 larger_absolute_geo.width - content_geo.x, border_height);
+        nux::Rect geo_border(content_geo.x, border_y, larger_absolute_geo.width - content_geo.x,
+                             border_height);
         gfx_context.PushClippingRectangle(geo_border);
 
         // Paint the edges
@@ -789,10 +787,10 @@ void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry c
             }
             {
                 // Left repeated texture
-                nux::Geometry real_geo = geometry;
-                int real_height        = real_geo.height - geo.height;
-                int offset             = real_height % left_tile->GetHeight();
-                int left_texture_y     = geo.y + geo.height;
+                nux::Rect real_geo = geometry;
+                int real_height    = real_geo.height - geo.height;
+                int offset         = real_height % left_tile->GetHeight();
+                int left_texture_y = geo.y + geo.height;
 
                 if (dash_position == OverlayPosition::BOTTOM) {
                     left_texture_y = panel_height + top_left_texture_->GetHeight();
@@ -955,14 +953,13 @@ void OverlayRendererImpl::Draw(nux::GraphicsEngine &gfx_context, nux::Geometry c
 }
 
 void OverlayRendererImpl::DrawContent(nux::GraphicsEngine &gfx_context,
-                                      nux::Geometry const &content_geo,
-                                      nux::Geometry const &absolute_geo,
-                                      nux::Geometry const &geometry)
+                                      nux::Rect const &content_geo, nux::Rect const &absolute_geo,
+                                      nux::Rect const &geometry)
 {
     bgs = 0;
 
-    nux::Geometry larger_content_geo  = content_geo;
-    nux::Geometry larger_absolute_geo = absolute_geo;
+    nux::Rect larger_content_geo  = content_geo;
+    nux::Rect larger_absolute_geo = absolute_geo;
     ComputeLargerGeometries(larger_absolute_geo, larger_content_geo, false);
 
     gfx_context.PushClippingRectangle(larger_content_geo);
@@ -1047,9 +1044,9 @@ void OverlayRendererImpl::DrawContent(nux::GraphicsEngine &gfx_context,
 }
 
 void OverlayRendererImpl::DrawContentCleanup(nux::GraphicsEngine &gfx_context,
-                                             nux::Geometry const &content_geo,
-                                             nux::Geometry const &absolute_geo,
-                                             nux::Geometry const &geometry)
+                                             nux::Rect const &content_geo,
+                                             nux::Rect const &absolute_geo,
+                                             nux::Rect const &geometry)
 {
     nux::GetPainter().PopBackground(bgs);
     bgs = 0;
@@ -1081,8 +1078,8 @@ void OverlayRenderer::SetOwner(nux::View *owner)
 
 void OverlayRenderer::DisableBlur() { pimpl_->bg_effect_helper_.blur_type = BLUR_NONE; }
 
-void OverlayRenderer::DrawFull(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                               nux::Geometry const &absolute_geo, nux::Geometry const &geo,
+void OverlayRenderer::DrawFull(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                               nux::Rect const &absolute_geo, nux::Rect const &geo,
                                bool force_edges)
 {
     pimpl_->Draw(gfx_context, content_geo, absolute_geo, geo, force_edges);
@@ -1094,8 +1091,8 @@ void OverlayRenderer::DrawFull(nux::GraphicsEngine &gfx_context, nux::Geometry c
                       << geo.height;
 }
 
-void OverlayRenderer::DrawInner(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                                nux::Geometry const &absolute_geo, nux::Geometry const &geo)
+void OverlayRenderer::DrawInner(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                                nux::Rect const &absolute_geo, nux::Rect const &geo)
 {
     pimpl_->DrawContent(gfx_context, content_geo, absolute_geo, geo);
     LOG_DEBUG(logger) << "OverlayRenderer::DrawInner(): content_geo:  " << content_geo.width << "/"
@@ -1107,8 +1104,8 @@ void OverlayRenderer::DrawInner(nux::GraphicsEngine &gfx_context, nux::Geometry 
 }
 
 void OverlayRenderer::DrawInnerCleanup(nux::GraphicsEngine &gfx_context,
-                                       nux::Geometry const &content_geo,
-                                       nux::Geometry const &absolute_geo, nux::Geometry const &geo)
+                                       nux::Rect const &content_geo, nux::Rect const &absolute_geo,
+                                       nux::Rect const &geo)
 {
     pimpl_->DrawContentCleanup(gfx_context, content_geo, absolute_geo, geo);
     LOG_DEBUG(logger) << "OverlayRenderer::DrawInnerCleanup(): content_geo:  " << content_geo.width

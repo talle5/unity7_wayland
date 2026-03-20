@@ -8,6 +8,7 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "HLayout.h"
 
+#include "Layout.h"
 #include "Rect.h"
 #include "StaticTextBox.h"
 #include "Theme.h"
@@ -67,13 +68,13 @@ ColorPreview::~ColorPreview()
     delete m_DialogThreadProxy;
 }
 
-void ColorPreview::Draw(Renderer2D& render, bool)
+void ColorPreview::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     GetPainter().PaintBackground(render, base);
-    GetPainter().PaintShape(render, m_ColorArea->GetGeometry(), m_Color,
-                            eSHAPE_CORNER_ROUND4, false);
+    GetPainter().PaintShape(render, m_ColorArea->GetGeometry(), m_Color, eSHAPE_CORNER_ROUND4,
+                            false);
 
     m_ColorValue->
 }

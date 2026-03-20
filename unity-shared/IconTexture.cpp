@@ -25,7 +25,7 @@
 #include <pango/pangocairo.h>
 
 #include "../NuxGraphics/GLThread.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include <string>
 
 #include "../NuxCore/Rect.h"
@@ -198,7 +198,7 @@ void IconTexture::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
                                           current_dest_blend_factor);
     GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    nux::Geometry geo = GetGeometry();
+    nux::Rect geo = GetGeometry();
 
     GfxContext.PushClippingRectangle(geo);
 
@@ -209,7 +209,7 @@ void IconTexture::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
         nux::TexCoordXForm texxform;
 
         if (_draw_mode == DrawMode::STRETCH_WITH_ASPECT) {
-            nux::Geometry imageDest = geo;
+            nux::Rect imageDest = geo;
 
             float geo_apsect   = static_cast<float>(geo.width) / geo.width;
             float image_aspect = float(_texture_cached->GetWidth()) / _texture_cached->GetHeight();

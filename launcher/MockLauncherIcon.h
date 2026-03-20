@@ -30,7 +30,7 @@
 
 #include "unity-shared/ApplicationManager.h"
 #include "unity-shared/TimeUtil.h"
-#include <UnityCore/GLibWrapper.h>
+
 
 #include "AbstractLauncherIcon.h"
 #include "MultiMonitor.h"
@@ -320,7 +320,7 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return result;
     }
 
-    nux::IOpenGLBaseTexture *icon_{0};
+    nux::IOpenGLBaseTexture *icon_{nullptr};
     IconType type_;
     int sort_priority_;
     int order_;

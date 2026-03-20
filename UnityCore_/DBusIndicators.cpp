@@ -22,7 +22,7 @@
 #include "../NuxCore/Rect.h"
 #include "GLibDBusProxy.h"
 #include "GLibSource.h"
-#include "GLibWrapper.h"
+
 #include "IndicatorEntry.h"
 #include "Variant.h"
 #include "services/panel-service-private.h"
@@ -265,7 +265,7 @@ void DBusIndicators::Impl::OnEntryShowMenu(std::string const &entry_id, unsigned
     // respond to our request for XUngrabPointer and this will cause the
     // menu not to show
 
-    show_entry_idle_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+    show_entry_idle_.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
     show_entry_idle_->Run([this, entry_id, xid, x, y, button] {
         gproxy_.Call("ShowEntry", g_variant_new("(suiiu)", entry_id.c_str(), xid, x, y, button));
         return false;
@@ -289,7 +289,7 @@ void DBusIndicators::Impl::ShowEntriesDropdown(Indicator::Entries const &entries
 
     glib::Variant parameters(g_variant_new("(assuii)", &builder, selected_id.c_str(), xid, x, y));
 
-    show_entry_idle_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+    show_entry_idle_.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
     show_entry_idle_->Run([this, parameters] {
         gproxy_.Call("ShowEntriesDropdown", parameters);
         return false;
@@ -304,7 +304,7 @@ void DBusIndicators::Impl::OnShowAppMenu(unsigned int xid, int x, int y)
     // respond to our request for XUngrabPointer and this will cause the
     // menu not to show
 
-    show_entry_idle_.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+    show_entry_idle_.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
     show_entry_idle_->Run([this, xid, x, y] {
         gproxy_.Call("ShowAppMenu", g_variant_new("(uii)", xid, x, y));
         return false;
@@ -440,9 +440,9 @@ DBusIndicators::DBusIndicators() : pimpl(new Impl(UPS_NAME_DESKTOP, this)) = def
 
 DBusIndicators::DBusIndicators(std::string const &dbus_name) : pimpl(new Impl(dbus_name, this)) {}
 
-LockScreenDBusIndicators::LockScreenDBusIndicators() : DBusIndicators(UPS_NAME_LOCKSCREEN) {}
+LockScreenDBusIndicators::LockScreenDBusIndicators() : DBusIndicators(UPS_NAME_LOCKSCREEN) = default;
 
-DBusIndicators::~DBusIndicators() {}
+DBusIndicators::~DBusIndicators() = default;
 
 bool DBusIndicators::IsConnected() const { return pimpl->gproxy_.IsConnected(); }
 

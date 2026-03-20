@@ -23,7 +23,7 @@
 #include "DeltaRestrainment-Inl.h"
 #include <algorithm>
 
-void unity::util::restrainDelta(int &dx, int &dy, nux::Geometry const &rect,
+void unity::util::restrainDelta(int &dx, int &dy, nux::Rect const &rect,
                                 nux::Point2D<float> const &currentPoint)
 {
     int restrain_x = std::min(0, (rect.x + rect.width) - (currentPoint.x + dx));

@@ -631,7 +631,7 @@ GnomeManager::GnomeManager(GnomeManager::TestMode const& tm)
   : impl_(new Impl(this, true))
 {}
 
-GnomeManager::~GnomeManager() {}
+GnomeManager::~GnomeManager() = default;
 
 std::string GnomeManager::RealName() const
 {

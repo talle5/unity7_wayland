@@ -40,7 +40,7 @@ class SocialPreview : public Preview
         std::string content;
         std::string time;
 
-        Comment() {}
+        Comment() = default;
         Comment(const gchar *id_, const gchar *display_name_, const gchar *content_,
                 const gchar *time_)
             : id(id_ != NULL ? id_ : ""), display_name(display_name_ != NULL ? display_name_ : ""),

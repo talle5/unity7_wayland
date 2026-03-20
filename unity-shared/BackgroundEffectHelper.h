@@ -48,15 +48,15 @@ class BackgroundEffectHelper
 
     void DirtyCache();
 
-    static void ProcessDamage(nux::Geometry const &geo);
+    static void ProcessDamage(nux::Rect const &geo);
     static bool HasDirtyHelpers();
     static bool HasEnabledHelpers();
-    static std::vector<nux::Geometry> const &GetBlurGeometries();
+    static std::vector<nux::Rect> const &GetBlurGeometries();
 
     static nux::Property<unity::BlurType> blur_type;
-    static nux::Geometry monitor_rect_;
+    static nux::Rect monitor_rect_;
 
-    static nux::SimpleSignal<void(nux::Geometry const &)> blur_region_needs_update_;
+    static nux::SimpleSignal<void(nux::Rect const &)> blur_region_needs_update_;
 
     protected:
     static void Register(BackgroundEffectHelper *self);
@@ -79,15 +79,15 @@ class BackgroundEffectHelper
     std::shared_ptr<nux::IOpenGLBaseTexture> noisy_tmp_;
     nux::FxStructure blur_fx_struct_;
     nux::FxStructure noise_fx_struct_;
-    nux::Geometry blur_geometry_;
-    nux::Geometry requested_blur_geometry_;
+    nux::Rect blur_geometry_;
+    nux::Rect requested_blur_geometry_;
     GeometryGetterFunc geo_getter_func_;
     connection::Manager connections_;
 
     bool cache_dirty;
 
     static std::list<BackgroundEffectHelper *> registered_list_;
-    static std::vector<nux::Geometry> blur_geometries_;
+    static std::vector<nux::Rect> blur_geometries_;
 };
 
 }

@@ -24,7 +24,7 @@
 #include <glib.h>
 
 #include "GLibDBusProxy.h"
-#include "GLibWrapper.h"
+
 
 #include <sigc++/bind.h>
 #include <string>

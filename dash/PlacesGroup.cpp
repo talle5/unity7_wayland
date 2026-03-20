@@ -21,8 +21,8 @@
 
 #include "PlacesGroup.h"
 
-#include <GLES2/gl2.h>
-#include <UnityCore/GLibWrapper.h>
+#include <GLES3/gl3.h>
+
 #include <cstddef>
 #include <glib.h>
 #include <glib/gi18n-lib.h>
@@ -412,7 +412,7 @@ void PlacesGroup::Relayout()
     if (_relayout_idle)
         return;
 
-    _relayout_idle.reset(new glib::Idle(glib::Source::Priority::HIGH));
+    _relayout_idle.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::HIGH));
     _relayout_idle->Run([this](auto const&...args) {
         PlacesGroup::OnIdleRelayout(args...);
     })... args)
@@ -437,7 +437,7 @@ long PlacesGroup::ComputeContentSize()
 {
     long ret = nux::View::ComputeContentSize();
 
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     // only the width matters
     if (_cached_geometry.GetWidth() != geo.GetWidth()) {
@@ -451,14 +451,14 @@ long PlacesGroup::ComputeContentSize()
 
 void PlacesGroup::Draw(nux::GraphicsEngine &render, bool forceDraw)
 {
-    nux::Geometry const &base(GetGeometry());
+    nux::Rect const &base(GetGeometry());
     graphics_engine.PushClippingRectangle(base);
 
     if (RedirectedAncestor())
         graphics::ClearGeometry(GetGeometry());
 
     if (ShouldBeHighlighted() && _focus_layer) {
-        nux::Geometry geo(_header_layout->GetGeometry());
+        nux::Rect geo(_header_layout->GetGeometry());
         geo.width = base.width - HIGHLIGHT_RIGHT_PADDING.CP(scale())
                     - HIGHLIGHT_LEFT_PADDING.CP(scale());
 
@@ -469,9 +469,9 @@ void PlacesGroup::Draw(nux::GraphicsEngine &render, bool forceDraw)
     }
 
     if (_background_layer) {
-        nux::Geometry bg_geo = base;
-        int bg_width         = _background_layer->GetDeviceTexture()->GetWidth();
-        bg_geo.x             = std::max(bg_geo.width - bg_width, 0);
+        nux::Rect bg_geo = base;
+        int bg_width     = _background_layer->GetDeviceTexture()->GetWidth();
+        bg_geo.x         = std::max(bg_geo.width - bg_width, 0);
 
         // to render into a space left over by the scrollview (1 has NOT to be scaled)
         bg_geo.width  = std::min(bg_width, bg_geo.GetWidth()) + 1;
@@ -486,7 +486,7 @@ void PlacesGroup::Draw(nux::GraphicsEngine &render, bool forceDraw)
 
 void PlacesGroup::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     int pushed_paint_layers = 0;
@@ -507,8 +507,7 @@ void PlacesGroup::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 
         if (ShouldBeHighlighted() && _focus_layer) {
             ++pushed_paint_layers;
-            nux::GetPainter().PushLayer(render, _focus_layer->GetGeometry(),
-                                        _focus_layer.get());
+            nux::GetPainter().PushLayer(render, _focus_layer->GetGeometry(), _focus_layer.get());
         }
         if (_background_layer) {
             ++pushed_paint_layers;

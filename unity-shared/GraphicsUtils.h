@@ -17,21 +17,66 @@
  * Authored by: Nick Dedekind <nick.dedekind@canonical.com>
  */
 
-#ifndef UNITY_GRAPHICS_ADAPTER
-#define UNITY_GRAPHICS_ADAPTER
-
-
-
+#include "../NuxGraphics/GLTextureResourceManager.h"
 
 namespace unity::graphics
 {
 
-void PushOffscreenRenderTarget(std::shared_ptr<nux::IOpenGLBaseTexture> const& texture);
-void PopOffscreenRenderTarget();
+std::stack<std::shared_ptr<nux::IOpenGLBaseTexture> > rendering_stack;
 
-void ClearGeometry(nux::Geometry const& geo, nux::RGBA const& color = nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f));
+void PushOffscreenRenderTarget_(std::shared_ptr<nux::IOpenGLBaseTexture> const &texture)
+{
+    int width  = texture->GetWidth();
+    int height = texture->GetHeight();
 
+    auto graphics_display = nux::GetGraphicsDisplay();
+    auto gpu_device       = graphics_display->GetGpuDevice();
+    gpu_device->FormatFrameBufferObject(width, height, nux::BITFMT_R8G8B8A8);
+    gpu_device->SetColorRenderTargetSurface(0, texture->GetSurfaceLevel(0));
+    gpu_device->ActivateFrameBuffer();
+
+    auto graphics_engine = graphics_display->GetGraphicsEngine();
+    graphics_engine->SetContext(0, 0, width, height);
+    graphics_engine->SetViewport(0, 0, width, height);
+    graphics_engine->Push2DWindow(width, height);
+    graphics_engine->EmptyClippingRegion();
 }
 
+void PushOffscreenRenderTarget(std::shared_ptr<nux::IOpenGLBaseTexture> const &texture)
+{
+    PushOffscreenRenderTarget_(texture);
+    rendering_stack.push(texture);
+}
 
-#endif // UNITY_GRAPHICS_ADAPTER
+void PopOffscreenRenderTarget()
+{
+    g_assert(!rendering_stack.empty());
+
+    rendering_stack.pop();
+    if (!rendering_stack.empty()) {
+        std::shared_ptr<nux::IOpenGLBaseTexture> &texture = rendering_stack.top();
+        PushOffscreenRenderTarget_(texture);
+    } else {
+        nux::GetWindowCompositor().RestoreRenderingSurface();
+    }
+}
+
+void ClearGeometry(nux::Rect const &geo, nux::RGBA const &color)
+{
+    nux::GraphicsEngine *graphics_engine = nux::GetGraphicsDisplay()->GetGraphicsEngine();
+
+    // This is necessary when doing redirected rendering. Clean the area below this view.
+    unsigned int current_alpha_blend;
+    unsigned int current_src_blend_factor;
+    unsigned int current_dest_blend_factor;
+    graphics_engine->GetRenderStates().GetBlend(current_alpha_blend, current_src_blend_factor,
+                                                current_dest_blend_factor);
+
+    graphics_engine->GetRenderStates().SetBlend(false);
+    graphics_engine->QRP_Color(geo.x, geo.y, geo.width, geo.height, color);
+
+    graphics_engine->GetRenderStates().SetBlend(current_alpha_blend, current_src_blend_factor,
+                                                current_dest_blend_factor);
+}
+
+}

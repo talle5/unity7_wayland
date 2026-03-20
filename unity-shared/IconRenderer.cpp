@@ -16,11 +16,11 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
+#include "../NuxGraphics/GraphicsEngine.h"
 #include <GLES2/gl2.h>
 #include <array>
 #include <cmath>
-#include "../NuxGraphics/GraphicsEngine.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Math/Matrix4.h"
 #include "../NuxCore/Math/Vector.h"
@@ -28,19 +28,20 @@
 #include "../NuxCore/color/Color.h"
 #include "../NuxGraphics/Events.h"
 #include "AbstractIconRenderer.h"
+#include "BFBLauncherIcon.h"
 #include "GraphicsUtils.h"
+#include "IconRenderer.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/TextureCache.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"
 #include <gtkmm-4.0/gtkmm.h>
+#include <math.h>
 #include <memory>
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 #include <string>
-#include "IconRenderer.h"
-#include "BFBLauncherIcon.h"
 
 namespace unity::ui
 {
@@ -218,7 +219,8 @@ struct IconRenderer::TexturesPool {
     private:
     TexturesPool();
 
-    inline void LoadTexture(std::shared_ptr<nux::BaseTexture> &texture_ptr, std::string const &filename)
+    inline void LoadTexture(std::shared_ptr<nux::BaseTexture> &texture_ptr,
+                            std::string const &filename)
     { texture_ptr.Adopt(nux::CreateTexture2DFromFile(filename.c_str(), -1, true)); }
 
     inline void GenerateTextures(std::shared_ptr<BaseTexture> (&texture)[local::IconSize::SIZE],
@@ -239,8 +241,8 @@ struct IconRenderer::LocalTextures {
                 ReloadIconSizedTextures(parent_->icon_size, parent_->image_size);
         }));
 
-        auto clear_labels = sigc::hide([this](auto const&...args) {
-            LocalTextures::ClearLabels(args...);});
+        auto clear_labels
+            = sigc::hide([this](auto const &...args) { LocalTextures::ClearLabels(args...); });
         connections_.Add(Settings::Instance().font_scaling.changed.connect(clear_labels));
         connections_.Add(WindowManager::Default().average_color.changed.connect(clear_labels));
     }
@@ -346,7 +348,7 @@ void IconRenderer::SetTargetSize(int tile_size, int image_size_, int spacing_)
     spacing = spacing_;
 }
 
-void IconRenderer::PreprocessIcons(std::list<RenderArg> &args, nux::Geometry const &geo)
+void IconRenderer::PreprocessIcons(std::list<RenderArg> &args, nux::Rect const &geo)
 {
     nux::Matrix4 ObjectMatrix;
     nux::Matrix4 ViewMatrix;
@@ -489,14 +491,13 @@ void IconRenderer::PreprocessIcons(std::list<RenderArg> &args, nux::Geometry con
 
 void IconRenderer::UpdateIconTransform(ui::IconTextureSource *icon,
                                        nux::Matrix4 const &ViewProjectionMatrix,
-                                       nux::Geometry const &geo, float x, float y, float w,
-                                       float h, float z,
-                                       ui::IconTextureSource::TransformIndex index)
+                                       nux::Rect const &geo, float x, float y, float w, float h,
+                                       float z, ui::IconTextureSource::TransformIndex index)
 { UpdateIconSectionTransform(icon, ViewProjectionMatrix, geo, x, y, w, h, z, x, y, w, h, index); }
 
 void IconRenderer::UpdateIconSectionTransform(ui::IconTextureSource *icon,
                                               nux::Matrix4 const &ViewProjectionMatrix,
-                                              nux::Geometry const &geo, float x, float y, float w,
+                                              nux::Rect const &geo, float x, float y, float w,
                                               float h, float z, float xx, float yy, float ww,
                                               float hh,
                                               ui::IconTextureSource::TransformIndex index)
@@ -535,7 +536,7 @@ void IconRenderer::UpdateIconSectionTransform(ui::IconTextureSource *icon,
 }
 
 void IconRenderer::RenderIcon(nux::GraphicsEngine &GfxContext, RenderArg const &arg,
-                              nux::Geometry const &geo, nux::Geometry const &owner_geo)
+                              nux::Rect const &geo, nux::Rect const &owner_geo)
 {
     if (arg.skip)
         return;
@@ -683,7 +684,7 @@ void IconRenderer::RenderIcon(nux::GraphicsEngine &GfxContext, RenderArg const &
         float shimmer_constant = 1.9f;
 
         x1 -= geo.width * arg.shimmer_progress * shimmer_constant;
-        GfxContext.PushClippingRectangle(nux::Geometry(x1, geo.y, x2 - x1, geo.height));
+        GfxContext.PushClippingRectangle(nux::Rect(x1, geo.y, x2 - x1, geo.height));
 
         float fade_out = 1.0f
                          - CLAMP(((x2 - x1) - geo.width) / (geo.width * (shimmer_constant - 1.0f)),
@@ -925,7 +926,7 @@ void IconRenderer::RenderElement(nux::GraphicsEngine &GfxContext, RenderArg cons
 }
 
 void IconRenderer::RenderIndicators(nux::GraphicsEngine &GfxContext, RenderArg const &arg,
-                                    int running, int active, float alpha, nux::Geometry const &geo)
+                                    int running, int active, float alpha, nux::Rect const &geo)
 {
     int markerCenter   = 0;
     bool switcher_mode = (pip_style != OUTSIDE_TILE);
@@ -1098,7 +1099,7 @@ void IconRenderer::RenderProgressToTexture(nux::GraphicsEngine &GfxContext,
     fill_width *= progress_fill;
 
     // left door
-    GfxContext.PushClippingRectangle(nux::Geometry(left_edge, 0, half_size, height));
+    GfxContext.PushClippingRectangle(nux::Rect(left_edge, 0, half_size, height));
     GfxContext.QRP_1Tex(left_edge, progress_y, progress_width, progress_height,
                         local_textures_->progress_bar_trough->GetDeviceTexture(), texxform,
                         nux::color::White);
@@ -1108,7 +1109,7 @@ void IconRenderer::RenderProgressToTexture(nux::GraphicsEngine &GfxContext,
     GfxContext.PopClippingRectangle();
 
     // right door
-    GfxContext.PushClippingRectangle(nux::Geometry(left_edge + half_size, 0, half_size, height));
+    GfxContext.PushClippingRectangle(nux::Rect(left_edge + half_size, 0, half_size, height));
     GfxContext.QRP_1Tex(right_edge - progress_width, progress_y, progress_width, progress_height,
                         local_textures_->progress_bar_trough->GetDeviceTexture(), texxform,
                         nux::color::White);

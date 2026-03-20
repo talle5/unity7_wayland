@@ -25,7 +25,6 @@
 #include "../NuxGraphics/VirtualKeyCodes.h"
 #include "MultiMonitor.h"
 
-#include "SwitcherModel.h"
 #include "unity-shared/AnimationUtils.h"
 #include "unity-shared/IconRenderer.h"
 #include "unity-shared/TimeUtil.h"
@@ -162,7 +161,7 @@ void SwitcherView::AddProperties(debug::IntrospectionData &introspection)
         .add("label_visible", text_view_->IsVisible());
 }
 
-debug::Introspectable::IntrospectableList SwitcherView::GetIntrospectableChildren()
+debug::Introspectable::std::list<Introspectable *> SwitcherView::GetIntrospectableChildren()
 {
     std::list<unity::debug::Introspectable *> introspection_results;
 
@@ -281,8 +280,8 @@ void SwitcherView::OnSelectionChanged(AbstractLauncherIcon::Ptr const &selection
 
 nux::Point2D<float> CalculateMouseMonitorOffset(int x, int y)
 {
-    int monitor              = unity::UScreen::GetDefault()->GetMonitorWithMouse();
-    nux::Geometry const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
+    int monitor          = unity::UScreen::GetDefault()->GetMonitorWithMouse();
+    nux::Rect const &geo = unity::UScreen::GetDefault()->GetMonitorGeometry(monitor);
 
     return {geo.x + x, geo.y + y};
 }
@@ -557,12 +556,12 @@ RenderArg SwitcherView::InterpolateRenderArgs(RenderArg const &start, RenderArg 
     return result;
 }
 
-nux::Geometry SwitcherView::InterpolateBackground(nux::Geometry const &start,
-                                                  nux::Geometry const &end, float progress)
+nux::Rect SwitcherView::InterpolateBackground(nux::Rect const &start, nux::Rect const &end,
+                                              float progress)
 {
     progress = -pow(progress - 1.0f, 2) + 1;
 
-    nux::Geometry result;
+    nux::Rect result;
 
     result.x      = start.x + (end.x - start.x) * progress;
     result.y      = start.y + (end.y - start.y) * progress;
@@ -572,7 +571,7 @@ nux::Geometry SwitcherView::InterpolateBackground(nux::Geometry const &start,
     return result;
 }
 
-nux::Geometry SwitcherView::UpdateRenderTargets(float progress)
+nux::Rect SwitcherView::UpdateRenderTargets(float progress)
 {
     std::vector<unsigned long> const &xids = model_->DetailXids();
     render_targets_.clear();
@@ -587,21 +586,21 @@ nux::Geometry SwitcherView::UpdateRenderTargets(float progress)
         render_targets_.push_back(layout_window);
     }
 
-    nux::Geometry max_bounds      = GetAbsoluteGeometry();
+    nux::Rect max_bounds          = GetAbsoluteGeometry();
     nux::Size const &spread_size  = SpreadSize();
     max_bounds.x                 -= spread_size.width / 2;
     max_bounds.y                 -= spread_size.height / 2;
     max_bounds.width              = spread_size.width;
     max_bounds.height             = spread_size.height;
 
-    nux::Geometry layout_geo;
+    nux::Rect layout_geo;
     layout_system_.LayoutWindows(render_targets_, max_bounds, layout_geo);
     model_->SetRowSizes(layout_system_.GetRowSizes(render_targets_, max_bounds));
 
     return layout_geo;
 }
 
-void SwitcherView::ResizeRenderTargets(nux::Geometry const &layout_geo, float progress)
+void SwitcherView::ResizeRenderTargets(nux::Rect const &layout_geo, float progress)
 {
     if (progress >= 1.0f)
         return;
@@ -629,7 +628,7 @@ void SwitcherView::OffsetRenderTargets(int x, int y)
 
 nux::Size SwitcherView::SpreadSize()
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     nux::Size result(base.width - border_size * 2, base.height - border_size * 2);
 
     int width_padding  = std::max<int>(model_->Size() - 1, 0) * minimum_spacing + tile_size;
@@ -690,11 +689,11 @@ void GetFlatIconPositions(int n_flat_icons, int size, int selection, int &first_
     }
 }
 
-bool SwitcherView::RenderArgsFlat(nux::Geometry &background_geo, int selection, float progress)
+bool SwitcherView::RenderArgsFlat(nux::Rect &background_geo, int selection, float progress)
 {
     bool any_changed = true;
     last_args_.clear();
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     background_geo.y      = base.y + base.height / 2 - (vertical_size / 2);
     background_geo.height = vertical_size;
@@ -713,7 +712,7 @@ bool SwitcherView::RenderArgsFlat(nux::Geometry &background_geo, int selection, 
 
         int spread_padded_width = 0;
         if (detail_selection) {
-            nux::Geometry const &spread_bounds = UpdateRenderTargets(progress);
+            nux::Rect const &spread_bounds = UpdateRenderTargets(progress);
             ResizeRenderTargets(spread_bounds, progress);
             // remove extra space consumed by spread
             spread_padded_width  = spread_bounds.width + SPREAD_OFFSET.CP(scale);
@@ -861,7 +860,7 @@ void SwitcherView::PreLayoutManagement()
 
     double progress = animation_.GetCurrentValue();
 
-    nux::Geometry background_geo;
+    nux::Rect background_geo;
     bool any_changed
         = RenderArgsFlat(background_geo, model_ ? model_->SelectionIndex() : 0, progress);
 
@@ -874,15 +873,15 @@ void SwitcherView::PreLayoutManagement()
 void SwitcherView::PreDraw(nux::GraphicsEngine &GfxContext, bool force_draw)
 { icon_renderer_->PreprocessIcons(last_args_, GetGeometry()); }
 
-nux::Geometry SwitcherView::GetBackgroundGeometry() { return last_background_; }
+nux::Rect SwitcherView::GetBackgroundGeometry() { return last_background_; }
 
-nux::Geometry SwitcherView::GetBlurredBackgroundGeometry() { return blur_geometry_; }
+nux::Rect SwitcherView::GetBlurredBackgroundGeometry() { return blur_geometry_; }
 
 void SwitcherView::DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw,
-                               nux::Geometry const &clip)
+                               nux::Rect const &clip)
 {
-    nux::Geometry const &base   = GetGeometry();
-    nux::Geometry internal_clip = clip;
+    nux::Rect const &base   = GetGeometry();
+    nux::Rect internal_clip = clip;
 
     GfxContext.GetRenderStates().SetPremultipliedBlend(nux::SRC_OVER);
 
@@ -920,7 +919,7 @@ void SwitcherView::DrawOverlay(nux::GraphicsEngine &GfxContext, bool force_draw,
         }
 
         for (auto rit = last_args_.rbegin(); rit != last_args_.rend(); ++rit) {
-            nux::Geometry tmp(rit->render_center.x - 1, rit->render_center.y - 1, 2, 2);
+            nux::Rect tmp(rit->render_center.x - 1, rit->render_center.y - 1, 2, 2);
             gPainter.Paint2DQuadColor(GfxContext, tmp, nux::color::Red);
         }
     }

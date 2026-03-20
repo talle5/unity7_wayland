@@ -34,8 +34,8 @@ class Manager
     public:
     using Ptr = std::shared_ptr<Manager>;
 
-    Manager() {}
-    virtual ~Manager() {}
+    Manager() = default;
+    virtual ~Manager() = default;
 
     nux::Property<bool> have_other_open_sessions;
     nux::Property<bool> is_locked;

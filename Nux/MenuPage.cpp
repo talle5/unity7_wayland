@@ -97,12 +97,12 @@ int MenuItem::GetTextHeight()
 
 void MenuItem::Draw(GraphicsEngine &, bool) {}
 
-void MenuItem::DrawAsMenuItem(GraphicsEngine &render, const RGB &, bool is_highlighted,
-                              bool, bool, bool)
+void MenuItem::DrawAsMenuItem(GraphicsEngine &render, const RGB &, bool is_highlighted, bool, bool,
+                              bool)
 {
-    Geometry geo = GetGeometry();
-    Geometry icon_geo(0, 0, 20, 20);
-    Geometry text_geo = geo;
+    Rect geo = GetGeometry();
+    Rect icon_geo(0, 0, 20, 20);
+    Rect text_geo = geo;
 
     text_geo.OffsetPosition(24, 0);
     text_geo.OffsetSize(2 * 24, 0);
@@ -134,12 +134,11 @@ MenuSeparator::MenuSeparator()) : View() {}
 
 MenuSeparator::~MenuSeparator() {}
 
-void MenuSeparator::Draw(Renderer2D& render, bool)
+void MenuSeparator::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
-    int y0        = base.y + base.GetHeight() / 2;
-    GetPainter().Draw2DLine(render, base.x, y0, base.x + base.GetWidth(), y0,
-                            RGB(0xFF222222));
+    Rect base = GetGeometry();
+    int y0    = base.y + base.GetHeight() / 2;
+    GetPainter().Draw2DLine(render, base.x, y0, base.x + base.GetWidth(), y0, RGB(0xFF222222));
     GetPainter().Draw2DLine(render, base.x, y0 + 1, base.x + base.GetWidth(), y0 + 1,
                             RGB(0xFFAAAAAA));
 }
@@ -182,7 +181,7 @@ MenuPage::MenuPage(const char *title) : View()
     })... args)
     { MenuPage::Terminate(args...); });
 
-    SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     m_numItem             = 0;
     m_HighlightedItem     = -1;
@@ -221,11 +220,11 @@ Area *MenuPage::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEven
     return this;
 }
 
-void MenuPage::Draw(Renderer2D& render, bool force_draw)
+void MenuPage::Draw(Renderer2D &render, bool force_draw)
 {
     if (m_IsActive) {
-        Geometry base = GetGeometry();
-        Geometry shadow;
+        Rect base = GetGeometry();
+        Rect shadow;
         shadow = base;
         shadow.OffsetPosition(4, 4);
 
@@ -234,7 +233,7 @@ void MenuPage::Draw(Renderer2D& render, bool force_draw)
         GetPainter().Paint2DQuadColor(render, base, RGB(0xCCFFFFFF));
         graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
 
-        Geometry text_area;
+        Rect text_area;
         text_area.SetX(base.x);
         text_area.SetY(base.y);
         text_area.SetWidth(base.GetWidth());
@@ -480,8 +479,8 @@ void MenuPage::RemoveAllItem()
     _vlayout->Clear();
     ComputeContentSize();
 
-    Geometry base = GetGeometry();
-    base.height   = 0;
+    Rect base   = GetGeometry();
+    base.height = 0;
     View::SetGeometry(base);
 }
 
@@ -518,7 +517,7 @@ void MenuPage::EmitMouseMove(int, int y, int, int, unsigned long, unsigned long)
         if ((selected_action->GetChildMenu() != 0)
             && selected_action->GetActionItem()->isEnabled()) {
 
-            Geometry geo = selected_action->GetGeometry();
+            Rect geo = selected_action->GetGeometry();
             selected_action->GetChildMenu()->m_MenuWindow
                 = selected_action->GetChildMenu()->GetParentMenu()->m_MenuWindow;
             selected_action->GetChildMenu()->StartMenu(geo.x + geo.GetWidth() - 5, geo.y, 0, 0);
@@ -660,7 +659,7 @@ void MenuPage::RecvMouseLeave(int, int, unsigned long, unsigned long)
 
 void MenuPage::StartMenu(int MenuXPosition, int MenuYPosition, int, int, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     base.SetX(MenuXPosition);
     base.SetY(MenuYPosition);
 
@@ -772,10 +771,10 @@ MenuPage *MenuPage::GetParentMenu() { return m_Parent; }
 
 long MenuPage::ComputeContentSize() { return View::ComputeContentSize(); }
 
-void MenuPage::SetGeometry(const Geometry &geo)
+void MenuPage::SetGeometry(const Rect &geo)
 {
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     base.SetX(geo.x);
     base.SetY(geo.y);
@@ -812,9 +811,9 @@ int MenuPage::GetActionItemIndex(ActionItem *action) const
     return -1;
 }
 
-Geometry MenuPage::GetAbsoluteGeometry() const { return GetGeometry(); }
+Rect MenuPage::GetAbsoluteGeometry() const { return GetGeometry(); }
 
-Geometry MenuPage::GetRootGeometry() const { return GetGeometry(); }
+Rect MenuPage::GetRootGeometry() const { return GetGeometry(); }
 
 void MenuPage::SetOnClosureContinueEventCycle(bool on_closure_continue_with_event)
 { on_closure_continue_with_event_ = on_closure_continue_with_event; }

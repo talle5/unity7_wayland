@@ -1,6 +1,9 @@
 
 
 #include "GridHLayout.h"
+#include "../NuxCore/Rect.h"
+#include "Area.h"
+#include "Layout.h"
 
 namespace nux
 {
@@ -29,14 +32,12 @@ GridHLayout::GridHLayout() : Layout()
     _dynamic_column      = true;
     match_content_size_  = true;
 
-
-
     m_ContentStacking = MAJOR_POSITION_LEFT;
 
     SetMinimumSize(32, 32);
 }
 
-GridHLayout::~GridHLayout() {}
+GridHLayout::~GridHLayout() = default;
 
 void GridHLayout::SetSpaceBetweenChildren(int horizontal_space, int vertical_space)
 {
@@ -97,7 +98,7 @@ void GridHLayout::GetCompositeList(std::list<Area *> *ViewList)
             View *ic = static_cast<View *>(*it);
             ViewList->push_back(ic);
         } else if ((*it)->IsLayout()) {
-            Layout *layout = static_cast<Layout *>(*it);
+            auto *layout = static_cast<Layout *>(*it);
             layout->GetCompositeList(ViewList);
         }
     }
@@ -129,18 +130,10 @@ long GridHLayout::ComputeLayoutRowOrder()
 
     int original_height = GetBaseHeight();
 
-
-
-
-
-
-
-
-
-    nux::Geometry base = GetGeometry();
-    it                 = elements.begin();
-    int num_row        = 0;
-    int num_column     = 0;
+    nux::Rect base = GetGeometry();
+    it             = elements.begin();
+    int num_row    = 0;
+    int num_column = 0;
 
     if (num_elements > 0)
         ++num_row;
@@ -163,7 +156,7 @@ long GridHLayout::ComputeLayoutRowOrder()
                 (*it)->SetMinimumSize(_children_size.width, _children_size.height);
             }
 
-            (*it)->SetGeometry(nux::Geometry(X, Y, _children_size.width, _children_size.height));
+            (*it)->SetGeometry(nux::Rect(X, Y, _children_size.width, _children_size.height));
 
             (*it)->ComputeContentSize();
 
@@ -209,11 +202,8 @@ long GridHLayout::ComputeLayoutRowOrder()
         size_compliance |= eCompliantWidth;
     }
 
-
     if (GetBaseHeight() > original_height) {
 #if DEBUG_LAYOUT_COMPUTATION
-
-
 
         std::cout << "ComputeContentSize: GridHLayout Height block at " << GetBaseHeight()
                   << std::endl;
@@ -234,12 +224,6 @@ long GridHLayout::ComputeLayoutRowOrder()
 #endif
         size_compliance |= eCompliantHeight;
     }
-
-
-
-
-
-
 
     return size_compliance;
 }
@@ -270,10 +254,10 @@ long GridHLayout::ComputeLayoutColumnOrder()
 
     int original_width = GetBaseWidth();
 
-    nux::Geometry base = GetGeometry();
-    it                 = elements.begin();
-    int num_row        = 0;
-    int num_column     = 0;
+    nux::Rect base = GetGeometry();
+    it             = elements.begin();
+    int num_row    = 0;
+    int num_column = 0;
 
     if (num_elements > 0)
         ++num_column;
@@ -296,7 +280,7 @@ long GridHLayout::ComputeLayoutColumnOrder()
                 (*it)->SetMinimumSize(_children_size.width, _children_size.height);
             }
 
-            (*it)->SetGeometry(nux::Geometry(X, Y, _children_size.width, _children_size.height));
+            (*it)->SetGeometry(nux::Rect(X, Y, _children_size.width, _children_size.height));
 
             (*it)->ComputeContentSize();
 
@@ -337,8 +321,6 @@ long GridHLayout::ComputeLayoutColumnOrder()
 
     if (GetBaseWidth() > original_width) {
 #if DEBUG_LAYOUT_COMPUTATION
-
-
 
         std::cout << "ComputeContentSize: VLayout Width block at " << GetWidth() << std::endl;
 #endif
@@ -388,10 +370,10 @@ void GridHLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
 
     graphics_engine.PushModelViewMatrix(Get2DMatrix());
 
-    Geometry base                = GetGeometry();
-    Geometry absolute_geometry   = GetAbsoluteGeometry();
-    Geometry parent_geometry     = absolute_geometry;
-    Geometry visibility_geometry = absolute_geometry;
+    Rect base                = GetGeometry();
+    Rect absolute_geometry   = GetAbsoluteGeometry();
+    Rect parent_geometry     = absolute_geometry;
+    Rect visibility_geometry = absolute_geometry;
 
     if (GetToplevel()) {
         parent_geometry = GetToplevel()->GetAbsoluteGeometry();
@@ -427,7 +409,6 @@ void GridHLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
                 continue;
             }
 
-
             if (visibility_geometry.IsIntersecting((*it)->GetAbsoluteGeometry())) {
                 if (first == false) {
                     first = true;
@@ -444,13 +425,13 @@ void GridHLayout::ProcessDraw(GraphicsEngine &render, bool force_draw)
                 }
 
                 graphics_engine.PushClippingRectangle(
-                    Geometry(x, y, _children_size.width, _children_size.height));
+                    Rect(x, y, _children_size.width, _children_size.height));
 
                 if ((*it)->IsView()) {
                     View *ic = static_cast<View *>(*it);
                     ic->ProcessDraw(render, force_draw);
                 } else if ((*it)->IsLayout()) {
-                    Layout *layout = static_cast<Layout *>(*it);
+                    auto *layout = static_cast<Layout *>(*it);
                     layout->ProcessDraw(render, force_draw);
                 }
 
@@ -533,7 +514,6 @@ Area *GridHLayout::KeyNavIterationRowOrder(KeyNavDirection direction)
 
             return nullptr;
         }
-
 
         if (direction == KEY_NAV_LEFT) {
             --it;
@@ -657,7 +637,6 @@ Area *GridHLayout::KeyNavIterationColumnOrder(KeyNavDirection direction)
 
             return nullptr;
         }
-
 
         if (direction == KEY_NAV_UP) {
             --it;

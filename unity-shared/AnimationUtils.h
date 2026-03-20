@@ -111,10 +111,48 @@ inline void Skip(na::AnimateValue<VALUE>& animation)
   animation.SetStartValue(old_start);
 }
 
+template <class T>
+void Start(na::AnimateValue<T>& animation, T start, T finish)
+{
+  animation.Stop();
+  animation.SetStartValue(start).SetFinishValue(finish);
+
+  if (start == finish)
+  {
+    if (animation.GetCurrentValue() != finish)
+    {
+      // Don't animate, just make the animation update the current value
+      animation.Start();
+      animation.Stop();
+    }
+  }
+  else
+  {
+    animation.Start();
+  }
+}
+
+template <class T>
+void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish)
+{
+  if (animation.CurrentState() == na::Animation::State::Running)
+  {
+    if (animation.GetStartValue() == finish && animation.GetFinishValue() == start)
+    {
+      animation.Reverse();
+    }
+    else if (animation.GetStartValue() != start || animation.GetFinishValue() != finish)
+    {
+      Start(animation, start, finish);
+    }
+  }
+  else
+  {
+    Start(animation, start, finish);
+  }
+}
 } // animation namespace
 // unity namespace
-
-#include "AnimationUtils-inl.h"
 
 #endif // UNITY_ANIMATION_UTILS
 

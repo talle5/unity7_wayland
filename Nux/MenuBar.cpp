@@ -64,7 +64,7 @@ MenuBar::MenuBar())
 
     SetMinimumSize(24, 24);
     SetMaximumSize(AREA_MAX_WIDTH, 24);
-    SetGeometry(Geometry(0, 0, 200, 20));
+    SetGeometry(Rect(0, 0, 200, 20));
 
     m_hlayout->SetHorizontalInternalMargin(4);
     m_hlayout->SetVerticalExternalMargin(0);
@@ -81,12 +81,12 @@ MenuBar::~MenuBar()
     m_MenuBarItemList.clear();
 }
 
-void MenuBar::Draw(Renderer2D& render, bool /* force_draw */)
+void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
-    Geometry item_geometry;
+    Rect item_geometry;
     std::list<MenuBarItem *>::iterator it;
 
     for (it = m_MenuBarItemList.begin(); it != m_MenuBarItemList.end(); it++) {
@@ -111,8 +111,7 @@ void MenuBar::Draw(Renderer2D& render, bool /* force_draw */)
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x,
-                                           item_geometry.y);
+                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x, item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
@@ -126,8 +125,7 @@ void MenuBar::Draw(Renderer2D& render, bool /* force_draw */)
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x,
-                                           item_geometry.y);
+                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x, item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
@@ -209,23 +207,43 @@ void MenuBar::AddMenu(const char *MenuLabel, MenuPage *menu, IOpenGLBaseTexture 
     }
 
     menubar_item->area->mouse_enter.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseEnter(args...); })... args) { MenuBar::EmitItemMouseEnter(args...); }, menubar_item));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       MenuBar::EmitItemMouseEnter(args...);
+                   })... args) { MenuBar::EmitItemMouseEnter(args...); },
+                   menubar_item));
     menubar_item->area->mouse_leave.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseLeave(args...); })... args) { MenuBar::EmitItemMouseLeave(args...); }, menubar_item));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       MenuBar::EmitItemMouseLeave(args...);
+                   })... args) { MenuBar::EmitItemMouseLeave(args...); },
+                   menubar_item));
     menubar_item->area->mouse_down.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseDown(args...); })... args) { MenuBar::EmitItemMouseDown(args...); }, menubar_item));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       MenuBar::EmitItemMouseDown(args...);
+                   })... args) { MenuBar::EmitItemMouseDown(args...); },
+                   menubar_item));
     menubar_item->area->mouse_drag.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::RecvItemMouseDrag(args...); })... args) { MenuBar::RecvItemMouseDrag(args...); }, menubar_item));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       MenuBar::RecvItemMouseDrag(args...);
+                   })... args) { MenuBar::RecvItemMouseDrag(args...); },
+                   menubar_item));
     menubar_item->area->mouse_up.connect(
-        sigc::bind([this](auto const([this](auto const&... args) { MenuBar::EmitItemMouseUp(args...); })... args) { MenuBar::EmitItemMouseUp(args...); }, menubar_item));
+        sigc::bind([this](auto const([this](auto const &...args) {
+                       MenuBar::EmitItemMouseUp(args...);
+                   })... args) { MenuBar::EmitItemMouseUp(args...); },
+                   menubar_item));
 
     menubar_item->menu->SetParentMenu(0);
-    menubar_item->menu->sigActionTriggered.connect(
-        [this](auto const([this](auto const&... args) { MenuBar::RecvSigActionTriggered(args...); })... args) { MenuBar::RecvSigActionTriggered(args...); });
+    menubar_item->menu->sigActionTriggered.connect([this](auto const([this](auto const &...args) {
+        MenuBar::RecvSigActionTriggered(args...);
+    })... args) { MenuBar::RecvSigActionTriggered(args...); });
     menubar_item->menu->sigTerminateMenuCascade.connect(
-        [this](auto const([this](auto const&... args) { MenuBar::RecvSigTerminateMenuCascade(args...); })... args) { MenuBar::RecvSigTerminateMenuCascade(args...); });
+        [this](auto const([this](auto const &...args) {
+            MenuBar::RecvSigTerminateMenuCascade(args...);
+        })... args) { MenuBar::RecvSigTerminateMenuCascade(args...); });
     menubar_item->menu->sigMouseDownOutsideMenuCascade.connect(
-        [this](auto const([this](auto const&... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); })... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); });
+        [this](auto const([this](auto const &...args) {
+            MenuBar::RecvSigMouseDownOutsideMenuCascade(args...);
+        })... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); });
 
     m_hlayout->AddView(menubar_item->area, 0, eCenter);
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(m_hlayout);
@@ -332,7 +350,7 @@ void MenuBar::RecvItemMouseDrag(int /* x */, int /* y */, int /* dx */, int /* d
     //         it++)
     //         {
     //           BasicView *area = (*it)->area;
-    //           Geometry geometry = area->GetGeometry();
+    //           Rect geometry = area->GetGeometry();
     //
     //           if (geometry.IsPointInside(winx, winy))
     //           {
@@ -383,7 +401,7 @@ void MenuBar::RecvSigTerminateMenuCascade()
 
 void MenuBar::RecvSigMouseDownOutsideMenuCascade(MenuPage * /* menu */, int x, int y)
 {
-    Geometry geometry;
+    Rect geometry;
     std::list<MenuBarItem *>::iterator it;
     bool TerminateMenuCascade = 1;
 

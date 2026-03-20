@@ -22,7 +22,7 @@
 #define LAUNCHER_TOOLTIP_MANAGER_H
 
 #include <boost/noncopyable.hpp>
-#include <UnityCore/GLibSource.h>
+
 
 #include "AbstractLauncherIcon.h"
 

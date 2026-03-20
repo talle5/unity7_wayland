@@ -29,8 +29,6 @@
 #include <unity-shared/PreviewStyle.h>
 #include <unity-shared/StaticCairoText.h>
 
-
-
 namespace unity::dash::previews
 {
 
@@ -44,7 +42,7 @@ class TmpView : public nux::View
 {
     public:
     TmpView(NUX_FILE_LINE_PROTO) : View(NUX_FILE_LINE_PARAM) {}
-    virtual ~TmpView() {}
+    virtual ~TmpView() = default;
 
     virtual void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw) {}
     virtual void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
@@ -66,7 +64,7 @@ class TrackProgressLayer : public nux::AbstractPaintLayer
           write_alpha_(write_alpha), rop_(ROP)
     {
     }
-    virtual ~TrackProgressLayer() {}
+    virtual ~TrackProgressLayer() = default;
 
     virtual void Renderlayer(nux::GraphicsEngine &graphics_engine)
     {
@@ -108,7 +106,8 @@ class TrackProgressLayer : public nux::AbstractPaintLayer
                                                    current_dest_blend_factor);
     }
 
-    [[nodiscard]] virtual nux::AbstractPaintLayer *Clone() const { return new TrackProgressLayer(*this); }
+    [[nodiscard]] virtual nux::AbstractPaintLayer *Clone() const
+    { return new TrackProgressLayer(*this); }
 
     private:
     nux::RGBA left_color_;
@@ -124,7 +123,9 @@ Track::Track(NUX_FILE_LINE_DECL)
 {
     SetupBackground();
     SetupViews();
-    scale.changed.connect([this](auto const([this](auto const&... args) { Track::UpdateScale(args...); })... args) { Track::UpdateScale(args...); });
+    scale.changed.connect([this](auto const([this](auto const &...args) {
+        Track::UpdateScale(args...);
+    })... args) { Track::UpdateScale(args...); });
 }
 
 std::string Track::GetName() const { return "Track"; }
@@ -267,8 +268,12 @@ void Track::SetupViews()
     layout->AddLayout(duration_layout_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
     SetLayout(layout);
 
-    mouse_enter.connect([this](auto const([this](auto const&... args) { Track::OnTrackControlMouseEnter(args...); })... args) { Track::OnTrackControlMouseEnter(args...); });
-    mouse_leave.connect([this](auto const([this](auto const&... args) { Track::OnTrackControlMouseLeave(args...); })... args) { Track::OnTrackControlMouseLeave(args...); });
+    mouse_enter.connect([this](auto const([this](auto const &...args) {
+        Track::OnTrackControlMouseEnter(args...);
+    })... args) { Track::OnTrackControlMouseEnter(args...); });
+    mouse_leave.connect([this](auto const([this](auto const &...args) {
+        Track::OnTrackControlMouseLeave(args...);
+    })... args) { Track::OnTrackControlMouseLeave(args...); });
     mouse_click.connect([this](int, int, unsigned long, unsigned long) {
         switch (play_state_) {
         case PlayerState::PLAYING:
@@ -289,7 +294,7 @@ void Track::SetupViews()
 
 void Track::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     unsigned int alpha, src, dest = 0;
     gfx_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -306,8 +311,8 @@ void Track::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
           * (duration_layout_->GetGeometry().x + duration_layout_->GetGeometry().width
              - title_layout_->GetGeometry().x);
     if (progress_width > 0.0) {
-        nux::Geometry geo_progress(title_layout_->GetGeometry().x, base.y, progress_width,
-                                   base.height);
+        nux::Rect geo_progress(title_layout_->GetGeometry().x, base.y, progress_width,
+                               base.height);
 
         progress_layer_->SetGeometry(geo_progress);
         nux::GetPainter().RenderSinglePaintLayer(gfx_engine, progress_layer_->GetGeometry(),
@@ -319,7 +324,7 @@ void Track::Draw(nux::GraphicsEngine &gfx_engine, bool force_draw)
 
 void Track::DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     gfx_engine.PushClippingRectangle(base);
 
     int pop_layers = 0;
@@ -425,8 +430,8 @@ void Track::UpdateTrackState()
 
 void Track::PreLayoutManagement()
 {
-    previews::Style &style   = previews::Style::Instance();
-    nux::Geometry const &geo = GetGeometry();
+    previews::Style &style = previews::Style::Instance();
+    nux::Rect const &geo   = GetGeometry();
 
     track_status_layout_->SetMinimumWidth(geo.height);
     track_status_layout_->SetMaximumWidth(geo.height);

@@ -22,7 +22,7 @@
 
 #include <glib.h>
 
-#include <UnityCore/GLibWrapper.h>
+
 #include <glib/gi18n-lib.h>
 #include <string>
 

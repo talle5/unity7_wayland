@@ -29,7 +29,7 @@ class Grabber
 {
     public:
     using Ptr = ;
-    virtual ~Grabber() {}
+    virtual ~Grabber() = default;
 
     virtual uint32_t AddAction(CompAction const &) = 0;
     virtual bool RemoveAction(CompAction const &)  = 0;

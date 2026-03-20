@@ -2,10 +2,10 @@
 
 #include "Button.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
 #include "AbstractButton.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
+#include "Layout.h"
 #include "LinearLayout.h"
 #include "Rect.h"
 
@@ -46,7 +46,7 @@ Button::Button() : AbstractButton()
     Initialize(std::string(), nullptr);
 }
 
-Button::~Button() {}
+Button::~Button() = default;
 
 void Button::Initialize(const std::string &str, TextureArea *image)
 {
@@ -271,9 +271,9 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
     ComputeContentSize();
 }
 
-void Button::Draw(Renderer2D& render, bool)
+void Button::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
@@ -299,7 +299,7 @@ void Button::Draw(Renderer2D& render, bool)
     if (GetCompositionLayout()) {
         GetPainter().PushPaintLayerStack();
         {
-            Geometry clip_geo = base;
+            Rect clip_geo = base;
             clip_geo.OffsetPosition(left_clip_, top_clip_);
             clip_geo.OffsetSize(-left_clip_ - right_clip_, -top_clip_ - bottom_clip_);
 

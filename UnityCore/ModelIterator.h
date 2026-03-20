@@ -21,7 +21,7 @@
 
 #include <dee.h>
 #include <iterator>
-#include "GLibWrapper.h"
+
 
 
 namespace unity::dash
@@ -98,7 +98,7 @@ template<class Adaptor>
 ModelIterator<Adaptor>::ModelIterator(glib::Object<DeeModel> model)
   : model_(model)
   , iter_(model ? dee_model_get_first_iter(model) : NULL)
-  , tag_(NULL)
+  , tag_(nullptr)
   , iter_result_(model_, iter_, tag_)
 {
 }

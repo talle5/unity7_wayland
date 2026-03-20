@@ -146,7 +146,7 @@ TextEntry::TextEntry(const char *text)
         RecvKeyEvent(NUX_KEYUP, keysym, state, nullptr, 0);
     });
 
-    geometry_changed.connect([this](Area *, Geometry &) { QueueRefresh(true, false); });
+    geometry_changed.connect([this](Area *, Rect &) { QueueRefresh(true, false); });
 
     begin_key_focus.connect([this](auto const&...args) {
         TextEntry::RecvStartKeyFocus(args...);
@@ -426,7 +426,7 @@ void TextEntry::RecvEndKeyFocus()
 void TextEntry::Draw(GraphicsEngine &gfxContext, bool)
 {
     MainDraw();
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     gfxContext.PushClippingRectangle(base);
 

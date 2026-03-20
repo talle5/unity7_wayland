@@ -31,7 +31,7 @@ class MenuItem : public View
     StaticText *GetStaticText() { return _pango_static_text; }
 
     private:
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &, bool) override {};
 
     void SetChildMenu(MenuPage *menu);
@@ -51,7 +51,7 @@ class MenuSeparator : public View
     MenuSeparator();
     ~MenuSeparator() override;
 
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &, bool) override {};
 
     private:
@@ -144,14 +144,14 @@ class MenuPage : public View
 
     int GetActionItemIndex(ActionItem *action) const;
 
-    [[nodiscard]] Geometry GetAbsoluteGeometry() const override;
+    [[nodiscard]] Rect GetAbsoluteGeometry() const override;
 
-    [[nodiscard]] Geometry GetRootGeometry() const override;
+    [[nodiscard]] Rect GetRootGeometry() const override;
 
     protected:
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    void Draw(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
     void DrawContent(GraphicsEngine &render, bool force_draw) override;
 
     private:
@@ -182,7 +182,7 @@ class MenuPage : public View
 
     public:
     long ComputeContentSize() override;
-    void SetGeometry(const Geometry &geo) override;
+    void SetGeometry(const Rect &geo) override;
 
     friend class MenuBar;
 };

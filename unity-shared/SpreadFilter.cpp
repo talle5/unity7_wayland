@@ -19,7 +19,6 @@
 
 #include "SpreadFilter.h"
 
-#include <UnityCore/GLibWrapper.h>
 #include <string>
 
 #include "../NuxCore/Rect.h"
@@ -118,7 +117,7 @@ Filter::Filter() : fade_animator_(Settings::Instance().low_gfx() ? 0 : FADE_DURA
 
 bool Filter::Visible() const { return (view_window_->GetOpacity() != 0.0f); }
 
-nux::Geometry const &Filter::GetAbsoluteGeometry() const { return view_window_->GetGeometry(); }
+nux::Rect const &Filter::GetAbsoluteGeometry() const { return view_window_->GetGeometry(); }
 
 std::set<unsigned long> const &Filter::FilteredWindows() const { return filtered_windows_; }
 

@@ -37,7 +37,7 @@ class GSettingsScopesReader::Impl
 {
 public:
   Impl(GSettingsScopesReader* owner);
-  ~Impl() {}
+  ~Impl() = default;
 
   void LoadScopes();
 

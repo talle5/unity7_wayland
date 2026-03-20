@@ -20,7 +20,7 @@
 #ifndef LAUNCHERHOVERMACHINE
 #define LAUNCHERHOVERMACHINE
 
-#include <UnityCore/GLibSource.h>
+
 
 namespace unity
 {

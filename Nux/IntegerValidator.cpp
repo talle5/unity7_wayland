@@ -45,7 +45,7 @@ namespace nux
     return *this;
   }
 
-  IntegerValidator::~IntegerValidator() {}
+  IntegerValidator::~IntegerValidator() = default;
 
   Validator *IntegerValidator::Clone()  const
   {

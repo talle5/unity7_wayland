@@ -114,7 +114,7 @@ PaymentPreview::PaymentPreview(unity::glib::Object<GObject> const& proto_obj)
 {
 }
 
-PaymentPreview::~PaymentPreview() {}
+PaymentPreview::~PaymentPreview() = default;
 
 
 }

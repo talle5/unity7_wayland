@@ -20,7 +20,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <string>
 
 namespace unity::dash
@@ -76,12 +76,12 @@ void ScopeBarIcon::UpdateScale(double scale)
 
 void ScopeBarIcon::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     graphics_engine.PushClippingRectangle(geo);
 
     if (HasKeyFocus() && focus_layer_) {
-        nux::Geometry geo(GetGeometry());
+        nux::Rect geo(GetGeometry());
         nux::AbstractPaintLayer *layer = focus_layer_.get();
 
         layer->SetGeometry(geo);

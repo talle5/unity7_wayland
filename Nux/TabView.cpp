@@ -41,9 +41,9 @@ void TabView::TabElement::SetIndex(int index) { _index = index; }
 
 int TabView::TabElement::GetIndex() const { return _index; }
 
-void TabView::TabElement::SetGeometry(const Geometry &geo) { _tab_area->SetGeometry(geo); }
+void TabView::TabElement::SetGeometry(const Rect &geo) { _tab_area->SetGeometry(geo); }
 
-Geometry const &TabView::TabElement::GetGeometry() const { return _tab_area->GetGeometry(); }
+Rect const &TabView::TabElement::GetGeometry() const { return _tab_area->GetGeometry(); }
 
 const std::string &TabView::TabElement::GetName() const { return _tab_name; }
 
@@ -156,7 +156,7 @@ Area *TabView::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEvent
     return this;
 }
 
-void TabView::Draw(Renderer2D& render, bool)
+void TabView::Draw(Renderer2D &render, bool)
 {
     if (m_DrawBackgroundOnPreviousGeometry) {
         GetPainter().PaintBackground(render, m_PreviousGeometry);
@@ -164,19 +164,19 @@ void TabView::Draw(Renderer2D& render, bool)
     }
 
     graphics_engine.PushClippingRectangle(GetGeometry());
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
-    GetPainter().PushDrawShapeLayer(
-        render, Geometry(base.x, base.y, base.GetWidth(), TAB_HEIGHT),
-        eSHAPE_CORNER_ROUND4, TAB_HEADER_BACKGROUND_COLOR, eCornerTopLeft | eCornerTopRight);
+    GetPainter().PushDrawShapeLayer(render, Rect(base.x, base.y, base.GetWidth(), TAB_HEIGHT),
+                                    eSHAPE_CORNER_ROUND4, TAB_HEADER_BACKGROUND_COLOR,
+                                    eCornerTopLeft | eCornerTopRight);
 
     if (_visible_tab_content_layout)
         _visible_tab_content_layout->
 
             unsigned int vector_size = (unsigned int)_tab_array.size();
 
-    Geometry geo = GetGeometry();
-    Geometry clip_geo;
+    Rect geo = GetGeometry();
+    Rect clip_geo;
     clip_geo.SetX(geo.x);
     clip_geo.SetY(geo.y);
     clip_geo.SetWidth(geo.GetWidth() - 2 * TAB_BUTTON_WIDTH);
@@ -185,7 +185,7 @@ void TabView::Draw(Renderer2D& render, bool)
     graphics_engine.PushClippingRectangle(clip_geo);
 
     for (unsigned int i = 0; i < vector_size; i++) {
-        Geometry tab_geo     = _tab_array[i]->_tab_area->GetGeometry();
+        Rect tab_geo         = _tab_array[i]->_tab_area->GetGeometry();
         const char *tab_text = _tab_array[i]->GetName().c_str();
 
         if (_tab_array[i]->_index == m_FocusTabIndex) {
@@ -197,9 +197,8 @@ void TabView::Draw(Renderer2D& render, bool)
                                              RGB(0xFFFFFFFF), true, eAlignTextCenter);
         } else {
             tab_geo.OffsetSize(-2, 0);
-            GetPainter().PaintShapeCorner(render, tab_geo, TAB_HEADER_COLOR,
-                                          eSHAPE_CORNER_ROUND4, eCornerTopLeft | eCornerTopRight,
-                                          false);
+            GetPainter().PaintShapeCorner(render, tab_geo, TAB_HEADER_COLOR, eSHAPE_CORNER_ROUND4,
+                                          eCornerTopLeft | eCornerTopRight, false);
             GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), tab_geo, tab_text,
                                              RGB(0xFF000000), true, eAlignTextCenter);
         }
@@ -208,15 +207,14 @@ void TabView::Draw(Renderer2D& render, bool)
     graphics_engine.PopClippingRectangle();
 
     GetPainter().PaintShapeCorner(
-        render,
-        Geometry(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
+        render, Rect(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
         TAB_BACKGROUND_COLOR, eSHAPE_CORNER_ROUND4, eCornerBottomLeft | eCornerBottomRight, false);
 
     GetPainter().Paint2DQuadColor(render, _scroll_right->GetGeometry(),
                                   TAB_HEADER_BACKGROUND_COLOR);
     GeometryPositioning gp(eHACenter, eVACenter);
-    Geometry GeoPo = ComputeGeometryPositioning(_scroll_right->GetGeometry(),
-                                                GetTheme().GetImageGeometry(eTAB_RIGHT), gp);
+    Rect GeoPo = ComputeGeometryPositioning(_scroll_right->GetGeometry(),
+                                            GetTheme().GetImageGeometry(eTAB_RIGHT), gp);
 
     if (_scroll_right->IsMouseInside())
         GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTAB_RIGHT);
@@ -240,12 +238,11 @@ void TabView::Draw(Renderer2D& render, bool)
 
 void TabView::DrawContent(GraphicsEngine &render, bool force_draw)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(GetGeometry());
     GetPainter().PushShapeLayer(
-        render,
-        Geometry(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
+        render, Rect(base.x, base.y + TAB_HEIGHT, base.GetWidth(), base.GetHeight() - TAB_HEIGHT),
         eSHAPE_CORNER_ROUND4, TAB_BACKGROUND_COLOR, eCornerBottomLeft | eCornerBottomRight);
 
     if (_visible_tab_content_layout) {
@@ -262,7 +259,7 @@ void TabView::PreLayoutManagement()
 {
 
     if (view_layout_) {
-        Geometry layout_geo = GetGeometry();
+        Rect layout_geo = GetGeometry();
         layout_geo.OffsetPosition(TAB_X_BORDER, TAB_HEIGHT);
         layout_geo.OffsetSize(-2 * TAB_X_BORDER, -(TAB_HEIGHT)-TAB_Y_BORDER);
         view_layout_->SetGeometry(layout_geo);
@@ -273,13 +270,13 @@ long TabView::PostLayoutManagement(long LayoutResult)
 {
 
     if (view_layout_) {
-        Geometry base = view_layout_->GetGeometry();
+        Rect base = view_layout_->GetGeometry();
         base.OffsetPosition(-TAB_X_BORDER, -TAB_HEIGHT);
         base.OffsetSize(2 * TAB_X_BORDER, TAB_HEIGHT + TAB_Y_BORDER);
         Area::SetGeometry(base);
     }
 
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     int tab_x = view_layout_->GetGeometry().x + view_layout_->GetGeometry().GetWidth()
                 - 2 * TAB_BUTTON_WIDTH;

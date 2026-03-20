@@ -23,7 +23,6 @@
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
 
-#include <UnityCore/GLibSource.h>
 #include <UnityCore/Preview.h>
 #include <UnityCore/Scopes.h>
 
@@ -42,7 +41,6 @@
 #include "unity-shared/UBusWrapper.h"
 
 namespace na = nux::animation;
-
 
 namespace unity::dash
 {
@@ -75,18 +73,18 @@ class DashView : public nux::View, public unity::debug::Introspectable
 
     [[nodiscard]] nux::View *default_focus() const;
 
-    [[nodiscard]] nux::Geometry const &GetContentGeometry() const;
+    [[nodiscard]] nux::Rect const &GetContentGeometry() const;
 
     protected:
     void ProcessDndEnter() override;
 
     Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                   unsigned long special_keys_state) override;
+                           unsigned long special_keys_state) override;
 
     private:
     void SetupViews();
     void SetupUBusConnections();
-    nux::Geometry GetBestFitGeometry(nux::Geometry const &for_geo);
+    nux::Rect GetBestFitGeometry(nux::Rect const &for_geo);
 
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
@@ -95,7 +93,7 @@ class DashView : public nux::View, public unity::debug::Introspectable
                                   nux::NuxEventType event_type);
 
     // Dash animations
-    void DrawDashSplit(nux::GraphicsEngine &render, nux::Geometry &split_clip);
+    void DrawDashSplit(nux::GraphicsEngine &render, nux::Rect &split_clip);
     void DrawPreviewContainer(nux::GraphicsEngine &graphics_engine);
     void DrawPreviewResultTextures(nux::GraphicsEngine &gfx_context, bool force_draw);
     void DrawPreview(nux::GraphicsEngine &gfx_context, bool force_draw);
@@ -124,11 +122,12 @@ class DashView : public nux::View, public unity::debug::Introspectable
     void UpdateScopeFilterValue(Filter::Ptr filter, std::string value);
 
     bool AcceptKeyNavFocus() override;
-    bool InspectKeyEvent(unsigned int eventType, unsigned int key_sym, const char *character) override;
+    bool InspectKeyEvent(unsigned int eventType, unsigned int key_sym,
+                         const char *character) override;
     [[nodiscard]] std::string GetName() const;
     void AddProperties(debug::IntrospectionData &);
 
-    [[nodiscard]] nux::Geometry GetRenderAbsoluteGeometry() const;
+    [[nodiscard]] nux::Rect GetRenderAbsoluteGeometry() const;
 
     void UpdateDashViewSize();
     void UpdateScale(double scale);
@@ -166,13 +165,13 @@ class DashView : public nux::View, public unity::debug::Introspectable
     connection::Wrapper key_nav_focus_change_connection_;
 
     // Drawing related
-    nux::Geometry content_geo_;
+    nux::Rect content_geo_;
     OverlayRenderer renderer_;
 
     LocalResult last_activated_result_;
     unsigned long last_activated_timestamp_;
     bool activate_on_finish_;
-    std::unique_ptr<Source>activate_delay_;
+    std::unique_ptr<Source> activate_delay_;
     bool visible_;
     bool neko_mode_;
 

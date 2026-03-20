@@ -413,7 +413,7 @@ void SearchBar::OnShowingFiltersChanged(bool is_showing)
 
 void SearchBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     UpdateBackground(false);
 
@@ -423,14 +423,14 @@ void SearchBar::Draw(nux::GraphicsEngine &render, bool force_draw)
         graphics::ClearGeometry(base);
 
     if (bg_layer_) {
-        bg_layer_->SetGeometry(nux::Geometry(base.x, base.y, last_width_, last_height_));
+        bg_layer_->SetGeometry(nux::Rect(base.x, base.y, last_width_, last_height_));
         bg_layer_->Renderlayer(graphics_engine);
     }
 
     if (ShouldBeHighlighted()) {
         dash::Style &style = dash::Style::Instance();
 
-        nux::Geometry geo(expander_view_->GetGeometry());
+        nux::Rect geo(expander_view_->GetGeometry());
 
         geo.y      -= (HIGHLIGHT_HEIGHT.CP(scale()) - geo.height) / 2;
         geo.height  = HIGHLIGHT_HEIGHT.CP(scale());
@@ -447,7 +447,7 @@ void SearchBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 
 void SearchBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
@@ -467,8 +467,7 @@ void SearchBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 
         if (bg_layer_) {
             pushed_paint_layers++;
-            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(),
-                                        bg_layer_.get());
+            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(), bg_layer_.get());
         }
     } else {
         nux::GetPainter().PushPaintLayerStack();
@@ -518,7 +517,7 @@ void SearchBar::SetSearchFinished()
 
 void SearchBar::UpdateBackground(bool force)
 {
-    nux::Geometry geo(GetGeometry());
+    nux::Rect geo(GetGeometry());
     geo.width = layered_layout_->GetAbsoluteX() + layered_layout_->GetAbsoluteWidth()
                 - GetAbsoluteX() + SEARCH_ENTRY_RIGHT_BORDER.CP(scale());
 

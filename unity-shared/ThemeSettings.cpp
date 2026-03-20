@@ -139,7 +139,7 @@ Settings::Ptr const &Settings::Get()
 
 Settings::Settings() : impl_(new Impl(this)) {}
 
-Settings::~Settings() {}
+Settings::~Settings() = default;
 
 std::string Settings::ThemedFilePath(std::string const &basename,
                                      std::vector<std::string> const &extra_folders,

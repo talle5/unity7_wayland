@@ -2,21 +2,19 @@
 #define SIMPLELAUNCHERICON_H
 
 #include "../NuxGraphics/Renderer2D.h" // Modificado!
+#include "../NuxGraphics/TextureManager.h"
 #include "LauncherIcon.h"
+#include "NuxGraphics/stb_image.h"
 #include <GLES3/gl3.h>
 #include <string>
-#include "../launcher_bfb_png.h"
-#include "NuxGraphics/stb_image.h"
-#include "../NuxGraphics/TextureManager.h"
 
 namespace unity::launcher
 {
 class SimpleLauncherIcon : public LauncherIcon
 {
-public:
-    float hover_progress_;
+    public:
     std::string icon_path;
-    nux::Geometry geo;
+    nux::Rect geo;
 
     // As Camadas do "Sanduíche" do Unity
     GLuint tex_shadow_{0};
@@ -25,43 +23,40 @@ public:
     GLuint tex_logo_{0};
     GLuint tex_shine_{0};
 
-    SimpleLauncherIcon(IconType type, const nux::Geometry g) : LauncherIcon(type), hover_progress_(0), geo(g) {
-        if (tex_bg_ == 0) {
-            std::cout << ">>> A montar o Sanduíche Visual do Ícone..." << std::endl;
-            tex_shadow_ = LoadTextureFromFile("resources/squircle_shadow_62.png");
-            tex_bg_     = LoadTextureFromFile("resources/squircle_base_54.png");
-            tex_edge_   = LoadTextureFromFile("resources/squircle_edge_54.png");
-            tex_shine_  = LoadTextureFromFile("resources/squircle_shine_54.png");
-            tex_logo_   = LoadTextureFromFile("resources/launcher_bfb.png");
-        }
+    SimpleLauncherIcon(IconType type, const nux::Rect g) : LauncherIcon(type), geo(g)
+    {
+        std::cout << ">>> A montar o Sanduíche Visual do Ícone..." << std::endl;
+        // tex_shadow_ = LoadTextureFromFile("resources/squircle_shadow_62.png");
+        // tex_bg_ = LoadTextureFromFile("resources/squircle_base_54.png");
+        // tex_edge_ = LoadTextureFromFile("resources/squircle_edge_54.png");
+        tex_shine_ = LoadTextureFromFile("resources/squircle_shine_54.png");
+        tex_logo_  = LoadTextureFromFile("resources/launcher_bfb.png");
     }
 
-    // Agora pede um Renderer2D em vez do Motor Inteiro!
+    float z_     = 0.0f;
+    float rot_x_ = 0.0f;
+
     void DrawContent(Renderer2D &renderer)
     {
-        if (tex_shadow_ != 0) {
-            renderer.DrawTexture(geo.x - 4, geo.y - 2, geo.width + 8, geo.height + 8, tex_shadow_);
-        }
-        if (tex_bg_ != 0) {
-            renderer.DrawTexture(geo.x, geo.y, geo.width, geo.height, tex_bg_);
-        }
-        if (tex_edge_ != 0) {
-            renderer.DrawTexture(geo.x, geo.y, geo.width, geo.height, tex_edge_);
-        }
+        // 1. Fundo do Ícone desenhado puramente com Shaders (Branco com 20% de opacidade)
+        renderer.DrawSquircle(geo.x, geo.y, geo.width, geo.height, 1.0f, 1.0f, 1.0f, 0.2f, z_,
+                              rot_x_);
+
+        // 2. O Logótipo BFB desenhado por cima
         if (tex_logo_ != 0) {
             int padding = 6;
-            renderer.DrawTexture(geo.x + padding, geo.y + padding,
-                                 geo.width - (padding * 2), geo.height - (padding * 2), tex_logo_);
+            renderer.DrawTexture(geo.x + padding, geo.y + padding, geo.width - (padding * 2),
+                                 geo.height - (padding * 2), tex_logo_, z_, rot_x_);
         }
-        if (tex_shine_ != 0) {
-            renderer.DrawTexture(geo.x, geo.y, geo.width, geo.height, tex_shine_);
-        }
+
+        // Pode descartar o tex_bg_, tex_edge_ e tex_shadow_ se quiser simplificar tudo com SDFs!
     }
 
-    static GLuint LoadTextureFromFile(const std::string& path) {
+    static GLuint LoadTextureFromFile(const std::string &path)
+    {
         int w, h, ch;
-        auto full_path = "/home/talles/Documentos/code/c++/unity/" + path;
-        unsigned char* data = stbi_load(full_path.c_str(), &w, &h, &ch, 4);
+        auto full_path      = "../" + path;
+        unsigned char *data = stbi_load(full_path.c_str(), &w, &h, &ch, 4);
         if (!data) {
             std::cout << "⚠️ [AVISO] Imagem não encontrada: " << path << std::endl;
             return 0;

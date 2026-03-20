@@ -61,7 +61,7 @@ QuicklistMenuItem::QuicklistMenuItem(QuicklistMenuItemType type,
         [this](auto const &...args) { QuicklistMenuItem::RecvMouseLeave(args...); });
 }
 
-QuicklistMenuItem::~QuicklistMenuItem() {}
+QuicklistMenuItem::~QuicklistMenuItem() = default;
 
 std::string QuicklistMenuItem::GetDefaultText() const { return ""; }
 
@@ -239,7 +239,7 @@ void QuicklistMenuItem::Draw(nux::GraphicsEngine &gfxContext, bool forceDraw)
     if (!_normalTexture[0] || !_prelightTexture[0])
         return;
 
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     gfxContext.PushClippingRectangle(base);
 

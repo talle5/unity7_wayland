@@ -24,7 +24,7 @@ namespace unity
 
 LauncherHoverMachine::LauncherHoverMachine()
    
-{}
+= default;
 
 /* == Quick Quirk Reference : please keep up to date ==
     DEFAULT                = 0,
@@ -62,7 +62,7 @@ LauncherHoverMachine::SetShouldHover(bool value)
 {
   _should_hover = value;
 
-  _hover_changed_emit_idle.reset(new glib::Idle(glib::Source::Priority::DEFAULT));
+  _hover_changed_emit_idle.reset(new glib::Idle(unity::launcher::ActionArg::Source::Priority::DEFAULT));
   _hover_changed_emit_idle->Run([this](auto const([this](auto const&... args) { LauncherHoverMachine::EmitShouldHoverChanged(args...); })... args) { LauncherHoverMachine::EmitShouldHoverChanged(args...); });
 }
 

@@ -13,21 +13,21 @@ class GroupBox : public View
 {
     public:
     GroupBox(const char *Caption = "");
-    ~GroupBox();
+    ~GroupBox() override;
 
     virtual void Draw(Renderer2D& render, bool force_draw);
     virtual void DrawContent(GraphicsEngine &render, bool force_draw);
 
-    virtual bool SetLayout(Layout *layout);
+    bool SetLayout(Layout *layout) override;
     void SetCaption(const char *Caption);
 
     protected:
-    virtual bool AcceptKeyNavFocus();
+    bool AcceptKeyNavFocus() override;
 
     private:
-    virtual void PreLayoutManagement();
-    virtual long PostLayoutManagement(long LayoutResult);
-    virtual void ComputeContentPosition(float offsetX, float offsetY);
+    void PreLayoutManagement() override;
+    long PostLayoutManagement(long LayoutResult) override;
+    void ComputeContentPosition(float offsetX, float offsetY) override;
 
     BasicView m_CaptionArea;
     Layout *m_layout{nullptr};

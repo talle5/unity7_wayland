@@ -20,6 +20,7 @@
 #include "Category.h"
 #include "ModelRowAdaptor.h"
 #include "Variant.h"
+#include "dee.h"
 
 #include <cstddef>
 #include <sigc++/bind.h>

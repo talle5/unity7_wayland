@@ -150,7 +150,7 @@ Widgets::Widgets() : filter_(std::make_shared<Filter>())
         decos_.push_back(std::make_shared<Decorations>(i));
 
     uscreen->changed.connect(sigc::track_obj(
-        [this](int, std::vector<nux::Geometry> const &monitors) {
+        [this](int, std::vector<nux::Rect> const &monitors) {
             auto num_monitors = monitors.size();
             decos_.reserve(num_monitors);
 

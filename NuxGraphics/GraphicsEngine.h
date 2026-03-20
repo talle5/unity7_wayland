@@ -41,8 +41,8 @@ namespace nux
         }
 
         // --- GETTERS ---
-        int GetWidth() const { return width; }
-        int GetHeight() const { return height; }
+        [[nodiscard]] int GetWidth() const { return width; }
+        [[nodiscard]] int GetHeight() const { return height; }
 
         // --- INICIALIZAÇÃO ---
         bool Initialize(wl_display* display, wl_surface* surface, int w, int h)

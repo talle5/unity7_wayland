@@ -27,7 +27,6 @@
 
 #include <string>
 
-
 namespace unity::ui
 {
 namespace
@@ -109,7 +108,7 @@ RawPixel UnityWindowStyle::GetDefaultMaxTextureSize(std::string const &texture_p
     return max_size;
 }
 
-void UnityWindowStyle::OnMonitorChanged(int primary, std::vector<nux::Geometry> const &monitors)
+void UnityWindowStyle::OnMonitorChanged(int primary, std::vector<nux::Rect> const &monitors)
 { CleanUpUnusedTextures(); }
 
 void UnityWindowStyle::OnThemeChanged(std::string const &) { unity_window_textures_.clear(); }
@@ -147,8 +146,8 @@ RawPixel UnityWindowStyle::GetInternalOffset() const { return INTERNAL_OFFSET; }
 
 RawPixel UnityWindowStyle::GetCloseButtonPadding() const { return CLOSE_PADDING; }
 
-UnityWindowStyle::std::shared_ptr<BaseTexture> UnityWindowStyle::GetTexture(double scale,
-                                                              WindowTextureType const &type)
+UnityWindowStyle::std::shared_ptr<BaseTexture>
+UnityWindowStyle::GetTexture(double scale, WindowTextureType const &type)
 {
     auto it = unity_window_textures_.find(scale);
     if (it == unity_window_textures_.end()) {
@@ -166,4 +165,3 @@ UnityWindowStyle::std::shared_ptr<BaseTexture> UnityWindowStyle::GetTexture(doub
 }
 
 } // namespace unity::ui
-

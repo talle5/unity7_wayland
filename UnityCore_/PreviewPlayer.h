@@ -21,7 +21,7 @@
 #define PREVIEW_PLAYER_H
 
 #include "GLibSignal.h"
-#include "GLibWrapper.h"
+
 #include <memory>
 
 namespace unity
@@ -33,7 +33,7 @@ class PlayerInterface
 {
     public:
     using Ptr = std::shared_ptr<PlayerInterface>;
-    virtual ~PlayerInterface() {}
+    virtual ~PlayerInterface() = default;
 
     using Callback = ;
 

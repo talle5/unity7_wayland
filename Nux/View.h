@@ -31,7 +31,7 @@ class View : public InputArea
 
     [[nodiscard]] bool IsViewEnabled() const;
 
-    virtual void ProcessDraw(Renderer2D& render, bool force_draw);
+    virtual void ProcessDraw(Renderer2D &render, bool force_draw);
 
     virtual void NeedSoftRedraw();
     virtual bool IsRedrawNeeded();
@@ -42,7 +42,7 @@ class View : public InputArea
     bool SearchInAllSubNodes(Area *bo);
     bool SearchInFirstSubNodes(Area *bo);
 
-    void SetGeometry(const Geometry &geo) override;
+    void SetGeometry(const Rect &geo) override;
 
     virtual bool CanBreakLayout() { return false; }
 
@@ -74,8 +74,8 @@ class View : public InputArea
     void OnChildFocusChanged(Area *child);
     // sigc::connection _on_focus_changed_handler;
 
-    virtual void Draw(Renderer2D& render,bool force_draw) = 0;
-    virtual void DrawContent(Renderer2D& render, bool force_draw) {}
+    virtual void Draw(Renderer2D &render, bool force_draw) = 0;
+    virtual void DrawContent(Renderer2D &render, bool force_draw) {}
     virtual void PreLayoutManagement();
     virtual long PostLayoutManagement(long LayoutResult);
     virtual void PreResizeGeometry();
@@ -103,7 +103,7 @@ class View : public InputArea
     bool draw_cmd_queued_{false};
     bool child_draw_cmd_queued_{false};
 
-    bool full_view_draw_cmd_;
+    bool full_view_draw_cmd_{false};
 
     private:
     friend class Layout;

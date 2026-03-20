@@ -21,7 +21,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxGraphics/Events.h"
 #include "../NuxGraphics/GraphicsEngine.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 
 namespace unity
 {
@@ -39,8 +39,8 @@ HSeparator::HSeparator(NUX_FILE_LINE_DECL) : HSeparator(nux::color::White, 0.0f,
 
 void HSeparator::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
-    int y0                    = base.y + base.GetHeight() / 2;
+    nux::Rect const &base = GetGeometry();
+    int y0                = base.y + base.GetHeight() / 2;
 
     unsigned int alpha = 0, src = 0, dest = 0;
     GfxContext.GetRenderStates().GetBlend(alpha, src, dest);

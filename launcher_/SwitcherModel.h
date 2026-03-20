@@ -61,7 +61,7 @@ class SwitcherModel : public debug::Introspectable
     nux::Property<bool> only_apps_on_viewport;
 
     SwitcherModel(Applications const &, bool sort_by_priority);
-    virtual ~SwitcherModel() {}
+    virtual ~SwitcherModel() = default;
 
     iterator begin();
     iterator end();
@@ -110,7 +110,7 @@ class SwitcherModel : public debug::Introspectable
     // Introspectable methods
     [[nodiscard]] std::string GetName() const override;
     void AddProperties(debug::IntrospectionData &) override;
-    debug::Introspectable::IntrospectableList GetIntrospectableChildren() override;
+    debug::Introspectable::std::list<Introspectable *> GetIntrospectableChildren() override;
 
     private:
     void UpdateRowIndex();

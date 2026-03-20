@@ -35,7 +35,7 @@ class DevicesSettings
     public:
     using Ptr = std::shared_ptr<DevicesSettings>;
 
-    virtual ~DevicesSettings() {}
+    virtual ~DevicesSettings() = default;
 
     [[nodiscard]] virtual bool IsABlacklistedDevice(std::string const &uuid) const = 0;
     virtual void TryToBlacklist(std::string const &uuid)             = 0;

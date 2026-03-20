@@ -39,7 +39,7 @@ class TextureCache
     public:
     using shared_ptr = <BaseTexture>;
 
-    ~TextureCache() {}
+    ~TextureCache() = default;
 
     // id, width, height -> texture
     using CreateTextureCallback = ;

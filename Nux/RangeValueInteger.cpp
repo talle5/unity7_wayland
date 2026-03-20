@@ -29,25 +29,25 @@ RangeValueInteger::~RangeValueInteger() {}
 void RangeValueInteger::InitializeWidgets()
 {
 
+    m_Percentage->mouse_down.connect([this](auto const([this](auto const &...args) {
+        RangeValueInteger::OnReceiveMouseDown(args...);
+    })... args) { RangeValueInteger::OnReceiveMouseDown(args...); });
+    m_Percentage->mouse_up.connect([this](auto const([this](auto const &...args) {
+        RangeValueInteger::OnReceiveMouseUp(args...);
+    })... args) { RangeValueInteger::OnReceiveMouseUp(args...); });
+    m_Percentage->mouse_drag.connect([this](auto const([this](auto const &...args) {
+        RangeValueInteger::OnReceiveMouseDrag(args...);
+    })... args) { RangeValueInteger::OnReceiveMouseDrag(args...); });
 
-
-    m_Percentage->mouse_down.connect([this](auto const([this](auto const&... args) { RangeValueInteger::OnReceiveMouseDown(args...); })... args) { RangeValueInteger::OnReceiveMouseDown(args...); });
-    m_Percentage->mouse_up.connect([this](auto const([this](auto const&... args) { RangeValueInteger::OnReceiveMouseUp(args...); })... args) { RangeValueInteger::OnReceiveMouseUp(args...); });
-    m_Percentage->mouse_drag.connect([this](auto const([this](auto const&... args) { RangeValueInteger::OnReceiveMouseDrag(args...); })... args) { RangeValueInteger::OnReceiveMouseDrag(args...); });
-
-    m_ValueString->sigValidateKeyboardEntry.connect(
-        [this](auto const([this](auto const&... args) { RangeValueInteger::OnValidateKeyboardEntry(args...); })... args) { RangeValueInteger::OnValidateKeyboardEntry(args...); });
-
-
-
+    m_ValueString->sigValidateKeyboardEntry.connect([this](auto const([this](auto const &...args) {
+        RangeValueInteger::OnValidateKeyboardEntry(args...);
+    })... args) { RangeValueInteger::OnValidateKeyboardEntry(args...); });
 
     m_ValueString->SetMinimumSize(DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT);
-    m_ValueString->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
+    m_ValueString->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
     m_Percentage->SetMinimumSize(2 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT);
-    m_Percentage->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
-
-
+    m_Percentage->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -78,25 +78,22 @@ void RangeValueInteger::DrawMarker(GraphicsEngine &graphics_engine)
         = m_Percentage->GetBaseX()
           + (m_MarkerPosition - m_min) * m_Percentage->GetBaseWidth() * 1 / (m_max - m_min);
     marker_position_y = m_Percentage->GetBaseY() + m_Percentage->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
-                                     marker_position_x, marker_position_y - 5,
-                                     marker_position_x + 5, marker_position_y,
-                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
+        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 4, marker_position_y,
-                                     marker_position_x, marker_position_y - 4,
-                                     marker_position_x + 4, marker_position_y,
-                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(
+        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
+        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
 
-void RangeValueInteger::Draw(Renderer2D& render, bool )
+void RangeValueInteger::Draw(Renderer2D &render, bool)
 {
 
-    Geometry P = m_Percentage->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, m_StartColor, m_StartColor, m_EndColor,
-                                  m_EndColor);
+    Rect P = m_Percentage->GetGeometry();
+    GetPainter().Paint2DQuadColor(render, P, m_StartColor, m_StartColor, m_EndColor, m_EndColor);
 
     if (m_EnableDrawProgress) {
         P.SetWidth((m_MarkerPosition - m_min) * (float)P.GetWidth() / (m_max - m_min));
@@ -142,11 +139,7 @@ void RangeValueInteger::SetValue(int value)
 
 int RangeValueInteger::GetValue() const { return m_Value; }
 
-
-
-
-void RangeValueInteger::OnReceiveMouseDown(int x, int , unsigned long ,
-                                           unsigned long )
+void RangeValueInteger::OnReceiveMouseDown(int x, int, unsigned long, unsigned long)
 {
     if (x < 0) {
         m_Value          = m_min;
@@ -169,8 +162,7 @@ void RangeValueInteger::OnReceiveMouseDown(int x, int , unsigned long ,
     sigValueChanged2.emit(m_Value);
 }
 
-void RangeValueInteger::OnReceiveMouseUp(int x, int , unsigned long ,
-                                         unsigned long )
+void RangeValueInteger::OnReceiveMouseUp(int x, int, unsigned long, unsigned long)
 {
     if (x < 0)
         m_Value = m_min;
@@ -190,9 +182,7 @@ void RangeValueInteger::OnReceiveMouseUp(int x, int , unsigned long ,
     sigValueChanged2.emit(m_Value);
 }
 
-void RangeValueInteger::OnReceiveMouseDrag(int x, int , int , int ,
-                                           unsigned long ,
-                                           unsigned long )
+void RangeValueInteger::OnReceiveMouseDrag(int x, int, int, int, unsigned long, unsigned long)
 {
     if (x < 0) {
         m_Value          = m_min;
@@ -219,8 +209,7 @@ void RangeValueInteger::OnKeyboardFocus() {}
 
 void RangeValueInteger::OnLostKeyboardFocus() {}
 
-void RangeValueInteger::OnValidateKeyboardEntry(EditTextBox * ,
-                                                const std::string &text)
+void RangeValueInteger::OnValidateKeyboardEntry(EditTextBox *, const std::string &text)
 {
     int i;
     i = CharToInteger(text.c_str());

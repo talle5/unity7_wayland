@@ -22,9 +22,7 @@
 
 #include <UnityCore/Result.h>
 
-
 #include "Introspectable.h"
-
 
 namespace unity::debug
 {
@@ -32,24 +30,23 @@ namespace unity::debug
 /** Wrap a result object from UnityCore and present it's properties
  * to the introspectable tree.
  */
-class ResultWrapper: public Introspectable
+class ResultWrapper : public Introspectable
 {
-public:
-  ResultWrapper(const dash::Result& result, nux::Geometry const& geo = nux::Geometry());
-  [[nodiscard]] std::string GetName() const override;
-  void AddProperties(debug::IntrospectionData&) override;
+    public:
+    ResultWrapper(const dash::Result &result, nux::Rect const &geo = nux::Rect());
+    [[nodiscard]] std::string GetName() const override;
+    void AddProperties(debug::IntrospectionData &) override;
 
-  void UpdateGeometry(nux::Geometry const& geo);
+    void UpdateGeometry(nux::Rect const &geo);
 
-private:
-  std::string uri_;
-  std::string name_;
-  std::string icon_hint_;
-  std::string mime_type_;
-  nux::Geometry geo_;
+    private:
+    std::string uri_;
+    std::string name_;
+    std::string icon_hint_;
+    std::string mime_type_;
+    nux::Rect geo_;
 };
 
 }
-
 
 #endif

@@ -43,7 +43,7 @@ class Filter : public debug::Introspectable
     nux::Property<std::string> text;
 
     [[nodiscard]] bool Visible() const;
-    [[nodiscard]] nux::Geometry const &GetAbsoluteGeometry() const;
+    [[nodiscard]] nux::Rect const &GetAbsoluteGeometry() const;
 
     [[nodiscard]] std::set<unsigned long> const &FilteredWindows() const;
 

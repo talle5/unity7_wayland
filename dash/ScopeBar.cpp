@@ -17,7 +17,7 @@
  */
 
 #include "ScopeBar.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <glib/gstdio.h>
 #include <string>
 
@@ -114,7 +114,7 @@ void ScopeBar::Activate(std::string id)
 
 void ScopeBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
@@ -131,7 +131,7 @@ void ScopeBar::Draw(nux::GraphicsEngine &render, bool force_draw)
 
 void ScopeBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
@@ -145,8 +145,7 @@ void ScopeBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
         }
 
         if (bg_layer_) {
-            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(),
-                                        bg_layer_.get());
+            nux::GetPainter().PushLayer(render, bg_layer_->GetGeometry(), bg_layer_.get());
             pushed_paint_layers++;
         }
     } else {
@@ -163,15 +162,15 @@ void ScopeBar::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 
     for (auto icon : icons_) {
         if (icon->active && icon->IsVisible()) {
-            nux::Geometry const &geo = icon->GetGeometry();
-            int middle               = geo.x + geo.width / 2;
+            nux::Rect const &geo = icon->GetGeometry();
+            int middle           = geo.x + geo.width / 2;
             // Nux doesn't draw too well the small triangles, so let's draw a
             // bigger one and clip part of them using the "-1".
             int size = TRIANGLE_SIZE.CP(scale());
             int y    = base.y - 1;
 
-            nux::GetPainter().Draw2DTriangleColor(render, middle - size, y, middle,
-                                                  y + size, middle + size, y, nux::color::White);
+            nux::GetPainter().Draw2DTriangleColor(render, middle - size, y, middle, y + size,
+                                                  middle + size, y, nux::color::White);
 
             break;
         }

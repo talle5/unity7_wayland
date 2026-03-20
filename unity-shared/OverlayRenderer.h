@@ -69,8 +69,8 @@ class OverlayRenderer
      * Call this whenever the interface size changes: it should be called before the drawing loop
      * happens.
      */
-    void UpdateBlurBackgroundSize(nux::Geometry const &content_geo,
-                                  nux::Geometry const &absolute_geo, bool force_edges = false);
+    void UpdateBlurBackgroundSize(nux::Rect const &content_geo, nux::Rect const &absolute_geo,
+                                  bool force_edges = false);
 
     /*
      * Draws the entire stack of visuals using direct rendering, use in the Draw() call, not
@@ -80,22 +80,21 @@ class OverlayRenderer
      * absolute_geo: your views GetAbsoluteGeometry()
      * geo: your views GetGeometry()
      */
-    void DrawFull(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                  nux::Geometry const &absolute_geo, nux::Geometry const &geo,
-                  bool force_edges = false);
+    void DrawFull(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                  nux::Rect const &absolute_geo, nux::Rect const &geo, bool force_edges = false);
 
     /*
      * Draws just the stack that is overlay behind the inner_geometry using push/pop layers, call
      * in DrawContent() before drawing your content
      */
-    void DrawInner(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                   nux::Geometry const &absolute_geo, nux::Geometry const &geo);
+    void DrawInner(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                   nux::Rect const &absolute_geo, nux::Rect const &geo);
 
     /*
      * Call after calling DrawInner and drawing your own content
      */
-    void DrawInnerCleanup(nux::GraphicsEngine &gfx_context, nux::Geometry const &content_geo,
-                          nux::Geometry const &absolute_geo, nux::Geometry const &geo);
+    void DrawInnerCleanup(nux::GraphicsEngine &gfx_context, nux::Rect const &content_geo,
+                          nux::Rect const &absolute_geo, nux::Rect const &geo);
 
     nux::SimpleSignal<void()> need_redraw;
 

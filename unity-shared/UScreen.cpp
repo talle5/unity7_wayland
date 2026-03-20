@@ -83,27 +83,25 @@ int UScreen::GetMonitorAtPosition(int x, int y) const
     return gdk_screen_get_monitor_at_point(screen_, x, y);
 }
 
-nux::Geometry const &UScreen::GetMonitorGeometry(int monitor) const { return monitors_[monitor]; }
+nux::Rect const &UScreen::GetMonitorGeometry(int monitor) const { return monitors_[monitor]; }
 
 nux::Size const &UScreen::GetMonitorPhysicalSize(int monitor) const
 { return physical_monitors_[monitor]; }
 
-std::vector<nux::Geometry> const &UScreen::GetMonitors() const { return monitors_; }
+std::vector<nux::Rect> const &UScreen::GetMonitors() const { return monitors_; }
 
-nux::Geometry UScreen::GetScreenGeometry() const
+nux::Rect UScreen::GetScreenGeometry() const
 {
     if (monitors_.empty())
         return {};
 
-    auto rightmost_geo = max_element(monitors_.begin(), monitors_.end(),
-                                     [](nux::Geometry const &a, nux::Geometry const &b) {
-                                         return a.x + a.width < b.x + b.width;
-                                     });
+    auto rightmost_geo = max_element(
+        monitors_.begin(), monitors_.end(),
+        [](nux::Rect const &a, nux::Rect const &b) { return a.x + a.width < b.x + b.width; });
 
-    auto lower_geo = max_element(monitors_.begin(), monitors_.end(),
-                                 [](nux::Geometry const &a, nux::Geometry const &b) {
-                                     return a.y + a.height < b.y + b.height;
-                                 });
+    auto lower_geo = max_element(
+        monitors_.begin(), monitors_.end(),
+        [](nux::Rect const &a, nux::Rect const &b) { return a.y + a.height < b.y + b.height; });
 
     auto width  = rightmost_geo->x + rightmost_geo->width;
     auto height = lower_geo->y + lower_geo->height;
@@ -147,7 +145,7 @@ void UScreen::Refresh()
 {
     LOG_DEBUG(logger) << "Screen geometry changed";
 
-    nux::Geometry last_geo;
+    nux::Rect last_geo;
     monitors_.clear();
     physical_monitors_.clear();
     primary_     = gdk_screen_get_primary_monitor(screen_);
@@ -158,7 +156,7 @@ void UScreen::Refresh()
         gdk_screen_get_monitor_geometry(screen_, i, &rect);
 
         float scale = gdk_screen_get_monitor_scale_factor(screen_, i);
-        nux::Geometry geo(rect.x, rect.y, rect.width, rect.height);
+        nux::Rect geo(rect.x, rect.y, rect.width, rect.height);
         nux::Size physical_size(gdk_screen_get_monitor_width_mm(screen_, i),
                                 gdk_screen_get_monitor_height_mm(screen_, i));
 

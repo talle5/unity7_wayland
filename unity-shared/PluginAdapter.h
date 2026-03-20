@@ -35,7 +35,7 @@ namespace unity
 class MultiActionList
 {
     public:
-    MultiActionList() : primary_action_(nullptr) {}
+    MultiActionList() : primary_action_(nullptr) = default;
 
     void Initiate(std::string const &name,
                   CompOption::Vector const &extra_args = CompOption::Vector(),
@@ -107,7 +107,7 @@ class PluginAdapter, public XWindowManager
     unsigned long GetActiveWindow() const;
     std::vector<unsigned long> GetWindowsInStackingOrder() const override;
 
-    int MonitorGeometryIn(nux::Geometry const &geo) const override;
+    int MonitorGeometryIn(nux::Rect const &geo) const override;
     bool IsTopWindowFullscreenOnMonitorWithMouse() const override;
 
     // WindowManager implementation
@@ -148,7 +148,7 @@ class PluginAdapter, public XWindowManager
     void ShowDesktop();
     bool InShowDesktop() const;
 
-    void SetWindowIconGeometry(unsigned long window, nux::Geometry const &geo);
+    void SetWindowIconGeometry(unsigned long window, nux::Rect const &geo);
 
     void FocusWindowGroup(std::vector<unsigned long> const &windows, FocusVisibility,
                           int monitor = -1, bool only_top_win = true);
@@ -162,13 +162,13 @@ class PluginAdapter, public XWindowManager
     bool MaximizeIfBigEnough(CompWindow * window) const;
 
     int GetWindowMonitor(unsigned long window_id) const;
-    nux::Geometry GetWindowGeometry(unsigned long window_id) const;
-    nux::Geometry GetWindowSavedGeometry(unsigned long window_id) const;
-    nux::Geometry GetScreenGeometry() const;
-    nux::Geometry GetWorkAreaGeometry(unsigned long window_id = 0) const;
+    nux::Rect GetWindowGeometry(unsigned long window_id) const;
+    nux::Rect GetWindowSavedGeometry(unsigned long window_id) const;
+    nux::Rect GetScreenGeometry() const;
+    nux::Rect GetWorkAreaGeometry(unsigned long window_id = 0) const;
     nux::Size GetWindowDecorationSize(unsigned long window_id, Edge) const;
 
-    void CheckWindowIntersections(nux::Geometry const &region, bool &active, bool &any);
+    void CheckWindowIntersections(nux::Rect const &region, bool &active, bool &any);
 
     int WorkspaceCount() const;
 
@@ -183,7 +183,7 @@ class PluginAdapter, public XWindowManager
     bool SaveInputFocus();
     bool RestoreInputFocus();
 
-    void MoveResizeWindow(unsigned long window_id, nux::Geometry geometry);
+    void MoveResizeWindow(unsigned long window_id, nux::Rect geometry);
 
     unsigned long GetTopWindowAbove(unsigned long xid) const;
 
@@ -199,7 +199,7 @@ class PluginAdapter, public XWindowManager
     std::string MatchStringForXids(std::vector<unsigned long> const &windows);
     void InitiateScale(std::string const &match, int state = 0);
 
-    bool CheckWindowIntersection(nux::Geometry const &region, CompWindow *window) const;
+    bool CheckWindowIntersection(nux::Rect const &region, CompWindow *window) const;
 
     unsigned long GetTopMostWindowInMonitor(int monitor) const;
     unsigned long GetTopMostValidWindowInViewport() const;

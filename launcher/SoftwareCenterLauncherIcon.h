@@ -22,9 +22,8 @@
 #define SOFTWARE_CENTER_LAUNCHERICON_H
 
 #include <string>
-#include <UnityCore/GLibDBusProxy.h>
-#include "ApplicationLauncherIcon.h"
 
+#include "ApplicationLauncherIcon.h"
 
 namespace unity::launcher
 {
@@ -32,31 +31,28 @@ class Launcher;
 
 class SoftwareCenterLauncherIcon : public ApplicationLauncherIcon
 {
-  
-public:
-  using Ptr = std::shared_ptr<SoftwareCenterLauncherIcon>;
 
-  SoftwareCenterLauncherIcon(ApplicationPtr const& app,
-                             std::string const& aptdaemon_trans_id);
+    public:
+    using Ptr = std::shared_ptr<SoftwareCenterLauncherIcon>;
 
-protected:
-  [[nodiscard]] std::string GetName() const;
-  void ActivateLauncherIcon(ActionArg arg);
+    SoftwareCenterLauncherIcon(ApplicationPtr const &app, std::string const &aptdaemon_trans_id);
 
-private:
-  std::string GetActualDesktopFileAfterInstall();
-  void OnFinished(GVariant *params);
-  void OnPropertyChanged(GVariant* params);
+    protected:
+    [[nodiscard]] std::string GetName() const;
+    void ActivateLauncherIcon(ActionArg arg);
 
-  std::shared_ptr<glib::DBusProxy> aptdaemon_trans_;
-  bool finished_;
-  bool needs_urgent_;
-  std::string aptdaemon_trans_id_;
+    private:
+    std::string GetActualDesktopFileAfterInstall();
+    void OnFinished(GVariant *params);
+    void OnPropertyChanged(GVariant *params);
 
-  friend class TestSoftwareCenterLauncherIcon;
+    bool finished_;
+    bool needs_urgent_;
+    std::string aptdaemon_trans_id_;
+
+    friend class TestSoftwareCenterLauncherIcon;
 };
 
 }
 
-
-#endif //SOFTWARE_CENTER_LAUNCHERICON_H
+#endif // SOFTWARE_CENTER_LAUNCHERICON_H

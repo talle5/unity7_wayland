@@ -26,8 +26,6 @@
 
 #include "unity-shared/Introspectable.h"
 #include <UnityCore/GLibSignal.h>
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
 
 #include <unity-misc/na-tray-child.h>
 #include <unity-misc/na-tray-manager.h>
@@ -67,9 +65,9 @@ class PanelTray : public nux::View, public unity::debug::Introspectable
     glib::Signal<void, GSettings *, gchar *> whitelist_changed_;
     glib::Signal<gboolean, GtkWidget *, cairo_t *> draw_signal_;
     glib::Signal<void, NaTrayManager *, NaTrayChild *> icon_removed_signal_;
-    std::unique_ptr<Source>sync_idle_;
+    std::unique_ptr<Source> sync_idle_;
     std::list<NaTrayChild *> children_;
-    nux::Geometry last_geo_;
+    nux::Rect last_geo_;
 
     int monitor_;
 };

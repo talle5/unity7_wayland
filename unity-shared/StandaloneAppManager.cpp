@@ -289,7 +289,7 @@ int main(int argc, char *argv[])
     loop = main_loop.get();
     signal(SIGINT, clean_exit);
     {
-        glib::SourceManager source_manager;
+        unity::launcher::ActionArg::SourceManager source_manager;
         if (show_active)
             source_manager.AddTimeoutSeconds(5, [&manager]() {
                 print_active_window(manager);

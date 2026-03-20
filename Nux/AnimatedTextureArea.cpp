@@ -29,12 +29,12 @@ AnimatedTextureArea::~AnimatedTextureArea()
     m_TimerFunctor = nullptr;
 }
 
-void AnimatedTextureArea::Draw(Renderer2D& render, bool)
+void AnimatedTextureArea::Draw(Renderer2D &render, bool)
 {
     if (m_UserTexture) {
         GetPainter().PaintBackground(render, GetGeometry());
         graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        nux::Geometry base = GetGeometry();
+        nux::Rect base = GetGeometry();
         nux::TexCoordXForm texxform;
         graphics_engine.QRP_1Tex(base.x, base.y, base.width, base.height,
                                  m_UserTexture->GetDeviceTexture(), texxform, nux::color::White);

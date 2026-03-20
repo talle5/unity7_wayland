@@ -5,6 +5,7 @@
 #include "AbstractPaintLayer.h"
 
 #include "HLayout.h"
+#include "Layout.h"
 #include "PaintLayer.h"
 #include "Painter.h"
 #include "Rect.h"
@@ -26,7 +27,7 @@ SpinBoxDouble::SpinBoxDouble(double Value, double Step, double MinValue, double 
     SetValue(Value);
 }
 
-SpinBoxDouble::~SpinBoxDouble() {}
+SpinBoxDouble::~SpinBoxDouble() = default;
 
 void SpinBoxDouble::InitializeWidgets()
 {
@@ -36,12 +37,12 @@ void SpinBoxDouble::InitializeWidgets()
     m_EditLine->SetText(std::to_string((long double)m_DoubleValidator.GetMinimum()));
 
     m_EditLine->SetMinimumSize(1.5 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT);
-    m_EditLine->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    m_EditLine->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     m_SpinnerUpBtn->SetMinimumSize(15, 10);
-    m_SpinnerUpBtn->SetGeometry(Geometry(0, 0, 15, 10));
+    m_SpinnerUpBtn->SetGeometry(Rect(0, 0, 15, 10));
     m_SpinnerDownBtn->SetMinimumSize(15, 10);
-    m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, 15, 10));
+    m_SpinnerDownBtn->SetGeometry(Rect(0, 0, 15, 10));
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -60,9 +61,9 @@ void SpinBoxDouble::InitializeLayout()
     m_vlayout = new VLayout();
 }
 
-void SpinBoxDouble::Draw(Renderer2D& render, bool)
+void SpinBoxDouble::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
     GetPainter().PaintBackground(render, base);
 
     if (m_EditLine->IsMouseInside() || m_SpinnerUpBtn->IsMouseInside()
@@ -84,8 +85,8 @@ void SpinBoxDouble::Draw(Renderer2D& render, bool)
     }
 
     GeometryPositioning gp(eHACenter, eVACenter);
-    Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
-                                                GetTheme().GetImageGeometry(eSPINER_UP), gp);
+    Rect GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
+                                            GetTheme().GetImageGeometry(eSPINER_UP), gp);
 
     if (m_SpinnerUpBtn->IsMouseInside())
         GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);

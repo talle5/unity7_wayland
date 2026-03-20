@@ -19,7 +19,6 @@
 
 #include "LauncherOptions.h"
 
-#include <memory>
 
 
 namespace unity::launcher
@@ -48,15 +47,7 @@ namespace unity::launcher
           , scroll_inactive_icons(false)
           , minimize_window_on_click(false)
     {
-        auto changed_cb = [this](auto&&...)
-        {
-            changed_idle_ = std::make_unique<glib::Idle>(glib::Source::Priority::HIGH);
-            changed_idle_->Run([this]
-            {
-                option_changed.emit();
-                return false;
-            });
-        };
+        auto changed_cb = [this](auto&&...){};
         auto_hide_animation.changed.connect(changed_cb);
         background_alpha.changed.connect(changed_cb);
         background_color.changed.connect(changed_cb);

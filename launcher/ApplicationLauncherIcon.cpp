@@ -19,7 +19,7 @@
  */
 
 #include <UnityCore/DesktopUtilities.h>
-#include <UnityCore/GLibWrapper.h>
+
 
 #include "AbstractLauncherIcon.h"
 #include "ApplicationLauncherIcon.h"
@@ -369,7 +369,7 @@ void ApplicationLauncherIcon::Focus(ActionArg arg)
         return;
     }
 
-    bool show_only_visible = arg.source == ActionArg::Source::SWITCHER;
+    bool show_only_visible = arg.source == ActionArgActionArg::Source::SWITCHER;
     app_->Focus(show_only_visible, arg.monitor);
 }
 
@@ -635,7 +635,7 @@ AbstractLauncherIcon::MenuItemsVector ApplicationLauncherIcon::GetMenus()
             item, DBUSMENU_MENUITEM_SIGNAL_ITEM_ACTIVATED,
             [this](DbusmenuMenuitem *, unsigned timestamp) {
                 _source_manager.AddIdle([this, timestamp] {
-                    ActivateLauncherIcon(ActionArg(ActionArg::Source::LAUNCHER, 0, timestamp));
+                    ActivateLauncherIcon(ActionArg(ActionArgActionArg::Source::LAUNCHER, 0, timestamp));
                     return false;
                 });
             });

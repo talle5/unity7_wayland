@@ -35,7 +35,7 @@ class ComboBoxSimple : public AbstractComboBox
     void RecvSigActionTriggered2(TableCtrl *table, TableItem *item, unsigned int row,
                                  unsigned int column);
     void RecvSigTerminateMenuCascade();
-    void RecvGeometryChanged(Area *area, Geometry &geo);
+    void RecvGeometryChanged(Area *area, Rect &geo);
 
     [[nodiscard]] const char *GetSelectionLabel() const;
     [[nodiscard]] int GetSelectionUserValue() const;

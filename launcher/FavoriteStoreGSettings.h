@@ -24,7 +24,7 @@
 #include <gio/gio.h>
 
 #include "FavoriteStore.h"
-#include <UnityCore/GLibWrapper.h>
+
 #include <UnityCore/GLibSignal.h>
 
 // An abstract object that facilitates getting and modifying the list of favorites

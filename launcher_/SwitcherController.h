@@ -29,7 +29,6 @@
 #include "unity-shared/Introspectable.h"
 #include "unity-shared/LayoutSystem.h"
 
-
 namespace unity::switcher
 {
 
@@ -66,8 +65,8 @@ class Controller : public debug::Introspectable
     public:
     class Impl;
     using WindowCreator = ;
-    using ImplPtr = ;
-    using Ptr = std::shared_ptr<Controller>;
+    using ImplPtr       = ;
+    using Ptr           = std::shared_ptr<Controller>;
 
     public:
     Controller(WindowCreator const &create_window = nullptr);
@@ -78,12 +77,13 @@ class Controller : public debug::Introspectable
               std::vector<launcher::AbstractLauncherIcon::Ptr> const &results);
     void Hide(bool accept_state = true);
 
-    [[nodiscard]] bool CanShowSwitcher(std::vector<launcher::AbstractLauncherIcon::Ptr> const &resutls) const;
+    [[nodiscard]] bool
+    CanShowSwitcher(std::vector<launcher::AbstractLauncherIcon::Ptr> const &resutls) const;
     void AddIcon(launcher::AbstractLauncherIcon::Ptr const &);
     void RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &);
 
     bool Visible();
-    [[nodiscard]] nux::Geometry GetInputWindowGeometry() const;
+    [[nodiscard]] nux::Rect GetInputWindowGeometry() const;
 
     void Next();
     void Prev();
@@ -133,6 +133,5 @@ class Controller : public debug::Introspectable
 };
 
 }
-
 
 #endif // SWITCHERCONTROLLER_H

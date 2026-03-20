@@ -27,7 +27,7 @@
 #include "../NuxGraphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/UnitySettings.h"
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <string>
 
 namespace unity::dash
@@ -85,7 +85,7 @@ FilterBasicButton::FilterBasicButton(std::string const &label, nux::TextureArea 
 
 void FilterBasicButton::InitTheme()
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     prelight_.reset(new nux::CairoWrapper(
         geo, sigc::bind([this](auto const([this](auto const &...args) {
@@ -115,14 +115,14 @@ void FilterBasicButton::InitTheme()
     SetMaximumHeight(BUTTON_HEIGHT.CP(font_scaling));
 }
 
-void FilterBasicButton::RedrawTheme(nux::Geometry const &geom, cairo_t *cr,
+void FilterBasicButton::RedrawTheme(nux::Rect const &geom, cairo_t *cr,
                                     nux::ButtonVisualState faked_state)
 {
     cairo_surface_set_device_scale(cairo_get_target(cr), scale, scale);
     Style::Instance().Button(cr, faked_state, label_, FONT_SIZE_PX, Alignment::CENTER, true);
 }
 
-void FilterBasicButton::RedrawFocusOverlay(nux::Geometry const &geom, cairo_t *cr)
+void FilterBasicButton::RedrawFocusOverlay(nux::Rect const &geom, cairo_t *cr)
 {
     cairo_surface_set_device_scale(cairo_get_target(cr), scale, scale);
     Style::Instance().ButtonFocusOverlay(cr);
@@ -138,7 +138,7 @@ long FilterBasicButton::ComputeContentSize()
 {
     long ret = nux::Button::ComputeContentSize();
 
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     if (cached_geometry_ != geo) {
         prelight_->Invalidate(geo);
@@ -157,7 +157,7 @@ void FilterBasicButton::SetClearBeforeDraw(bool clear_before_draw)
 
 void FilterBasicButton::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
     graphics_engine.PushClippingRectangle(geo);
 
     // set up our texture mode

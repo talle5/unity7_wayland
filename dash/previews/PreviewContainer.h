@@ -30,10 +30,6 @@
 #include "unity-shared/Introspectable.h"
 #include <UnityCore/Preview.h>
 
-#include <UnityCore/GLibSource.h>
-
-
-
 namespace unity::dash::previews
 {
 
@@ -77,7 +73,7 @@ class PreviewContainer : public nux::View, public debug::Introspectable
     nux::Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
                                 unsigned long special_keys_state) override;
 
-    [[nodiscard]] nux::Geometry GetLayoutGeometry() const;
+    [[nodiscard]] nux::Rect GetLayoutGeometry() const;
 
     void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
@@ -85,7 +81,8 @@ class PreviewContainer : public nux::View, public debug::Introspectable
     void Draw(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &gfx_engine, bool force_draw) override;
 
-    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char *character) override;
+    bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                         const char *character) override;
     void OnKeyDown(unsigned long event_type, unsigned long event_keysym, unsigned long event_state,
                    const char *character, unsigned short key_repeat_count);
 
@@ -112,7 +109,5 @@ class PreviewContainer : public nux::View, public debug::Introspectable
 };
 
 } // namespace unity::dash::previews
-
-
 
 #endif // PREVIEWCONTAINER_H

@@ -17,7 +17,7 @@
  * Authored by: Andrea Azzarone <andrea.azzarone@canonical.com>
  */
 
-#include <UnityCore/GLibWrapper.h>
+
 #include <glib/gi18n-lib.h>
 #include <libnotify/notify.h>
 #include <string>
@@ -49,9 +49,9 @@ class DeviceNotificationDisplayImp::Impl
 // End private implementation
 //
 
-DeviceNotificationDisplayImp::DeviceNotificationDisplayImp() : pimpl(new Impl) {}
+DeviceNotificationDisplayImp::DeviceNotificationDisplayImp() : pimpl(new Impl) = default;
 
-DeviceNotificationDisplayImp::~DeviceNotificationDisplayImp() {}
+DeviceNotificationDisplayImp::~DeviceNotificationDisplayImp() = default;
 
 void DeviceNotificationDisplayImp::Display(std::string const &volume_name)
 { pimpl->Show(volume_name); }

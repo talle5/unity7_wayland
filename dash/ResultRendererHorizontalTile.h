@@ -20,13 +20,10 @@
  *
  */
 
-
-
 #ifndef RESULTRENDERERHORIZONTALTILE_H
 #define RESULTRENDERERHORIZONTALTILE_H
 
 #include "ResultRendererTile.h"
-
 
 namespace unity::dash
 {
@@ -34,32 +31,24 @@ namespace unity::dash
 // Initially unowned object
 class ResultRendererHorizontalTile : public ResultRendererTile
 {
-public:
-  
+    public:
+    ResultRendererHorizontalTile(NUX_FILE_LINE_PROTO);
+    ~ResultRendererHorizontalTile() override = default;
 
-  ResultRendererHorizontalTile(NUX_FILE_LINE_PROTO);
-  ~ResultRendererHorizontalTile() override = default;
+    virtual void Render(nux::GraphicsEngine &GfxContext, Result &row, ResultRendererState state,
+                        nux::Rect const &geometry, int x_offset, int y_offset,
+                        nux::RGBA const &color, float saturate);
 
-  virtual void Render(nux::GraphicsEngine& GfxContext,
-                      Result& row,
-                      ResultRendererState state,
-                      nux::Geometry const& geometry,
-                      int x_offset, int y_offset,
-                      nux::RGBA const& color,
-                      float saturate);
+    [[nodiscard]] virtual nux::NBitmapData *GetDndImage(Result const &row) const;
 
-  [[nodiscard]] virtual nux::NBitmapData* GetDndImage(Result const& row) const;
+    protected:
+    virtual void LoadText(Result const &row);
 
-protected:
-  virtual void LoadText(Result const& row);
+    private:
+    void ReloadTextures();
 
-private:
-  void ReloadTextures();
-
-  nux::IOpenGLBaseTexture* DrawHighlight(std::string const& texid,
-                                  int width, int height);
-  nux::IOpenGLBaseTexture* DrawNormal(std::string const& texid,
-                                  int width, int height);
+    nux::IOpenGLBaseTexture *DrawHighlight(std::string const &texid, int width, int height);
+    nux::IOpenGLBaseTexture *DrawNormal(std::string const &texid, int width, int height);
 };
 
 }

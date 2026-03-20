@@ -30,9 +30,9 @@ EditTextBox::EditTextBox(const char *Caption) : View()
     key_nav_mode_    = false;
     text_input_mode_ = false;
 
-    SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
-    SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
     mouse_down.connect([this](auto const&...args) {
         EditTextBox::RecvMouseDown(args...);
     })... args)
@@ -105,7 +105,7 @@ EditTextBox::~EditTextBox()
 
 void EditTextBox::ScrollTimerInterrupt(void *)
 {
-    Geometry base      = GetGeometry();
+    Rect base          = GetGeometry();
     const Event &event = nux::GraphicsEngine::GetInstance().GetCurrentEvent();
 
     int X = event.x;
@@ -151,9 +151,9 @@ void EditTextBox::SetValidator(const Validator *validator)
     m_Validator = validator->Clone();
 }
 
-void EditTextBox::Draw(Renderer2D& render, bool)
+void EditTextBox::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     {
         graphics_engine.PushClippingRectangle(base);
@@ -250,7 +250,7 @@ void EditTextBox::RecvMouseDown(int x, int y, unsigned long, unsigned long)
 
 void EditTextBox::RecvMouseDrag(int x, int y, int, int, unsigned long, unsigned long)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     int X = x + base.x;
 

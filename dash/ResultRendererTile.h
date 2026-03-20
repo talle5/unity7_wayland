@@ -20,19 +20,15 @@
  *
  */
 
-
-
 #ifndef RESULTRENDERERTILE_H
 #define RESULTRENDERERTILE_H
 
 #include "ResultRenderer.h"
 #include "unity-shared/IconLoader.h"
 
-
 namespace unity::dash
 {
-  struct TextureContainer
-  {
+struct TextureContainer {
     using shared_ptr = <BaseTexture>;
     std::shared_ptr<BaseTexture> text;
     std::shared_ptr<BaseTexture> icon;
@@ -41,63 +37,53 @@ namespace unity::dash
 
     int slot_handle{0};
 
-    TextureContainer() {}
+    TextureContainer() = default;
 
     ~TextureContainer()
     {
-      if (slot_handle > 0)
-        IconLoader::GetDefault().DisconnectHandle(slot_handle);
+        if (slot_handle > 0)
+            IconLoader::GetDefault().DisconnectHandle(slot_handle);
     }
-  };
-
+};
 
 class ResultRendererTile : public ResultRenderer
 {
-public:
-  
+    public:
+    ResultRendererTile(NUX_FILE_LINE_PROTO, bool neko_mode = false);
+    ~ResultRendererTile() override = default;
 
-  ResultRendererTile(NUX_FILE_LINE_PROTO, bool neko_mode = false);
-  ~ResultRendererTile() override = default;
+    virtual void Render(nux::GraphicsEngine &GfxContext, Result &row, ResultRendererState state,
+                        nux::Rect const &geometry, int x_offset, int y_offset,
+                        nux::RGBA const &color, float saturate);
 
-  virtual void Render(nux::GraphicsEngine& GfxContext,
-                      Result& row,
-                      ResultRendererState state,
-                      nux::Geometry const& geometry,
-                      int x_offset, int y_offset,
-                      nux::RGBA const& color,
-                      float saturate);
+    virtual void Preload(Result const &row);
+    virtual void Unload(Result const &row);
+    [[nodiscard]] virtual nux::NBitmapData *GetDndImage(Result const &row) const;
 
-  virtual void Preload(Result const& row);
-  virtual void Unload(Result const& row);
-  [[nodiscard]] virtual nux::NBitmapData* GetDndImage(Result const& row) const;
+    void ReloadResult(Result const &row);
 
-  void ReloadResult(Result const& row);
+    [[nodiscard]] int Padding() const;
 
-  [[nodiscard]] int Padding() const;
+    protected:
+    virtual void LoadText(Result const &row);
+    void LoadIcon(Result const &row);
+    std::shared_ptr<nux::IOpenGLBaseTexture> prelight_cache_;
+    std::shared_ptr<nux::IOpenGLBaseTexture> normal_cache_;
 
-protected:
-  virtual void LoadText(Result const& row);
-  void LoadIcon(Result const& row);
-  std::shared_ptr<nux::IOpenGLBaseTexture> prelight_cache_;
-  std::shared_ptr<nux::IOpenGLBaseTexture> normal_cache_;
-private:
-  //icon loading callbacks
-  void IconLoaded(std::string const& texid, int max_width, int max_height,
-                  glib::Object<GdkPixbuf> const& pixbuf,
-                  std::string const& icon_name, Result const& row);
-  nux::IOpenGLBaseTexture* CreateTextureCallback(std::string const& texid,
-                                          int width, int height,
-                                          glib::Object<GdkPixbuf> const& pixbuf);
-  nux::IOpenGLBaseTexture* DrawHighlight(std::string const& texid,
-                                  int width, int height);
+    private:
+    // icon loading callbacks
+    void IconLoaded(std::string const &texid, int max_width, int max_height,
+                    glib::Object<GdkPixbuf> const &pixbuf, std::string const &icon_name,
+                    Result const &row);
+    nux::IOpenGLBaseTexture *CreateTextureCallback(std::string const &texid, int width, int height,
+                                                   glib::Object<GdkPixbuf> const &pixbuf);
+    nux::IOpenGLBaseTexture *DrawHighlight(std::string const &texid, int width, int height);
 
-  void UpdateWidthHeight();
+    void UpdateWidthHeight();
 
-  bool neko_mode_;
+    bool neko_mode_;
 };
 
 }
 
-
 #endif // RESULTRENDERERTILE_H
-

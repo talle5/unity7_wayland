@@ -13,7 +13,7 @@ namespace nux
 class HLayout;
 class PopUpWindow;
 
-using ConfigureNotifyCallback = void (*)(int, int, Geometry &, void *);
+using ConfigureNotifyCallback = void (*)(int, int, Rect &, void *);
 
 class BaseWindow : public View
 {
@@ -26,8 +26,8 @@ class BaseWindow : public View
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                              NuxEventType event_type) override;
-    void Draw(Renderer2D& render, bool force_draw) override;
-    void DrawContent(Renderer2D& render, bool force_draw) override;
+    void Draw(Renderer2D &render, bool force_draw) override;
+    void DrawContent(Renderer2D &render, bool force_draw) override;
 
     Layout *GetLayout() override;
     bool SetLayout(Layout *layout) override;
@@ -49,7 +49,7 @@ class BaseWindow : public View
     [[nodiscard]] bool IsModal() const;
     [[nodiscard]] bool IsVisible() const;
 
-    void SetGeometry(const Geometry &geo) override;
+    void SetGeometry(const Rect &geo) override;
 
     void SetConfigureNotifyCallback(ConfigureNotifyCallback Callback, void *Data);
 
@@ -85,7 +85,7 @@ class BaseWindow : public View
     void PresentInEmbeddedModeOnThisFrame(bool force = false);
     void MarkPresentedInEmbeddedMode();
     [[nodiscard]] bool AllowPresentationInEmbeddedMode() const;
-    [[nodiscard]] nux::Geometry const &LastPresentedGeometryInEmbeddedMode() const;
+    [[nodiscard]] nux::Rect const &LastPresentedGeometryInEmbeddedMode() const;
 
     void PrepareParentRedirectedView();
 
@@ -142,7 +142,7 @@ class BaseWindow : public View
 
     bool _present_in_embedded_mode{false};
 
-    nux::Geometry _last_presented_geometry_in_embedded_mode;
+    nux::Rect _last_presented_geometry_in_embedded_mode;
 
     bool _contents_ready_for_presentation{false};
 

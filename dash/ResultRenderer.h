@@ -25,7 +25,6 @@
 
 #include <UnityCore/Result.h>
 
-
 namespace unity::dash
 {
 
@@ -41,10 +40,10 @@ class ResultRenderer
     };
 
     ResultRenderer(NUX_FILE_LINE_PROTO);
-    virtual ~ResultRenderer() {}
+    virtual ~ResultRenderer() = default;
 
     virtual void Render(nux::GraphicsEngine &GfxContext, Result &row, ResultRendererState state,
-                        nux::Geometry const &geometry, int x_offset, int y_offset,
+                        nux::Rect const &geometry, int x_offset, int y_offset,
                         nux::RGBA const &color, float saturate);
 
     // this is just to start preloading images and text that the renderer might

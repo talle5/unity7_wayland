@@ -32,14 +32,13 @@
 #include "DashViewPrivate.h"
 #include "MultiMonitor.h"
 
-#include <GLES2/gl2.h>
+#include <GLES3/gl3.h>
 #include <cmath>
 #include <cstddef>
 
 #include <glib/gi18n-lib.h>
 #include <gtkmm-4.0/gtkmm.h>
 
-#include <UnityCore/GLibWrapper.h>
 #include <UnityCore/PaymentPreview.h>
 #include <UnityCore/RadioOptionFilter.h>
 #include <memory>
@@ -653,9 +652,9 @@ long DashView::PostLayoutManagement(long LayoutResult)
 
 void DashView::Relayout()
 {
-    nux::Geometry const &geo = GetGeometry();
-    content_geo_             = GetBestFitGeometry(geo);
-    dash::Style &style       = dash::Style::Instance();
+    nux::Rect const &geo = GetGeometry();
+    content_geo_         = GetBestFitGeometry(geo);
+    dash::Style &style   = dash::Style::Instance();
 
     int top_padding = style.GetDashViewTopPadding().CP(scale);
 
@@ -699,7 +698,7 @@ void DashView::Relayout()
 // Gives us the width and height of the contents that will give us the best "fit",
 // which means that the icons/views will not have unnecessary padding, everything will
 // look tight
-nux::Geometry DashView::GetBestFitGeometry(nux::Geometry const &for_geo)
+nux::Rect DashView::GetBestFitGeometry(nux::Rect const &for_geo)
 {
     dash::Style &style  = dash::Style::Instance();
     int vertical_offset = renderer_.y_offset;
@@ -742,8 +741,8 @@ nux::Geometry DashView::GetBestFitGeometry(nux::Geometry const &for_geo)
 
 void DashView::Draw(nux::GraphicsEngine &render, bool force_draw)
 {
-    nux::Geometry const &renderer_geo_abs(GetRenderAbsoluteGeometry());
-    nux::Geometry renderer_geo(GetGeometry());
+    nux::Rect const &renderer_geo_abs(GetRenderAbsoluteGeometry());
+    nux::Rect renderer_geo(GetGeometry());
     renderer_geo.y      += renderer_.y_offset;
     renderer_geo.height += renderer_.y_offset;
 
@@ -754,21 +753,21 @@ void DashView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
 {
     int renderer_y_offset = renderer_.y_offset();
 
-    nux::Geometry renderer_geo_abs(GetAbsoluteGeometry());
+    nux::Rect renderer_geo_abs(GetAbsoluteGeometry());
     renderer_geo_abs.y      += renderer_y_offset;
     renderer_geo_abs.height -= renderer_y_offset;
 
-    nux::Geometry renderer_geo(GetGeometry());
+    nux::Rect renderer_geo(GetGeometry());
     renderer_geo.y      += renderer_y_offset;
     renderer_geo.height += renderer_y_offset;
 
     renderer_.DrawInner(render, content_geo_, renderer_geo_abs, renderer_geo);
 
-    nux::Geometry const &geo_layout(layout_->GetGeometry());
+    nux::Rect const &geo_layout(layout_->GetGeometry());
 
     // See lp bug: 1125346 (The sharp white line between dash and launcher is missing)
-    nux::Geometry clip_geo  = geo_layout;
-    clip_geo.x             += 1;
+    nux::Rect clip_geo  = geo_layout;
+    clip_geo.x         += 1;
     if (Settings::Instance().launcher_position() == LauncherPosition::BOTTOM)
         clip_geo.y += renderer_y_offset;
     graphics_engine.PushClippingRectangle(clip_geo);
@@ -780,7 +779,7 @@ void DashView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
     }
 
     if (preview_container_.IsValid()) {
-        nux::Geometry geo_split_clip;
+        nux::Rect geo_split_clip;
         DrawDashSplit(render, geo_split_clip);
 
         graphics_engine.PushClippingRectangle(geo_split_clip);
@@ -808,9 +807,9 @@ void DashView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
     renderer_.DrawInnerCleanup(render, content_geo_, renderer_geo_abs, renderer_geo);
 }
 
-void DashView::DrawDashSplit(nux::GraphicsEngine &render, nux::Geometry &split_clip)
+void DashView::DrawDashSplit(nux::GraphicsEngine &render, nux::Rect &split_clip)
 {
-    nux::Geometry const &geo_layout(layout_->GetGeometry());
+    nux::Rect const &geo_layout(layout_->GetGeometry());
     split_clip = geo_layout;
 
     if (animate_split_value_ == 1.0)
@@ -915,9 +914,9 @@ void DashView::DrawPreviewContainer(nux::GraphicsEngine &graphics_engine)
     if (animate_preview_container_value_ == 0.0f)
         return;
 
-    nux::Geometry const &geo_content = content_view_->GetGeometry();
-    nux::Geometry geo_abs            = GetAbsoluteGeometry();
-    nux::Geometry geo_abs_preview    = preview_container_->GetLayoutGeometry();
+    nux::Rect const &geo_content = content_view_->GetGeometry();
+    nux::Rect geo_abs            = GetAbsoluteGeometry();
+    nux::Rect geo_abs_preview    = preview_container_->GetLayoutGeometry();
 
     unsigned int alpha, src, dest = 0;
     graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -979,9 +978,9 @@ void DashView::DrawPreviewContainer(nux::GraphicsEngine &graphics_engine)
 
 void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &render, bool /*force_draw*/)
 {
-    nux::Geometry const &geo_layout = layout_->GetGeometry();
-    nux::Geometry geo_abs           = GetAbsoluteGeometry();
-    nux::Geometry geo_abs_preview   = preview_container_->GetLayoutGeometry();
+    nux::Rect const &geo_layout = layout_->GetGeometry();
+    nux::Rect geo_abs           = GetAbsoluteGeometry();
+    nux::Rect geo_abs_preview   = preview_container_->GetLayoutGeometry();
 
     unsigned int alpha, src, dest = 0;
     graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
@@ -1020,7 +1019,7 @@ void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &render, bool /*for
         final_y     += std::min(60, ((geo_layout.y + geo_layout.height) - final_y) / 4);
         final_y     += height_concat_below;
 
-        nux::Geometry geo_tex_top(
+        nux::Rect geo_tex_top(
             (1.0f - animate_split_value_) * start_x + (animate_split_value_ * final_x),
             (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
             result_texture->abs_geo.width, result_texture->abs_geo.height);
@@ -1054,7 +1053,7 @@ void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &render, bool /*for
         int start_y = result_texture->abs_geo.y - geo_abs.y;
         int final_y = -height_concat_above + (geo_abs_preview.y - geo_abs.y);
 
-        nux::Geometry geo_tex_top(
+        nux::Rect geo_tex_top(
             (1.0f - animate_split_value_) * start_x + (animate_split_value_ * final_x),
             (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
             result_texture->abs_geo.width, result_texture->abs_geo.height);
@@ -1101,7 +1100,7 @@ void DashView::DrawPreview(nux::GraphicsEngine &render, bool force_draw)
                 texxform.voffset = 0.0f;
                 texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
 
-                nux::Geometry const &geo_preview = preview_container_->GetGeometry();
+                nux::Rect const &geo_preview = preview_container_->GetGeometry();
                 graphics_engine.QRP_1Tex(geo_preview.x, geo_preview.y, geo_preview.width,
                                          geo_preview.height, preview_texture, texxform,
                                          nux::RGBA(animate_preview_value_, animate_preview_value_,
@@ -1139,7 +1138,8 @@ void DashView::OnActivateRequest(GVariant *args)
     }
 
     if (visible_ && handled_type == ScopeHandledType::NOT_HANDLED) {
-        ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST, NULL, glib::Source::Priority::HIGH);
+        ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST, NULL,
+                                  unity::launcher::ActionArg::Source::Priority::HIGH);
     } else if (!visible_ || handled_type == ScopeHandledType::GOTO_DASH_URI) {
         if (!scopes_->GetScope(id)) {
             // should trigger the addition of the scope.
@@ -1469,8 +1469,7 @@ void DashView::AddProperties(debug::IntrospectionData &introspection)
         button_on_monitor.push_back(overlay_window_buttons_->IsVisibleOnMonitor(i));
 
     introspection
-        .add(
-            nux::Geometry(GetAbsoluteX(), GetAbsoluteY(), content_geo_.width, content_geo_.height))
+        .add(nux::Rect(GetAbsoluteX(), GetAbsoluteY(), content_geo_.width, content_geo_.height))
         .add("num_rows", num_rows)
         .add("form_factor", form_factor)
         .add("vertical-border-width", style.GetDashVerticalBorderWidth().CP(scale))
@@ -1707,11 +1706,11 @@ nux::Area *DashView::FindAreaUnderMouse(const nux::Point2D<float> &mouse_positio
     return (view == nullptr) ? this : view;
 }
 
-nux::Geometry const &DashView::GetContentGeometry() const { return content_geo_; }
+nux::Rect const &DashView::GetContentGeometry() const { return content_geo_; }
 
-nux::Geometry DashView::GetRenderAbsoluteGeometry() const
+nux::Rect DashView::GetRenderAbsoluteGeometry() const
 {
-    nux::Geometry renderer_geo_abs(GetAbsoluteGeometry());
+    nux::Rect renderer_geo_abs(GetAbsoluteGeometry());
     renderer_geo_abs.y      += renderer_.y_offset;
     renderer_geo_abs.height -= renderer_.y_offset;
     return renderer_geo_abs;

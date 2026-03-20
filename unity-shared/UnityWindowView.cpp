@@ -219,14 +219,14 @@ bool UnityWindowView::SetLayout(nux::Layout *layout)
 
 nux::Layout *UnityWindowView::GetLayout() { return internal_layout_; }
 
-nux::Geometry UnityWindowView::GetInternalBackground()
+nux::Rect UnityWindowView::GetInternalBackground()
 {
     int offset = style()->GetInternalOffset().CP(scale);
 
     return GetBackgroundGeometry().GetExpand(-offset, -offset);
 }
 
-nux::Geometry UnityWindowView::GetBlurredBackgroundGeometry() { return GetBackgroundGeometry(); }
+nux::Rect UnityWindowView::GetBlurredBackgroundGeometry() { return GetBackgroundGeometry(); }
 
 std::shared_ptr<nux::InputArea> UnityWindowView::GetBoundingArea()
 {
@@ -237,7 +237,7 @@ std::shared_ptr<nux::InputArea> UnityWindowView::GetBoundingArea()
         bounding_area_->SetParentObject(this);
         bounding_area_->SetGeometry(GetGeometry());
         geometry_changed.connect(
-            [this](nux::Area *, nux::Geometry const &g) { bounding_area_->SetGeometry(g); });
+            [this](nux::Area *, nux::Rect const &g) { bounding_area_->SetGeometry(g); });
     }
 
     return bounding_area_;
@@ -248,14 +248,14 @@ void UnityWindowView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
     PreDraw(GfxContext, force_draw);
     unsigned push = 0;
 
-    nux::Geometry const &base = GetGeometry();
+    nux::Rect const &base = GetGeometry();
     GfxContext.PushClippingRectangle(base);
     ++push;
 
     // clear region
     gPainter.PaintBackground(GfxContext, base);
 
-    nux::Geometry const &internal_clip = GetInternalBackground();
+    nux::Rect const &internal_clip = GetInternalBackground();
     GfxContext.PushClippingRectangle(internal_clip);
     ++push;
 
@@ -266,7 +266,7 @@ void UnityWindowView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
     }
 
     if (bg_texture_.IsValid()) {
-        nux::Geometry const &bg_geo = GetBlurredBackgroundGeometry();
+        nux::Rect const &bg_geo = GetBlurredBackgroundGeometry();
         nux::TexCoordXForm texxform_blur_bg;
         texxform_blur_bg.flip_v_coord = true;
         texxform_blur_bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
@@ -346,7 +346,7 @@ void UnityWindowView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
     }
 }
 
-void UnityWindowView::DrawBackground(nux::GraphicsEngine &GfxContext, nux::Geometry const &geo)
+void UnityWindowView::DrawBackground(nux::GraphicsEngine &GfxContext, nux::Rect const &geo)
 {
     int border = style()->GetBorderSize().CP(scale);
     auto background_corner_textrue
@@ -455,7 +455,7 @@ void UnityWindowView::AddProperties(debug::IntrospectionData &introspection)
 {
     introspection.add("bg-texture-is-valid", bg_texture_.IsValid())
         .add("closable", closable())
-        .add("close_geo", close_button_ ? close_button_->GetGeometry() : nux::Geometry());
+        .add("close_geo", close_button_ ? close_button_->GetGeometry() : nux::Rect());
 }
 
 }

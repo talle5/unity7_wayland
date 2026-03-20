@@ -35,7 +35,7 @@ namespace unity::dash::previews
 class TabIterator
 {
 public:
-  TabIterator() {}
+  TabIterator() = default;
 
   void Prepend(nux::InputArea* area);
   void Append(nux::InputArea* area);

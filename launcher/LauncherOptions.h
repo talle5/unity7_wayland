@@ -23,7 +23,7 @@
 
 #include "NuxCore/ModernSignals.h"
 #include "NuxCore/color/Color.h"
-#include <UnityCore/GLibSource.h>
+
 #include <memory>
 
 
@@ -98,9 +98,6 @@ class Options
     nux::Property<bool> minimize_window_on_click;
 
     nux::SimpleSignal<void()> option_changed;
-
-    private:
-    std::unique_ptr<glib::Source>changed_idle_;
 };
 
 }

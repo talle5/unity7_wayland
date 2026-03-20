@@ -24,83 +24,65 @@
 
 #include <memory>
 
-
 #include "../Nux/CairoWrapper.h"
 #include "../Nux/ToggleButton.h"
 #include "../Nux/View.h"
 #include <UnityCore/Filter.h>
 
-
 namespace unity::dash
 {
 
-enum class MultiRangeSide : unsigned int
-{
-  LEFT = 0,
-  RIGHT,
-  CENTER
-};
+enum class MultiRangeSide : unsigned int { LEFT = 0, RIGHT, CENTER };
 
-enum class MultiRangeArrow : unsigned int
-{
-  LEFT = 0,
-  RIGHT,
-  BOTH,
-  NONE
-};
+enum class MultiRangeArrow : unsigned int { LEFT = 0, RIGHT, BOTH, NONE };
 
 class FilterMultiRangeButton : public nux::ToggleButton
 {
-  
-public:
-  FilterMultiRangeButton(NUX_FILE_LINE_PROTO);
 
-  nux::Property<double> scale;
+    public:
+    FilterMultiRangeButton(NUX_FILE_LINE_PROTO);
 
-  void SetFilter(FilterOption::Ptr const& filter);
-  FilterOption::Ptr GetFilter();
+    nux::Property<double> scale;
 
-  void SetVisualSide(MultiRangeSide side); //0 = left, 1 = center, 2 = right - sucky api i know :(
-  void SetHasArrow(MultiRangeArrow arrow); //0 = left, 1 = both, 2 = right, -1 = none
+    void SetFilter(FilterOption::Ptr const &filter);
+    FilterOption::Ptr GetFilter();
 
-protected:
-  long ComputeContentSize() override;
-  void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+    void
+    SetVisualSide(MultiRangeSide side); // 0 = left, 1 = center, 2 = right - sucky api i know :(
+    void SetHasArrow(MultiRangeArrow arrow); // 0 = left, 1 = both, 2 = right, -1 = none
 
-private:
-  void InitTheme();
+    protected:
+    long ComputeContentSize() override;
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-  void RedrawTheme(nux::Geometry const& geom,
-                   cairo_t* cr,
-                   nux::ButtonVisualState faked_state,
-                   MultiRangeArrow faked_arrow,
-                   MultiRangeSide faked_side);
+    private:
+    void InitTheme();
 
-  void RedrawFocusOverlay(nux::Geometry const& geom,
-                          cairo_t* cr,
-                          MultiRangeArrow faked_arrow,
-                          MultiRangeSide faked_side);
- 
-  void OnActivated(nux::Area* area);
-  void OnActiveChanged(bool value);
+    void RedrawTheme(nux::Rect const &geom, cairo_t *cr, nux::ButtonVisualState faked_state,
+                     MultiRangeArrow faked_arrow, MultiRangeSide faked_side);
 
-  FilterOption::Ptr filter_;
+    void RedrawFocusOverlay(nux::Rect const &geom, cairo_t *cr, MultiRangeArrow faked_arrow,
+                            MultiRangeSide faked_side);
 
-  using NuxCairoPtr = ;
-  using MapKey = std::pair<MultiRangeArrow, MultiRangeSide>;
+    void OnActivated(nux::Area *area);
+    void OnActiveChanged(bool value);
 
-  std::map<MapKey, NuxCairoPtr> active_;
-  std::map<MapKey, NuxCairoPtr> focus_;
-  std::map<MapKey, NuxCairoPtr> normal_;
-  std::map<MapKey, NuxCairoPtr> prelight_;
-  bool theme_init_;
+    FilterOption::Ptr filter_;
 
-  nux::Geometry cached_geometry_;
-  MultiRangeArrow has_arrow_;
-  MultiRangeSide side_;
+    using NuxCairoPtr = ;
+    using MapKey      = std::pair<MultiRangeArrow, MultiRangeSide>;
+
+    std::map<MapKey, NuxCairoPtr> active_;
+    std::map<MapKey, NuxCairoPtr> focus_;
+    std::map<MapKey, NuxCairoPtr> normal_;
+    std::map<MapKey, NuxCairoPtr> prelight_;
+    bool theme_init_;
+
+    nux::Rect cached_geometry_;
+    MultiRangeArrow has_arrow_;
+    MultiRangeSide side_;
 };
 
 } // namespace unity::dash
-
 
 #endif // UNITYSHELL_FILTERMULTIRANGEBUTTON_H

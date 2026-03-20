@@ -25,8 +25,8 @@
 #include <memory>
 
 
-#include <UnityCore/GLibSource.h>
-#include <UnityCore/GLibWrapper.h>
+
+
 #include <UnityCore/Variant.h>
 
 #include <boost/noncopyable.hpp>

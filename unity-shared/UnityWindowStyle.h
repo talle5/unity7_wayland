@@ -22,57 +22,51 @@
 #ifndef UNITYWINDOWSTYLE_H
 #define UNITYWINDOWSTYLE_H
 
-
-
-
 #include "RawPixel.h"
-
 
 namespace unity::ui
 {
 
-enum class WindowTextureType : unsigned
-{
-  BORDER_TOP,
-  BORDER_LEFT,
-  BORDER_CORNER,
-  CLOSE_ICON,
-  CLOSE_ICON_HIGHLIGHTED,
-  CLOSE_ICON_PRESSED,
-  Size
+enum class WindowTextureType : unsigned {
+    BORDER_TOP,
+    BORDER_LEFT,
+    BORDER_CORNER,
+    CLOSE_ICON,
+    CLOSE_ICON_HIGHLIGHTED,
+    CLOSE_ICON_PRESSED,
+    Size
 };
 
 class UnityWindowStyle
 {
-public:
-  using Ptr = std::shared_ptr<UnityWindowStyle>;
-  typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
+    public:
+    using Ptr = std::shared_ptr<UnityWindowStyle>;
+    typedef std::shared_ptr<nux::IOpenGLBaseTexture> std::shared_ptr<BaseTexture>;
 
-  static UnityWindowStyle::Ptr const& Get();
+    static UnityWindowStyle::Ptr const &Get();
 
-  std::shared_ptr<BaseTexture> GetTexture(double scale, WindowTextureType const& type);
-  [[nodiscard]] RawPixel GetCloseButtonPadding() const;
-  [[nodiscard]] RawPixel GetBorderSize() const;
-  [[nodiscard]] RawPixel GetInternalOffset() const;
+    std::shared_ptr<BaseTexture> GetTexture(double scale, WindowTextureType const &type);
+    [[nodiscard]] RawPixel GetCloseButtonPadding() const;
+    [[nodiscard]] RawPixel GetBorderSize() const;
+    [[nodiscard]] RawPixel GetInternalOffset() const;
 
-private:
-  UnityWindowStyle();
+    private:
+    UnityWindowStyle();
 
-  void ReloadIcons();
-  void LoadAllTextureInScale(double scale);
-  [[nodiscard]] nux::IOpenGLBaseTexture* LoadTexture(std::string const& texture_name, double scale) const;
-  [[nodiscard]] RawPixel GetDefaultMaxTextureSize(std::string const& texture_path) const;
+    void ReloadIcons();
+    void LoadAllTextureInScale(double scale);
+    [[nodiscard]] nux::IOpenGLBaseTexture *LoadTexture(std::string const &texture_name,
+                                                       double scale) const;
+    [[nodiscard]] RawPixel GetDefaultMaxTextureSize(std::string const &texture_path) const;
 
-  void OnMonitorChanged(int primary, std::vector<nux::Geometry> const& monitors);
-  void OnThemeChanged(std::string const&);
-  void CleanUpUnusedTextures();
+    void OnMonitorChanged(int primary, std::vector<nux::Rect> const &monitors);
+    void OnThemeChanged(std::string const &);
+    void CleanUpUnusedTextures();
 
-  using UnityWindowTextures = ;
-  std::unordered_map<double, UnityWindowTextures> unity_window_textures_;
-
+    using UnityWindowTextures = ;
+    std::unordered_map<double, UnityWindowStyle> unity_window_textures_;
 };
 
 } // namespace unity::ui
-
 
 #endif

@@ -34,9 +34,9 @@ enum PipRenderStyle {
 class RenderArg : public debug::Introspectable
 {
     public:
-    RenderArg() : colorify(nux::color::White) {}
+    RenderArg() : colorify(nux::color::White) = default;
 
-    IconTextureSource *icon{0};
+    IconTextureSource *icon{nullptr};
     nux::Point3D<float> render_center;
     nux::Point3D<float> logical_center;
     nux::Vec3<float> rotation;
@@ -97,7 +97,7 @@ class AbstractIconRenderer
     public:
     using Ptr = std::shared_ptr<AbstractIconRenderer>;
 
-    virtual ~AbstractIconRenderer() {}
+    virtual ~AbstractIconRenderer() = default;
 
     nux::Property<PipRenderStyle> pip_style;
     nux::Property<int> monitor;
@@ -105,11 +105,10 @@ class AbstractIconRenderer
 
     // RenderArgs not const in case processor needs to modify positions to do a perspective
     // correct.
-    virtual void PreprocessIcons(std::list<RenderArg> &args, nux::Geometry const &target_window)
-        = 0;
+    virtual void PreprocessIcons(std::list<RenderArg> &args, nux::Rect const &target_window) = 0;
 
     virtual void RenderIcon(nux::GraphicsEngine &GfxContext, RenderArg const &arg,
-                            nux::Geometry const &anchor_geo, nux::Geometry const &owner_geo) = 0;
+                            nux::Rect const &anchor_geo, nux::Rect const &owner_geo) = 0;
 
     virtual void SetTargetSize(int tile_size, int image_size, int spacing) = 0;
 };

@@ -21,24 +21,24 @@ class AbstractPaintLayer
         PaintLayer_ImageStyle,
     };
 
-    AbstractPaintLayer() {}
+    AbstractPaintLayer() = default;
 
-    virtual ~AbstractPaintLayer() {}
+    virtual ~AbstractPaintLayer() = default;
 
     [[nodiscard]] virtual AbstractPaintLayer *Clone() const = 0;
 
     virtual void Renderlayer(GraphicsEngine &graphics_engine) = 0;
 
-    void SetGeometry(const Geometry &geo) { geometry_ = geo; }
+    void SetGeometry(const Rect &geo) { geometry_ = geo; }
 
-    [[nodiscard]] Geometry const &GetGeometry() const { return geometry_; }
+    [[nodiscard]] Rect const &GetGeometry() const { return geometry_; }
 
     void SetModelViewMatrix(const Matrix4 &mat) { model_view_matrix_ = mat; }
 
     Matrix4 GetModelViewMatrix() { return model_view_matrix_; }
 
     protected:
-    Geometry geometry_;
+    Rect geometry_;
     Matrix4 model_view_matrix_;
 };
 

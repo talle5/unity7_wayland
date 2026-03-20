@@ -38,7 +38,6 @@
 #include "XdndManager.h"
 #include "unity-shared/UBusWrapper.h"
 
-
 namespace unity::launcher
 {
 
@@ -99,7 +98,7 @@ class Controller::Impl
     void AddRunningApps();
     void AddDevices();
 
-    void EnsureLaunchers(int primary, std::vector<nux::Geometry> const &monitors);
+    void EnsureLaunchers(int primary, std::vector<nux::Rect> const &monitors);
 
     void OnWindowFocusChanged(guint32 xid);
 
@@ -142,7 +141,7 @@ class Controller::Impl
     int launcher_key_press_time_;
 
     glib::DBusServer dbus_server_;
-    glib::SourceManager sources_;
+    unity::launcher::ActionArg::SourceManager sources_;
     UBusManager ubus;
 
     connection::Wrapper launcher_key_press_connection_;

@@ -41,9 +41,9 @@ FileSelector::FileSelector()) : View()
 
 FileSelector::~FileSelector() {}
 
-void FileSelector::Draw(Renderer2D& render, bool)
+void FileSelector::Draw(Renderer2D &render, bool)
 {
-    Geometry base = GetGeometry();
+    Rect base = GetGeometry();
 
     GetPainter().PaintBackground(render, base);
 
@@ -59,8 +59,8 @@ void FileSelector::Draw(Renderer2D& render, bool)
     }
 
     GeometryPositioning gp(eHACenter, eVACenter);
-    Geometry TextureGeo = Geometry(0, 0, m_Texture->GetWidth(), m_Texture->GetHeight());
-    Geometry GeoPo      = ComputeGeometryPositioning(m_OpenButton->GetGeometry(), TextureGeo, gp);
+    Rect TextureGeo = Rect(0, 0, m_Texture->GetWidth(), m_Texture->GetHeight());
+    Rect GeoPo      = ComputeGeometryPositioning(m_OpenButton->GetGeometry(), TextureGeo, gp);
 
     nux::GraphicsEngine::GetInstance().GetRenderStates().SetBlend(true, GL_SRC_ALPHA,
                                                                   GL_ONE_MINUS_SRC_ALPHA);

@@ -101,7 +101,7 @@ PanelIndicatorsView::Indicators const &PanelIndicatorsView::GetIndicators() cons
 
 void PanelIndicatorsView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    nux::Geometry const &geo = GetGeometry();
+    nux::Rect const &geo = GetGeometry();
 
     GfxContext.PushClippingRectangle(geo);
     nux::GetPainter().PaintBackground(GfxContext, geo);
