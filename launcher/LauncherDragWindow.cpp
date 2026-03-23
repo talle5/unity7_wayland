@@ -19,13 +19,13 @@
  */
 
 #include "../Nux/BaseWindow.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "LauncherDragWindow.h"
 #include "unity-shared/WindowManager.h"
 #include <cstdlib>

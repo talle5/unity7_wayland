@@ -21,7 +21,7 @@
 #define UNITY_TIMER_H
 
 #include <string>
-#include <glib.h>
+
 
 
 namespace unity::util

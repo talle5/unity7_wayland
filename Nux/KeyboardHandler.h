@@ -4,8 +4,8 @@
 #define KEYBOARDHANDLER_H
 
 #include "NuxCore/color/Color.h"
-#include "NuxGraphics/Events.h"
-#include "NuxGraphics/FontTexture.h"
+#include "Graphics/Events.h"
+#include "Graphics/FontTexture.h"
 #include "Utils.h"
 #include <string>
 

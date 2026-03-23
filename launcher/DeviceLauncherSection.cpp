@@ -58,7 +58,7 @@ void DeviceLauncherSection::TryToCreateAndAddIcon(glib::Object<GVolume> volume)
     return;
 
   auto vol = std::make_shared<VolumeImp>(volume);
-  VolumeLauncherIcon::Ptr icon(new VolumeLauncherIcon(vol, devices_settings_, device_notification_display_, file_manager_));
+  Volumestd::shared_ptr<LauncherIcon> icon(new VolumeLauncherIcon(vol, devices_settings_, device_notification_display_, file_manager_));
 
   map_[volume] = icon;
   icon_added.emit(icon);
@@ -73,9 +73,9 @@ void DeviceLauncherSection::OnVolumeRemoved(glib::Object<GVolume> const& volume)
     map_.erase(volume_it);
 }
 
-std::vector<VolumeLauncherIcon::Ptr> DeviceLauncherSection::GetIcons() const
+std::vector<Volumestd::shared_ptr<LauncherIcon>> DeviceLauncherSection::GetIcons() const
 {
-  std::vector<VolumeLauncherIcon::Ptr> icons;
+  std::vector<Volumestd::shared_ptr<LauncherIcon>> icons;
 
   for (auto const& it : map_)
     icons.push_back(it.second);

@@ -2,7 +2,7 @@
 
 #include "ClientArea.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "Area.h"
 #include "IOpenGLFrameBufferObject.h"
 #include "View.h"

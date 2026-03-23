@@ -20,9 +20,9 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Size.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "MultiMonitor.h"
 
 #include "unity-shared/AnimationUtils.h"
@@ -37,7 +37,7 @@
 namespace unity
 {
 using namespace ui;
-using launcher::AbstractLauncherIcon;
+using launcher::LauncherIcon;
 
 namespace switcher
 {
@@ -268,7 +268,7 @@ void SwitcherView::OnDetailSelectionChanged(bool detail)
     SaveLast();
 }
 
-void SwitcherView::OnSelectionChanged(AbstractLauncherIcon::Ptr const &selection)
+void SwitcherView::OnSelectionChanged(std::shared_ptr<LauncherIcon> const &selection)
 {
     if (selection)
         text_view_->SetText(selection->tooltip_text(), true);
@@ -502,7 +502,7 @@ nux::Area *SwitcherView::FindKeyFocusArea(unsigned int key_symbol, unsigned long
 
 SwitcherModel::Ptr SwitcherView::GetModel() { return model_; }
 
-RenderArg SwitcherView::CreateBaseArgForIcon(AbstractLauncherIcon::Ptr const &icon)
+RenderArg SwitcherView::CreateBaseArgForIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
     RenderArg arg;
     arg.icon  = icon.get();
@@ -524,7 +524,7 @@ RenderArg SwitcherView::CreateBaseArgForIcon(AbstractLauncherIcon::Ptr const &ic
         arg.backlight_intensity = 0.7f;
     }
 
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::PROGRESS, monitor)) {
+    if (icon->GetQuirk(LauncherIcon::Quirk::PROGRESS, monitor)) {
         arg.progress_bias = 0.0;
         arg.progress      = CLAMP(icon->GetProgress(), 0.0f, 1.0f);
     }

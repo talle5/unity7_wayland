@@ -44,9 +44,9 @@ class DeviceLauncherSection
 
     virtual ~DeviceLauncherSection() = default;
 
-    [[nodiscard]] std::vector<VolumeLauncherIcon::Ptr> GetIcons() const;
+    [[nodiscard]] std::vector<Volumestd::shared_ptr<LauncherIcon>> GetIcons() const;
 
-    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
+    nux::SimpleSignal<void(std::shared_ptr<LauncherIcon> const &)> icon_added;
 
     private:
     void PopulateEntries();
@@ -54,7 +54,7 @@ class DeviceLauncherSection
     void OnVolumeRemoved(glib::Object<GVolume> const &volume);
     void TryToCreateAndAddIcon(glib::Object<GVolume> volume);
 
-    std::map<GVolume *, VolumeLauncherIcon::Ptr> map_;
+    std::map<GVolume *, Volumestd::shared_ptr<LauncherIcon>> map_;
     AbstractVolumeMonitorWrapper::Ptr monitor_;
     DevicesSettings::Ptr devices_settings_;
     FileManager::Ptr file_manager_;

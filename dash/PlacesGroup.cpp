@@ -24,7 +24,7 @@
 #include <GLES3/gl3.h>
 
 #include <cstddef>
-#include <glib.h>
+
 #include <glib/gi18n-lib.h>
 #include <string>
 
@@ -34,8 +34,8 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"

@@ -1,10 +1,10 @@
 
 
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../NuxCore/NuxCore.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "EditTextBox.h"
 #include "KeyboardHandler.h"
 

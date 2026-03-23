@@ -28,7 +28,7 @@
 #include "../NuxCore/ModernSignals.h"
 #include "../NuxCore/Rect.h"
 #include "NuxCore/Size.h"
-#include "unity-shared/Introspectable.h"
+
 
 namespace unity
 {

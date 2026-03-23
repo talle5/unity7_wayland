@@ -24,7 +24,7 @@
 #define PREVIEWNAVIGATOR_H
 
 #include "../Nux/View.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/PreviewStyle.h"
 
 namespace unity

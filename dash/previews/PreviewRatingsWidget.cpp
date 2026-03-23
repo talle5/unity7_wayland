@@ -21,7 +21,7 @@
  */
 
 #include "../Nux/VLayout.h"
-#include <glib.h>
+
 
 #include <glib/gi18n-lib.h>
 

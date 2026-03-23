@@ -8,7 +8,7 @@
 
 #include "Rect.h"
 #include <cstring>
-#include <glib.h>
+
 #include <string>
 
 namespace nux

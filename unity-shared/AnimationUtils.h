@@ -24,135 +24,95 @@
 
 namespace na = nux::animation;
 
-
 namespace unity::animation
 {
 
-enum class Direction
-{
-  FORWARD,
-  BACKWARD
-};
+enum class Direction { FORWARD, BACKWARD };
 
-template <typename VALUE>
-inline Direction GetDirection(na::AnimateValue<VALUE> const& animation)
+template <typename VALUE> inline Direction GetDirection(na::AnimateValue<VALUE> const &animation)
 {
-  if (animation.GetFinishValue() < animation.GetStartValue())
-    return Direction::BACKWARD;
+    if (animation.GetFinishValue() < animation.GetStartValue())
+        return Direction::BACKWARD;
 
-  return Direction::FORWARD;
+    return Direction::FORWARD;
 }
 
-template <typename VALUE>
-inline VALUE StartValueForDirection(Direction dir)
-{
-  return (dir == Direction::FORWARD) ? 0.0f : 1.0f;
-}
+template <typename VALUE> inline VALUE StartValueForDirection(Direction dir)
+{ return (dir == Direction::FORWARD) ? 0.0f : 1.0f; }
 
-template <>
 inline unsigned StartValueForDirection(Direction dir)
+{ return (dir == Direction::FORWARD) ? 0 : 100; }
+
+template <typename VALUE> inline VALUE FinishValueForDirection(Direction dir)
 {
-  return (dir == Direction::FORWARD) ? 0 : 100;
+    return StartValueForDirection<VALUE>(dir == Direction::FORWARD ? Direction::BACKWARD
+                                                                   : Direction::FORWARD);
 }
 
-template <>
-inline int StartValueForDirection(Direction dir)
+template <class T> void Start(na::AnimateValue<T> &animation, T start, T finish);
+
+template <typename VALUE> inline void Start(na::AnimateValue<VALUE> &animation, Direction dir)
 {
-  return StartValueForDirection<unsigned>(dir);
+    Start<VALUE>(animation, StartValueForDirection<VALUE>(dir),
+                 FinishValueForDirection<VALUE>(dir));
+}
+
+template <class T> void StartOrReverse(na::AnimateValue<T> &animation, T start, T finish);
+
+template <typename VALUE>
+inline void StartOrReverse(na::AnimateValue<VALUE> &animation, Direction dir)
+{
+    StartOrReverse<VALUE>(animation, StartValueForDirection<VALUE>(dir),
+                          FinishValueForDirection<VALUE>(dir));
 }
 
 template <typename VALUE>
-inline VALUE FinishValueForDirection(Direction dir)
-{
-  return StartValueForDirection<VALUE>(dir == Direction::FORWARD ? Direction::BACKWARD : Direction::FORWARD);
-}
-
-template <class T>
-void Start(na::AnimateValue<T>& animation, T start, T finish);
+inline void StartOrReverseIf(na::AnimateValue<VALUE> &animation, bool condition)
+{ StartOrReverse(animation, condition ? Direction::FORWARD : Direction::BACKWARD); }
 
 template <typename VALUE>
-inline void Start(na::AnimateValue<VALUE>& animation, Direction dir)
+inline void SetValue(na::AnimateValue<VALUE> &animation, VALUE const &value)
+{ Start(animation, value, value); }
+
+template <typename VALUE> inline void SetValue(na::AnimateValue<VALUE> &animation, Direction dir)
+{ SetValue(animation, FinishValueForDirection<VALUE>(dir)); }
+
+template <typename VALUE> inline void Skip(na::AnimateValue<VALUE> &animation)
 {
-  Start<VALUE>(animation, StartValueForDirection<VALUE>(dir), FinishValueForDirection<VALUE>(dir));
+    VALUE old_start = animation.GetStartValue();
+    SetValue(animation, animation.GetFinishValue());
+    animation.SetStartValue(old_start);
 }
 
-template <class T>
-void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish);
-
-template <typename VALUE>
-inline void StartOrReverse(na::AnimateValue<VALUE>& animation, Direction dir)
+template <class T> void Start(na::AnimateValue<T> &animation, T start, T finish)
 {
-  StartOrReverse<VALUE>(animation, StartValueForDirection<VALUE>(dir), FinishValueForDirection<VALUE>(dir));
-}
+    animation.Stop();
+    animation.SetStartValue(start).SetFinishValue(finish);
 
-template <typename VALUE>
-inline void StartOrReverseIf(na::AnimateValue<VALUE>& animation, bool condition)
-{
-  StartOrReverse(animation, condition ? Direction::FORWARD : Direction::BACKWARD);
-}
-
-template <typename VALUE>
-inline void SetValue(na::AnimateValue<VALUE>& animation, VALUE const& value)
-{
-  Start(animation, value, value);
-}
-
-template <typename VALUE>
-inline void SetValue(na::AnimateValue<VALUE>& animation, Direction dir)
-{
-  SetValue(animation, FinishValueForDirection<VALUE>(dir));
-}
-
-template <typename VALUE>
-inline void Skip(na::AnimateValue<VALUE>& animation)
-{
-  VALUE old_start = animation.GetStartValue();
-  SetValue(animation, animation.GetFinishValue());
-  animation.SetStartValue(old_start);
-}
-
-template <class T>
-void Start(na::AnimateValue<T>& animation, T start, T finish)
-{
-  animation.Stop();
-  animation.SetStartValue(start).SetFinishValue(finish);
-
-  if (start == finish)
-  {
-    if (animation.GetCurrentValue() != finish)
-    {
-      // Don't animate, just make the animation update the current value
-      animation.Start();
-      animation.Stop();
+    if (start == finish) {
+        if (animation.GetCurrentValue() != finish) {
+            // Don't animate, just make the animation update the current value
+            animation.Start();
+            animation.Stop();
+        }
+    } else {
+        animation.Start();
     }
-  }
-  else
-  {
-    animation.Start();
-  }
 }
 
-template <class T>
-void StartOrReverse(na::AnimateValue<T>& animation, T start, T finish)
+template <class T> void StartOrReverse(na::AnimateValue<T> &animation, T start, T finish)
 {
-  if (animation.CurrentState() == na::Animation::State::Running)
-  {
-    if (animation.GetStartValue() == finish && animation.GetFinishValue() == start)
-    {
-      animation.Reverse();
+    if (animation.CurrentState() == na::Animation::State::Running) {
+        if (animation.GetStartValue() == finish && animation.GetFinishValue() == start) {
+            animation.Reverse();
+        } else if (animation.GetStartValue() != start || animation.GetFinishValue() != finish) {
+            Start(animation, start, finish);
+        }
+    } else {
+        Start(animation, start, finish);
     }
-    else if (animation.GetStartValue() != start || animation.GetFinishValue() != finish)
-    {
-      Start(animation, start, finish);
-    }
-  }
-  else
-  {
-    Start(animation, start, finish);
-  }
 }
 } // animation namespace
 // unity namespace
 
 #endif // UNITY_ANIMATION_UTILS
-

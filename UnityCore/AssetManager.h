@@ -2,7 +2,7 @@
 #include <string>
 #include <unordered_map>
 #include <GLES2/gl2.h>
-#include "NuxGraphics/stb_image.h"
+#include "Graphics/stb_image.h"
 
 // O ficheiro gerado pelo comando: xxd -i unity_atlas.png > unity_atlas.h
 #include "unity_atlas.h" 

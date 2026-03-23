@@ -28,7 +28,7 @@
 
 #include "../NuxCore/ModernSignals.h"
 #include <gio/gio.h>
-#include <glib.h>
+
 #include <sigc++/trackable.h>
 
 #include "GLibDBusProxy.h"

@@ -3,7 +3,7 @@
 #ifndef UREAREA_H
 #define UREAREA_H
 
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 
 namespace nux
 {

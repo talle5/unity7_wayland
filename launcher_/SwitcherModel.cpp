@@ -24,7 +24,7 @@
 #include <UnityCore/Variant.h>
 
 
-using launcher::AbstractLauncherIcon;
+using launcher::LauncherIcon;
 
 namespace unity::switcher
 {
@@ -33,8 +33,8 @@ namespace
 /**
  * Helper comparison functor for sorting application icons.
  */
-bool CompareSwitcherItemsPriority(AbstractLauncherIcon::Ptr const &first,
-                                  AbstractLauncherIcon::Ptr const &second)
+bool CompareSwitcherItemsPriority(std::shared_ptr<LauncherIcon> const &first,
+                                  std::shared_ptr<LauncherIcon> const &second)
 { return first->SwitcherPriority() > second->SwitcherPriority(); }
 }
 
@@ -69,7 +69,7 @@ SwitcherModel::SwitcherModel(Applications const &icons, bool sort_by_priority)
 void SwitcherModel::UpdateLastActiveApplication()
 {
     for (auto const &application : applications_) {
-        if (application->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE)) {
+        if (application->GetQuirk(LauncherIcon::Quirk::ACTIVE)) {
             last_active_application_ = application;
             break;
         }
@@ -120,7 +120,7 @@ void SwitcherModel::VerifyApplications()
     }
 }
 
-void SwitcherModel::InsertIcon(AbstractLauncherIcon::Ptr const &application)
+void SwitcherModel::InsertIcon(std::shared_ptr<LauncherIcon> const &application)
 {
     if (sort_by_priority_) {
         auto pos = std::upper_bound(applications_.begin(), applications_.end(), application,
@@ -135,7 +135,7 @@ void SwitcherModel::InsertIcon(AbstractLauncherIcon::Ptr const &application)
     }
 }
 
-void SwitcherModel::ConnectToIconSignals(launcher::AbstractLauncherIcon::Ptr const &icon)
+void SwitcherModel::ConnectToIconSignals(launcher::std::shared_ptr<LauncherIcon> const &icon)
 {
     icon->quirks_changed.connect(
         sigc::hide(sigc::hide([this](auto const([this](auto const&... args) { SwitcherModel::OnIconQuirksChanged(args...); })... args) { SwitcherModel::OnIconQuirksChanged(args...); })));
@@ -143,13 +143,13 @@ void SwitcherModel::ConnectToIconSignals(launcher::AbstractLauncherIcon::Ptr con
         sigc::bind([this](auto const([this](auto const&... args) { SwitcherModel::OnIconWindowsUpdated(args...); })... args) { SwitcherModel::OnIconWindowsUpdated(args...); }, icon.get())));
 }
 
-void SwitcherModel::AddIcon(AbstractLauncherIcon::Ptr const &icon)
+void SwitcherModel::AddIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
     if (!icon)
         return;
 
     if (icon->ShowInSwitcher(only_apps_on_viewport)) {
-        if (icon->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE))
+        if (icon->GetQuirk(LauncherIcon::Quirk::ACTIVE))
             last_active_application_ = icon;
 
         if (std::find(applications_.begin(), applications_.end(), icon) == applications_.end()) {
@@ -164,7 +164,7 @@ void SwitcherModel::AddIcon(AbstractLauncherIcon::Ptr const &icon)
     }
 }
 
-void SwitcherModel::RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &icon)
+void SwitcherModel::RemoveIcon(launcher::std::shared_ptr<LauncherIcon> const &icon)
 {
     auto icon_it = std::find(applications_.begin(), applications_.end(), icon);
     if (icon_it != applications_.end()) {
@@ -203,7 +203,7 @@ void SwitcherModel::OnIconQuirksChanged()
         selection_changed.emit(new_selection);
 }
 
-void SwitcherModel::OnIconWindowsUpdated(AbstractLauncherIcon *icon)
+void SwitcherModel::OnIconWindowsUpdated(LauncherIcon *icon)
 {
     if (detail_selection() && icon == Selection().get()) {
         UpdateDetailXids();
@@ -251,28 +251,28 @@ SwitcherModel::reverse_iterator SwitcherModel::rbegin() { return applications_.r
 
 SwitcherModel::reverse_iterator SwitcherModel::rend() { return applications_.rend(); }
 
-AbstractLauncherIcon::Ptr SwitcherModel::at(unsigned int index) const
+std::shared_ptr<LauncherIcon> SwitcherModel::at(unsigned int index) const
 {
     if (index >= applications_.size())
-        return AbstractLauncherIcon::Ptr();
+        return std::shared_ptr<LauncherIcon>();
 
     return applications_[index];
 }
 
 size_t SwitcherModel::Size() const { return applications_.size(); }
 
-AbstractLauncherIcon::Ptr SwitcherModel::Selection() const
-{ return index_ < applications_.size() ? applications_.at(index_) : AbstractLauncherIcon::Ptr(); }
+std::shared_ptr<LauncherIcon> SwitcherModel::Selection() const
+{ return index_ < applications_.size() ? applications_.at(index_) : std::shared_ptr<LauncherIcon>(); }
 
 int SwitcherModel::SelectionIndex() const { return index_; }
 
 bool SwitcherModel::SelectionIsActive() const
 {
     auto const &selection = Selection();
-    return selection ? selection->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE) : false;
+    return selection ? selection->GetQuirk(LauncherIcon::Quirk::ACTIVE) : false;
 }
 
-AbstractLauncherIcon::Ptr SwitcherModel::LastSelection() const
+std::shared_ptr<LauncherIcon> SwitcherModel::LastSelection() const
 { return applications_.at(last_index_); }
 
 int SwitcherModel::LastSelectionIndex() const { return last_index_; }
@@ -469,7 +469,7 @@ bool SwitcherModel::HasPrevDetailRow() const { return (detail_selection_index() 
 
 void SwitcherModel::SetRowSizes(std::vector<int> const &row_sizes) { row_sizes_ = row_sizes; }
 
-void SwitcherModel::Select(AbstractLauncherIcon::Ptr const &selection)
+void SwitcherModel::Select(std::shared_ptr<LauncherIcon> const &selection)
 {
     unsigned i = 0;
     for (iterator it = begin(), e = end(); it != e; ++it) {

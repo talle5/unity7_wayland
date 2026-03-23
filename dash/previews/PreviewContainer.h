@@ -27,7 +27,7 @@
 #include "../Nux/View.h"
 #include "../NuxCore/Animation.h"
 #include "Preview.h"
-#include "unity-shared/Introspectable.h"
+
 #include <UnityCore/Preview.h>
 
 namespace unity::dash::previews

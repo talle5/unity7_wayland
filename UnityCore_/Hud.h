@@ -23,7 +23,7 @@
 #include "../NuxCore/ModernSignals.h"
 #include "Variant.h"
 #include <deque>
-#include <glib.h>
+
 #include <memory>
 #include <string>
 

@@ -3,7 +3,7 @@
 #ifndef floatINGWINDOW_H
 #define floatINGWINDOW_H
 
-#include "NuxGraphics/Events.h"
+#include "Graphics/Events.h"
 
 #include "BasicView.h"
 #include "HLayout.h"

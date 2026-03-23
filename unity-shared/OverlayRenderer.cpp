@@ -20,7 +20,7 @@
 #include "OverlayRenderer.h"
 
 #include "../Nux/PaintLayer.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/AbstractButton.h"
 #include "../Nux/View.h"
@@ -28,7 +28,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "DashStyle.h"
 #include "unity-shared/BackgroundEffectHelper.h"
 #include "unity-shared/PanelStyle.h"

@@ -1,14 +1,14 @@
 
 
 #include "../NuxCore/NuxCore.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "NuxCore/Logger.h"
 
 #include "Rect.h"
 #include <cstring>
 #include <gio/gio.h>
 #include <glib-object.h>
-#include <glib.h>
+
 #include <glibconfig.h>
 #include <ibus.h>
 #include <pango/pango-attributes.h>

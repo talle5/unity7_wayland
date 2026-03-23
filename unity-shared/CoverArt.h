@@ -29,7 +29,7 @@
 
 
 #include "ThumbnailGenerator.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/StaticCairoText.h"
 
 

@@ -3,7 +3,7 @@
 #ifndef ACTIONITEM_H
 #define ACTIONITEM_H
 
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 
 namespace nux
 {

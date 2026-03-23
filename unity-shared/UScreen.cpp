@@ -19,7 +19,7 @@
 #include "UScreen.h"
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsDisplay.h"
+#include "../Graphics/GraphicsDisplay.h"
 #include <string>
 
 namespace unity

@@ -24,9 +24,9 @@
 #include <sigc++/connection.h>
 #include <string>
 
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/LayoutSystem.h"
 
 namespace unity::switcher
@@ -56,7 +56,7 @@ enum class FirstSelectionMode { LAST_ACTIVE_VIEW, LAST_ACTIVE_APP };
  * Represents a selected application+window to be switched to.
  */
 struct Selection {
-    launcher::AbstractLauncherIcon::Ptr application_;
+    launcher::std::shared_ptr<LauncherIcon> application_;
     unsigned long window_;
 };
 
@@ -74,13 +74,13 @@ class Controller : public debug::Introspectable
     ~Controller();
 
     void Show(ShowMode show, SortMode sort,
-              std::vector<launcher::AbstractLauncherIcon::Ptr> const &results);
+              std::vector<launcher::std::shared_ptr<LauncherIcon>> const &results);
     void Hide(bool accept_state = true);
 
     [[nodiscard]] bool
-    CanShowSwitcher(std::vector<launcher::AbstractLauncherIcon::Ptr> const &resutls) const;
-    void AddIcon(launcher::AbstractLauncherIcon::Ptr const &);
-    void RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &);
+    CanShowSwitcher(std::vector<launcher::std::shared_ptr<LauncherIcon>> const &resutls) const;
+    void AddIcon(launcher::std::shared_ptr<LauncherIcon> const &);
+    void RemoveIcon(launcher::std::shared_ptr<LauncherIcon> const &);
 
     bool Visible();
     [[nodiscard]] nux::Rect GetInputWindowGeometry() const;

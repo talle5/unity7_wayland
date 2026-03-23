@@ -20,7 +20,7 @@
 #ifndef BACKGROUND_EFFECT_HELPER_H
 #define BACKGROUND_EFFECT_HELPER_H
 
-#include "../NuxGraphics/GLThread.h"
+#include "../Graphics/GLThread.h"
 
 namespace unity
 {

@@ -22,13 +22,12 @@
 #include <cstdint>
 
 #include "ApplicationLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
 #include "DesktopUtilities.h"
+#include "LauncherIcon.h"
 #include "SoftwareCenterLauncherIcon.h"
-#include <glib.h>
+
 #include <glib/gi18n-lib.h>
 #include <string>
-
 
 namespace unity::launcher
 {
@@ -38,7 +37,7 @@ namespace
 const int INSTALL_TIP_DURATION = 1500;
 }
 
-SoftwareCenterLauncherIcon::SoftwareCenterLauncherIcon(ApplicationPtr const &app,
+SoftwareCenterLauncherIcon::SoftwareCenterLauncherIcon(std::shared_ptr<Application> const &app,
                                                        std::string const &aptdaemon_trans_id)
     : WindowedLauncherIcon(IconType::APPLICATION), ApplicationLauncherIcon(app),
       aptdaemon_trans_(std::make_shared<glib::DBusProxy>(
@@ -147,4 +146,3 @@ void SoftwareCenterLauncherIcon::OnPropertyChanged(GVariant *params)
 std::string SoftwareCenterLauncherIcon::GetName() const { return "SoftwareCenterLauncherIcon"; }
 
 }
-

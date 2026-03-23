@@ -1,9 +1,9 @@
 #include "InputArea.h"
 #include "../NuxCore/Math/Point.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "Area.h"
-#include <glib.h>
+
 
 namespace nux
 {

@@ -2,7 +2,7 @@
 
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "Area.h"
 #include "IOpenGLTexture.h"
 #include "ImageSurface.h"

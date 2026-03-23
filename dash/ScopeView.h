@@ -22,7 +22,7 @@
 
 #include <string>
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
@@ -34,7 +34,7 @@
 #include "FilterBar.h"
 #include "PlacesGroup.h"
 #include "ResultViewGrid.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/NuxObjectPtrHash.h"
 #include "unity-shared/PlacesOverlayVScrollBar.h"
 #include "unity-shared/UBusWrapper.h"

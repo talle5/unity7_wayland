@@ -22,21 +22,20 @@
 #include <memory>
 
 #include <UnityCore/GLibDBusServer.h>
-#include <UnityCore/GLibSignal.h>
 
 #include "../NuxCore/Animation.h"
 #include "../NuxCore/ModernSignals.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "DashView.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/ResizingBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
 
 namespace unity::dash
 {
 
-class Controller : public unity::debug::Introspectable
+class Controller
 {
     public:
     using Ptr           = std::shared_ptr<Controller>;

@@ -24,8 +24,7 @@
 #include <gdk/gdkx.h>
 #include <gtkmm-4.0/gtkmm.h>
 
-#include "unity-shared/Introspectable.h"
-#include <UnityCore/GLibSignal.h>
+
 
 #include <unity-misc/na-tray-child.h>
 #include <unity-misc/na-tray-manager.h>

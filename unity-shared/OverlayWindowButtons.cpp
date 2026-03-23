@@ -22,8 +22,8 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "PanelStyle.h"
 #include "UScreen.h"
 #include <string>

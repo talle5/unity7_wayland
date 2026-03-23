@@ -27,7 +27,7 @@
 
 #include "unity-shared/DashStyleInterface.h"
 #include "unity-shared/IconTexture.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusWrapper.h"
 

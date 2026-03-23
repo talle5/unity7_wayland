@@ -20,7 +20,7 @@
 #include "unity-shared/BamfApplicationManager.h"
 #include "unity-shared/WindowManager.h"
 
-#include "../NuxGraphics/XInputWindow.h"
+#include "../Graphics/XInputWindow.h"
 #include <UnityCore/DesktopUtilities.h>
 
 DECLARE_LOGGER(logger, "unity.appmanager.desktop.bamf");
@@ -29,9 +29,7 @@ DECLARE_LOGGER(logger, "unity.appmanager.desktop.bamf");
 #define BAMF_IS_APPLICATION(x) (false)
 #define BAMF_IS_WINDOW(x)      (false)
 #define BAMF_IS_TAB(x)         (false)
-enum {
-BAMF_WINDOW_MAXIMIZED =  (1)
-};
+enum { BAMF_WINDOW_MAXIMIZED = (1) };
 
 using BamfWindowType = enum {
     BAMF_WINDOW_NORMAL,
@@ -78,7 +76,6 @@ static inline void *bamf_matcher_get_window_for_xid(void *, unsigned long) { ret
 static inline GList *bamf_matcher_get_applications(void *) { return nullptr; }
 static inline GList *bamf_matcher_get_window_stack_for_monitor(void *, int) { return nullptr; }
 
-
 namespace unity::bamf
 {
 namespace
@@ -88,10 +85,10 @@ const char *UNSEEN_QUARK = "unity-unseen";
 namespace pool
 {
 // We keep a cache on views here, it would be nice to clean these on BAMF reload
-std::unordered_map<BamfView *, ApplicationPtr> apps_;
-std::unordered_map<BamfView *, ApplicationWindowPtr> wins_;
+std::unordered_map<BamfView *, std::shared_ptr<Application> > apps_;
+std::unordered_map<BamfView *, std::shared_ptr<ApplicationWindow> > wins_;
 
-ApplicationPtr EnsureApplication(ApplicationManager const &manager, BamfView *view)
+std::shared_ptr<Application> EnsureApplication(ApplicationManager const &manager, BamfView *view)
 {
     if (!BAMF_IS_APPLICATION(view))
         return nullptr;
@@ -108,7 +105,7 @@ ApplicationPtr EnsureApplication(ApplicationManager const &manager, BamfView *vi
     return app;
 }
 
-ApplicationWindowPtr EnsureWindow(ApplicationManager const &manager, BamfView *view)
+std::shared_ptr<ApplicationWindow> EnsureWindow(ApplicationManager const &manager, BamfView *view)
 {
     if (!BAMF_IS_WINDOW(view))
         return nullptr;
@@ -245,7 +242,7 @@ WindowType AppWindow::type() const
     }
 }
 
-ApplicationPtr AppWindow::application() const
+std::shared_ptr<Application> AppWindow::application() const
 {
     // Moderately evil, but better than changing the method to non-const.
     // We know that the manager will always be able to be non-const.
@@ -270,10 +267,10 @@ unsigned long Tab::window_id() const { return bamf_tab_get_xid(bamf_tab_); }
 
 WindowType Tab::type() const { return WindowType::TAB; }
 
-ApplicationPtr Tab::application() const
+std::shared_ptr<Application> Tab::application() const
 {
     // TODO, we could find the real window for the window_id, and return the application for that.
-    return ApplicationPtr();
+    return std::shared_ptr<Application>();
 }
 
 bool Tab::Focus() const
@@ -360,7 +357,8 @@ Application::Application(ApplicationManager const &manager,
     signals_.Add<void, BamfView *, BamfView *>(
         bamf_view_, "child-added", [this](BamfView *, BamfView *child) {
             // Ownership is not passed on signals
-            if (ApplicationWindowPtr const &win = pool::EnsureWindow(manager_, child)) {
+            if (std::shared_ptr<ApplicationWindow> const &win
+                = pool::EnsureWindow(manager_, child)) {
                 if (std::find(windows_.begin(), windows_.end(), win) == windows_.end()) {
                     windows_.push_back(win);
                     this->window_opened.emit(win);
@@ -370,7 +368,8 @@ Application::Application(ApplicationManager const &manager,
 
     signals_.Add<void, BamfView *, BamfView *>(
         bamf_view_, "child-removed", [this](BamfView *, BamfView *child) {
-            if (ApplicationWindowPtr const &win = pool::EnsureWindow(manager_, child)) {
+            if (std::shared_ptr<ApplicationWindow> const &win
+                = pool::EnsureWindow(manager_, child)) {
                 windows_.erase(std::remove(windows_.begin(), windows_.end(), win), windows_.end());
                 this->window_closed.emit(win);
             }
@@ -379,7 +378,8 @@ Application::Application(ApplicationManager const &manager,
     signals_.Add<void, BamfView *, BamfView *>(
         bamf_view_, "child-moved", [this](BamfView *, BamfView *child) {
             // Ownership is not passed on signals
-            if (ApplicationWindowPtr const &win = pool::EnsureWindow(manager_, child))
+            if (std::shared_ptr<ApplicationWindow> const &win
+                = pool::EnsureWindow(manager_, child))
                 this->window_moved.emit(win);
         });
 
@@ -412,7 +412,8 @@ std::string Application::repr() const
     return sout.str();
 }
 
-WindowList const &Application::GetWindows() const { return windows_; }
+std::vector<std::shared_ptr<ApplicationWindow> > const &Application::GetWindows() const
+{ return windows_; }
 
 void Application::UpdateWindows()
 {
@@ -428,7 +429,7 @@ void Application::UpdateWindows()
     bool was_empty = windows_.empty();
 
     for (GList *l = bamf_view_peek_children(bamf_view_); l; l = l->next) {
-        if (ApplicationWindowPtr const &window
+        if (std::shared_ptr<ApplicationWindow> const &window
             = pool::EnsureWindow(manager_, static_cast<BamfView *>(l->data))) {
             if (was_empty
                 || std::find(windows_.begin(), windows_.end(), window) == windows_.end()) {
@@ -466,10 +467,11 @@ std::vector<std::string> Application::GetSupportedMimeTypes() const
     return result;
 }
 
-ApplicationWindowPtr Application::GetFocusableWindow() const
+std::shared_ptr<ApplicationWindow> Application::GetFocusableWindow() const
 { return pool::EnsureWindow(manager_, bamf_application_get_focusable_child(bamf_app_)); }
 
-void Manager::FocusWindowGroup(WindowList const &wins, bool show_only_visible, int monitor) const
+void Manager::FocusWindowGroup(std::vector<std::shared_ptr<ApplicationWindow> > const &wins,
+                               bool show_only_visible, int monitor) const
 {
     WindowManager &wm = WindowManager::Default();
     std::vector<unsigned long> urgent_windows;
@@ -582,7 +584,7 @@ Manager::Manager() : matcher_(bamf_matcher_get_default())
     signals_.Add<void, BamfMatcher *, BamfView *, BamfView *>(
         matcher_, "active-window-changed",
         [this](BamfMatcher *, BamfView * /* from */, BamfView *to) {
-            if (ApplicationWindowPtr const &win = pool::EnsureWindow(*this, to))
+            if (std::shared_ptr<ApplicationWindow> const &win = pool::EnsureWindow(*this, to))
                 this->active_window_changed.emit(win);
         });
 
@@ -596,14 +598,14 @@ Manager::Manager() : matcher_(bamf_matcher_get_default())
 
 Manager::~Manager() { LOG_TRACE(logger) << "Manager::~Manager"; }
 
-ApplicationPtr Manager::GetUnityApplication() const
+std::shared_ptr<Application> Manager::GetUnityApplication() const
 {
     auto const &our_xids = nux::XInputWindow::NativeHandleList();
 
     for (auto xid : our_xids) {
         auto *app_ptr = bamf_matcher_get_application_for_xid(matcher_, xid);
 
-        if (ApplicationPtr const &app
+        if (std::shared_ptr<Application> const &app
             = pool::EnsureApplication(*this, reinterpret_cast<BamfView *>(app_ptr)))
             return app;
     }
@@ -611,13 +613,13 @@ ApplicationPtr Manager::GetUnityApplication() const
     return GetApplicationForDesktopFile(DesktopUtilities::GetDesktopPathById("compiz.desktop"));
 }
 
-ApplicationPtr Manager::GetActiveApplication() const
+std::shared_ptr<Application> Manager::GetActiveApplication() const
 {
     auto *app_ptr = bamf_matcher_get_active_application(matcher_);
     return pool::EnsureApplication(*this, reinterpret_cast<BamfView *>(app_ptr));
 }
 
-ApplicationWindowPtr Manager::GetActiveWindow() const
+std::shared_ptr<ApplicationWindow> Manager::GetActiveWindow() const
 {
     if (BamfWindow *active_win = bamf_matcher_get_active_window(matcher_)) {
         if (bamf_window_get_window_type(active_win) != BAMF_WINDOW_DOCK)
@@ -643,20 +645,21 @@ ApplicationWindowPtr Manager::GetActiveWindow() const
     return nullptr;
 }
 
-ApplicationPtr Manager::GetApplicationForDesktopFile(std::string const &desktop_file) const
+std::shared_ptr<Application>
+Manager::GetApplicationForDesktopFile(std::string const &desktop_file) const
 {
     auto *app
         = bamf_matcher_get_application_for_desktop_file(matcher_, desktop_file.c_str(), TRUE);
     return pool::EnsureApplication(*this, reinterpret_cast<BamfView *>(app));
 }
 
-ApplicationPtr Manager::GetApplicationForWindow(unsigned long xid) const
+std::shared_ptr<Application> Manager::GetApplicationForWindow(unsigned long xid) const
 {
     auto *app = bamf_matcher_get_application_for_xid(matcher_, xid);
     return pool::EnsureApplication(*this, reinterpret_cast<BamfView *>(app));
 }
 
-ApplicationWindowPtr Manager::GetWindowForId(unsigned long xid) const
+std::shared_ptr<ApplicationWindow> Manager::GetWindowForId(unsigned long xid) const
 {
     if (xid == 0)
         return nullptr;
@@ -687,9 +690,9 @@ ApplicationWindowPtr Manager::GetWindowForId(unsigned long xid) const
     return nullptr;
 }
 
-ApplicationList Manager::GetRunningApplications() const
+std::vector<std::shared_ptr<Application> > Manager::GetRunningApplications() const
 {
-    ApplicationList result;
+    std::vector<std::shared_ptr<Application> > result;
     std::shared_ptr<GList> apps(bamf_matcher_get_applications(matcher_), g_list_free);
 
     for (GList *l = apps.get(); l; l = l->next) {
@@ -703,9 +706,9 @@ ApplicationList Manager::GetRunningApplications() const
     return result;
 }
 
-WindowList Manager::GetWindowsForMonitor(int monitor) const
+std::vector<std::shared_ptr<ApplicationWindow> > Manager::GetWindowsForMonitor(int monitor) const
 {
-    WindowList wins;
+    std::vector<std::shared_ptr<ApplicationWindow> > wins;
     std::shared_ptr<GList> windows(bamf_matcher_get_window_stack_for_monitor(matcher_, monitor),
                                    g_list_free);
 
@@ -728,10 +731,10 @@ void Manager::OnViewOpened(BamfMatcher *matcher, BamfView *view)
 {
     LOG_TRACE_BLOCK(logger);
     if (BAMF_IS_APPLICATION(view)) {
-        if (ApplicationPtr const &app = pool::EnsureApplication(*this, view))
+        if (std::shared_ptr<Application> const &app = pool::EnsureApplication(*this, view))
             application_started.emit(app);
     } else if (BAMF_IS_WINDOW(view)) {
-        if (ApplicationWindowPtr const &win = pool::EnsureWindow(*this, view))
+        if (std::shared_ptr<ApplicationWindow> const &win = pool::EnsureWindow(*this, view))
             window_opened.emit(win);
     }
 }
@@ -740,10 +743,10 @@ void Manager::OnViewClosed(BamfMatcher *matcher, BamfView *view)
 {
     LOG_TRACE_BLOCK(logger);
     if (BAMF_IS_APPLICATION(view)) {
-        if (ApplicationPtr const &app = pool::EnsureApplication(*this, view))
+        if (std::shared_ptr<Application> const &app = pool::EnsureApplication(*this, view))
             application_stopped.emit(app);
     } else if (BAMF_IS_WINDOW(view)) {
-        if (ApplicationWindowPtr const &win = pool::EnsureWindow(*this, view))
+        if (std::shared_ptr<ApplicationWindow> const &win = pool::EnsureWindow(*this, view))
             window_closed.emit(win);
     }
 
@@ -751,4 +754,3 @@ void Manager::OnViewClosed(BamfMatcher *matcher, BamfView *view)
 }
 
 } // namespace unity::bamf
-

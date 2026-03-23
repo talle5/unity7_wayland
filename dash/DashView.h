@@ -34,7 +34,7 @@
 
 #include "unity-shared/BGHash.h"
 #include "unity-shared/BackgroundEffectHelper.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/OverlayRenderer.h"
 #include "unity-shared/OverlayWindowButtons.h"
 #include "unity-shared/SearchBar.h"

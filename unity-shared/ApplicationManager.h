@@ -36,12 +36,6 @@ class Application;
 class ApplicationManager;
 class ApplicationWindow;
 class ApplicationSubject;
-using ApplicationPtr = std::shared_ptr<Application>;
-using ApplicationWindowPtr = std::shared_ptr<ApplicationWindow>;
-using ApplicationSubjectPtr = std::shared_ptr<ApplicationSubject>;
-
-typedef std::vector<ApplicationPtr> ApplicationList;
-typedef std::vector<ApplicationWindowPtr> WindowList;
 
 enum class ApplicationEventType { CREATE, DELETE, ACCESS, LEAVE };
 
@@ -71,7 +65,7 @@ class ApplicationWindow
 
     // It is possible for this to be null, especially in situations where
     // the application is starting up or shutting down.
-    [[nodiscard]] virtual ApplicationPtr application() const = 0;
+    [[nodiscard]] virtual std::shared_ptr<Application> application() const = 0;
     // Returns true if we made a best effort at focusing the window, or
     // false if this was not possible for some reason (like a missing window_id).
     [[nodiscard]] virtual bool Focus() const = 0;
@@ -106,19 +100,21 @@ class Application
     // A string representation of the object.
     [[nodiscard]] virtual std::string repr() const = 0;
 
-    [[nodiscard]] virtual WindowList const &GetWindows() const           = 0;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<ApplicationWindow> > const &
+    GetWindows() const                                                   = 0;
     [[nodiscard]] virtual bool OwnsWindow(unsigned long window_id) const = 0;
 
     [[nodiscard]] virtual std::vector<std::string> GetSupportedMimeTypes() const = 0;
 
-    [[nodiscard]] virtual ApplicationWindowPtr GetFocusableWindow() const     = 0;
-    virtual void Focus(bool show_on_visible, int monitor) const = 0;
+    [[nodiscard]] virtual std::shared_ptr<ApplicationWindow> GetFocusableWindow() const = 0;
+    virtual void Focus(bool show_on_visible, int monitor) const                         = 0;
     // Calls quit on all the Windows for this application.
     virtual void Quit() const = 0;
 
     [[nodiscard]] virtual bool CreateLocalDesktopFile() const = 0;
 
-    virtual void LogEvent(ApplicationEventType, ApplicationSubjectPtr const &) const = 0;
+    virtual void LogEvent(ApplicationEventType, std::shared_ptr<ApplicationSubject> const &) const
+        = 0;
 
     [[nodiscard]] virtual std::string desktop_id() const = 0;
 
@@ -143,9 +139,9 @@ class Application
 
     nux::SimpleSignal<void()> closed;
 
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_opened;
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_moved;
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_closed;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> window_opened;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> window_moved;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> window_closed;
 };
 
 class ApplicationSubject
@@ -182,28 +178,36 @@ class ApplicationManager
 
     static ApplicationManager &Default();
 
-    [[nodiscard]] virtual ApplicationPtr GetUnityApplication() const                                         = 0;
-    [[nodiscard]] virtual ApplicationPtr GetActiveApplication() const                                        = 0;
-    [[nodiscard]] virtual ApplicationWindowPtr GetActiveWindow() const                                       = 0;
-    [[nodiscard]] virtual ApplicationPtr GetApplicationForDesktopFile(std::string const &desktop_file) const = 0;
-    [[nodiscard]] virtual ApplicationList GetRunningApplications() const                                     = 0;
-    [[nodiscard]] virtual WindowList GetWindowsForMonitor(int monitor = -1) const                            = 0;
-    [[nodiscard]] virtual ApplicationPtr GetApplicationForWindow(unsigned long xid) const                    = 0;
-    [[nodiscard]] virtual ApplicationWindowPtr GetWindowForId(unsigned long xid) const                       = 0;
-    virtual void FocusWindowGroup(WindowList const &, bool show_on_visible, int monitor) const = 0;
+    [[nodiscard]] virtual std::shared_ptr<Application> GetUnityApplication() const   = 0;
+    [[nodiscard]] virtual std::shared_ptr<Application> GetActiveApplication() const  = 0;
+    [[nodiscard]] virtual std::shared_ptr<ApplicationWindow> GetActiveWindow() const = 0;
+    [[nodiscard]] virtual std::shared_ptr<Application>
+    GetApplicationForDesktopFile(std::string const &desktop_file) const = 0;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<Application> > GetRunningApplications() const
+        = 0;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<ApplicationWindow> >
+    GetWindowsForMonitor(int monitor = -1) const = 0;
+    [[nodiscard]] virtual std::shared_ptr<Application>
+    GetApplicationForWindow(unsigned long xid) const = 0;
+    [[nodiscard]] virtual std::shared_ptr<ApplicationWindow>
+    GetWindowForId(unsigned long xid) const                                = 0;
+    virtual void FocusWindowGroup(std::vector<std::shared_ptr<ApplicationWindow> > const &,
+                                  bool show_on_visible, int monitor) const = 0;
 
-    nux::SimpleSignal<void(ApplicationPtr const &)> application_started;
-    nux::SimpleSignal<void(ApplicationPtr const &)> application_stopped;
-    nux::SimpleSignal<void(ApplicationPtr const &)> active_application_changed;
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_opened;
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> window_closed;
-    nux::SimpleSignal<void(ApplicationWindowPtr const &)> active_window_changed;
+    nux::SimpleSignal<void(std::shared_ptr<Application> const &)> application_started;
+    nux::SimpleSignal<void(std::shared_ptr<Application> const &)> application_stopped;
+    nux::SimpleSignal<void(std::shared_ptr<Application> const &)> active_application_changed;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> window_opened;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> window_closed;
+    nux::SimpleSignal<void(std::shared_ptr<ApplicationWindow> const &)> active_window_changed;
 };
 
-bool operator==(ApplicationPtr const &, ApplicationPtr const &);
-bool operator!=(ApplicationPtr const &, ApplicationPtr const &);
-bool operator==(ApplicationWindowPtr const &, ApplicationWindowPtr const &);
-bool operator!=(ApplicationWindowPtr const &, ApplicationWindowPtr const &);
+bool operator==(std::shared_ptr<Application> const &, std::shared_ptr<Application> const &);
+bool operator!=(std::shared_ptr<Application> const &, std::shared_ptr<Application> const &);
+bool operator==(std::shared_ptr<ApplicationWindow> const &,
+                std::shared_ptr<ApplicationWindow> const &);
+bool operator!=(std::shared_ptr<ApplicationWindow> const &,
+                std::shared_ptr<ApplicationWindow> const &);
 
 }
 

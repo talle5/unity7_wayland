@@ -25,10 +25,10 @@
 // FIXME: Nux/TextureArea.h needs View included first.
 #include "../Nux/TextureArea.h"
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 
-#include "unity-shared/Introspectable.h"
+
 
 namespace unity
 {

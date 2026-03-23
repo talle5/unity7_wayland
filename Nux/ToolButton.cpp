@@ -1,12 +1,12 @@
 
 
 #include "ToolButton.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "ActionItem.h"
 
 #include "../NuxCore/NuxCore.h"
 
-#include "NuxGraphics/GLTextureResourceManager.h"
+#include "Graphics/GLTextureResourceManager.h"
 #include "Theme.h"
 #include "Utils.h"
 

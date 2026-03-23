@@ -21,11 +21,11 @@
 #include "MultiMonitor.h"
 #include <cstddef>
 #include <gdk/gdkx.h>
-#include <glib.h>
+
 #include <memory>
 #include <string>
 
-#include "../NuxGraphics/XInputWindow.h"
+#include "../Graphics/XInputWindow.h"
 
 namespace unity
 {
@@ -784,7 +784,7 @@ void PluginAdapter::FocusWindowGroup(std::vector<unsigned long> const &window_id
     bool forced_unminimize     = false;
 
     // Get the compiz windows for the window_ids passed in.
-    CompWindowList windows;
+    Compstd::vector<std::shared_ptr<ApplicationWindow> > windows;
     for (auto win : m_Screen->clientList()) {
         unsigned long id = win->id();
         if (std::find(window_ids.begin(), window_ids.end(), id) != window_ids.end())
@@ -1069,8 +1069,8 @@ void PluginAdapter::CheckWindowIntersections(nux::Rect const &region, bool &acti
     active = false;
     any    = false;
 
-    CompWindowList window_list = m_Screen->windows();
-    CompWindowList::iterator it;
+    Compstd::vector<std::shared_ptr<ApplicationWindow> > window_list = m_Screen->windows();
+    Compstd::vector<std::shared_ptr<ApplicationWindow> >::iterator it;
     CompWindow *window = NULL;
     CompWindow *parent = NULL;
     int type_dialogs

@@ -22,7 +22,7 @@
 #include "StandaloneWindowManager.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include <glib.h>
+
 #include <string>
 
 // Entirely stubs for now, unless we need this functionality at some point

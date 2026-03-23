@@ -25,13 +25,13 @@
 #include <memory>
 
 #include "../Nux/ToggleButton.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/RawPixel.h"
 
 namespace unity
 {
 
-class RatingsButton : public unity::debug::Introspectable, public nux::ToggleButton
+class RatingsButton : public nux::ToggleButton
 {
     public:
     RatingsButton(int star_size, int star_gap);

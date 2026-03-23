@@ -20,9 +20,6 @@
 #ifndef TEXTINPUT_H
 #define TEXTINPUT_H
 
-#include <UnityCore/GLibSignal.h>
-
-
 #include "IMTextEntry.h"
 #include "Introspectable.h"
 #include "RawPixel.h"
@@ -42,7 +39,7 @@ class IconTexture;
 class StaticCairoText;
 class SearchBarSpinner;
 
-class TextInput : public unity::debug::Introspectable, public nux::View
+class TextInput : public nux::View
 {
 
     public:
@@ -130,7 +127,7 @@ class TextInput : public unity::debug::Introspectable, public nux::View
     IconTexture *activator_;
     std::shared_ptr<nux::IOpenGLBaseTexture> warning_tooltip_;
 
-    std::unique_ptr<Source>tooltip_timeout_;
+    std::unique_ptr<Source> tooltip_timeout_;
     glib::SignalManager sig_manager_;
 };
 

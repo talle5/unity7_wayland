@@ -20,11 +20,6 @@
 #include <cmath>
 namespace unity
 {
-
-namespace
-{
-const double BASE_DPI = 96.0;
-}
 class EMConverter
 {
     double dpi_;
@@ -46,6 +41,6 @@ public:
 
     [[nodiscard]] double CP(int pixels) const { return std::round(pixels * DPIScale()); }
 
-    double DPIScale() const { return dpi_ / BASE_DPI; }
-}
+    double DPIScale() const { return dpi_ / 96.0; }
+};
 } // namespace unity

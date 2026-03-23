@@ -23,32 +23,32 @@
 #include "WindowedLauncherIcon.h"
 #include "unity-shared/FileManager.h"
 
-
 namespace unity::launcher
 {
 
 class StorageLauncherIcon : public virtual WindowedLauncherIcon
 {
-public:
-  StorageLauncherIcon(AbstractLauncherIcon::IconType, FileManager::Ptr const&);
+    public:
+    StorageLauncherIcon(LauncherIcon::IconType, FileManager::Ptr const &);
 
-protected:
-  void UpdateStorageWindows();
-  [[nodiscard]] WindowList GetManagedWindows() const override;
-  [[nodiscard]] virtual WindowList GetStorageWindows() const = 0;
+    protected:
+    void UpdateStorageWindows();
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetManagedWindows() const override;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<ApplicationWindow> >
+    GetStorageWindows() const = 0;
 
-  bool OnShouldHighlightOnDrag(DndData const& dnd_data) override;
+    bool OnShouldHighlightOnDrag(DndData const &dnd_data) override;
 
-private:
-  void OnWindowStateChanged();
+    private:
+    void OnWindowStateChanged();
 
-protected:
-  FileManager::Ptr file_manager_;
-  WindowList managed_windows_;
-  connection::Manager windows_connections_;
+    protected:
+    FileManager::Ptr file_manager_;
+    std::vector<std::shared_ptr<ApplicationWindow> > managed_windows_;
+    connection::Manager windows_connections_;
 };
 
 } // namespace unity::launcher
-
 
 #endif // STORAGE_LAUNCHER_ICON_H

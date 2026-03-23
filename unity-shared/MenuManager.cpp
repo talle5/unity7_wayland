@@ -19,8 +19,6 @@
  */
 
 #include <UnityCore/DBusIndicators.h>
-#include <UnityCore/GLibSignal.h>
-
 
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>

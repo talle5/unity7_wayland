@@ -20,8 +20,6 @@
 #ifndef UNITYSHARED_BAMF_APPLICATION_MANAGER_H
 #define UNITYSHARED_BAMF_APPLICATION_MANAGER_H
 
-#include <UnityCore/GLibSignal.h>
-
 // #include <libbamf/libbamf.h>
 struct BamfView;
 struct BamfWindow;
@@ -83,7 +81,7 @@ class AppWindow : public WindowBase
 
     WindowType type() const override;
     unsigned long window_id() const override;
-    ApplicationPtr application() const override;
+    std::shared_ptr<Application> application() const override;
     void Quit() const override;
 
     private:
@@ -101,7 +99,7 @@ class Tab : public WindowBase
 
     WindowType type() const override;
     unsigned long window_id() const override;
-    ApplicationPtr application() const override;
+    std::shared_ptr<Application> application() const override;
     bool Focus() const override;
     void Quit() const override;
 
@@ -117,12 +115,12 @@ class Application : public ::unity::desktop::Application, public View
 
     virtual AppType type() const;
 
-    virtual WindowList const &GetWindows() const;
+    virtual std::vector<std::shared_ptr<ApplicationWindow> > const &GetWindows() const;
     virtual bool OwnsWindow(unsigned long window_id) const;
 
     virtual std::vector<std::string> GetSupportedMimeTypes() const;
 
-    virtual ApplicationWindowPtr GetFocusableWindow() const;
+    virtual std::shared_ptr<ApplicationWindow> GetFocusableWindow() const;
     virtual void Focus(bool show_on_visible, int monitor) const;
 
     virtual void Quit() const;
@@ -152,7 +150,7 @@ class Application : public ::unity::desktop::Application, public View
 
     private:
     glib::Object< ::BamfApplication> bamf_app_;
-    WindowList windows_;
+    std::vector<std::shared_ptr<ApplicationWindow> > windows_;
     glib::SignalManager signals_;
     std::string type_;
 };
@@ -163,19 +161,22 @@ class Manager : public ::unity::ApplicationManager
     Manager();
     ~Manager();
 
-    ApplicationPtr GetUnityApplication() const override;
-    ApplicationPtr GetActiveApplication() const override;
-    ApplicationWindowPtr GetActiveWindow() const override;
-    ApplicationPtr GetApplicationForDesktopFile(std::string const &desktop_file) const override;
-    ApplicationList GetRunningApplications() const override;
-    WindowList GetWindowsForMonitor(int monitor = -1) const override;
-    ApplicationPtr GetApplicationForWindow(unsigned long xid) const override;
-    ApplicationWindowPtr GetWindowForId(unsigned long xid) const override;
+    std::shared_ptr<Application> GetUnityApplication() const override;
+    std::shared_ptr<Application> GetActiveApplication() const override;
+    std::shared_ptr<ApplicationWindow> GetActiveWindow() const override;
+    std::shared_ptr<Application>
+    GetApplicationForDesktopFile(std::string const &desktop_file) const override;
+    std::vector<std::shared_ptr<Application> > GetRunningApplications() const override;
+    std::vector<std::shared_ptr<ApplicationWindow> > GetWindowsForMonitor(int monitor
+                                                                          = -1) const override;
+    std::shared_ptr<Application> GetApplicationForWindow(unsigned long xid) const override;
+    std::shared_ptr<ApplicationWindow> GetWindowForId(unsigned long xid) const override;
 
-    ApplicationPtr EnsureApplication(BamfView *) const;
-    ApplicationWindowPtr EnsureWindow(BamfView *) const;
+    std::shared_ptr<Application> EnsureApplication(BamfView *) const;
+    std::shared_ptr<ApplicationWindow> EnsureWindow(BamfView *) const;
 
-    void FocusWindowGroup(WindowList const &, bool show_on_visible, int monitor) const;
+    void FocusWindowGroup(std::vector<std::shared_ptr<ApplicationWindow> > const &,
+                          bool show_on_visible, int monitor) const;
 
     private:
     void OnViewOpened(BamfMatcher *matcher, BamfView *view);

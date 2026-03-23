@@ -25,8 +25,6 @@
 
 #include <vector>
 
-#include <UnityCore/GLibSignal.h>
-
 namespace unity
 {
 

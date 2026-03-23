@@ -20,9 +20,8 @@
 
 #include <UnityCore/DesktopUtilities.h>
 
-
-#include "AbstractLauncherIcon.h"
 #include "ApplicationLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "WindowedLauncherIcon.h"
 #include "unity-shared/DesktopApplicationManager.h"
 
@@ -42,7 +41,7 @@ const std::string DEFAULT_ICON = "application-default-icon";
 enum MenuItemType { STICK = 0, QUIT, APP_NAME, SEPARATOR, SIZE };
 }
 
-ApplicationLauncherIcon::ApplicationLauncherIcon(ApplicationPtr const &app)
+ApplicationLauncherIcon::ApplicationLauncherIcon(std::shared_ptr<Application> const &app)
     : WindowedLauncherIcon(IconType::APPLICATION), startup_notification_timestamp_(0),
       use_custom_bg_color_(false), bg_color_(nux::color::White)
 {
@@ -58,9 +57,9 @@ ApplicationLauncherIcon::ApplicationLauncherIcon(ApplicationPtr const &app)
 
 ApplicationLauncherIcon::~ApplicationLauncherIcon() { UnsetApplication(); }
 
-ApplicationPtr ApplicationLauncherIcon::GetApplication() const { return app_; }
+std::shared_ptr<Application> ApplicationLauncherIcon::GetApplication() const { return app_; }
 
-void ApplicationLauncherIcon::SetApplication(ApplicationPtr const &app)
+void ApplicationLauncherIcon::SetApplication(std::shared_ptr<Application> const &app)
 {
     if (app_ == app)
         return;
@@ -112,13 +111,15 @@ void ApplicationLauncherIcon::SetupApplicationSignalsConnections()
 {
     // Lambda functions should be fine here because when the application the icon
     // is only ever removed when the application is closed.
-    signals_conn_.Add(app_->window_opened.connect([this](ApplicationWindowPtr const &win) {
-        signals_conn_.Add(win->monitor.changed.connect([this](int) { EnsureWindowsLocation(); }));
-        EnsureWindowsLocation();
-    }));
+    signals_conn_.Add(
+        app_->window_opened.connect([this](std::shared_ptr<ApplicationWindow> const &win) {
+            signals_conn_.Add(
+                win->monitor.changed.connect([this](int) { EnsureWindowsLocation(); }));
+            EnsureWindowsLocation();
+        }));
 
     signals_conn_.Add(app_->window_closed.connect(
-        [this](ApplicationWindowPtr const &) { EnsureWindowsLocation(); }));
+        [this](std::shared_ptr<ApplicationWindow> const &) { EnsureWindowsLocation(); }));
 
     for (auto &win : app_->GetWindows())
         signals_conn_.Add(win->monitor.changed.connect([this](int) { EnsureWindowsLocation(); }));
@@ -176,8 +177,8 @@ void ApplicationLauncherIcon::SetupApplicationSignalsConnections()
     }));
 }
 
-WindowList ApplicationLauncherIcon::GetManagedWindows() const
-{ return app_ ? app_->GetWindows() : WindowList(); }
+std::vector<std::shared_ptr<ApplicationWindow> > ApplicationLauncherIcon::GetManagedWindows() const
+{ return app_ ? app_->GetWindows() : std::vector<std::shared_ptr<ApplicationWindow> >(); }
 
 void ApplicationLauncherIcon::OnApplicationClosed()
 {
@@ -203,7 +204,7 @@ void ApplicationLauncherIcon::OnApplicationClosed()
 }
 
 // Move to WindowedLauncherIcon?!
-bool ApplicationLauncherIcon::GetQuirk(AbstractLauncherIcon::Quirk quirk, int monitor) const
+bool ApplicationLauncherIcon::GetQuirk(LauncherIcon::Quirk quirk, int monitor) const
 {
     if (quirk == Quirk::ACTIVE) {
         if (!WindowedLauncherIcon::GetQuirk(Quirk::ACTIVE, monitor))
@@ -358,7 +359,7 @@ void ApplicationLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 
 void ApplicationLauncherIcon::Focus(ActionArg arg)
 {
-    ApplicationWindowPtr window = app_->GetFocusableWindow();
+    std::shared_ptr<ApplicationWindow> window = app_->GetFocusableWindow();
     if (window) {
         // If we have a window, try to focus it.
         if (window->Focus())
@@ -510,7 +511,7 @@ void ApplicationLauncherIcon::LogUnityEvent(ApplicationEventType type)
     unity_app->LogEvent(type, GetSubject());
 }
 
-ApplicationSubjectPtr ApplicationLauncherIcon::GetSubject()
+std::shared_ptr<ApplicationSubject> ApplicationLauncherIcon::GetSubject()
 {
     auto subject            = std::make_shared<desktop::ApplicationSubject>();
     subject->uri            = RemoteUri();
@@ -562,7 +563,7 @@ void ApplicationLauncherIcon::EnsureMenuItemsDefaultReady()
     menu_items_[MenuItemType::SEPARATOR] = menu_item;
 }
 
-AbstractLauncherIcon::MenuItemsVector ApplicationLauncherIcon::GetMenus()
+LauncherIcon::MenuItemsVector ApplicationLauncherIcon::GetMenus()
 {
     MenuItemsVector result;
     glib::Object<DbusmenuMenuitem> quit_item;
@@ -635,7 +636,8 @@ AbstractLauncherIcon::MenuItemsVector ApplicationLauncherIcon::GetMenus()
             item, DBUSMENU_MENUITEM_SIGNAL_ITEM_ACTIVATED,
             [this](DbusmenuMenuitem *, unsigned timestamp) {
                 _source_manager.AddIdle([this, timestamp] {
-                    ActivateLauncherIcon(ActionArg(ActionArgActionArg::Source::LAUNCHER, 0, timestamp));
+                    ActivateLauncherIcon(
+                        ActionArg(ActionArgActionArg::Source::LAUNCHER, 0, timestamp));
                     return false;
                 });
             });

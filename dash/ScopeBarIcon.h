@@ -21,7 +21,7 @@
 
 #include <string>
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/HLayout.h"
 #include "../Nux/View.h"

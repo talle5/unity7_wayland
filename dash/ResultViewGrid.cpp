@@ -22,7 +22,7 @@
 #include <GLES2/gl2.h>
 #include <algorithm>
 
-#include "../NuxGraphics/GdkGraphics.h"
+#include "../Graphics/GdkGraphics.h"
 #include <cmath>
 #include <cstddef>
 #include <string>
@@ -32,9 +32,9 @@
 
 #include "../Nux/Area.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "ResultRenderer.h"
 #include "ResultView.h"
 #include "ResultViewGrid.h"

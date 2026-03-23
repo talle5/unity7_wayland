@@ -41,7 +41,7 @@ class Settings
     ~Settings();
 
     static Settings &Instance();
-    [[nodiscard]] EMConverter::Ptr const &em(int monitor = 0) const;
+    [[nodiscard]] EMConverter const &em(int monitor = 0) const;
 
     void SetLauncherSize(int launcher_size, int monitor);
     [[nodiscard]] int LauncherSize(int mointor) const;

@@ -29,8 +29,8 @@
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
-#include "NuxGraphics/IOpenGLTexture.h"
-#include "unity-shared/Introspectable.h"
+#include "Graphics/IOpenGLTexture.h"
+
 
 namespace unity
 {

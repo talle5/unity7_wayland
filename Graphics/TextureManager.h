@@ -28,21 +28,21 @@ public:
     // Método 1: Carregar do Disco (Para aplicações normais: Firefox, Terminal, etc.)
     GLuint GetTextureFromFile(const std::string& path) {
         if (path.empty()) return 0;
-        
+        auto base_path = "/home/talles/Documentos/code/c++/unity/" + path;
         // Se já estiver na cache, devolve imediatamente!
-        if (texture_cache_.count(path)) return texture_cache_[path];
+        if (texture_cache_.contains(base_path)) return texture_cache_[base_path];
 
         int w, h, ch;
-        unsigned char* data = stbi_load(path.c_str(), &w, &h, &ch, 4);
+        unsigned char* data = stbi_load(base_path.c_str(), &w, &h, &ch, 4);
         if (!data) {
-            std::cerr << "❌ [TextureManager] Falha ao carregar ficheiro: " << path << std::endl;
+            std::cerr << "❌ [TextureManager] Falha ao carregar ficheiro: " <<base_path << std::endl;
             return 0;
         }
 
         GLuint tex = UploadToGPU(data, w, h);
         stbi_image_free(data);
         
-        texture_cache_[path] = tex;
+        texture_cache_[base_path] = tex;
         return tex;
     }
 
@@ -50,7 +50,7 @@ public:
     GLuint GetTextureFromMemory(const std::string& unique_name, const unsigned char* buffer, int length) {
         if (buffer == nullptr || length == 0) return 0;
 
-        if (texture_cache_.count(unique_name)) return texture_cache_[unique_name];
+        if (texture_cache_.contains(unique_name)) return texture_cache_[unique_name];
 
         int w, h, ch;
         unsigned char* data = stbi_load_from_memory(buffer, length, &w, &h, &ch, 4);
@@ -68,15 +68,22 @@ public:
 
 private:
     // Lógica isolada para enviar para o OpenGL
-    GLuint UploadToGPU(unsigned char* data, int w, int h) {
+    static GLuint UploadToGPU(const unsigned char* data, int w, int h) {
         GLuint tex;
         glGenTextures(1, &tex);
         glBindTexture(GL_TEXTURE_2D, tex);
+
+        // Garante suporte a PNGs com transparência
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+        // O SEGREDO: Usar apenas GL_LINEAR impede que o OpenGL exija Mipmaps!
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        // Impede que a textura repita e cause bordas estranhas
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
         return tex;
     }
 };

@@ -21,7 +21,7 @@
 
 #include <cstddef>
 #include <gio/gio.h>
-#include <glib.h>
+
 
 #include "GLibDBusProxy.h"
 

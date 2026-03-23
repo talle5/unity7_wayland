@@ -31,7 +31,6 @@
 #include <string>
 // #include <zeitgeist.h>
 
-
 namespace unity::launcher
 {
 namespace
@@ -78,7 +77,7 @@ TrashLauncherIcon::TrashLauncherIcon(FileManager::Ptr const &fm)
     UpdateStorageWindows();
 }
 
-WindowList TrashLauncherIcon::GetStorageWindows() const
+std::vector<std::shared_ptr<ApplicationWindow> > TrashLauncherIcon::GetStorageWindows() const
 {
     auto windows          = file_manager_->WindowsForLocation(TRASH_URI);
     auto const &path_wins = file_manager_->WindowsForLocation(TRASH_PATH);
@@ -89,7 +88,7 @@ WindowList TrashLauncherIcon::GetStorageWindows() const
 void TrashLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)
 { file_manager_->OpenTrash(timestamp); }
 
-AbstractLauncherIcon::MenuItemsVector TrashLauncherIcon::GetMenus()
+LauncherIcon::MenuItemsVector TrashLauncherIcon::GetMenus()
 {
     MenuItemsVector result;
 
@@ -189,4 +188,3 @@ void TrashLauncherIcon::OnAcceptDrop(DndData const &dnd_data)
 std::string TrashLauncherIcon::GetName() const { return "TrashLauncherIcon"; }
 
 } // namespace unity::launcher
-

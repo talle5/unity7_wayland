@@ -6,7 +6,7 @@
 #include "Area.h"
 #include "InputArea.h"
 #include "NuxCore/color/Color.h"
-#include "NuxGraphics/Renderer2D.h"
+#include "Graphics/Renderer2D.h"
 
 namespace nux
 {

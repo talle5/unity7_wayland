@@ -21,16 +21,16 @@
 #include "../Nux/Area.h"
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "config.h"
 
 #include <GLES3/gl3.h>
 #include <Nux/Nux.h>
 #include <NuxCore/Logger.h>
 
-#include "AbstractLauncherIcon.h"
 #include "Launcher.h"
+#include "LauncherIcon.h"
 #include "LauncherModel.h"
 #include "QuicklistManager.h"
 #include "unity-shared/AnimationUtils.h"
@@ -279,7 +279,7 @@ void Launcher::SetStateMouseOverLauncher(bool over_launcher)
     tooltip_manager_.SetHover(over_launcher);
 }
 
-void Launcher::SetIconUnderMouse(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::SetIconUnderMouse(std::shared_ptr<LauncherIcon> const &icon)
 {
     if (icon_under_mouse_ == icon)
         return;
@@ -346,7 +346,7 @@ void Launcher::SetDndDelta(float x, float y, nux::Rect const &geo)
     if (anchor) {
         float position = (launcher_position_ == LauncherPosition::LEFT) ? y : x;
 
-        for (AbstractLauncherIcon::Ptr const &model_icon : *model_) {
+        for (std::shared_ptr<LauncherIcon> const &model_icon : *model_) {
             if (model_icon == anchor) {
                 position += c_icon_size / 2;
                 if (launcher_position_ == LauncherPosition::LEFT) {
@@ -364,78 +364,78 @@ void Launcher::SetDndDelta(float x, float y, nux::Rect const &geo)
                 break;
             }
             float visibility
-                = model_icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::VISIBLE, monitor());
+                = model_icon->GetQuirkProgress(LauncherIcon::Quirk::VISIBLE, monitor());
             position += (c_icon_size + SPACE_BETWEEN_ICONS.CP(cv_)) * visibility;
         }
     }
 }
 
-float Launcher::IconUrgentPulseValue(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconUrgentPulseValue(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor()))
+    if (!icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor()))
         return 1.0f; // we are full on in a normal condition
 
-    float urgent_progress = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::URGENT, monitor());
+    float urgent_progress = icon->GetQuirkProgress(LauncherIcon::Quirk::URGENT, monitor());
     return 0.5f
            + static_cast<float>(
                  std::cos(M_PI * static_cast<float>(URGENT_BLINKS * 2) * urgent_progress))
                  * 0.5f;
 }
 
-float Launcher::IconPulseOnceValue(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconPulseOnceValue(std::shared_ptr<LauncherIcon> const &icon) const
 {
     float pulse_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::PULSE_ONCE, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::PULSE_ONCE, monitor());
 
     if (pulse_progress == 1.0f) {
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::PULSE_ONCE, false, monitor());
-        icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::PULSE_ONCE, monitor());
+        icon->SetQuirk(LauncherIcon::Quirk::PULSE_ONCE, false, monitor());
+        icon->SkipQuirkAnimation(LauncherIcon::Quirk::PULSE_ONCE, monitor());
     }
 
     return 0.5f + static_cast<float>(std::cos(M_PI * 2.0 * pulse_progress)) * 0.5f;
 }
 
-float Launcher::IconUrgentWiggleValue(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconUrgentWiggleValue(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor()))
+    if (!icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor()))
         return 0.0f; // we are full on in a normal condition
 
-    float urgent_progress = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::URGENT, monitor());
+    float urgent_progress = icon->GetQuirkProgress(LauncherIcon::Quirk::URGENT, monitor());
     return 0.3f
            * static_cast<float>(
                std::sin(M_PI * static_cast<float>(WIGGLE_CYCLES * 2) * urgent_progress))
            * 0.5f;
 }
 
-float Launcher::IconStartingBlinkValue(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconStartingBlinkValue(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::RUNNING, monitor()))
+    if (icon->GetQuirk(LauncherIcon::Quirk::RUNNING, monitor()))
         return 1.0f;
 
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::STARTING, monitor()))
+    if (!icon->GetQuirk(LauncherIcon::Quirk::STARTING, monitor()))
         return 1.0f;
 
     float starting_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::STARTING, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::STARTING, monitor());
 
     double val = IsBackLightModeToggles() ? 3.0f : 4.0f;
     return 1.0f - (0.5f + static_cast<float>(std::cos(M_PI * val * starting_progress)) * 0.5f);
 }
 
-float Launcher::IconStartingPulseValue(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconStartingPulseValue(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::RUNNING, monitor()))
+    if (icon->GetQuirk(LauncherIcon::Quirk::RUNNING, monitor()))
         return 1.0f;
 
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::STARTING, monitor()))
+    if (!icon->GetQuirk(LauncherIcon::Quirk::STARTING, monitor()))
         return 1.0f;
 
     float starting_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::STARTING, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::STARTING, monitor());
 
     if (starting_progress == 1.0f) {
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::STARTING, false, monitor());
-        icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::STARTING, monitor());
+        icon->SetQuirk(LauncherIcon::Quirk::STARTING, false, monitor());
+        icon->SkipQuirkAnimation(LauncherIcon::Quirk::STARTING, monitor());
         return starting_progress;
     }
 
@@ -446,17 +446,17 @@ float Launcher::IconStartingPulseValue(AbstractLauncherIcon::Ptr const &icon) co
                     * 0.5f);
 }
 
-float Launcher::IconBackgroundIntensity(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconBackgroundIntensity(std::shared_ptr<LauncherIcon> const &icon) const
 {
     float result = 0.0f;
     float running_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::RUNNING, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::RUNNING, monitor());
 
     // After we finish the running animation running, we can restore the starting quirk.
     if (running_progress == 1.0f
-        && icon->GetQuirk(AbstractLauncherIcon::Quirk::STARTING, monitor())) {
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::STARTING, false, monitor());
-        icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::STARTING, monitor());
+        && icon->GetQuirk(LauncherIcon::Quirk::STARTING, monitor())) {
+        icon->SetQuirk(LauncherIcon::Quirk::STARTING, false, monitor());
+        icon->SkipQuirkAnimation(LauncherIcon::Quirk::STARTING, monitor());
     }
 
     float backlight_strength;
@@ -491,7 +491,7 @@ float Launcher::IconBackgroundIntensity(AbstractLauncherIcon::Ptr const &icon) c
         break;
     }
 
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::PULSE_ONCE, monitor())) {
+    if (icon->GetQuirk(LauncherIcon::Quirk::PULSE_ONCE, monitor())) {
         if (options()->backlight_mode() == BACKLIGHT_ALWAYS_ON)
             result *= CLAMP(running_progress + IconPulseOnceValue(icon), 0.0f, 1.0f);
         else if (options()->backlight_mode() == BACKLIGHT_NORMAL)
@@ -501,24 +501,24 @@ float Launcher::IconBackgroundIntensity(AbstractLauncherIcon::Ptr const &icon) c
     }
 
     // urgent serves to bring the total down only
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor())
+    if (icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor())
         && options()->urgent_animation() == URGENT_ANIMATION_PULSE)
         result *= 0.2f + 0.8f * IconUrgentPulseValue(icon);
 
     return result;
 }
 
-float Launcher::IconProgressBias(AbstractLauncherIcon::Ptr const &icon) const
+float Launcher::IconProgressBias(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    float result = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::PROGRESS, monitor());
+    float result = icon->GetQuirkProgress(LauncherIcon::Quirk::PROGRESS, monitor());
 
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::PROGRESS, monitor()))
+    if (icon->GetQuirk(LauncherIcon::Quirk::PROGRESS, monitor()))
         return -1.0f + result;
     else
         return 1.0f - result;
 }
 
-bool Launcher::IconDrawEdgeOnly(AbstractLauncherIcon::Ptr const &icon) const
+bool Launcher::IconDrawEdgeOnly(std::shared_ptr<LauncherIcon> const &icon) const
 {
     if (options()->backlight_mode() == BACKLIGHT_EDGE_TOGGLE)
         return true;
@@ -530,16 +530,16 @@ bool Launcher::IconDrawEdgeOnly(AbstractLauncherIcon::Ptr const &icon) const
     return false;
 }
 
-void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &arg)
+void Launcher::SetupRenderArg(std::shared_ptr<LauncherIcon> const &icon, RenderArg &arg)
 {
     float stauration
-        = 1.0f - icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::DESAT, monitor());
+        = 1.0f - icon->GetQuirkProgress(LauncherIcon::Quirk::DESAT, monitor());
     arg.icon            = icon.GetPointer();
     arg.alpha           = 0.2f + 0.8f * stauration;
     arg.saturation      = stauration;
     arg.colorify        = nux::color::White;
-    arg.running_arrow   = icon->GetQuirk(AbstractLauncherIcon::Quirk::RUNNING, monitor());
-    arg.running_colored = icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor());
+    arg.running_arrow   = icon->GetQuirk(LauncherIcon::Quirk::RUNNING, monitor());
+    arg.running_colored = icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor());
     arg.draw_edge_only  = IconDrawEdgeOnly(icon);
     arg.active_colored  = false;
     arg.skip            = false;
@@ -549,12 +549,12 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
     arg.progress        = CLAMP(icon->GetProgress(), 0.0f, 1.0f);
     arg.draw_shortcut
         = shortcuts_shown_ && !hide_machine_.GetQuirk(LauncherHideMachine::PLACES_VISIBLE);
-    arg.system_item         = icon->GetIconType() == AbstractLauncherIcon::IconType::HUD;
-    arg.colorify_background = icon->GetIconType() == AbstractLauncherIcon::IconType::HUD
-                              || icon->GetIconType() == AbstractLauncherIcon::IconType::TRASH
-                              || icon->GetIconType() == AbstractLauncherIcon::IconType::DESKTOP
-                              || icon->GetIconType() == AbstractLauncherIcon::IconType::DEVICE
-                              || icon->GetIconType() == AbstractLauncherIcon::IconType::EXPO;
+    arg.system_item         = icon->GetIconType() == LauncherIcon::IconType::HUD;
+    arg.colorify_background = icon->GetIconType() == LauncherIcon::IconType::HUD
+                              || icon->GetIconType() == LauncherIcon::IconType::TRASH
+                              || icon->GetIconType() == LauncherIcon::IconType::DESKTOP
+                              || icon->GetIconType() == LauncherIcon::IconType::DEVICE
+                              || icon->GetIconType() == LauncherIcon::IconType::EXPO;
 
     // trying to protect against flickering when icon is dragged from dash LP: #863230
     if (arg.alpha < 0.2) {
@@ -562,13 +562,13 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
         arg.saturation = 0.0;
     }
 
-    arg.active_arrow = icon->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE, monitor());
+    arg.active_arrow = icon->GetQuirk(LauncherIcon::Quirk::ACTIVE, monitor());
 
     /* BFB or HUD icons don't need the active arrow if the overaly is opened
      * in another monitor */
     if (arg.active_arrow && !IsOverlayOpen()
-        && (icon->GetIconType() == AbstractLauncherIcon::IconType::HOME
-            || icon->GetIconType() == AbstractLauncherIcon::IconType::HUD)) {
+        && (icon->GetIconType() == LauncherIcon::IconType::HOME
+            || icon->GetIconType() == LauncherIcon::IconType::HUD)) {
         arg.active_arrow = false;
     }
 
@@ -584,7 +584,7 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
         arg.shortcut_label = 0;
 
     // we dont need to show strays
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::RUNNING, monitor())) {
+    if (!icon->GetQuirk(LauncherIcon::Quirk::RUNNING, monitor())) {
         arg.window_indicators = 0;
     } else {
         if (options()->show_for_all)
@@ -594,11 +594,11 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
     }
 
     arg.backlight_intensity = IconBackgroundIntensity(icon);
-    arg.shimmer_progress = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::SHIMMER, monitor());
+    arg.shimmer_progress = icon->GetQuirkProgress(LauncherIcon::Quirk::SHIMMER, monitor());
 
-    float urgent_progress = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::URGENT, monitor());
+    float urgent_progress = icon->GetQuirkProgress(LauncherIcon::Quirk::URGENT, monitor());
 
-    if (icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor()))
+    if (icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor()))
         urgent_progress = CLAMP(urgent_progress * 3.0f, 0.0f,
                                 1.0f); // we want to go 3x faster than the urgent normal cycle
     else
@@ -606,7 +606,7 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
                                 1.0f); // we want to go 3x faster than the urgent normal cycle
 
     arg.glow_intensity
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::GLOW, monitor()) + urgent_progress;
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::GLOW, monitor()) + urgent_progress;
 
     if (options()->urgent_animation() == URGENT_ANIMATION_WIGGLE) {
         arg.rotation.z = IconUrgentWiggleValue(icon);
@@ -618,7 +618,7 @@ void Launcher::SetupRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &
     }
 }
 
-void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &arg,
+void Launcher::FillRenderArg(std::shared_ptr<LauncherIcon> const &icon, RenderArg &arg,
                              nux::Point3 &center, nux::Rect const &parent_abs_geo,
                              float folding_threshold, float folded_size, float folded_spacing,
                              float autohide_offset, float folded_z_distance,
@@ -629,14 +629,14 @@ void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &a
     // reset z
     center.z = 0;
 
-    float size_modifier = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::VISIBLE, monitor());
+    float size_modifier = icon->GetQuirkProgress(LauncherIcon::Quirk::VISIBLE, monitor());
     if (size_modifier < 1.0f) {
         arg.alpha *= size_modifier;
         center.z   = 300.0f * (1.0f - size_modifier);
     }
 
     const float icon_dim
-        = 0.0f; // icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::DROP_DIM, monitor());
+        = 0.0f; // icon->GetQuirkProgress(LauncherIcon::Quirk::DROP_DIM, monitor());
     float drop_dim_value = 0.2f + 0.8f * (1.0f - icon_dim);
 
     if (drop_dim_value < 1.0f)
@@ -655,7 +655,7 @@ void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &a
             arg.stick_thingy = true;
 
         if (GetActionState() == ACTION_DRAG_ICON || (drag_window_ && drag_window_->Animating())
-            || icon->GetIconType() == AbstractLauncherIcon::IconType::SPACER) {
+            || icon->GetIconType() == LauncherIcon::IconType::SPACER) {
             arg.skip = true;
         }
 
@@ -675,8 +675,8 @@ void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &a
                                        / static_cast<float>(c_icon_size),
                                    0.0f, 1.0f);
     float unfold_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::UNFOLDED, monitor());
-    float active_progress = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::ACTIVE, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::UNFOLDED, monitor());
+    float active_progress = icon->GetQuirkProgress(LauncherIcon::Quirk::ACTIVE, monitor());
 
     unfold_progress   = CLAMP(unfold_progress + active_progress, 0.0f, 1.0f);
     folding_progress *= 1.0f - unfold_progress;
@@ -686,7 +686,7 @@ void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &a
     float icon_hide_offset = autohide_offset;
 
     float present_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::PRESENTED, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::PRESENTED, monitor());
     icon_hide_offset *= 1.0f - (present_progress * icon->PresentUrgency());
 
     if (present_progress > 0.0f) {
@@ -711,7 +711,7 @@ void Launcher::FillRenderArg(AbstractLauncherIcon::Ptr const &icon, RenderArg &a
 
     nux::Point3 centerOffset;
     float center_transit_progress
-        = icon->GetQuirkProgress(AbstractLauncherIcon::Quirk::CENTER_SAVED, monitor());
+        = icon->GetQuirkProgress(LauncherIcon::Quirk::CENTER_SAVED, monitor());
     if (center_transit_progress <= 1.0f) {
         if (launcher_position_ == LauncherPosition::LEFT) {
             int saved_center = icon->GetSavedCenter(monitor).y - parent_abs_geo.y;
@@ -812,7 +812,7 @@ void Launcher::RenderArgs(std::list<RenderArg> &launcher_args, nux::Rect &box_ge
 
     for (it = model_->begin(); it != model_->end(); ++it) {
         float visibility
-            = (*it)->GetQuirkProgress(AbstractLauncherIcon::Quirk::VISIBLE, monitor());
+            = (*it)->GetQuirkProgress(LauncherIcon::Quirk::VISIBLE, monitor());
         float size  = (c_icon_size + SPACE_BETWEEN_ICONS.CP(cv_)) * visibility;
         sum        += size;
 
@@ -821,9 +821,9 @@ void Launcher::RenderArgs(std::list<RenderArg> &launcher_args, nux::Rect &box_ge
         const float magic_constant = 1.3f;
 
         float unfold_progress
-            = (*it)->GetQuirkProgress(AbstractLauncherIcon::Quirk::UNFOLDED, monitor());
+            = (*it)->GetQuirkProgress(LauncherIcon::Quirk::UNFOLDED, monitor());
         float active_progress
-            = (*it)->GetQuirkProgress(AbstractLauncherIcon::Quirk::ACTIVE, monitor());
+            = (*it)->GetQuirkProgress(LauncherIcon::Quirk::ACTIVE, monitor());
 
         unfold_progress    = CLAMP(unfold_progress + active_progress, 0.0f, 1.0f);
         folding_threshold -= CLAMP(sum - launcher_size, 0.0f, size * magic_constant)
@@ -946,7 +946,7 @@ void Launcher::RenderArgs(std::list<RenderArg> &launcher_args, nux::Rect &box_ge
     // statements that modify center.y should be seen as bugs.
     for (it = model_->main_begin(); it != model_->main_end(); ++it) {
         RenderArg arg;
-        AbstractLauncherIcon::Ptr const &icon = *it;
+        std::shared_ptr<LauncherIcon> const &icon = *it;
 
         if (options()->hide_mode == LAUNCHER_HIDE_AUTOHIDE)
             HandleUrgentIcon(icon);
@@ -961,7 +961,7 @@ void Launcher::RenderArgs(std::list<RenderArg> &launcher_args, nux::Rect &box_ge
     float shelf_sum = 0.0f;
     for (it = model_->shelf_begin(); it != model_->shelf_end(); ++it) {
         float visibility
-            = (*it)->GetQuirkProgress(AbstractLauncherIcon::Quirk::VISIBLE, monitor());
+            = (*it)->GetQuirkProgress(LauncherIcon::Quirk::VISIBLE, monitor());
         float size  = (c_icon_size + SPACE_BETWEEN_ICONS.CP(cv_)) * visibility;
         shelf_sum  += size;
     }
@@ -986,7 +986,7 @@ void Launcher::RenderArgs(std::list<RenderArg> &launcher_args, nux::Rect &box_ge
 
     for (it = model_->shelf_begin(); it != model_->shelf_end(); ++it) {
         RenderArg arg;
-        AbstractLauncherIcon::Ptr const &icon = *it;
+        std::shared_ptr<LauncherIcon> const &icon = *it;
 
         FillRenderArg(icon, arg, center, parent_abs_geo, folding_threshold, folded_size,
                       folded_spacing, autohide_offset, folded_z_distance, animation_neg_rads);
@@ -1025,22 +1025,22 @@ void Launcher::DesaturateIcons()
         if (!spread_mode) {
             auto type = icon->GetIconType();
 
-            if (type != AbstractLauncherIcon::IconType::HOME
-                && type != AbstractLauncherIcon::IconType::HUD)
+            if (type != LauncherIcon::IconType::HOME
+                && type != LauncherIcon::IconType::HUD)
                 desaturate = true;
         } else if (!inactive_only
-                   || !icon->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE, monitor())) {
+                   || !icon->GetQuirk(LauncherIcon::Quirk::ACTIVE, monitor())) {
             desaturate = true;
         }
 
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::DESAT, desaturate, monitor());
+        icon->SetQuirk(LauncherIcon::Quirk::DESAT, desaturate, monitor());
     }
 }
 
 void Launcher::SaturateIcons()
 {
     for (auto const &icon : *model_) {
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::DESAT, false, monitor());
+        icon->SetQuirk(LauncherIcon::Quirk::DESAT, false, monitor());
     }
 }
 
@@ -1447,16 +1447,16 @@ void Launcher::SetUrgentTimer(int urgent_animate_period)
                                sigc::mem_fun(this, &Launcher::OnUrgentTimeout), URGENT_TIMEOUT);
 }
 
-void Launcher::AnimateUrgentIcon(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::AnimateUrgentIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
-    icon->SetQuirk(AbstractLauncherIcon::Quirk::URGENT, false, monitor());
-    icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::URGENT, monitor());
-    icon->SetQuirk(AbstractLauncherIcon::Quirk::URGENT, true, monitor());
+    icon->SetQuirk(LauncherIcon::Quirk::URGENT, false, monitor());
+    icon->SkipQuirkAnimation(LauncherIcon::Quirk::URGENT, monitor());
+    icon->SetQuirk(LauncherIcon::Quirk::URGENT, true, monitor());
 }
 
-void Launcher::HandleUrgentIcon(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::HandleUrgentIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
-    if (!icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor())) {
+    if (!icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor())) {
         if (animating_urgent_icons_.erase(icon) > 0) {
             if (animating_urgent_icons_.empty()) {
                 sources_.Remove(URGENT_TIMEOUT);
@@ -1518,7 +1518,7 @@ bool Launcher::OnUrgentTimeout()
     if (options()->urgent_animation() == URGENT_ANIMATION_WIGGLE && hidden_) {
         // Look for any icons that are still urgent and wiggle them
         for (auto icon : *model_) {
-            if (icon->GetQuirk(AbstractLauncherIcon::Quirk::URGENT, monitor())) {
+            if (icon->GetQuirk(LauncherIcon::Quirk::URGENT, monitor())) {
                 AnimateUrgentIcon(icon);
 
                 foundUrgent = true;
@@ -1544,17 +1544,17 @@ bool Launcher::OnUrgentTimeout()
 }
 
 void Launcher::SetScrollInactiveIcons(bool scroll)
-{ AbstractLauncherIcon::scroll_inactive_icons = scroll; }
+{ LauncherIcon::scroll_inactive_icons = scroll; }
 
 void Launcher::SetLauncherMinimizeWindow(bool click_to_minimize)
-{ AbstractLauncherIcon::minimize_window_on_click = click_to_minimize; }
+{ LauncherIcon::minimize_window_on_click = click_to_minimize; }
 
 void Launcher::SetIconSize(int tile_size, int icon_size)
 {
     icon_size_ = tile_size;
     icon_renderer_->SetTargetSize(icon_size_.CP(cv_), RawPixel(icon_size).CP(cv_),
                                   SPACE_BETWEEN_ICONS.CP(cv_));
-    AbstractLauncherIcon::icon_size = icon_size_;
+    LauncherIcon::icon_size = icon_size_;
 
     nux::Rect const &parent_geo = parent_->GetGeometry();
     if (launcher_position_ == LauncherPosition::LEFT)
@@ -1586,13 +1586,13 @@ void Launcher::Resize(nux::Point const &offset, int size)
     ConfigureBarrier();
 }
 
-void Launcher::OnIconNeedsRedraw(AbstractLauncherIcon::Ptr const &icon, int icon_monitor)
+void Launcher::OnIconNeedsRedraw(std::shared_ptr<LauncherIcon> const &icon, int icon_monitor)
 {
     if (icon_monitor < 0 || icon_monitor == monitor())
         QueueDraw();
 }
 
-void Launcher::OnIconAdded(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::OnIconAdded(std::shared_ptr<LauncherIcon> const &icon)
 {
     SetupIconAnimations(icon);
 
@@ -1600,17 +1600,17 @@ void Launcher::OnIconAdded(AbstractLauncherIcon::Ptr const &icon)
     icon->tooltip_visible.connect(sigc::mem_fun(this, &Launcher::OnTooltipVisible));
 
     if (IsOverlayOpen() && !hovered_) {
-        icon->SetQuirk(AbstractLauncherIcon::Quirk::DESAT, true, monitor());
-        icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::DESAT, monitor());
+        icon->SetQuirk(LauncherIcon::Quirk::DESAT, true, monitor());
+        icon->SkipQuirkAnimation(LauncherIcon::Quirk::DESAT, monitor());
     }
 
     if (icon->IsVisibleOnMonitor(monitor()))
         QueueDraw();
 }
 
-void Launcher::OnIconRemoved(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::OnIconRemoved(std::shared_ptr<LauncherIcon> const &icon)
 {
-    SetIconUnderMouse(AbstractLauncherIcon::Ptr());
+    SetIconUnderMouse(std::shared_ptr<LauncherIcon>());
     if (icon == icon_mouse_down_)
         icon_mouse_down_ = nullptr;
     if (icon == drag_icon_)
@@ -1622,42 +1622,42 @@ void Launcher::OnIconRemoved(AbstractLauncherIcon::Ptr const &icon)
         QueueDraw();
 }
 
-void Launcher::SetupIconAnimations(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::SetupIconAnimations(std::shared_ptr<LauncherIcon> const &icon)
 {
     bool display = monitor();
     bool low_gfx = Settings::Instance().low_gfx();
 
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::VISIBLE, low_gfx ? 0 : ANIM_DURATION_SHORT,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::VISIBLE, low_gfx ? 0 : ANIM_DURATION_SHORT,
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::RUNNING, low_gfx ? 0 : ANIM_DURATION_SHORT,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::RUNNING, low_gfx ? 0 : ANIM_DURATION_SHORT,
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::ACTIVE, low_gfx ? 0 : ANIM_DURATION_SHORT,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::ACTIVE, low_gfx ? 0 : ANIM_DURATION_SHORT,
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::STARTING,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::STARTING,
                            (ANIM_DURATION_LONG * MAX_STARTING_BLINKS * STARTING_BLINK_LAMBDA * 2),
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::PULSE_ONCE,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::PULSE_ONCE,
                            (ANIM_DURATION_LONG * PULSE_BLINK_LAMBDA * 2), display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::PRESENTED, low_gfx ? 0 : ANIM_DURATION,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::PRESENTED, low_gfx ? 0 : ANIM_DURATION,
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::UNFOLDED, low_gfx ? 0 : ANIM_DURATION,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::UNFOLDED, low_gfx ? 0 : ANIM_DURATION,
                            display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::SHIMMER,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::SHIMMER,
                            low_gfx ? ANIM_DURATION_SHORT_SHORT : ANIM_DURATION_LONG, display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::CENTER_SAVED,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::CENTER_SAVED,
                            low_gfx ? ANIM_DURATION_SHORT_SHORT : ANIM_DURATION, display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::PROGRESS,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::PROGRESS,
                            low_gfx ? ANIM_DURATION_SHORT_SHORT : ANIM_DURATION, display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::DESAT,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::DESAT,
                            low_gfx ? 0 : ANIM_DURATION_SHORT_SHORT, display);
-    icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::GLOW, low_gfx ? 0 : ANIM_DURATION_SHORT,
+    icon->SetQuirkDuration(LauncherIcon::Quirk::GLOW, low_gfx ? 0 : ANIM_DURATION_SHORT,
                            display);
 
     if (options()->urgent_animation() == URGENT_ANIMATION_WIGGLE)
-        icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::URGENT,
+        icon->SetQuirkDuration(LauncherIcon::Quirk::URGENT,
                                (ANIM_DURATION_SHORT * WIGGLE_CYCLES), display);
     else
-        icon->SetQuirkDuration(AbstractLauncherIcon::Quirk::URGENT,
+        icon->SetQuirkDuration(LauncherIcon::Quirk::URGENT,
                                (ANIM_DURATION_LONG * URGENT_BLINKS * 2), display);
 }
 
@@ -1679,7 +1679,7 @@ void Launcher::SetModel(LauncherModel::Ptr model)
 
 LauncherModel::Ptr Launcher::GetModel() const { return model_; }
 
-void Launcher::EnsureIconOnScreen(AbstractLauncherIcon::Ptr const &selection)
+void Launcher::EnsureIconOnScreen(std::shared_ptr<LauncherIcon> const &selection)
 {
     nux::Rect const &geo = GetGeometry();
     int c_icon_size      = icon_size_.CP(cv_);
@@ -1703,7 +1703,7 @@ void Launcher::EnsureIconOnScreen(AbstractLauncherIcon::Ptr const &selection)
         = std::max<int>(min_drag_delta, std::min<int>(max_drag_delta, launcher_drag_delta_));
 }
 
-void Launcher::OnSelectionChanged(AbstractLauncherIcon::Ptr const &selection)
+void Launcher::OnSelectionChanged(std::shared_ptr<LauncherIcon> const &selection)
 {
     if (IsInKeyNavMode()) {
         EnsureIconOnScreen(selection);
@@ -1961,7 +1961,7 @@ bool Launcher::StartIconDragTimeout(int x, int y)
 {
     // if we are still waiting…
     if (GetActionState() == ACTION_NONE) {
-        SetIconUnderMouse(AbstractLauncherIcon::Ptr());
+        SetIconUnderMouse(std::shared_ptr<LauncherIcon>());
         initial_drag_animation_ = true;
         StartIconDragRequest(x, y);
     }
@@ -1985,7 +1985,7 @@ void Launcher::StartIconDragRequest(int x, int y)
     // FIXME: nux doesn't give nux::GetEventButton (button_flags) there, relying
     // on an internal Launcher property then
     if (drag_icon && last_button_press_ == 1
-        && drag_icon->position() == AbstractLauncherIcon::Position::FLOATING) {
+        && drag_icon->position() == LauncherIcon::Position::FLOATING) {
         auto const &icon_center  = drag_icon->GetCenter(monitor);
         x                       += abs_geo.x;
         y                       += abs_geo.y;
@@ -2006,7 +2006,7 @@ void Launcher::StartIconDragRequest(int x, int y)
     }
 }
 
-void Launcher::StartIconDrag(AbstractLauncherIcon::Ptr const &icon)
+void Launcher::StartIconDrag(std::shared_ptr<LauncherIcon> const &icon)
 {
     using namespace std::placeholders;
 
@@ -2027,13 +2027,13 @@ void Launcher::StartIconDrag(AbstractLauncherIcon::Ptr const &icon)
 void Launcher::EndIconDrag()
 {
     if (drag_window_) {
-        AbstractLauncherIcon::Ptr hovered_icon;
+        std::shared_ptr<LauncherIcon> hovered_icon;
 
         if (!drag_window_->Cancelled())
             hovered_icon = MouseIconIntersection(mouse_position_.x, mouse_position_.y);
 
-        if (hovered_icon && hovered_icon->GetIconType() == AbstractLauncherIcon::IconType::TRASH) {
-            hovered_icon->SetQuirk(AbstractLauncherIcon::Quirk::PULSE_ONCE, true, monitor());
+        if (hovered_icon && hovered_icon->GetIconType() == LauncherIcon::IconType::TRASH) {
+            hovered_icon->SetQuirk(LauncherIcon::Quirk::PULSE_ONCE, true, monitor());
 
             remove_request.emit(drag_icon_);
 
@@ -2069,7 +2069,7 @@ void Launcher::ShowDragWindow()
     drag_window_->PushToFront();
 
     bool is_before;
-    AbstractLauncherIcon::Ptr const &closer = model_->GetClosestIcon(drag_icon_, is_before);
+    std::shared_ptr<LauncherIcon> const &closer = model_->GetClosestIcon(drag_icon_, is_before);
     drag_window_->drag_cancel_request.connect([this, closer, is_before] {
         if (is_before)
             model_->ReorderAfter(drag_icon_, closer);
@@ -2196,7 +2196,7 @@ void Launcher::RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button_
         && GetActionState() == ACTION_NONE)
         return;
 
-    SetIconUnderMouse(AbstractLauncherIcon::Ptr());
+    SetIconUnderMouse(std::shared_ptr<LauncherIcon>());
 
     if (GetActionState() == ACTION_NONE) {
 #ifdef USE_X11
@@ -2254,7 +2254,7 @@ void Launcher::RecvMouseMove(int x, int y, int dx, int dy, unsigned long button_
     EventLogic();
 
     if (icon_under_mouse_ && WindowManager::Default().IsScaleActiveForGroup()) {
-        if (!icon_under_mouse_->GetQuirk(AbstractLauncherIcon::Quirk::ACTIVE, monitor()))
+        if (!icon_under_mouse_->GetQuirk(LauncherIcon::Quirk::ACTIVE, monitor()))
             SaturateIcons();
     }
 
@@ -2272,8 +2272,8 @@ void Launcher::RecvMouseWheel(int /*x*/, int /*y*/, int wheel_delta,
         ScrollLauncher(wheel_delta);
     } else if (icon_under_mouse_) {
         auto timestamp        = nux::GetGraphicsDisplay()->GetCurrentEvent().x11_timestamp;
-        auto scroll_direction = (wheel_delta < 0) ? AbstractLauncherIcon::ScrollDirection::DOWN
-                                                  : AbstractLauncherIcon::ScrollDirection::UP;
+        auto scroll_direction = (wheel_delta < 0) ? LauncherIcon::ScrollDirection::DOWN
+                                                  : LauncherIcon::ScrollDirection::UP;
         icon_under_mouse_->PerformScroll(scroll_direction, timestamp);
     }
 }
@@ -2410,7 +2410,7 @@ void Launcher::EventLogic()
     if (GetActionState() == ACTION_DRAG_ICON || GetActionState() == ACTION_DRAG_LAUNCHER)
         return;
 
-    AbstractLauncherIcon::Ptr launcher_icon;
+    std::shared_ptr<LauncherIcon> launcher_icon;
 
     if (!hidden_ && !IsInKeyNavMode() && hovered_) {
         launcher_icon = MouseIconIntersection(mouse_position_.x, mouse_position_.y);
@@ -2421,7 +2421,7 @@ void Launcher::EventLogic()
 
 void Launcher::MouseDownLogic(int x, int y, unsigned long button_flags, unsigned long key_flags)
 {
-    AbstractLauncherIcon::Ptr const &launcher_icon
+    std::shared_ptr<LauncherIcon> const &launcher_icon
         = MouseIconIntersection(mouse_position_.x, mouse_position_.y);
 
     if (launcher_icon) {
@@ -2443,7 +2443,7 @@ void Launcher::MouseDownLogic(int x, int y, unsigned long button_flags, unsigned
 
 void Launcher::MouseUpLogic(int x, int y, unsigned long button_flags, unsigned long key_flags)
 {
-    AbstractLauncherIcon::Ptr const &launcher_icon
+    std::shared_ptr<LauncherIcon> const &launcher_icon
         = MouseIconIntersection(mouse_position_.x, mouse_position_.y);
 
     sources_.Remove(START_DRAGICON_TIMEOUT);
@@ -2468,7 +2468,7 @@ void Launcher::MouseUpLogic(int x, int y, unsigned long button_flags, unsigned l
     icon_mouse_down_ = nullptr;
 }
 
-AbstractLauncherIcon::Ptr Launcher::MouseIconIntersection(int x, int y) const
+std::shared_ptr<LauncherIcon> Launcher::MouseIconIntersection(int x, int y) const
 {
     LauncherModel::iterator it;
     // We are looking for the icon at screen coordinates x, y;
@@ -2482,7 +2482,7 @@ AbstractLauncherIcon::Ptr Launcher::MouseIconIntersection(int x, int y) const
         nux::Point2 screen_coord[4];
         for (int i = 0; i < 4; ++i) {
             auto hit_transform
-                = (*it)->GetTransform(AbstractLauncherIcon::TRANSFORM_HIT_AREA, monitor);
+                = (*it)->GetTransform(LauncherIcon::TRANSFORM_HIT_AREA, monitor);
             screen_coord[i].x = hit_transform[i].x;
             screen_coord[i].y = hit_transform[i].y;
         }
@@ -2491,12 +2491,12 @@ AbstractLauncherIcon::Ptr Launcher::MouseIconIntersection(int x, int y) const
             return (*it);
     }
 
-    return AbstractLauncherIcon::Ptr();
+    return std::shared_ptr<LauncherIcon>();
 }
 
 void Launcher::RenderIconToTexture(nux::GraphicsEngine &GfxContext,
                                    nux::ObjectPtr<nux::IOpenGLBaseTexture> const &texture,
-                                   AbstractLauncherIcon::Ptr const &icon)
+                                   std::shared_ptr<LauncherIcon> const &icon)
 {
     RenderArg arg;
     SetupRenderArg(icon, arg);
@@ -2569,10 +2569,10 @@ void Launcher::ProcessDndDrop(int x, int y) {}
  * Returns the current selected icon if it is in keynavmode
  * It will return NULL if it is not on keynavmode
  */
-AbstractLauncherIcon::Ptr Launcher::GetSelectedMenuIcon() const
+std::shared_ptr<LauncherIcon> Launcher::GetSelectedMenuIcon() const
 {
     if (!IsInKeyNavMode())
-        return AbstractLauncherIcon::Ptr();
+        return std::shared_ptr<LauncherIcon>();
 
     return model_->Selection();
 }

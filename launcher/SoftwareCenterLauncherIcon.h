@@ -35,7 +35,8 @@ class SoftwareCenterLauncherIcon : public ApplicationLauncherIcon
     public:
     using Ptr = std::shared_ptr<SoftwareCenterLauncherIcon>;
 
-    SoftwareCenterLauncherIcon(ApplicationPtr const &app, std::string const &aptdaemon_trans_id);
+    SoftwareCenterLauncherIcon(std::shared_ptr<Application> const &app,
+                               std::string const &aptdaemon_trans_id);
 
     protected:
     [[nodiscard]] std::string GetName() const;

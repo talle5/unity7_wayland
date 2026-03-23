@@ -3,8 +3,8 @@
 
 #include "Area.h"
 
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "NuxCore/color/Color.h"
 
 namespace nux

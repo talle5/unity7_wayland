@@ -23,33 +23,30 @@
 
 #include <boost/noncopyable.hpp>
 
-
-#include "AbstractLauncherIcon.h"
-
+#include "LauncherIcon.h"
 
 namespace unity::launcher
 {
 
 class TooltipManager
 {
-public:
-  TooltipManager();
+    public:
+    TooltipManager();
 
-  void SetHover(bool hovered);
-  void MouseMoved(AbstractLauncherIcon::Ptr const& icon_under_mouse);
-  void IconClicked();
+    void SetHover(bool hovered);
+    void MouseMoved(std::shared_ptr<LauncherIcon> const &icon_under_mouse);
+    void IconClicked();
 
-private:
-  void Reset();
-  void ResetTimer(AbstractLauncherIcon::Ptr const& icon_under_mouse);
-  void StopTimer();
+    private:
+    void Reset();
+    void ResetTimer(std::shared_ptr<LauncherIcon> const &icon_under_mouse);
+    void StopTimer();
 
-  bool skip_timeout_{false};
-  AbstractLauncherIcon::Ptr icon_;
-  std::unique_ptr<Source>hover_timer_;
+    bool skip_timeout_{false};
+    std::shared_ptr<LauncherIcon> icon_;
+    std::unique_ptr<Source> hover_timer_;
 };
 
 }
-
 
 #endif

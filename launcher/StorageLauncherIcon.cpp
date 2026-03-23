@@ -18,98 +18,96 @@
  */
 
 #include "StorageLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "WindowedLauncherIcon.h"
-
 
 namespace unity::launcher
 {
 
-StorageLauncherIcon::StorageLauncherIcon(AbstractLauncherIcon::IconType icon_type, FileManager::Ptr const& fm)
-  : WindowedLauncherIcon(icon_type)
-  , file_manager_(fm)
+StorageLauncherIcon::StorageLauncherIcon(LauncherIcon::IconType icon_type,
+                                         FileManager::Ptr const &fm)
+    : WindowedLauncherIcon(icon_type), file_manager_(fm)
 {
-  file_manager_->locations_changed.connect([this](auto const([this](auto const&... args) { StorageLauncherIcon::UpdateStorageWindows(args...); })... args) { StorageLauncherIcon::UpdateStorageWindows(args...); });
+    file_manager_->locations_changed.connect([this](auto const([this](auto const &...args) {
+        StorageLauncherIcon::UpdateStorageWindows(args...);
+    })... args) { StorageLauncherIcon::UpdateStorageWindows(args...); });
 }
 
 void StorageLauncherIcon::UpdateStorageWindows()
 {
-  bool active = false;
-  bool urgent = false;
-  bool check_visibility = (GetIconType() == IconType::APPLICATION);
-  bool visible = false;
+    bool active           = false;
+    bool urgent           = false;
+    bool check_visibility = (GetIconType() == IconType::APPLICATION);
+    bool visible          = false;
 
-  managed_windows_ = GetStorageWindows();
-  windows_connections_.Clear();
+    managed_windows_ = GetStorageWindows();
+    windows_connections_.Clear();
 
-  for (auto const& win : managed_windows_)
-  {
-    windows_connections_.Add(win->monitor.changed.connect([this] (int) { EnsureWindowsLocation(); }));
-    windows_connections_.Add(win->urgent.changed.connect([this] (bool) { OnWindowStateChanged(); }));
-    windows_connections_.Add(win->active.changed.connect([this] (bool) { OnWindowStateChanged(); }));
-    windows_connections_.Add(win->closed.connect([this] { UpdateStorageWindows(); }));
+    for (auto const &win : managed_windows_) {
+        windows_connections_.Add(
+            win->monitor.changed.connect([this](int) { EnsureWindowsLocation(); }));
+        windows_connections_.Add(
+            win->urgent.changed.connect([this](bool) { OnWindowStateChanged(); }));
+        windows_connections_.Add(
+            win->active.changed.connect([this](bool) { OnWindowStateChanged(); }));
+        windows_connections_.Add(win->closed.connect([this] { UpdateStorageWindows(); }));
 
-    if (!active && win->active())
-      active = true;
+        if (!active && win->active())
+            active = true;
 
-    if (!urgent && win->urgent())
-      urgent = true;
+        if (!urgent && win->urgent())
+            urgent = true;
 
-    if (check_visibility && !visible)
-      visible = true;
-  }
+        if (check_visibility && !visible)
+            visible = true;
+    }
 
-  SetQuirk(Quirk::RUNNING, !managed_windows_.empty());
-  SetQuirk(Quirk::ACTIVE, active);
-  SetQuirk(Quirk::URGENT, urgent);
+    SetQuirk(Quirk::RUNNING, !managed_windows_.empty());
+    SetQuirk(Quirk::ACTIVE, active);
+    SetQuirk(Quirk::URGENT, urgent);
 
-  if (check_visibility)
-    SetQuirk(Quirk::VISIBLE, visible || IsSticky());
+    if (check_visibility)
+        SetQuirk(Quirk::VISIBLE, visible || IsSticky());
 
-  EnsureWindowsLocation();
+    EnsureWindowsLocation();
 }
 
-WindowList StorageLauncherIcon::GetManagedWindows() const
-{
-  return managed_windows_;
-}
+std::vector<std::shared_ptr<ApplicationWindow> > StorageLauncherIcon::GetManagedWindows() const
+{ return managed_windows_; }
 
 void StorageLauncherIcon::OnWindowStateChanged()
 {
-  bool active = false;
-  bool urgent = false;
-  bool check_visibility = (GetIconType() == IconType::APPLICATION);
-  bool visible = false;
+    bool active           = false;
+    bool urgent           = false;
+    bool check_visibility = (GetIconType() == IconType::APPLICATION);
+    bool visible          = false;
 
-  for (auto const& win : managed_windows_)
-  {
-    if (!active && win->active())
-      active = true;
+    for (auto const &win : managed_windows_) {
+        if (!active && win->active())
+            active = true;
 
-    if (!urgent && win->urgent())
-      urgent = true;
+        if (!urgent && win->urgent())
+            urgent = true;
 
-    if (check_visibility && !visible)
-      visible = true;
-  }
+        if (check_visibility && !visible)
+            visible = true;
+    }
 
-  SetQuirk(Quirk::ACTIVE, active);
-  SetQuirk(Quirk::URGENT, urgent);
+    SetQuirk(Quirk::ACTIVE, active);
+    SetQuirk(Quirk::URGENT, urgent);
 
-  if (check_visibility)
-    SetQuirk(Quirk::VISIBLE, visible || IsSticky());
+    if (check_visibility)
+        SetQuirk(Quirk::VISIBLE, visible || IsSticky());
 }
 
-bool StorageLauncherIcon::OnShouldHighlightOnDrag(DndData const& dnd_data)
+bool StorageLauncherIcon::OnShouldHighlightOnDrag(DndData const &dnd_data)
 {
-  for (auto const& uri : dnd_data.Uris())
-  {
-    if (uri.find("file://") == 0)
-      return true;
-  }
+    for (auto const &uri : dnd_data.Uris()) {
+        if (uri.find("file://") == 0)
+            return true;
+    }
 
-  return false;
+    return false;
 }
 
 } // namespace unity::launcher
-

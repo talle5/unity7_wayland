@@ -17,15 +17,14 @@
  * Authored by: Tim Penhey <tim.penhey@canonical.com>
  */
 
-#include <cstdlib>
 #include <cstddef>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 
-
-#include <glib.h>
-#include <gtkmm-4.0/gtkmm.h>
 #include <csignal>
+
+#include <gtkmm-4.0/gtkmm.h>
 
 #include "UnityCore/GLibSource.h"
 #include "unity-shared/ApplicationManager.h"
@@ -81,7 +80,7 @@ std::ostream &operator<<(std::ostream &os, WindowType wt)
     return os;
 }
 
-void connect_window_events(ApplicationWindowPtr const &win)
+void connect_window_events(std::shared_ptr<ApplicationWindow> const &win)
 {
     win->title.changed.connect([win](std::string const &t) {
         std::cout << "unsigned long " << win->window_id() << " title changed to " << t << endl;
@@ -97,7 +96,7 @@ void connect_window_events(ApplicationWindowPtr const &win)
     });
 }
 
-void dump_app(ApplicationPtr const &app, std::string const &prefix = "")
+void dump_app(std::shared_ptr<Application> const &app, std::string const &prefix = "")
 {
     if (app) {
         cout << prefix << "Application: " << app->title()
@@ -123,7 +122,7 @@ void dump_app(ApplicationPtr const &app, std::string const &prefix = "")
 
 std::vector<std::string> names;
 
-void connect_events(ApplicationPtr const &app)
+void connect_events(std::shared_ptr<Application> const &app)
 {
     if (app->seen()) {
         cout << "Already seen " << app->title() << ", skipping event connection.\n";
@@ -155,14 +154,14 @@ void connect_events(ApplicationPtr const &app)
         cout << names[idx] << " urgent changed: " << (value ? "yes" : "no") << endl;
     });
     app->closed.connect([idx]() { cout << names[idx] << " closed." << endl; });
-    app->window_opened.connect([idx](ApplicationWindowPtr const &window) {
+    app->window_opened.connect([idx](std::shared_ptr<ApplicationWindow> const &window) {
         cout << "** " << names[idx] << " window opened: " << window->title() << endl;
         connect_window_events(window);
     });
-    app->window_closed.connect([idx](ApplicationWindowPtr const &window) {
+    app->window_closed.connect([idx](std::shared_ptr<ApplicationWindow> const &window) {
         cout << "** " << names[idx] << " window closed: " << window->title() << endl;
     });
-    app->window_moved.connect([idx](ApplicationWindowPtr const &window) {
+    app->window_moved.connect([idx](std::shared_ptr<ApplicationWindow> const &window) {
         cout << "** " << names[idx] << " window moved: " << window->title() << endl;
     });
     app->seen = true;
@@ -210,9 +209,9 @@ void capture_g_log_calls(const gchar *log_domain, GLogLevelFlags log_level, cons
 
 void print_active_window(ApplicationManager &manager)
 {
-    ApplicationWindowPtr win = manager.GetActiveWindow();
+    std::shared_ptr<ApplicationWindow> win = manager.GetActiveWindow();
     if (win) {
-        ApplicationPtr app = win->application();
+        std::shared_ptr<Application> app = win->application();
         if (app)
             cout << "\n\nActive App: " << app->title();
         else
@@ -246,13 +245,13 @@ int main(int argc, char *argv[])
     // ApplicationManager& manager = *manager_ptr;
     ApplicationManager &manager = ApplicationManager::Default();
 
-    ApplicationPtr terminal
+    std::shared_ptr<Application> terminal
         = manager.GetApplicationForDesktopFile("/usr/share/applications/gnome-terminal.desktop");
     terminal->sticky = true; // this is needed to get the notifications...
     dump_app(terminal);
     connect_events(terminal);
 
-    ApplicationList apps = manager.GetRunningApplications();
+    std::vector<std::shared_ptr<Application> > apps = manager.GetRunningApplications();
 
     for (auto const &app : apps) {
         dump_app(app);
@@ -263,25 +262,25 @@ int main(int argc, char *argv[])
         manager.GetApplicationForDesktopFile("/usr/share/applications/gnome-terminal.desktop"));
 
     // Get some desktop files for checking
-    ApplicationPtr pgadmin
+    std::shared_ptr<Application> pgadmin
         = manager.GetApplicationForDesktopFile("/usr/share/applications/pgadmin3.desktop");
     dump_app(pgadmin);
-    ApplicationPtr gedit
+    std::shared_ptr<Application> gedit
         = manager.GetApplicationForDesktopFile("/usr/share/applications/gedit.desktop");
     dump_app(gedit);
     // dump new apps
-    manager.application_started.connect([&apps](ApplicationPtr const &app) {
+    manager.application_started.connect([&apps](std::shared_ptr<Application> const &app) {
         apps.push_back(app);
         dump_app(app, "\nApp started: ");
         connect_events(app);
     });
-    manager.active_application_changed.connect([](ApplicationPtr const &app) {
+    manager.active_application_changed.connect([](std::shared_ptr<Application> const &app) {
         if (app)
             cout << "Manager::active_application_changed: " << app->title() << endl;
         else
             cout << "Manager::active_application_changed to nothing\n";
     });
-    manager.active_window_changed.connect([](ApplicationWindowPtr const &win) {
+    manager.active_window_changed.connect([](std::shared_ptr<ApplicationWindow> const &win) {
         cout << "Manager::active_window_changed: " << win->title() << endl;
     });
 

@@ -22,7 +22,7 @@
 
 #include <memory>
 
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/WindowManager.h"
 
 namespace unity::ui

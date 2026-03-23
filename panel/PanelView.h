@@ -27,7 +27,7 @@
 #include "PanelTray.h"
 #include "launcher/EdgeBarrierController.h"
 #include "unity-shared/BackgroundEffectHelper.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/MenuManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
@@ -36,7 +36,7 @@
 namespace unity::panel
 {
 
-class PanelView : public unity::debug::Introspectable,
+class PanelView :
                   public ui::EdgeBarrierSubscriber,
                   public Gtk::Box
 {

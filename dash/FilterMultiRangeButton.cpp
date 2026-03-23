@@ -25,7 +25,7 @@
 #include "../Nux/ToggleButton.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "unity-shared/DashStyle.h"
 #include <GLES3/gl3.h>
 #include <string>

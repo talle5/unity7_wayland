@@ -110,7 +110,7 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
       hud_icon_(new HudLauncherIcon()), expo_icon_(new ExpoLauncherIcon()),
       desktop_icon_(new DesktopLauncherIcon()), edge_barriers_(edge_barriers),
       sort_priority_(
-          AbstractLauncherIcon::DefaultPriority(AbstractLauncherIcon::IconType::APPLICATION)),
+          LauncherIcon::DefaultPriority(LauncherIcon::IconType::APPLICATION)),
       launcher_open(false), launcher_keynav(false), launcher_grabbed(false),
       keynav_restore_window_(true), launcher_key_press_time_(0), dbus_server_(DBUS_NAME)
 {
@@ -134,13 +134,13 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
 
     auto hide_mode = parent_->options()->hide_mode();
     bfb_icon_->SetHideMode(hide_mode);
-    RegisterIcon(AbstractLauncherIcon::Ptr(bfb_icon_));
+    RegisterIcon(std::shared_ptr<LauncherIcon>(bfb_icon_));
 
     hud_icon_->SetHideMode(hide_mode);
-    RegisterIcon(AbstractLauncherIcon::Ptr(hud_icon_));
+    RegisterIcon(std::shared_ptr<LauncherIcon>(hud_icon_));
 
     auto *trash = new TrashLauncherIcon();
-    RegisterIcon(AbstractLauncherIcon::Ptr(trash));
+    RegisterIcon(std::shared_ptr<LauncherIcon>(trash));
 
     parent_->options()->hide_mode.changed.connect([this](LauncherHideMode mode) {
         bfb_icon_->SetHideMode(mode);
@@ -173,7 +173,7 @@ Controller::Impl::Impl(Controller *parent, XdndManager::Ptr const &xdnd_manager,
         keynav_restore_window_ = true;
 
         model_->SetSelection(reactivate_index);
-        AbstractLauncherIcon::Ptr const &selected = model_->Selection();
+        std::shared_ptr<LauncherIcon> const &selected = model_->Selection();
 
         if (selected) {
             ubus.SendMessage(UBUS_LAUNCHER_SELECTION_CHANGED,
@@ -346,7 +346,8 @@ Launcher *Controller::Impl::CreateLauncher()
     return launcher;
 }
 
-ApplicationLauncherIcon *Controller::Impl::CreateAppLauncherIcon(ApplicationPtr const &app)
+ApplicationLauncherIcon *
+Controller::Impl::CreateAppLauncherIcon(std::shared_ptr<Application> const &app)
 {
     auto const &desktop_file = app->desktop_file();
 
@@ -361,7 +362,7 @@ ApplicationLauncherIcon *Controller::Impl::CreateAppLauncherIcon(ApplicationPtr 
 }
 
 void Controller::Impl::OnLauncherAddRequest(std::string const &icon_uri,
-                                            AbstractLauncherIcon::Ptr const &icon_before)
+                                            std::shared_ptr<LauncherIcon> const &icon_before)
 {
     std::string app_uri;
 
@@ -417,13 +418,13 @@ void Controller::Impl::SaveIconsOrder()
                 continue;
 
             if (!found_first_running_app
-                && icon->GetIconType() == AbstractLauncherIcon::IconType::APPLICATION) {
+                && icon->GetIconType() == LauncherIcon::IconType::APPLICATION) {
                 found_first_running_app = true;
                 icons.push_back(local::RUNNING_APPS_URI);
             }
 
             if (!found_first_device
-                && icon->GetIconType() == AbstractLauncherIcon::IconType::DEVICE) {
+                && icon->GetIconType() == LauncherIcon::IconType::DEVICE) {
                 found_first_device = true;
                 icons.push_back(local::DEVICES_URI);
             }
@@ -494,7 +495,7 @@ void Controller::Impl::OnLauncherAddRequestSpecial(std::string const &appstream_
         return;
 
     auto const &icon = std::find_if(model_->begin(), model_->end(),
-                                    [&appstream_app_id](AbstractLauncherIcon::Ptr const &i) {
+                                    [&appstream_app_id](std::shared_ptr<LauncherIcon> const &i) {
                                         return (i->DesktopFile() == appstream_app_id);
                                     });
 
@@ -505,7 +506,7 @@ void Controller::Impl::OnLauncherAddRequestSpecial(std::string const &appstream_
 
     if (result) {
         RegisterIcon(result, GetLastIconPriority<ApplicationLauncherIcon>("", true));
-        result->SetQuirk(AbstractLauncherIcon::Quirk::VISIBLE, true);
+        result->SetQuirk(LauncherIcon::Quirk::VISIBLE, true);
     }
 }
 
@@ -524,9 +525,9 @@ void Controller::Impl::SortAndUpdate()
     }
 }
 
-void Controller::Impl::OnIconRemoved(AbstractLauncherIcon::Ptr const &icon) { SortAndUpdate(); }
+void Controller::Impl::OnIconRemoved(std::shared_ptr<LauncherIcon> const &icon) { SortAndUpdate(); }
 
-void Controller::Impl::OnLauncherRemoveRequest(AbstractLauncherIcon::Ptr const &icon)
+void Controller::Impl::OnLauncherRemoveRequest(std::shared_ptr<LauncherIcon> const &icon)
 { icon->AboutToRemove(); }
 
 void Controller::Impl::OnLauncherEntryRemoteAdded(LauncherEntryRemote::Ptr const &entry)
@@ -536,7 +537,7 @@ void Controller::Impl::OnLauncherEntryRemoteAdded(LauncherEntryRemote::Ptr const
 
     auto const &apps_icons = model_->GetSublist<ApplicationLauncherIcon>();
     auto const &icon       = std::find_if(apps_icons.begin(), apps_icons.end(),
-                                          [&entry](AbstractLauncherIcon::Ptr const &i) {
+                                          [&entry](std::shared_ptr<LauncherIcon> const &i) {
                                         return (i->RemoteUri() == entry->AppUri());
                                           });
 
@@ -560,7 +561,7 @@ void Controller::Impl::OnFavoriteStoreFavoriteAdded(std::string const &entry,
         return;
     }
 
-    AbstractLauncherIcon::Ptr other = *(model_->begin());
+    std::shared_ptr<LauncherIcon> other = *(model_->begin());
 
     if (!pos.empty()) {
         for (auto const &it : *model_) {
@@ -569,7 +570,7 @@ void Controller::Impl::OnFavoriteStoreFavoriteAdded(std::string const &entry,
         }
     }
 
-    AbstractLauncherIcon::Ptr const &fav = GetIconByUri(entry);
+    std::shared_ptr<LauncherIcon> const &fav = GetIconByUri(entry);
     if (fav) {
         fav->Stick(false);
 
@@ -578,7 +579,7 @@ void Controller::Impl::OnFavoriteStoreFavoriteAdded(std::string const &entry,
         else
             model_->ReorderAfter(fav, other);
     } else {
-        AbstractLauncherIcon::Ptr const &result = CreateFavoriteIcon(entry);
+        std::shared_ptr<LauncherIcon> const &result = CreateFavoriteIcon(entry);
         RegisterIcon(result);
 
         if (before)
@@ -605,7 +606,7 @@ void Controller::Impl::OnFavoriteStoreFavoriteRemoved(std::string const &entry)
         icon->UnStick();
 
         // When devices are removed from favorites, they should be re-ordered (not removed)
-        if (icon->GetIconType() == AbstractLauncherIcon::IconType::DEVICE)
+        if (icon->GetIconType() == LauncherIcon::IconType::DEVICE)
             ResetIconPriorities();
     }
 }
@@ -667,14 +668,14 @@ void Controller::Impl::UpdateNumWorkspaces(int workspaces)
 
     if (wp_enabled && !visible) {
         if (FavoriteStore::Instance().IsFavorite(expo_icon_->RemoteUri())) {
-            expo_icon_->SetQuirk(AbstractLauncherIcon::Quirk::VISIBLE, true);
+            expo_icon_->SetQuirk(LauncherIcon::Quirk::VISIBLE, true);
         }
     } else if (!wp_enabled && visible) {
-        expo_icon_->SetQuirk(AbstractLauncherIcon::Quirk::VISIBLE, false);
+        expo_icon_->SetQuirk(LauncherIcon::Quirk::VISIBLE, false);
     }
 }
 
-void Controller::Impl::RegisterIcon(AbstractLauncherIcon::Ptr const &icon, int priority)
+void Controller::Impl::RegisterIcon(std::shared_ptr<LauncherIcon> const &icon, int priority)
 {
     if (!icon)
         return;
@@ -709,7 +710,7 @@ void Controller::Impl::RegisterIcon(AbstractLauncherIcon::Ptr const &icon, int p
 
     model_->AddIcon(icon);
 
-    if (icon->GetIconType() == AbstractLauncherIcon::IconType::APPLICATION) {
+    if (icon->GetIconType() == LauncherIcon::IconType::APPLICATION) {
         icon->visibility_changed.connect(
             sigc::hide([this](auto const &...args) { Impl::SortAndUpdate(args...); })... args)
         { Impl::SortAndUpdate(args...); }));
@@ -732,7 +733,7 @@ int Controller::Impl::GetLastIconPriority(std::string const &favorite_uri, bool 
     auto const &icons = model_->GetSublist<IconType>();
     int icon_prio     = std::numeric_limits<int>::min();
 
-    AbstractLauncherIcon::Ptr last_icon;
+    std::shared_ptr<LauncherIcon> last_icon;
 
     // Get the last (non)-sticky icon position (if available)
     for (auto it = icons.rbegin(); it != icons.rend(); ++it) {
@@ -772,22 +773,22 @@ int Controller::Impl::GetLastIconPriority(std::string const &favorite_uri, bool 
     return icon_prio;
 }
 
-void Controller::Impl::OnApplicationStarted(ApplicationPtr const &app)
+void Controller::Impl::OnApplicationStarted(std::shared_ptr<Application> const &app)
 {
     if (app->sticky() || app->seen())
         return;
 
-    AbstractLauncherIcon::Ptr icon(CreateAppLauncherIcon(app));
+    std::shared_ptr<LauncherIcon> icon(CreateAppLauncherIcon(app));
     RegisterIcon(icon, GetLastIconPriority<ApplicationLauncherIcon>(local::RUNNING_APPS_URI));
 }
 
-void Controller::Impl::OnDeviceIconAdded(AbstractLauncherIcon::Ptr const &icon)
+void Controller::Impl::OnDeviceIconAdded(std::shared_ptr<LauncherIcon> const &icon)
 { RegisterIcon(icon, GetLastIconPriority<VolumeLauncherIcon>(local::DEVICES_URI)); }
 
-AbstractLauncherIcon::Ptr Controller::Impl::CreateFavoriteIcon(std::string const &icon_uri,
+std::shared_ptr<LauncherIcon> Controller::Impl::CreateFavoriteIcon(std::string const &icon_uri,
                                                                bool emit_signal)
 {
-    AbstractLauncherIcon::Ptr result;
+    std::shared_ptr<LauncherIcon> result;
 
     if (!FavoriteStore::IsValidFavoriteUri(icon_uri)) {
         LOG_WARNING(logger) << "Ignoring favorite '" << icon_uri << "'.";
@@ -804,16 +805,16 @@ AbstractLauncherIcon::Ptr Controller::Impl::CreateFavoriteIcon(std::string const
 
     if (!desktop_id.empty()) {
         std::string const &desktop_path = DesktopUtilities::GetDesktopPathById(desktop_id);
-        ApplicationPtr app
+        std::shared_ptr<Application> app
             = ApplicationManager::Default().GetApplicationForDesktopFile(desktop_path);
         if (!app || app->seen())
             return result;
 
-        result = AbstractLauncherIcon::Ptr(CreateAppLauncherIcon(app));
+        result = std::shared_ptr<LauncherIcon>(CreateAppLauncherIcon(app));
     } else if (icon_uri.find(FavoriteStore::URI_PREFIX_DEVICE) == 0) {
         auto const &devices = device_section_->GetIcons();
         auto const &icon    = std::find_if(devices.begin(), devices.end(),
-                                           [&icon_uri](AbstractLauncherIcon::Ptr const &i) {
+                                           [&icon_uri](std::shared_ptr<LauncherIcon> const &i) {
                                             return (i->RemoteUri() == icon_uri);
                                            });
 
@@ -840,28 +841,28 @@ AbstractLauncherIcon::Ptr Controller::Impl::CreateFavoriteIcon(std::string const
     return result;
 }
 
-AbstractLauncherIcon::Ptr Controller::Impl::GetIconByUri(std::string const &icon_uri)
+std::shared_ptr<LauncherIcon> Controller::Impl::GetIconByUri(std::string const &icon_uri)
 {
     if (icon_uri.empty())
-        return AbstractLauncherIcon::Ptr();
+        return std::shared_ptr<LauncherIcon>();
 
     auto const &icon = std::find_if(
         model_->begin(), model_->end(),
-        [&icon_uri](AbstractLauncherIcon::Ptr const &i) { return (i->RemoteUri() == icon_uri); });
+        [&icon_uri](std::shared_ptr<LauncherIcon> const &i) { return (i->RemoteUri() == icon_uri); });
 
     if (icon != model_->end()) {
         return *icon;
     }
 
-    return AbstractLauncherIcon::Ptr();
+    return std::shared_ptr<LauncherIcon>();
 }
 
-SoftwareCenterLauncherIcon::Ptr
+SoftwareCenterstd::shared_ptr<LauncherIcon>
 Controller::Impl::CreateSCLauncherIcon(std::string const &appstream_app_id,
                                        std::string const &aptdaemon_trans_id)
 {
-    ApplicationPtr app = std::make_shared<appstream::Application>(appstream_app_id);
-    return SoftwareCenterLauncherIcon::Ptr(
+    std::shared_ptr<Application> app = std::make_shared<appstream::Application>(appstream_app_id);
+    return SoftwareCenterstd::shared_ptr<LauncherIcon>(
         new SoftwareCenterLauncherIcon(app, aptdaemon_trans_id));
 }
 
@@ -871,8 +872,8 @@ void Controller::Impl::AddRunningApps()
         LOG_INFO(logger) << "Adding running app: " << app->title()
                          << ", seen already: " << (app->seen() ? "yes" : "no");
         if (!app->seen()) {
-            AbstractLauncherIcon::Ptr icon(CreateAppLauncherIcon(app));
-            icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::VISIBLE);
+            std::shared_ptr<LauncherIcon> icon(CreateAppLauncherIcon(app));
+            icon->SkipQuirkAnimation(LauncherIcon::Quirk::VISIBLE);
             RegisterIcon(icon, ++sort_priority_);
         }
     }
@@ -883,7 +884,7 @@ void Controller::Impl::AddDevices()
     auto &fav_store = FavoriteStore::Instance();
     for (auto const &icon : device_section_->GetIcons()) {
         if (!icon->IsSticky() && !fav_store.IsFavorite(icon->RemoteUri())) {
-            icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::VISIBLE);
+            icon->SkipQuirkAnimation(LauncherIcon::Quirk::VISIBLE);
             RegisterIcon(icon, ++sort_priority_);
         }
     }
@@ -933,7 +934,7 @@ void Controller::Impl::SetupIcons()
         auto const &icon = CreateFavoriteIcon(fav_uri);
 
         if (icon) {
-            icon->SkipQuirkAnimation(AbstractLauncherIcon::Quirk::VISIBLE);
+            icon->SkipQuirkAnimation(LauncherIcon::Quirk::VISIBLE);
             RegisterIcon(icon, ++sort_priority_);
         }
     }
@@ -1022,17 +1023,17 @@ std::vector<char> Controller::GetAllShortcuts() const
     return shortcuts;
 }
 
-std::vector<AbstractLauncherIcon::Ptr> Controller::GetAltTabIcons(bool current,
+std::vector<std::shared_ptr<LauncherIcon>> Controller::GetAltTabIcons(bool current,
                                                                   bool show_desktop_disabled) const
 {
-    std::vector<AbstractLauncherIcon::Ptr> results;
+    std::vector<std::shared_ptr<LauncherIcon>> results;
 
     if (!show_desktop_disabled)
         results.push_back(pimpl->desktop_icon_);
 
     for (auto icon : *(pimpl->model_)) {
         // otherwise we get two desktop icons in the switcher.
-        if (icon->GetIconType() != AbstractLauncherIcon::IconType::DESKTOP) {
+        if (icon->GetIconType() != LauncherIcon::IconType::DESKTOP) {
             results.push_back(icon);
         }
     }
@@ -1158,7 +1159,7 @@ bool Controller::HandleLauncherKeyEvent(unsigned long key_state, unsigned int ke
         unsigned int shortcut_code = XKeysymToKeycode(display, icon->GetShortcut());
         if (shortcut_code == key_code) {
             if ((key_state & nux::KEY_MODIFIER_SHIFT)
-                && icon->GetIconType() == AbstractLauncherIcon::IconType::APPLICATION) {
+                && icon->GetIconType() == LauncherIcon::IconType::APPLICATION) {
                 icon->OpenInstance(
                     ActionArg(ActionArgActionArg::Source::LAUNCHER_KEYBINDING, 0, timestamp));
             } else {
@@ -1218,10 +1219,10 @@ void Controller::KeyNavActivate()
                                 glib::Variant(pimpl->keyboard_launcher_->monitor()));
     }
 
-    AbstractLauncherIcon::Ptr const &selected = pimpl->model_->Selection();
+    std::shared_ptr<LauncherIcon> const &selected = pimpl->model_->Selection();
 
     if (selected) {
-        if (selected->GetIconType() == AbstractLauncherIcon::IconType::HOME) {
+        if (selected->GetIconType() == LauncherIcon::IconType::HOME) {
             pimpl->ubus.SendMessage(UBUS_DASH_ABOUT_TO_SHOW, NULL);
         }
 
@@ -1234,10 +1235,10 @@ void Controller::KeyNavNext()
 {
     pimpl->model_->SelectNext();
 
-    AbstractLauncherIcon::Ptr const &selected = pimpl->model_->Selection();
+    std::shared_ptr<LauncherIcon> const &selected = pimpl->model_->Selection();
 
     if (selected) {
-        if (selected->GetIconType() == AbstractLauncherIcon::IconType::HOME) {
+        if (selected->GetIconType() == LauncherIcon::IconType::HOME) {
             pimpl->ubus.SendMessage(UBUS_DASH_ABOUT_TO_SHOW, NULL);
         }
 
@@ -1250,10 +1251,10 @@ void Controller::KeyNavPrevious()
 {
     pimpl->model_->SelectPrevious();
 
-    AbstractLauncherIcon::Ptr const &selected = pimpl->model_->Selection();
+    std::shared_ptr<LauncherIcon> const &selected = pimpl->model_->Selection();
 
     if (selected) {
-        if (selected->GetIconType() == AbstractLauncherIcon::IconType::HOME) {
+        if (selected->GetIconType() == LauncherIcon::IconType::HOME) {
             pimpl->ubus.SendMessage(UBUS_DASH_ABOUT_TO_SHOW, NULL);
         }
 

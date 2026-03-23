@@ -19,32 +19,26 @@
 #ifndef UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
 #define UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
 
-
-#include <UnityCore/GLibSignal.h>
-
 #include "AbstractVolumeMonitorWrapper.h"
-
 
 namespace unity::launcher
 {
 
 class VolumeMonitorWrapper : public AbstractVolumeMonitorWrapper
 {
-public:
-  VolumeMonitorWrapper();
+    public:
+    VolumeMonitorWrapper();
 
-  VolumeList GetVolumes();
+    VolumeList GetVolumes();
 
-private:
-  void OnVolumeAdded(GVolumeMonitor* monitor, GVolume* volume);
-  void OnVolumeRemoved(GVolumeMonitor* monitor, GVolume* volume);
+    private:
+    void OnVolumeAdded(GVolumeMonitor *monitor, GVolume *volume);
+    void OnVolumeRemoved(GVolumeMonitor *monitor, GVolume *volume);
 
-  glib::Object<GVolumeMonitor> monitor_;
-  glib::SignalManager sig_manager_;
+    glib::Object<GVolumeMonitor> monitor_;
+    glib::SignalManager sig_manager_;
 };
 
 } // namespace unity::launcher
 
-
 #endif // UNITYSHELL_VOLUME_MONITOR_WRAPPER_H
-

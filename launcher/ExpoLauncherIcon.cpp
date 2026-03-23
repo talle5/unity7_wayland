@@ -19,12 +19,11 @@
  */
 
 #include "ExpoLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "SimpleLauncherIcon.h"
 
 #include <glib/gi18n-lib.h>
 #include <string>
-
 
 namespace unity::launcher
 {
@@ -97,7 +96,7 @@ void ExpoLauncherIcon::Stick(bool save)
     SetQuirk(Quirk::VISIBLE, (WindowManager::Default().WorkspaceCount() > 1));
 }
 
-AbstractLauncherIcon::MenuItemsVector ExpoLauncherIcon::GetMenus()
+LauncherIcon::MenuItemsVector ExpoLauncherIcon::GetMenus()
 {
     MenuItemsVector result;
     glib::Object<DbusmenuMenuitem> menu_item;
@@ -143,4 +142,3 @@ std::string ExpoLauncherIcon::GetRemoteUri() const
 { return FavoriteStore::URI_PREFIX_UNITY + "expo-icon"; }
 
 } // namespace unity::launcher
-

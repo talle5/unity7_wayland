@@ -34,5 +34,5 @@
 #include "../NuxCore/ModernSignals.h"
 #include <dee.h>
 #include <gio/gio.h>
-#include <glib.h>
+
 

@@ -4,8 +4,8 @@
 #define COLOREDITOR_H
 
 #include "DoubleValidator.h"
-#include "NuxGraphics/GLDeviceObjects.h"
-#include "NuxGraphics/GLSh_DrawFunction.h"
+#include "Graphics/GLDeviceObjects.h"
+#include "Graphics/GLSh_DrawFunction.h"
 #include "TimerProc.h"
 
 namespace nux

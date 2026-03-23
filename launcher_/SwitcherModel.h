@@ -22,10 +22,8 @@
 
 #include <sys/time.h>
 
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "LauncherModel.h"
-
-#include "unity-shared/Introspectable.h"
 
 
 
@@ -52,8 +50,8 @@ class SwitcherModel : public debug::Introspectable
     public:
     using Ptr = ;
 
-    using Applications = ;
-    using iterator = ;
+    using Applications     = ;
+    using iterator         = ;
     using reverse_iterator = ;
 
     nux::Property<bool> detail_selection;
@@ -69,18 +67,18 @@ class SwitcherModel : public debug::Introspectable
     reverse_iterator rbegin();
     reverse_iterator rend();
 
-    [[nodiscard]] launcher::AbstractLauncherIcon::Ptr at(unsigned int index) const;
+    [[nodiscard]] launcher::std::shared_ptr<LauncherIcon> at(unsigned int index) const;
 
-    void AddIcon(launcher::AbstractLauncherIcon::Ptr const &);
-    void RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &);
+    void AddIcon(launcher::std::shared_ptr<LauncherIcon> const &);
+    void RemoveIcon(launcher::std::shared_ptr<LauncherIcon> const &);
 
     [[nodiscard]] size_t Size() const;
 
-    [[nodiscard]] launcher::AbstractLauncherIcon::Ptr Selection() const;
+    [[nodiscard]] launcher::std::shared_ptr<LauncherIcon> Selection() const;
     [[nodiscard]] int SelectionIndex() const;
     [[nodiscard]] bool SelectionIsActive() const;
 
-    [[nodiscard]] launcher::AbstractLauncherIcon::Ptr LastSelection() const;
+    [[nodiscard]] launcher::std::shared_ptr<LauncherIcon> LastSelection() const;
     [[nodiscard]] int LastSelectionIndex() const;
 
     [[nodiscard]] std::vector<unsigned long> SelectionWindows() const;
@@ -100,10 +98,10 @@ class SwitcherModel : public debug::Introspectable
 
     void SetRowSizes(std::vector<int> const &row_sizes);
 
-    void Select(launcher::AbstractLauncherIcon::Ptr const &selection);
+    void Select(launcher::std::shared_ptr<LauncherIcon> const &selection);
     void Select(unsigned int index);
 
-    nux::SimpleSignal<void(launcher::AbstractLauncherIcon::Ptr const &)> selection_changed;
+    nux::SimpleSignal<void(launcher::std::shared_ptr<LauncherIcon> const &)> selection_changed;
     nux::SimpleSignal<void()> updated;
 
     protected:
@@ -116,13 +114,13 @@ class SwitcherModel : public debug::Introspectable
     void UpdateRowIndex();
     [[nodiscard]] unsigned int SumNRows(unsigned int n) const;
     [[nodiscard]] bool DetailIndexInLeftHalfOfRow() const;
-    void InsertIcon(launcher::AbstractLauncherIcon::Ptr const &);
-    void ConnectToIconSignals(launcher::AbstractLauncherIcon::Ptr const &);
+    void InsertIcon(launcher::std::shared_ptr<LauncherIcon> const &);
+    void ConnectToIconSignals(launcher::std::shared_ptr<LauncherIcon> const &);
     void VerifyApplications();
     void UpdateLastActiveApplication();
     void UpdateDetailXids();
     void OnIconQuirksChanged();
-    void OnIconWindowsUpdated(launcher::AbstractLauncherIcon *);
+    void OnIconWindowsUpdated(launcher::LauncherIcon *);
     void UnsetDetailSelection();
 
     void NextIndex();
@@ -134,12 +132,11 @@ class SwitcherModel : public debug::Introspectable
     unsigned int index_;
     unsigned int last_index_;
     unsigned int row_index_;
-    launcher::AbstractLauncherIcon::Ptr last_active_application_;
+    launcher::std::shared_ptr<LauncherIcon> last_active_application_;
     std::vector<int> row_sizes_;
     std::vector<unsigned long> detail_xids_;
 };
 
 }
-
 
 #endif // SWITCHERMODEL_H

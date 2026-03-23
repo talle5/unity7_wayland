@@ -3,7 +3,7 @@
 
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/ModernSignals.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "PaintLayer.h"
 #include "View.h"
 #include <memory>

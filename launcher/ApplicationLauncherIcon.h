@@ -34,7 +34,7 @@ class ApplicationLauncherIcon : public virtual WindowedLauncherIcon
 {
 
     public:
-    ApplicationLauncherIcon(ApplicationPtr const &);
+    ApplicationLauncherIcon(std::shared_ptr<Application> const &);
     ~ApplicationLauncherIcon() override;
 
     [[nodiscard]] std::string DesktopFile() const override;
@@ -53,10 +53,11 @@ class ApplicationLauncherIcon : public virtual WindowedLauncherIcon
     // FileManagerLauncherIcon.
     static constexpr const char *ICON_REMOVE_TIMEOUT = "application-icon-remove";
 
-    void SetApplication(ApplicationPtr const &app);
-    [[nodiscard]] ApplicationPtr GetApplication() const;
+    void SetApplication(std::shared_ptr<Application> const &app);
+    [[nodiscard]] std::shared_ptr<Application> GetApplication() const;
 
-    [[nodiscard]] WindowList GetManagedWindows() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetManagedWindows() const override;
 
     void LogUnityEvent(ApplicationEventType);
     void Remove();
@@ -90,9 +91,9 @@ class ApplicationLauncherIcon : public virtual WindowedLauncherIcon
     void OnApplicationClosed();
 
     const std::set<std::string> GetSupportedTypes();
-    ApplicationSubjectPtr GetSubject();
+    std::shared_ptr<ApplicationSubject> GetSubject();
 
-    ApplicationPtr app_;
+    std::shared_ptr<Application> app_;
     std::string remote_uri_;
     unsigned long startup_notification_timestamp_;
     std::set<std::string> supported_types_;

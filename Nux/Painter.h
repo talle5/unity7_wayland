@@ -7,7 +7,7 @@
 #include <string>
 
 #include "InputArea.h"
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 #include "PaintLayer.h"
 #include "Theme.h"
 #include "Utils.h"

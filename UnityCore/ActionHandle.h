@@ -59,7 +59,7 @@ struct handle {
 namespace std
 {
 // Template specialization, needed for unordered_{map,set}
-template <> struct hash<unity::action::handle> {
+struct hash<unity::action::handle> {
     std::size_t operator()(unity::action::handle const &h) const
     { return std::hash<unsigned long>()(h); }
 };

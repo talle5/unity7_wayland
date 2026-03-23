@@ -20,8 +20,6 @@
 #ifndef WINDOWED_LAUNCHER_ICON_H
 #define WINDOWED_LAUNCHER_ICON_H
 
-#include <UnityCore/GLibSignal.h>
-
 #include "SimpleLauncherIcon.h"
 
 namespace unity::launcher
@@ -31,11 +29,11 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
 {
 
     public:
-    WindowedLauncherIcon(AbstractLauncherIcon::IconType);
+    WindowedLauncherIcon(LauncherIcon::IconType);
 
-    WindowList Windows() override;
-    WindowList WindowsOnViewport() override;
-    WindowList WindowsForMonitor(int monitor) override;
+    std::vector<std::shared_ptr<ApplicationWindow> > Windows() override;
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsOnViewport() override;
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsForMonitor(int monitor) override;
 
     [[nodiscard]] virtual bool IsActive() const;
     [[nodiscard]] virtual bool IsStarting() const;
@@ -46,7 +44,8 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
     virtual void Quit() const;
 
     protected:
-    [[nodiscard]] virtual WindowList GetManagedWindows() const = 0;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<ApplicationWindow> >
+    GetManagedWindows() const = 0;
     void EnsureWindowState();
     void EnsureWindowsLocation();
 
@@ -74,10 +73,11 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
         ON_ALL_MONITORS    = (1 << 3),
     };
 
-    WindowList GetWindows(WindowFilterMask filter = 0, int monitor = -1);
-    WindowList GetWindowsOnCurrentDesktopInStackingOrder();
+    std::vector<std::shared_ptr<ApplicationWindow> > GetWindows(WindowFilterMask filter = 0,
+                                                                int monitor             = -1);
+    std::vector<std::shared_ptr<ApplicationWindow> > GetWindowsOnCurrentDesktopInStackingOrder();
 
-    MenuItemsVector GetWindowsMenuItems();
+    // MenuItemsVector GetWindowsMenuItems();
 
     private:
     void OnCenterStabilized(std::vector<nux::Point3D<float> > const &centers);
@@ -87,9 +87,6 @@ class WindowedLauncherIcon : public SimpleLauncherIcon
 
     unsigned long last_scroll_timestamp_{0};
     unsigned int progressive_scroll_{0};
-
-    protected:
-    glib::SignalManager glib_signals_;
 };
 
 } // namespace unity::launcher

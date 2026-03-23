@@ -29,8 +29,8 @@
 
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"

@@ -20,14 +20,11 @@
 #ifndef TRASHLAUNCHERICON_H
 #define TRASHLAUNCHERICON_H
 
-#include <UnityCore/GLibSignal.h>
-
 #include <gio/gio.h>
 
 #include "DndData.h"
 #include "StorageLauncherIcon.h"
 #include "unity-shared/FileManager.h"
-
 
 namespace unity::launcher
 {
@@ -44,7 +41,8 @@ class TrashLauncherIcon : public StorageLauncherIcon
     bool OnShouldHighlightOnDrag(DndData const &dnd_data);
     void OnAcceptDrop(DndData const &dnd_data);
 
-    [[nodiscard]] WindowList GetStorageWindows() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetStorageWindows() const override;
     [[nodiscard]] std::string GetName() const;
 
     private:
@@ -59,6 +57,5 @@ class TrashLauncherIcon : public StorageLauncherIcon
 };
 
 }
-
 
 #endif // TRASHLAUNCHERICON_H

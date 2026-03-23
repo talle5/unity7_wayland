@@ -18,7 +18,7 @@
  */
 
 #include "DesktopLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "SimpleLauncherIcon.h"
 #include "unity-shared/WindowManager.h"
 

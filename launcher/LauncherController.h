@@ -31,12 +31,12 @@
 namespace unity::launcher
 {
 
-class AbstractLauncherIcon;
+class LauncherIcon;
 class Launcher;
 class LauncherModel;
 class TestLauncherController;
 
-class Controller : public unity::debug::Introspectable
+class Controller
 {
     public:
     using Ptr = std::shared_ptr<Controller>;
@@ -54,7 +54,7 @@ class Controller : public unity::debug::Introspectable
 
     void UpdateNumWorkspaces(int workspaces);
     [[nodiscard]] std::vector<char> GetAllShortcuts() const;
-    [[nodiscard]] std::vector<AbstractLauncherIcon::Ptr> GetAltTabIcons(bool current,
+    [[nodiscard]] std::vector<std::shared_ptr<LauncherIcon>> GetAltTabIcons(bool current,
                                                           bool show_deskop_disabled) const;
 
     void PushToFront();
@@ -77,8 +77,8 @@ class Controller : public unity::debug::Introspectable
 
     void ClearTooltips();
 
-    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_added;
-    nux::SimpleSignal<void(AbstractLauncherIcon::Ptr const &)> icon_removed;
+    nux::SimpleSignal<void(std::shared_ptr<LauncherIcon> const &)> icon_added;
+    nux::SimpleSignal<void(std::shared_ptr<LauncherIcon> const &)> icon_removed;
 
     protected:
     // Introspectable methods

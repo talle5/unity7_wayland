@@ -40,8 +40,10 @@ class GnomeFileManager : public FileManager
     bool TrashFile(std::string const &uri) override;
     void EmptyTrash(unsigned long timestamp) override;
 
-    [[nodiscard]] WindowList WindowsForLocation(std::string const &location) const;
-    [[nodiscard]] std::string LocationForWindow(ApplicationWindowPtr const &) const override;
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    WindowsForLocation(std::string const &location) const;
+    [[nodiscard]] std::string
+    LocationForWindow(std::shared_ptr<ApplicationWindow> const &) const override;
 
     private:
     GnomeFileManager();

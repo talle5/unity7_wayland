@@ -1,7 +1,7 @@
 #include "View.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "Area.h"
 #include "Layout.h"
 
@@ -166,7 +166,7 @@ bool View::SearchInFirstSubNodes(Area *bo)
 
 void View::SetGeometry(const Rect &geo)
 {
-    Area::SetGeometry(geo.x, geo.y, geo.width, geo.height);
+    Area::SetGeometry(geo.x, geo.y, geo.w, geo.h);
     ComputeContentSize();
     PostResizeGeometry();
 }

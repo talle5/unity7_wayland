@@ -25,15 +25,15 @@
 #include "../Nux/WindowCompositor.h"
 #include "../Nux/WindowThread.h"
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/Area.h"
 #include "../Nux/Layout.h"
 #include "../Nux/StaticText.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "CairoBaseWindow.h"
 #include "unity-shared/CairoTexture.h"
 
@@ -41,7 +41,7 @@
 #include "QuicklistView.h"
 
 #include "unity-shared/DecorationStyle.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/UScreen.h"
 #include "unity-shared/UnitySettings.h"

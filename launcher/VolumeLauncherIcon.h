@@ -21,53 +21,52 @@
 #ifndef UNITYSHELL_VOLUME_LAUNCHER_ICON_H
 #define UNITYSHELL_VOLUME_LAUNCHER_ICON_H
 
-#include "Volume.h"
-#include "DevicesSettings.h"
 #include "DeviceNotificationDisplay.h"
+#include "DevicesSettings.h"
 #include "StorageLauncherIcon.h"
+#include "Volume.h"
 #include "unity-shared/FileManager.h"
-
 
 namespace unity::launcher
 {
 
 class VolumeLauncherIcon : public StorageLauncherIcon
 {
-public:
-  using Ptr = std::shared_ptr<VolumeLauncherIcon>;
+    public:
+    using Ptr = std::shared_ptr<VolumeLauncherIcon>;
 
-  VolumeLauncherIcon(Volume::Ptr const&, DevicesSettings::Ptr const&,
-                     DeviceNotificationDisplay::Ptr const&, FileManager::Ptr const&);
-  virtual ~VolumeLauncherIcon();
+    VolumeLauncherIcon(Volume::Ptr const &, DevicesSettings::Ptr const &,
+                       DeviceNotificationDisplay::Ptr const &, FileManager::Ptr const &);
+    virtual ~VolumeLauncherIcon();
 
-  void AboutToRemove() override;
+    void AboutToRemove() override;
 
-  [[nodiscard]] bool CanEject() const; // TODO: rename to public virtual bool IsTrashable();
-  void EjectAndShowNotification(); // TODO: rename to private virtual void DoDropToTrash();
-  [[nodiscard]] bool CanStop() const;
-  void StopDrive();
-  void Stick(bool save = true) override;
-  void UnStick() override;
+    [[nodiscard]] bool CanEject() const; // TODO: rename to public virtual bool IsTrashable();
+    void EjectAndShowNotification();     // TODO: rename to private virtual void DoDropToTrash();
+    [[nodiscard]] bool CanStop() const;
+    void StopDrive();
+    void Stick(bool save = true) override;
+    void UnStick() override;
 
-  MenuItemsVector GetMenus();
-  [[nodiscard]] std::string GetRemoteUri() const;
-  [[nodiscard]] std::string GetVolumeUri() const;
+    MenuItemsVector GetMenus();
+    [[nodiscard]] std::string GetRemoteUri() const;
+    [[nodiscard]] std::string GetVolumeUri() const;
 
-protected:
-  void OnAcceptDrop(DndData const&);
-  nux::DndAction OnQueryAcceptDrop(DndData const&);
-  [[nodiscard]] WindowList GetStorageWindows() const override;
-  void OpenInstanceLauncherIcon(unsigned long timestamp) override;
+    protected:
+    void OnAcceptDrop(DndData const &);
+    nux::DndAction OnQueryAcceptDrop(DndData const &);
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetStorageWindows() const override;
+    void OpenInstanceLauncherIcon(unsigned long timestamp) override;
 
-  // Introspection
-  [[nodiscard]] virtual std::string GetName() const;
+    // Introspection
+    [[nodiscard]] virtual std::string GetName() const;
 
-private:
-  class Impl;
-  std::unique_ptr<Impl> pimpl_;
+    private:
+    class Impl;
+    std::unique_ptr<Impl> pimpl_;
 };
 
 }
-
 
 #endif

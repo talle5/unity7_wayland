@@ -3,7 +3,7 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Math/Vector.h"
 #include "../NuxCore/NuxCore.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "BaseWindow.h"
 #include "InputArea.h"
 #include "Layout.h"
@@ -70,12 +70,12 @@ void Area::CheckMinSize()
         max_size_.height = min_size_.height;
     }
 
-    if (geometry_.width < min_size_.width) {
-        geometry_.width = min_size_.width;
+    if (geometry_.w < min_size_.width) {
+        geometry_.w = min_size_.width;
     }
 
-    if (geometry_.height < min_size_.height) {
-        geometry_.height = min_size_.height;
+    if (geometry_.h < min_size_.height) {
+        geometry_.h = min_size_.height;
     }
 }
 
@@ -96,12 +96,12 @@ void Area::CheckMaxSize()
         min_size_.height = max_size_.height;
     }
 
-    if (geometry_.width > max_size_.width) {
-        geometry_.width = max_size_.width;
+    if (geometry_.w > max_size_.width) {
+        geometry_.w = max_size_.width;
     }
 
-    if (geometry_.height > max_size_.height) {
-        geometry_.height = max_size_.height;
+    if (geometry_.h > max_size_.height) {
+        geometry_.h = max_size_.height;
     }
 }
 
@@ -137,28 +137,28 @@ void Area::SetMinMaxSize(int w, int h)
 
 void Area::ApplyMinWidth()
 {
-    geometry_.width = min_size_.width;
+    geometry_.w = min_size_.width;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMinHeight()
 {
-    geometry_.height = min_size_.height;
+    geometry_.h = min_size_.height;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMaxWidth()
 {
-    geometry_.width = max_size_.width;
+    geometry_.w = max_size_.width;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMaxHeight()
 {
-    geometry_.height = max_size_.height;
+    geometry_.h = max_size_.height;
 
     ReconfigureParentLayout();
 }
@@ -254,11 +254,11 @@ int Area::GetY() const { return geometry_.y; }
 
 int Area::GetBaseY() const { return GetY(); }
 
-int Area::GetWidth() const { return geometry_.width; }
+int Area::GetWidth() const { return geometry_.w; }
 
 int Area::GetBaseWidth() const { return GetWidth(); }
 
-int Area::GetHeight() const { return geometry_.height; }
+int Area::GetHeight() const { return geometry_.h; }
 
 int Area::GetBaseHeight() const { return GetHeight(); }
 
@@ -273,7 +273,7 @@ void Area::SetGeometry(int x, int y, int w, int h)
     if (geometry_.x != x || geometry_.y != y)
         detected_position_change = true;
 
-    if (geometry_.width != w || geometry_.height != h)
+    if (geometry_.w != w || geometry_.h != h)
         detected_size_change = true;
 
     if (!detected_position_change && !detected_size_change)
@@ -293,19 +293,19 @@ void Area::SetGeometry(int x, int y, int w, int h)
         size_changed.emit(this, w, h);
 }
 
-void Area::SetGeometry(const Rect &geo) { SetGeometry(geo.x, geo.y, geo.width, geo.height); }
+void Area::SetGeometry(const Rect &geo) { SetGeometry(geo.x, geo.y, geo.w, geo.h); }
 
 Rect const &Area::GetGeometry() const { return geometry_; }
 
-void Area::SetX(int x) { SetGeometry(x, geometry_.y, geometry_.width, geometry_.height); }
+void Area::SetX(int x) { SetGeometry(x, geometry_.y, geometry_.w, geometry_.h); }
 
-void Area::SetY(int y) { SetGeometry(geometry_.x, y, geometry_.width, geometry_.height); }
+void Area::SetY(int y) { SetGeometry(geometry_.x, y, geometry_.w, geometry_.h); }
 
 void Area::SetBaseX(int x) { SetX(x); }
 
 void Area::SetBaseY(int y) { SetY(y); }
 
-void Area::SetXY(int x, int y) { SetGeometry(x, y, geometry_.width, geometry_.height); }
+void Area::SetXY(int x, int y) { SetGeometry(x, y, geometry_.w, geometry_.h); }
 
 void Area::SetBaseXY(int x, int y) { SetXY(x, y); }
 
@@ -313,11 +313,11 @@ void Area::SetSize(int w, int h) { SetGeometry(geometry_.x, geometry_.y, w, h); 
 
 void Area::SetBaseSize(int w, int h) { SetSize(w, h); }
 
-void Area::SetWidth(int w) { SetGeometry(geometry_.x, geometry_.y, w, geometry_.height); }
+void Area::SetWidth(int w) { SetGeometry(geometry_.x, geometry_.y, w, geometry_.h); }
 
 void Area::SetBaseWidth(int w) { SetWidth(w); }
 
-void Area::SetHeight(int h) { SetGeometry(geometry_.x, geometry_.y, geometry_.width, h); }
+void Area::SetHeight(int h) { SetGeometry(geometry_.x, geometry_.y, geometry_.w, h); }
 
 void Area::SetBaseHeight(int h) { SetHeight(h); }
 
@@ -448,9 +448,9 @@ int Area::GetAbsoluteX() const { return GetAbsoluteGeometry().x; }
 
 int Area::GetAbsoluteY() const { return GetAbsoluteGeometry().y; }
 
-int Area::GetAbsoluteWidth() const { return GetAbsoluteGeometry().width; }
+int Area::GetAbsoluteWidth() const { return GetAbsoluteGeometry().w; }
 
-int Area::GetAbsoluteHeight() const { return GetAbsoluteGeometry().height; }
+int Area::GetAbsoluteHeight() const { return GetAbsoluteGeometry().h; }
 
 void Area::InnerGetRootGeometry(Rect &geometry)
 {
@@ -478,9 +478,9 @@ int Area::GetRootX() const { return GetRootGeometry().x; }
 
 int Area::GetRootY() const { return GetRootGeometry().y; }
 
-int Area::GetRootWidth() const { return GetRootGeometry().width; }
+int Area::GetRootWidth() const { return GetRootGeometry().w; }
 
-int Area::GetRootHeight() const { return GetRootGeometry().height; }
+int Area::GetRootHeight() const { return GetRootGeometry().h; }
 
 Area *Area::GetToplevel() { return GetRootParent(); }
 

@@ -28,7 +28,7 @@
 #include <utility>
 
 #include <gdk/gdk.h>
-#include <glib.h>
+
 #include <gtkmm-4.0/gtkmm.h>
 #include <pango/pango.h>
 

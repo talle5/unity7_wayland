@@ -21,7 +21,7 @@
  */
 
 #include "PanelTitlebarGrabAreaView.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "unity-shared/DecorationStyle.h"
 #include "unity-shared/UnitySettings.h"
 #include "unity-shared/WindowManager.h"

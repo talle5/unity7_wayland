@@ -24,7 +24,7 @@
 #include "../Nux/View.h"
 #include "../NuxCore/Math/Matrix4.h"
 
-#include "unity-shared/Introspectable.h"
+
 
 namespace unity
 {
@@ -36,7 +36,7 @@ enum SpinnerState
   STATE_CLEAR
 };
 
-class SearchBarSpinner : public unity::debug::Introspectable, public nux::View
+class SearchBarSpinner : public nux::View
 {
   
 public:

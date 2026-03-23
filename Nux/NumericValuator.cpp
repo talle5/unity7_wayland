@@ -3,7 +3,7 @@
 #include "NumericValuator.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
 #include "EditTextBox.h"
 #include "HLayout.h"

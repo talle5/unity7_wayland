@@ -18,7 +18,7 @@
  *              Andrea Azzarone <andrea.azzarone@canonical.com>
  */
 
-#include <glib.h>
+
 
 
 #include <UnityCore/Variant.h>

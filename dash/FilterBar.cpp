@@ -22,7 +22,7 @@
 #include "../Nux/VLayout.h"
 
 #include "../Nux/Area.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "FilterBar.h"
 #include "FilterExpanderLabel.h"
 #include "FilterFactory.h"

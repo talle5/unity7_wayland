@@ -20,7 +20,7 @@
 
 #include "QuicklistMenuItemSeparator.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "QuicklistMenuItem.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/RawPixel.h"

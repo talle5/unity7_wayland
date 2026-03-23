@@ -7,7 +7,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
 #include "NuxCore/ModernSignals.h"
-#include "NuxGraphics/Events.h"
+#include "Graphics/Events.h"
 #include <list>
 #include <string>
 

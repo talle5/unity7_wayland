@@ -24,7 +24,7 @@
 #define PREVIEW_H
 
 #include "../Nux/View.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/PreviewStyle.h"
 #include "unity-shared/StaticCairoText.h"
 #include <UnityCore/Preview.h>

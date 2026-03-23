@@ -1,14 +1,14 @@
 
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/VirtualKeyCodes.h"
+#include "/home/talles/Documentos/code/c++/nux/Graphics/Events.h"
+#include "/home/talles/Documentos/code/c++/nux/Graphics/VirtualKeyCodes.h"
 #include "Area.h"
 
 #include "../NuxCore/Math/Point.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "ImageSurface.h"
 
 #include "../NuxCore/NuxCore.h"
@@ -25,7 +25,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <glib-object.h>
-#include <glib.h>
+
 #include <glibconfig.h>
 #include <pango/pango-attributes.h>
 #include <pango/pango-context.h>

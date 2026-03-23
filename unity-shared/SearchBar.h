@@ -22,11 +22,9 @@
 
 #include "../Nux/TextEntry.h"
 #include "../NuxCore/ModernSignals.h"
-#include <UnityCore/GLibSignal.h>
-
 
 #include "unity-shared/ExpanderView.h"
-#include "unity-shared/Introspectable.h"
+
 
 namespace nux
 {
@@ -44,7 +42,7 @@ class IMTextEntry;
 class SearchBarSpinner;
 class StaticCairoText;
 
-class SearchBar : public unity::debug::Introspectable, public nux::View
+class SearchBar : public nux::View
 {
 
     public:
@@ -121,8 +119,8 @@ class SearchBar : public unity::debug::Introspectable, public nux::View
     int last_height_;
 
     glib::SignalManager sig_manager_;
-    std::unique_ptr<Source>live_search_timeout_;
-    std::unique_ptr<Source>start_spinner_timeout_;
+    std::unique_ptr<Source> live_search_timeout_;
+    std::unique_ptr<Source> start_spinner_timeout_;
 
     SearchBarSpinner *spinner_;
 };

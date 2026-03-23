@@ -48,7 +48,7 @@ const RawPixel LINK_MIN_WIDTH              = 178_em;
 const RawPixel LINK_MAX_HEIGHT             = 34_em;
 }
 
-class OverlaySpinner : public unity::debug::Introspectable, public nux::View
+class OverlaySpinner : public nux::View
 {
 
     public:

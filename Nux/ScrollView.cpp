@@ -1,8 +1,8 @@
 
 
 #include "ScrollView.h"
-#include "../NuxGraphics/Events.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
+#include "/home/talles/Documentos/code/c++/nux/Graphics/Events.h"
 
 namespace nux
 {

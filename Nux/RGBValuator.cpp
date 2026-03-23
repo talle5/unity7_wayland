@@ -3,7 +3,7 @@
 #include "RGBValuator.h"
 
 #include "../NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
+#include "/home/talles/Documentos/code/c++/nux/Graphics/Events.h"
 #include "Area.h"
 
 #include <epoxy/gl_generated.h>

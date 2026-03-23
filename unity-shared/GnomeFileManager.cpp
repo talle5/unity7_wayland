@@ -215,9 +215,10 @@ void GnomeFileManager::CopyFiles(std::set<std::string> const &uris, std::string 
     }
 }
 
-WindowList GnomeFileManager::WindowsForLocation(std::string const &location) const
+std::vector<std::shared_ptr<ApplicationWindow> >
+GnomeFileManager::WindowsForLocation(std::string const &location) const
 {
-    std::vector<ApplicationWindowPtr> windows;
+    std::vector<std::shared_ptr<ApplicationWindow> > windows;
     auto &app_manager = ApplicationManager::Default();
 
     glib::Object<GFile> location_file(g_file_new_for_uri(location.c_str()));
@@ -243,7 +244,8 @@ WindowList GnomeFileManager::WindowsForLocation(std::string const &location) con
     return windows;
 }
 
-std::string GnomeFileManager::LocationForWindow(ApplicationWindowPtr const &win) const
+std::string
+GnomeFileManager::LocationForWindow(std::shared_ptr<ApplicationWindow> const &win) const
 {
     if (win) {
         auto it = impl_->opened_location_for_xid_.find(win->window_id());

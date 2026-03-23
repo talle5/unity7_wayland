@@ -25,11 +25,11 @@
 #include "../Nux/View.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 
-#include <glib.h>
+
 #include <glib/gi18n-lib.h>
 #include <string>
 

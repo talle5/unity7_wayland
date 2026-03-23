@@ -1,7 +1,7 @@
 
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "Area.h"
 
 #include "../NuxCore/NuxCore.h"
@@ -12,7 +12,7 @@
 #include "View.h"
 
 #include <epoxy/gl_generated.h>
-#include <glib.h>
+
 
 namespace nux
 {

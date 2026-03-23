@@ -1,7 +1,7 @@
 #include "BaseWindow.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/NuxCore.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
 #include "InputArea.h"
@@ -13,7 +13,7 @@ namespace nux
 {
 
 BaseWindow::BaseWindow(const char *WindowName)
-    : View(), _paint_layer(new ColorLayer(RGB(0xFF707070)))
+    : _paint_layer(new ColorLayer(RGB(0xFF707070)))
 {
     premultiply                      = true;
     _name                            = WindowName;
@@ -100,7 +100,7 @@ void BaseWindow::PreLayoutManagement()
 {
     Rect geo = GetGeometry();
     if (m_configure_notify_callback) {
-        (*m_configure_notify_callback)(geo.width, geo.height, geo,
+        (*m_configure_notify_callback)(geo.w, geo.h, geo,
                                        m_configure_notify_callback_data);
     }
 }
@@ -217,7 +217,7 @@ void BaseWindow::SetOpacity(float opacity)
 
     _opacity = opacity;
 
-    _opacity = CLAMP(_opacity, 0.0f, 1.0f);
+    _opacity = _opacity > 1 ? 1 : _opacity < 0 ? 0 : _opacity;
 }
 
 float BaseWindow::GetOpacity() { return _opacity; }

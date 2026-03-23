@@ -17,14 +17,12 @@
  * Authored by: Andrea Azzarone <andrea.azzarone@canonical.com>
  */
 
-#include <UnityCore/GLibSignal.h>
 #include <cstddef>
 #include <gio/gio.h>
 #include <gtkmm-4.0/gtkmm.h>
 #include <string>
 
 #include "VolumeImp.h"
-
 
 namespace unity::launcher
 {
@@ -61,7 +59,8 @@ class VolumeImp::Impl
         return drive && g_drive_can_stop(drive) != FALSE;
     }
 
-    [[nodiscard]] std::string GetName() const { return glib::String(g_volume_get_name(volume_)).Str(); }
+    [[nodiscard]] std::string GetName() const
+    { return glib::String(g_volume_get_name(volume_)).Str(); }
 
     [[nodiscard]] std::string GetIconName() const
     {
@@ -233,4 +232,3 @@ void VolumeImp::StopDrive() { pimpl->StopDrive(); }
 void VolumeImp::Unmount() { pimpl->Unmount(); }
 
 } // namespace unity::launcher
-

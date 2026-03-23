@@ -2,10 +2,10 @@
 
 #include "KeyboardHandler.h"
 #include "../NuxCore/NuxCore.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/VirtualKeyCodes.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/VirtualKeyCodes.h"
 #include "NuxCore/Win32Dialogs/NWin32Clipboard.h"
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 #include "Rect.h"
 #include "VirtualKeyCodes.h"
 #include <string>

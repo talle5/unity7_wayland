@@ -5,7 +5,7 @@
 #include "../NuxCore/NuxCore.h"
 
 #include <bits/types/struct_timeval.h>
-#include <glib.h>
+
 #include <glibconfig.h>
 #include <memory>
 

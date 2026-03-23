@@ -26,7 +26,7 @@
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/RawPixel.h"
 #include "unity-shared/StaticCairoText.h"
 

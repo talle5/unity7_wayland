@@ -23,7 +23,6 @@
 #include <UnityCore/DesktopUtilities.h>
 #include <string>
 
-
 namespace unity::desktop
 {
 namespace
@@ -35,7 +34,8 @@ const std::string APPLICATION_URI_PREFIX = "application://";
 std::string Application::desktop_id() const
 { return DesktopUtilities::GetDesktopID(desktop_file()); }
 
-void Application::LogEvent(ApplicationEventType type, ApplicationSubjectPtr const &subject) const
+void Application::LogEvent(ApplicationEventType type,
+                           std::shared_ptr<ApplicationSubject> const &subject) const
 {
     const gchar *zg_event_interpretation = nullptr;
 
@@ -228,4 +228,3 @@ ApplicationSubject::operator ZeitgeistSubject *() const
 }
 
 } // namespace unity::desktop
-

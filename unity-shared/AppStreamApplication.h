@@ -22,7 +22,6 @@
 
 #include "DesktopApplicationManager.h"
 
-
 namespace unity::appstream
 {
 
@@ -34,12 +33,13 @@ class Application : public desktop::Application
     [[nodiscard]] AppType type() const override;
     [[nodiscard]] std::string repr() const override;
 
-    [[nodiscard]] WindowList const &GetWindows() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> > const &
+    GetWindows() const override;
     [[nodiscard]] bool OwnsWindow(unsigned long window_id) const override;
 
     [[nodiscard]] std::vector<std::string> GetSupportedMimeTypes() const override;
 
-    [[nodiscard]] ApplicationWindowPtr GetFocusableWindow() const override;
+    [[nodiscard]] std::shared_ptr<ApplicationWindow> GetFocusableWindow() const override;
     void Focus(bool show_on_visible, int monitor) const override;
     void Quit() const override;
 
@@ -51,10 +51,9 @@ class Application : public desktop::Application
     std::string appstream_id_;
     std::string title_;
     glib::Object<GdkPixbuf> icon_pixbuf_;
-    WindowList window_list_;
+    std::vector<std::shared_ptr<ApplicationWindow> > window_list_;
 };
 
 }
-
 
 #endif

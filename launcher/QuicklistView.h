@@ -26,14 +26,14 @@
 #include "../Nux/TextureArea.h"
 #include "../Nux/VLayout.h"
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "CairoBaseWindow.h"
 #include "QuicklistMenuItem.h"
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/RawPixel.h"
 
 namespace unity

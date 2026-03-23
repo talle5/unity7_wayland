@@ -28,7 +28,7 @@
 #include "../Nux/View.h"
 
 #include "PreviewContainer.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/StaticCairoText.h"
 
 namespace unity::dash::previews

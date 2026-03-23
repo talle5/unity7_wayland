@@ -27,7 +27,7 @@
 #include <UnityCore/Indicators.h>
 
 #include "PanelIndicatorEntryDropdownView.h"
-#include "unity-shared/Introspectable.h"
+
 
 
 namespace unity::panel

@@ -24,7 +24,7 @@
 #include "Nux/NuxTimerTickSource.h"
 #include "Nux/VLayout.h"
 #include "Nux/WindowThread.h"
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 
 #include <UnityCore/SocialPreview.h>
 #include <UnityCore/Variant.h>

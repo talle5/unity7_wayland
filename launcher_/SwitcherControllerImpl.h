@@ -19,10 +19,9 @@
 
 #include <memory>
 
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 
 
-#include "unity-shared/Introspectable.h"
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/UBusWrapper.h"
 
@@ -33,7 +32,6 @@
 #include "../Nux/WindowCompositor.h"
 #include "../NuxCore/Animation.h"
 
-
 namespace unity::switcher
 {
 
@@ -43,11 +41,11 @@ struct Controller::Impl {
     virtual ~Impl() = default;
 
     void Show(ShowMode show, SortMode sort,
-              std::vector<launcher::AbstractLauncherIcon::Ptr> const &results);
+              std::vector<launcher::std::shared_ptr<LauncherIcon>> const &results);
     void Hide(bool accept_state);
 
-    void AddIcon(launcher::AbstractLauncherIcon::Ptr const &);
-    void RemoveIcon(launcher::AbstractLauncherIcon::Ptr const &);
+    void AddIcon(launcher::std::shared_ptr<LauncherIcon> const &);
+    void RemoveIcon(launcher::std::shared_ptr<LauncherIcon> const &);
 
     void StartDetailMode();
     void StopDetailMode();
@@ -86,7 +84,7 @@ struct Controller::Impl {
 
     void ResetDetailTimer(int timeout_length);
     bool OnDetailTimer();
-    void OnModelSelectionChanged(launcher::AbstractLauncherIcon::Ptr const &icon);
+    void OnModelSelectionChanged(launcher::std::shared_ptr<LauncherIcon> const &icon);
     void OnBackgroundUpdate(nux::RGBA const &);
 
     unsigned int construct_timeout_;
@@ -108,6 +106,5 @@ struct Controller::Impl {
 };
 
 }
-
 
 #endif // SWITCHERCONTROLLERIMPL_H

@@ -36,7 +36,7 @@
 
 namespace unity
 {
-using launcher::AbstractLauncherIcon;
+using launcher::LauncherIcon;
 using launcher::ActionArg;
 using ui::LayoutWindow;
 
@@ -71,14 +71,14 @@ Controller::Controller(WindowCreator const &create_window)
 
 Controller::~Controller() = default;
 
-bool Controller::CanShowSwitcher(const std::vector<AbstractLauncherIcon::Ptr> &results) const
+bool Controller::CanShowSwitcher(const std::vector<std::shared_ptr<LauncherIcon>> &results) const
 {
     bool empty = (show_desktop_disabled() ? results.empty() : results.size() == 1);
     return (!empty && !WindowManager::Default().IsWallActive());
 }
 
 void Controller::Show(ShowMode show, SortMode sort,
-                      std::vector<AbstractLauncherIcon::Ptr> const &results)
+                      std::vector<std::shared_ptr<LauncherIcon>> const &results)
 {
     auto uscreen = UScreen::GetDefault();
     monitor_     = uscreen->GetMonitorWithMouse();
@@ -86,9 +86,9 @@ void Controller::Show(ShowMode show, SortMode sort,
     impl_->Show(show, sort, results);
 }
 
-void Controller::AddIcon(AbstractLauncherIcon::Ptr const &icon) { impl_->AddIcon(icon); }
+void Controller::AddIcon(std::shared_ptr<LauncherIcon> const &icon) { impl_->AddIcon(icon); }
 
-void Controller::RemoveIcon(AbstractLauncherIcon::Ptr const &icon) { impl_->RemoveIcon(icon); }
+void Controller::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon) { impl_->RemoveIcon(icon); }
 
 void Controller::Select(int index)
 {
@@ -238,7 +238,7 @@ void Controller::Impl::OnBackgroundUpdate(nux::RGBA const &new_color)
         view_->background_color = new_color;
 }
 
-void Controller::Impl::AddIcon(AbstractLauncherIcon::Ptr const &icon)
+void Controller::Impl::AddIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
     if (!obj_->visible_ || !model_)
         return;
@@ -246,7 +246,7 @@ void Controller::Impl::AddIcon(AbstractLauncherIcon::Ptr const &icon)
     model_->AddIcon(icon);
 }
 
-void Controller::Impl::RemoveIcon(AbstractLauncherIcon::Ptr const &icon)
+void Controller::Impl::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
 {
     if (!obj_->visible_ || !model_)
         return;
@@ -255,7 +255,7 @@ void Controller::Impl::RemoveIcon(AbstractLauncherIcon::Ptr const &icon)
 }
 
 void Controller::Impl::Show(ShowMode show_mode, SortMode sort_mode,
-                            std::vector<AbstractLauncherIcon::Ptr> const &results)
+                            std::vector<std::shared_ptr<LauncherIcon>> const &results)
 {
     if (results.empty() || obj_->visible_)
         return;
@@ -329,7 +329,7 @@ bool Controller::Impl::OnDetailTimer()
     return false;
 }
 
-void Controller::Impl::OnModelSelectionChanged(AbstractLauncherIcon::Ptr const &icon)
+void Controller::Impl::OnModelSelectionChanged(std::shared_ptr<LauncherIcon> const &icon)
 {
     ResetDetailTimer(obj_->detail_timeout_length);
 
@@ -615,7 +615,7 @@ LayoutWindow::Vector const &Controller::Impl::ExternalRenderTargets() const
 
 Selection Controller::Impl::GetCurrentSelection() const
 {
-    AbstractLauncherIcon::Ptr application;
+    std::shared_ptr<LauncherIcon> application;
     unsigned long window = 0;
     if (model_) {
         application = model_->Selection();
@@ -642,8 +642,8 @@ void Controller::Impl::SelectFirstItem()
     int first_icon_index  = obj_->StartIndex();
     int second_icon_index = first_icon_index + 1;
 
-    AbstractLauncherIcon::Ptr const &first  = model_->at(first_icon_index);
-    AbstractLauncherIcon::Ptr const &second = model_->at(second_icon_index);
+    std::shared_ptr<LauncherIcon> const &first  = model_->at(first_icon_index);
+    std::shared_ptr<LauncherIcon> const &second = model_->at(second_icon_index);
 
     if (!first) {
         model_->Select(0);

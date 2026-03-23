@@ -4,7 +4,7 @@
 #define COLORPREVIEW_H
 
 #include "NuxCore/color/Color.h"
-#include "NuxGraphics/GLDeviceObjects.h"
+#include "Graphics/GLDeviceObjects.h"
 #include "TimerProc.h"
 
 namespace nux

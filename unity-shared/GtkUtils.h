@@ -22,12 +22,7 @@
 
 #include <gtkmm-4.0/gtkmm.h>
 
-
-#include <UnityCore/GLibSignal.h>
-
-
 #include <utility>
-
 
 namespace unity::gtk
 {
@@ -39,7 +34,7 @@ template <typename TYPE> inline TYPE GetSettingValue(std::string const &name)
     return value;
 }
 
-template <> inline std::string GetSettingValue(std::string const &name)
+inline std::string GetSettingValue(std::string const &name)
 { return glib::String(gtk::GetSettingValue<gchar *>(name)).Str(); }
 
 template <typename TYPE> class Setting

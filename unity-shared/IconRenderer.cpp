@@ -16,7 +16,7 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include <GLES2/gl2.h>
 #include <array>
 #include <cmath>
@@ -26,7 +26,7 @@
 #include "../NuxCore/Math/Vector.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../NuxGraphics/Events.h"
+#include "../Graphics/Events.h"
 #include "AbstractIconRenderer.h"
 #include "BFBLauncherIcon.h"
 #include "GraphicsUtils.h"

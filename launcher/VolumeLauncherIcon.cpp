@@ -18,7 +18,6 @@
  *              Andrea Azzarone <andrea.azzarone@canonical.com>
  */
 
-#include <UnityCore/GLibSignal.h>
 #include <functional>
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n-lib.h>
@@ -422,7 +421,7 @@ bool VolumeLauncherIcon::CanStop() const { return pimpl_->CanStop(); }
 
 void VolumeLauncherIcon::StopDrive() { return pimpl_->StopDrive(); }
 
-AbstractLauncherIcon::MenuItemsVector VolumeLauncherIcon::GetMenus() { return pimpl_->GetMenus(); }
+LauncherIcon::MenuItemsVector VolumeLauncherIcon::GetMenus() { return pimpl_->GetMenus(); }
 
 std::string VolumeLauncherIcon::GetRemoteUri() const { return pimpl_->GetRemoteUri(); }
 
@@ -451,7 +450,7 @@ void VolumeLauncherIcon::OnAcceptDrop(DndData const &dnd_data)
 
 std::string VolumeLauncherIcon::GetVolumeUri() const { return pimpl_->volume_->GetUri(); }
 
-WindowList VolumeLauncherIcon::GetStorageWindows() const
+std::vector<std::shared_ptr<ApplicationWindow> > VolumeLauncherIcon::GetStorageWindows() const
 { return file_manager_->WindowsForLocation(GetVolumeUri()); }
 
 void VolumeLauncherIcon::OpenInstanceLauncherIcon(unsigned long timestamp)

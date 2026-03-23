@@ -36,17 +36,19 @@ class FileManager
     public:
     using Ptr = std::shared_ptr<FileManager>;
 
-    FileManager() = default;
+    FileManager()          = default;
     virtual ~FileManager() = default;
 
-    virtual void Open(std::string const &uri, unsigned long timestamp = 0)                  = 0;
-    virtual void OpenTrash(unsigned long timestamp)                                         = 0;
+    virtual void Open(std::string const &uri, unsigned long timestamp = 0) = 0;
+    virtual void OpenTrash(unsigned long timestamp)                        = 0;
     virtual void CopyFiles(std::set<std::string> const &uris, std::string const &dest,
-                           unsigned long timestamp = 0)                                     = 0;
-    virtual bool TrashFile(std::string const &uri)                                          = 0;
-    virtual void EmptyTrash(unsigned long timestamp = 0)                                    = 0;
-    [[nodiscard]] virtual WindowList WindowsForLocation(std::string const &location) const  = 0;
-    [[nodiscard]] virtual std::string LocationForWindow(ApplicationWindowPtr const &) const = 0;
+                           unsigned long timestamp = 0)                    = 0;
+    virtual bool TrashFile(std::string const &uri)                         = 0;
+    virtual void EmptyTrash(unsigned long timestamp = 0)                   = 0;
+    [[nodiscard]] virtual std::vector<std::shared_ptr<ApplicationWindow> >
+    WindowsForLocation(std::string const &location) const = 0;
+    [[nodiscard]] virtual std::string
+    LocationForWindow(std::shared_ptr<ApplicationWindow> const &) const = 0;
 
     nux::SimpleSignal<void()> locations_changed;
 

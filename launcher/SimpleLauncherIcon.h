@@ -1,78 +1,115 @@
 #ifndef SIMPLELAUNCHERICON_H
 #define SIMPLELAUNCHERICON_H
 
-#include "../NuxGraphics/Renderer2D.h" // Modificado!
-#include "../NuxGraphics/TextureManager.h"
+#include "../Graphics/Renderer2D.h"
+#include "../Graphics/TextureManager.h"
 #include "LauncherIcon.h"
-#include "NuxGraphics/stb_image.h"
 #include <GLES3/gl3.h>
 #include <string>
+#include <utility>
+
+#include "NuxCore/Rect.h"
 
 namespace unity::launcher
 {
-class SimpleLauncherIcon : public LauncherIcon
-{
+    class SimpleLauncherIcon : public LauncherIcon
+    {
+    protected:
+        bool m_menu_open = false;
+
     public:
-    std::string icon_path;
-    nux::Rect geo;
+        nux::Rect geo;
+        float z_ = 0.0f;
+        float rot_x_ = 0.0f;
 
-    // As Camadas do "Sanduíche" do Unity
-    GLuint tex_shadow_{0};
-    GLuint tex_bg_{0};
-    GLuint tex_edge_{0};
-    GLuint tex_logo_{0};
-    GLuint tex_shine_{0};
+        bool m_textures_loaded = false;
 
-    SimpleLauncherIcon(IconType type, const nux::Rect g) : LauncherIcon(type), geo(g)
-    {
-        std::cout << ">>> A montar o Sanduíche Visual do Ícone..." << std::endl;
-        // tex_shadow_ = LoadTextureFromFile("resources/squircle_shadow_62.png");
-        // tex_bg_ = LoadTextureFromFile("resources/squircle_base_54.png");
-        // tex_edge_ = LoadTextureFromFile("resources/squircle_edge_54.png");
-        tex_shine_ = LoadTextureFromFile("resources/squircle_shine_54.png");
-        tex_logo_  = LoadTextureFromFile("resources/launcher_bfb.png");
-    }
+        // As Camadas do "Sanduíche" do Unity
+        GLuint tex_shadow{0};
+        GLuint tex_bg{0};
+        GLuint tex_edge{0};
+        GLuint tex_logo{0};
+        GLuint tex_shine{0};
 
-    float z_     = 0.0f;
-    float rot_x_ = 0.0f;
-
-    void DrawContent(Renderer2D &renderer)
-    {
-        // 1. Fundo do Ícone desenhado puramente com Shaders (Branco com 20% de opacidade)
-        renderer.DrawSquircle(geo.x, geo.y, geo.width, geo.height, 1.0f, 1.0f, 1.0f, 0.2f, z_,
-                              rot_x_);
-
-        // 2. O Logótipo BFB desenhado por cima
-        if (tex_logo_ != 0) {
-            int padding = 6;
-            renderer.DrawTexture(geo.x + padding, geo.y + padding, geo.width - (padding * 2),
-                                 geo.height - (padding * 2), tex_logo_, z_, rot_x_);
+        explicit SimpleLauncherIcon(nux::Rect g) : LauncherIcon(), geo(std::move(g))
+        {
         }
 
-        // Pode descartar o tex_bg_, tex_edge_ e tex_shadow_ se quiser simplificar tudo com SDFs!
-    }
+        void LoadAssets()
+        {
+            // O Singleton TextureManager entra em ação!
+            auto& tm = nux::TextureManager::Get();
 
-    static GLuint LoadTextureFromFile(const std::string &path)
-    {
-        int w, h, ch;
-        auto full_path      = "../" + path;
-        unsigned char *data = stbi_load(full_path.c_str(), &w, &h, &ch, 4);
-        if (!data) {
-            std::cout << "⚠️ [AVISO] Imagem não encontrada: " << path << std::endl;
-            return 0;
+            // Carrega o Sanduíche base para a RAM/GPU apenas 1 vez
+            tex_shadow = tm.GetTextureFromFile("resources/squircle_shadow_62.png");
+            tex_bg = tm.GetTextureFromFile("resources/squircle_base_54.png");
+            tex_edge = tm.GetTextureFromFile("resources/squircle_edge_54.png");
+            tex_shine = tm.GetTextureFromFile("resources/squircle_shine_54.png");
+            tex_logo = tm.GetTextureFromFile("resources/launcher_bfb.png");
         }
 
-        GLuint tex_id;
-        glGenTextures(1, &tex_id);
-        glBindTexture(GL_TEXTURE_2D, tex_id);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        stbi_image_free(data);
+        void OnClick()
+        {
+        }
 
-        return tex_id;
-    }
-};
+
+        void ToggleMenu() { m_menu_open = !m_menu_open; }
+        void CloseMenu() { m_menu_open = false; }
+
+        void Draw(Renderer2D& renderer) override
+        {
+            // CARREGAMENTO SEGURO: Agora estamos dentro do contexto OpenGL!
+            if (!m_textures_loaded)
+            {
+                LoadAssets();
+                m_textures_loaded = true;
+            }
+
+            // Uma base cinza escuro/translúcido (estilo Unity/Ubuntu)
+            float r = 0.2f, g = 0.2f, b = 0.2f, a = 0.5f;
+
+            if (m_hovered)
+            {
+                r += 0.1f;
+                g += 0.1f;
+                b += 0.1f;
+                a = 0.8f; // Fica mais claro se o rato passar
+            }
+
+            // Desenha o formato do ícone no Z = 0.0f
+            renderer.DrawSquircle(m_x, m_y, m_size, m_size, r, g, b, a, 0.0f);
+
+            // Desenha a Textura
+            if (tex_logo != 0)
+            {
+                float padding = m_size;// * 0.15f;
+                renderer.DrawTexture(m_x + padding, m_y + padding, m_size - (padding * 2), m_size - (padding * 2), tex_logo);
+            }
+
+            // if (tex_edge != 0) {
+            //     renderer.DrawTexture(m_x, m_y, m_size, m_size, tex_edge);
+            // }
+            //
+            // // O Brilho de Vidro por cima de tudo
+            if (tex_shine != 0) {
+                renderer.DrawTexture(m_x, m_y, m_size, m_size, tex_shine);
+            }
+
+            if (m_menu_open)
+            {
+                // Posiciona o menu ao lado do ícone (x + tamanho do ícone + margem de 15px)
+                float menu_x = m_x + m_size + 15.0f;
+                float menu_y = m_y;
+
+                // Fundo da Janela de Contexto (Um vidro escuro e largo)
+                renderer.DrawRect(menu_x, menu_y, 200.0f, 130.0f, 0.1f, 0.1f, 0.12f, 0.95f);
+
+                // "Mock" de botões de texto (Retângulos cinzas para simular opções como "Abrir", "Remover")
+                renderer.DrawRect(menu_x + 10.0f, menu_y + 15.0f, 180.0f, 35.0f, 0.25f, 0.25f, 0.25f, 1.0f);
+                renderer.DrawRect(menu_x + 10.0f, menu_y + 70.0f, 180.0f, 35.0f, 0.25f, 0.25f, 0.25f, 1.0f);
+            }
+        }
+    };
 } // namespace unity::launcher
 
 #endif

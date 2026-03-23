@@ -25,7 +25,6 @@
 
 #include <UnityCore/GLibDBusServer.h>
 
-#include "AbstractLauncherIcon.h"
 #include "BFBLauncherIcon.h"
 #include "DeviceLauncherSection.h"
 #include "HudLauncherIcon.h"
@@ -33,6 +32,7 @@
 #include "LauncherController.h"
 #include "LauncherEntryRemote.h"
 #include "LauncherEntryRemoteModel.h"
+#include "LauncherIcon.h"
 #include "LauncherModel.h"
 #include "SoftwareCenterLauncherIcon.h"
 #include "XdndManager.h"
@@ -61,15 +61,15 @@ class Controller::Impl
     int GetLastIconPriority(std::string const &favorite_uri = "", bool sticky = false);
     void AddFavoriteKeepingOldPosition(FavoriteList &icons, std::string const &icon_uri) const;
 
-    void OnIconRemoved(AbstractLauncherIcon::Ptr const &icon);
-    void OnDeviceIconAdded(AbstractLauncherIcon::Ptr const &icon);
+    void OnIconRemoved(std::shared_ptr<LauncherIcon> const &icon);
+    void OnDeviceIconAdded(std::shared_ptr<LauncherIcon> const &icon);
 
     void OnLauncherAddRequest(std::string const &icon_uri,
-                              AbstractLauncherIcon::Ptr const &before);
+                              std::shared_ptr<LauncherIcon> const &before);
     void OnLauncherAddRequestSpecial(std::string const &appstream_app_id,
                                      std::string const &aptdaemon_trans_id);
     void OnLauncherUpdateIconStickyState(std::string const &desktop_file, bool sticky);
-    void OnLauncherRemoveRequest(AbstractLauncherIcon::Ptr const &icon);
+    void OnLauncherRemoveRequest(std::shared_ptr<LauncherIcon> const &icon);
 
     void OnLauncherEntryRemoteAdded(LauncherEntryRemote::Ptr const &entry);
     void OnLauncherEntryRemoteRemoved(LauncherEntryRemote::Ptr const &entry);
@@ -83,14 +83,14 @@ class Controller::Impl
 
     int MonitorWithMouse();
 
-    void RegisterIcon(AbstractLauncherIcon::Ptr const &icon,
+    void RegisterIcon(std::shared_ptr<LauncherIcon> const &icon,
                       int priority = std::numeric_limits<int>::min());
 
-    ApplicationLauncherIcon *CreateAppLauncherIcon(ApplicationPtr const &);
-    AbstractLauncherIcon::Ptr CreateFavoriteIcon(std::string const &icon_uri,
+    ApplicationLauncherIcon *CreateAppLauncherIcon(std::shared_ptr<Application> const &);
+    std::shared_ptr<LauncherIcon> CreateFavoriteIcon(std::string const &icon_uri,
                                                  bool emit_signal = false);
-    AbstractLauncherIcon::Ptr GetIconByUri(std::string const &icon_uri);
-    SoftwareCenterLauncherIcon::Ptr CreateSCLauncherIcon(std::string const &appstream_app_id,
+    std::shared_ptr<LauncherIcon> GetIconByUri(std::string const &icon_uri);
+    SoftwareCenterstd::shared_ptr<LauncherIcon> CreateSCLauncherIcon(std::string const &appstream_app_id,
                                                          std::string const &aptdaemon_trans_id);
 
     void SetupIcons();
@@ -102,7 +102,7 @@ class Controller::Impl
 
     void OnWindowFocusChanged(guint32 xid);
 
-    void OnApplicationStarted(ApplicationPtr const &app);
+    void OnApplicationStarted(std::shared_ptr<Application> const &app);
 
     void ReceiveMouseDownOutsideArea(int x, int y, unsigned long button_flags,
                                      unsigned long key_flags);
@@ -127,8 +127,8 @@ class Controller::Impl
     LauncherEntryRemoteModel remote_model_;
     BFBLauncherIcon *bfb_icon_;
     HudLauncherIcon *hud_icon_;
-    AbstractLauncherIcon::Ptr expo_icon_;
-    AbstractLauncherIcon::Ptr desktop_icon_;
+    std::shared_ptr<LauncherIcon> expo_icon_;
+    std::shared_ptr<LauncherIcon> desktop_icon_;
 
     LauncherList launchers;
 

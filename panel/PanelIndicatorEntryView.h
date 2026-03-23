@@ -24,14 +24,14 @@
 #include "../Nux/TextureArea.h"
 #include "../Nux/View.h"
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include <UnityCore/IndicatorEntry.h>
 
 #include <gtkmm-4.0/gtkmm.h>
 
 #include "unity-shared/EMConverter.h"
-#include "unity-shared/Introspectable.h"
+
 
 namespace unity
 {

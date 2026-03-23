@@ -19,10 +19,7 @@
 
 #include "InputMonitor.h"
 
-
-
 #include <gdk/gdkx.h>
-#include <glib.h>
 
 
 namespace unity::input
@@ -68,7 +65,7 @@ template <typename EVENT> void initialize_event_common(EVENT *ev, XIDeviceEvent 
 template <typename EVENT_TYPE, typename NATIVE_TYPE>
 void initialize_event(XEvent *ev, NATIVE_TYPE *xiev);
 
-template <> void initialize_event<XButtonEvent>(XEvent *ev, XIDeviceEvent *xiev)
+void initialize_event<XButtonEvent>(XEvent *ev, XIDeviceEvent *xiev)
 {
     XButtonEvent *bev = &ev->xbutton;
     ev->type          = (xiev->evtype == XI_ButtonPress) ? ButtonPress : ButtonRelease;
@@ -76,7 +73,7 @@ template <> void initialize_event<XButtonEvent>(XEvent *ev, XIDeviceEvent *xiev)
     bev->button = xiev->detail;
 }
 
-template <> void initialize_event<XKeyEvent>(XEvent *ev, XIDeviceEvent *xiev)
+void initialize_event<XKeyEvent>(XEvent *ev, XIDeviceEvent *xiev)
 {
     XKeyEvent *kev = &ev->xkey;
     ev->type       = (xiev->evtype == XI_KeyPress) ? KeyPress : KeyRelease;
@@ -84,7 +81,7 @@ template <> void initialize_event<XKeyEvent>(XEvent *ev, XIDeviceEvent *xiev)
     kev->keycode = xiev->detail;
 }
 
-template <> void initialize_event<XMotionEvent>(XEvent *ev, XIDeviceEvent *xiev)
+void initialize_event<XMotionEvent>(XEvent *ev, XIDeviceEvent *xiev)
 {
     XMotionEvent *mev = &ev->xmotion;
     ev->type          = MotionNotify;
@@ -99,7 +96,7 @@ template <> void initialize_event<XMotionEvent>(XEvent *ev, XIDeviceEvent *xiev)
     }
 }
 
-template <> void initialize_event<XGenericEventCookie>(XEvent *ev, XIBarrierEvent *xiev)
+void initialize_event<XGenericEventCookie>(XEvent *ev, XIBarrierEvent *xiev)
 {
     XGenericEventCookie *cev = &ev->xcookie;
     cev->type                = GenericEvent;
@@ -118,7 +115,7 @@ struct Monitor::Impl {
     using EventCallbackSet = std::unordered_set<EventCallback, std::hash<sigc::slot_base> >;
 #endif
 
-    Impl()  
+    Impl()
     {
         Display *dpy = gdk_x11_get_default_xdisplay();
         int event_base, error_base;
@@ -339,7 +336,7 @@ struct Monitor::Impl {
     int xi_opcode_{0};
     bool event_filter_set_{false};
     bool invoking_callbacks_{false};
-    std::unique_ptr<Source>idle_removal_;
+    std::unique_ptr<Source> idle_removal_;
     EventCallbackSet pointer_callbacks_;
     EventCallbackSet key_callbacks_;
     EventCallbackSet barrier_callbacks_;

@@ -4,6 +4,3 @@ CompileFlags:
 Index:
   Background: Build
   Threads: 2
-
-Diagnostics:
-  ClangTidy: false

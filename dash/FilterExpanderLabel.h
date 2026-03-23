@@ -33,7 +33,7 @@
 
 #include "unity-shared/ExpanderView.h"
 #include "unity-shared/IconTexture.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/StaticCairoText.h"
 
 namespace nux

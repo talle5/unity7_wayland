@@ -3,7 +3,7 @@
 #ifndef BASIC_VIEW_H
 #define BASIC_VIEW_H
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "View.h"
 namespace nux
 {

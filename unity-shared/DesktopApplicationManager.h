@@ -20,11 +20,7 @@
 #ifndef UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H
 #define UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H
 
-#include <UnityCore/GLibSignal.h>
-
-
 #include "ApplicationManager.h"
-
 
 namespace unity::desktop
 {
@@ -33,7 +29,8 @@ class Application : public ::unity::Application
 {
     public:
     [[nodiscard]] std::string desktop_id() const override;
-    void LogEvent(ApplicationEventType, ApplicationSubjectPtr const &) const override;
+    void LogEvent(ApplicationEventType,
+                  std::shared_ptr<ApplicationSubject> const &) const override;
 };
 
 class ApplicationSubject : public ::unity::ApplicationSubject
@@ -51,6 +48,5 @@ class ApplicationSubject : public ::unity::ApplicationSubject
 };
 
 } // namespace unity::desktop
-
 
 #endif // UNITYSHARED_DESKTOP_APPLICATION_MANAGER_H

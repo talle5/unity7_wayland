@@ -21,39 +21,41 @@
 #define FILEMANAGER_LAUNCHER_ICON_H
 
 #include "ApplicationLauncherIcon.h"
-#include "StorageLauncherIcon.h"
 #include "DeviceLauncherSection.h"
-
+#include "StorageLauncherIcon.h"
 
 namespace unity::launcher
 {
 
 class FileManagerLauncherIcon : public ApplicationLauncherIcon, public StorageLauncherIcon
 {
-public:
-  using Ptr = std::shared_ptr<FileManagerLauncherIcon>;
+    public:
+    using Ptr = std::shared_ptr<FileManagerLauncherIcon>;
 
-  FileManagerLauncherIcon(ApplicationPtr const&, DeviceLauncherSection::Ptr const&, FileManager::Ptr const& = nullptr);
+    FileManagerLauncherIcon(std::shared_ptr<Application> const &,
+                            DeviceLauncherSection::Ptr const &,
+                            FileManager::Ptr const & = nullptr);
 
-  [[nodiscard]] bool IsUserVisible() const override;
+    [[nodiscard]] bool IsUserVisible() const override;
 
-protected:
-  WindowList WindowsOnViewport() override;
-  WindowList WindowsForMonitor(int monitor) override;
+    protected:
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsOnViewport() override;
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsForMonitor(int monitor) override;
 
-private:
-  [[nodiscard]] WindowList GetManagedWindows() const override;
-  [[nodiscard]] WindowList GetStorageWindows() const override;
-  void Focus(ActionArg arg) override;
-  void Quit() const override;
-  bool OnShouldHighlightOnDrag(DndData const& dnd_data) override;
+    private:
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetManagedWindows() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<ApplicationWindow> >
+    GetStorageWindows() const override;
+    void Focus(ActionArg arg) override;
+    void Quit() const override;
+    bool OnShouldHighlightOnDrag(DndData const &dnd_data) override;
 
-  [[nodiscard]] bool IsLocationManaged(std::string const&) const;
+    [[nodiscard]] bool IsLocationManaged(std::string const &) const;
 
-  DeviceLauncherSection::Ptr devices_;
+    DeviceLauncherSection::Ptr devices_;
 };
 
 } // namespace unity::launcher
-
 
 #endif // FILEMANAGER_LAUNCHER_ICON_H

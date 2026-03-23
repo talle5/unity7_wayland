@@ -19,9 +19,9 @@
 #ifndef LAUNCHER_ENTRY_REMOTE_H
 #define LAUNCHER_ENTRY_REMOTE_H
 
-#include "unity-shared/Introspectable.h"
 
-#include <glib.h>
+
+
 #include <memory>
 
 
@@ -34,7 +34,7 @@ namespace unity
  * You do not create instances of LauncherEntryRemote yourself. Instead they
  * are created and managed dynamically by a LauncherEntryRemoteModel.
  */
-class LauncherEntryRemote: public unity::debug::Introspectable
+class LauncherEntryRemote
 {
     public:
     using Ptr = std::shared_ptr<LauncherEntryRemote>;

@@ -23,7 +23,7 @@
 #include "ResultRenderer.h"
 #include "unity-shared/RawPixel.h"
 
-#include "../NuxGraphics/GdkGraphics.h"
+#include "../Graphics/GdkGraphics.h"
 #include <gtkmm-4.0/gtkmm.h>
 #include <unity-protocol.h>
 

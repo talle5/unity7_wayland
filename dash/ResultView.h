@@ -26,11 +26,10 @@
 #include "../Nux/View.h"
 #include <dee.h>
 
-#include <UnityCore/GLibSignal.h>
 #include <UnityCore/Results.h>
 
 #include "ResultRenderer.h"
-#include "unity-shared/Introspectable.h"
+
 
 namespace unity
 {

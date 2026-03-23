@@ -28,7 +28,6 @@
 
 #include <UnityCore/GLibDBusNameWatcher.h>
 #include <UnityCore/GLibDBusServer.h>
-#include <UnityCore/GLibSignal.h>
 
 namespace unity::key
 {

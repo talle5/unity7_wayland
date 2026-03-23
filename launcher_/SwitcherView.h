@@ -24,7 +24,7 @@
 #include "SwitcherModel.h"
 #include "unity-shared/AbstractIconRenderer.h"
 #include "unity-shared/BackgroundEffectHelper.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/LayoutSystem.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UnityWindowView.h"
@@ -37,7 +37,7 @@ namespace unity
 {
 namespace launcher
 {
-class AbstractLauncherIcon;
+class LauncherIcon;
 }
 namespace switcher
 {
@@ -103,7 +103,7 @@ class SwitcherView : public ui::UnityWindowView
 
     bool RenderArgsFlat(nux::Rect &background_geo, int selection, float progress);
 
-    ui::RenderArg CreateBaseArgForIcon(launcher::AbstractLauncherIcon::Ptr const &icon);
+    ui::RenderArg CreateBaseArgForIcon(launcher::std::shared_ptr<LauncherIcon> const &icon);
 
     virtual void PreLayoutManagement();
     virtual bool InspectKeyEvent(unsigned int eventType, unsigned int keysym,
@@ -130,7 +130,7 @@ class SwitcherView : public ui::UnityWindowView
     void HandleDetailMouseWheel(int wheel_delta);
     void HandleMouseWheel(int wheel_delta);
 
-    void OnSelectionChanged(launcher::AbstractLauncherIcon::Ptr const &selection);
+    void OnSelectionChanged(launcher::std::shared_ptr<LauncherIcon> const &selection);
     void OnDetailSelectionChanged(bool detail);
     void OnDetailSelectionIndexChanged(unsigned int index);
 

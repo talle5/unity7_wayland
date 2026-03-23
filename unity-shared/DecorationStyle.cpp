@@ -21,8 +21,6 @@
 
 #include "../NuxCore/Colors.h"
 
-#include <UnityCore/GLibSignal.h>
-
 #include <array>
 #include <cairo/cairo.h>
 #include <cstddef>

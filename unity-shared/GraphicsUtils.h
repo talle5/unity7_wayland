@@ -17,7 +17,7 @@
  * Authored by: Nick Dedekind <nick.dedekind@canonical.com>
  */
 
-#include "../NuxGraphics/GLTextureResourceManager.h"
+#include "../Graphics/GLTextureResourceManager.h"
 
 namespace unity::graphics
 {

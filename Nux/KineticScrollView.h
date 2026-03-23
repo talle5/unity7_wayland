@@ -6,8 +6,8 @@
 #include "../Nux/KineticScrolling/KineticScroller.h"
 #include "../Nux/KineticScrolling/KineticScrollingEnums.h"
 #include "../Nux/View.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 
 namespace nux
 {

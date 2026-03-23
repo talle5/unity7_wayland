@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 
 #include "../Nux/PaintLayer.h"
 #include "../Nux/View.h"
@@ -31,7 +31,7 @@
 
 #include "ScopeBarIcon.h"
 #include "unity-shared/IconTexture.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/UBusWrapper.h"
 
 namespace nux

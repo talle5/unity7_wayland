@@ -25,8 +25,8 @@
 #include "../Nux/Button.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "WindowButtonPriv.h"
 #include "WindowButtons.h"
 

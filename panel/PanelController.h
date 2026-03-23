@@ -23,7 +23,7 @@
 #include <memory>
 
 #include "launcher/EdgeBarrierController.h"
-#include "unity-shared/Introspectable.h"
+
 #include "unity-shared/MenuManager.h"
 
 namespace unity::panel

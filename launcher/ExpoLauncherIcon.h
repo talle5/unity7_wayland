@@ -20,36 +20,32 @@
 #ifndef EXPO_LAUNCHER_ICON_H
 #define EXPO_LAUNCHER_ICON_H
 
-#include <UnityCore/GLibSignal.h>
-
 #include "SimpleLauncherIcon.h"
-
 
 namespace unity::launcher
 {
 
 class ExpoLauncherIcon : public SimpleLauncherIcon
 {
-public:
-  ExpoLauncherIcon();
-  void Stick(bool save) override;
-  void AboutToRemove() override;
+    public:
+    ExpoLauncherIcon();
+    void Stick(bool save) override;
+    void AboutToRemove() override;
 
-protected:
-  void ActivateLauncherIcon(ActionArg arg);
-  [[nodiscard]] std::string GetName() const;
-  [[nodiscard]] std::string GetRemoteUri() const;
-  MenuItemsVector GetMenus();
+    protected:
+    void ActivateLauncherIcon(ActionArg arg);
+    [[nodiscard]] std::string GetName() const;
+    [[nodiscard]] std::string GetRemoteUri() const;
+    MenuItemsVector GetMenus();
 
-private:
-  void OnViewportLayoutChanged(int hsize, int vsize);
-  void UpdateIcon();
+    private:
+    void OnViewportLayoutChanged(int hsize, int vsize);
+    void UpdateIcon();
 
-  glib::SignalManager signals_;
-  connection::Manager viewport_changes_connections_;
+    glib::SignalManager signals_;
+    connection::Manager viewport_changes_connections_;
 };
 
 }
-
 
 #endif // EXPO_LAUNCHER_ICON_H

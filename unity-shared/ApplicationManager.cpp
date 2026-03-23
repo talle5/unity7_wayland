@@ -27,40 +27,31 @@ namespace unity
 // class, and uses link time to make sure there is a function available.
 std::shared_ptr<ApplicationManager> create_application_manager();
 
-ApplicationManager& ApplicationManager::Default()
+ApplicationManager &ApplicationManager::Default()
 {
-  static std::shared_ptr<ApplicationManager> instance(create_application_manager());
-  return *instance;
+    static std::shared_ptr<ApplicationManager> instance(create_application_manager());
+    return *instance;
 }
 
-bool operator==(ApplicationPtr const& lhs, ApplicationPtr const& rhs)
-{
-  return (lhs.get() == rhs.get() || (lhs && rhs && *lhs == *rhs));
-}
+bool operator==(std::shared_ptr<Application> const &lhs, std::shared_ptr<Application> const &rhs)
+{ return (lhs.get() == rhs.get() || (lhs && rhs && *lhs == *rhs)); }
 
-bool operator!=(ApplicationPtr const& lhs, ApplicationPtr const& rhs)
-{
-  return !(lhs == rhs);
-}
+bool operator!=(std::shared_ptr<Application> const &lhs, std::shared_ptr<Application> const &rhs)
+{ return !(lhs == rhs); }
 
-bool operator==(ApplicationWindowPtr const& lhs, ApplicationWindowPtr const& rhs)
-{
-  return (lhs.get() == rhs.get() || (lhs && rhs && *lhs == *rhs));
-}
+bool operator==(std::shared_ptr<ApplicationWindow> const &lhs,
+                std::shared_ptr<ApplicationWindow> const &rhs)
+{ return (lhs.get() == rhs.get() || (lhs && rhs && *lhs == *rhs)); }
 
-bool operator!=(ApplicationWindowPtr const& lhs, ApplicationWindowPtr const& rhs)
-{
-  return !(lhs == rhs);
-}
+bool operator!=(std::shared_ptr<ApplicationWindow> const &lhs,
+                std::shared_ptr<ApplicationWindow> const &rhs)
+{ return !(lhs == rhs); }
 
 // This method is needed to create an unresolved external for the
 // WindowManager::Default method.  This is because it is highly likely that
 // the application manager implementations need the window manager for some
 // things, and in fact the bamf one does.  In order to make the linker happy,
 // we need to make sure that we have this here.
-void dummy()
-{
-  WindowManager::Default();
-}
+void dummy() { WindowManager::Default(); }
 
 } // namespace unity

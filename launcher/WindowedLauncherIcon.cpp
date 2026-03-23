@@ -18,7 +18,7 @@
  */
 
 #include "WindowedLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "MultiMonitor.h"
 #include "SimpleLauncherIcon.h"
 #include "unity-shared/UBusMessages.h"
@@ -35,7 +35,7 @@ const int COMPIZ_SCALE_DND_SPREAD       = 1 << 7;
 const int MAXIMUM_QUICKLIST_WIDTH       = 300;
 }
 
-WindowedLauncherIcon::WindowedLauncherIcon(AbstractLauncherIcon::IconType icon_type)
+WindowedLauncherIcon::WindowedLauncherIcon(LauncherIcon::IconType icon_type)
     : SimpleLauncherIcon(icon_type)
 {
     WindowManager &wm = WindowManager::Default();
@@ -166,7 +166,8 @@ void WindowedLauncherIcon::ActivateLauncherIcon(ActionArg arg)
                     bool minimized = false;
 
                     if (minimize_window_on_click()) {
-                        WindowList const &windows = GetWindows(WindowFilter::ON_CURRENT_DESKTOP);
+                        std::vector<std::shared_ptr<ApplicationWindow> > const &windows
+                            = GetWindows(WindowFilter::ON_CURRENT_DESKTOP);
 
                         if (windows.size() == 1) {
                             wm.Minimize(windows[0]->window_id());
@@ -197,13 +198,14 @@ void WindowedLauncherIcon::ActivateLauncherIcon(ActionArg arg)
     }
 }
 
-WindowList WindowedLauncherIcon::GetWindows(WindowFilterMask filter, int monitor)
+std::vector<std::shared_ptr<ApplicationWindow> >
+WindowedLauncherIcon::GetWindows(WindowFilterMask filter, int monitor)
 {
     if ((!filter && monitor < 0) || (filter == WindowFilter::ON_ALL_MONITORS))
         return GetManagedWindows();
 
     WindowManager &wm = WindowManager::Default();
-    WindowList results;
+    std::vector<std::shared_ptr<ApplicationWindow> > results;
 
     monitor              = (filter & WindowFilter::ON_ALL_MONITORS) ? -1 : monitor;
     bool mapped          = (filter & WindowFilter::MAPPED);
@@ -228,10 +230,10 @@ WindowList WindowedLauncherIcon::GetWindows(WindowFilterMask filter, int monitor
     return results;
 }
 
-WindowList WindowedLauncherIcon::Windows()
+std::vector<std::shared_ptr<ApplicationWindow> > WindowedLauncherIcon::Windows()
 { return GetWindows(WindowFilter::MAPPED | WindowFilter::ON_ALL_MONITORS); }
 
-WindowList WindowedLauncherIcon::WindowsOnViewport()
+std::vector<std::shared_ptr<ApplicationWindow> > WindowedLauncherIcon::WindowsOnViewport()
 {
     WindowFilterMask filter  = 0;
     filter                  |= WindowFilter::MAPPED;
@@ -242,7 +244,8 @@ WindowList WindowedLauncherIcon::WindowsOnViewport()
     return GetWindows(filter);
 }
 
-WindowList WindowedLauncherIcon::WindowsForMonitor(int monitor)
+std::vector<std::shared_ptr<ApplicationWindow> >
+WindowedLauncherIcon::WindowsForMonitor(int monitor)
 {
     WindowFilterMask filter  = 0;
     filter                  |= WindowFilter::MAPPED;
@@ -393,7 +396,8 @@ unsigned long WindowedLauncherIcon::SwitcherPriority()
     return result;
 }
 
-void PerformScrollUp(WindowList const &windows, unsigned int progressive_scroll)
+void PerformScrollUp(std::vector<std::shared_ptr<ApplicationWindow> > const &windows,
+                     unsigned int progressive_scroll)
 {
     if (progressive_scroll == windows.size() - 1) {
         // RestackAbove to preserve Global Stacking Order
@@ -410,7 +414,8 @@ void PerformScrollUp(WindowList const &windows, unsigned int progressive_scroll)
     windows.at(progressive_scroll + 1)->Focus();
 }
 
-void PerformScrollDown(WindowList const &windows, unsigned int progressive_scroll)
+void PerformScrollDown(std::vector<std::shared_ptr<ApplicationWindow> > const &windows,
+                       unsigned int progressive_scroll)
 {
     if (!progressive_scroll) {
         WindowManager::Default().RestackBelow(windows.at(0)->window_id(),
@@ -466,24 +471,25 @@ void WindowedLauncherIcon::PerformScroll(ScrollDirection direction, unsigned lon
     }
 }
 
-WindowList WindowedLauncherIcon::GetWindowsOnCurrentDesktopInStackingOrder()
+std::vector<std::shared_ptr<ApplicationWindow> >
+WindowedLauncherIcon::GetWindowsOnCurrentDesktopInStackingOrder()
 {
     auto windows = GetWindows(WindowFilter::ON_CURRENT_DESKTOP | WindowFilter::ON_ALL_MONITORS);
     auto sorted_windows = WindowManager::Default().GetWindowsInStackingOrder();
 
     // Order the windows
-    std::sort(
-        windows.begin(), windows.end(),
-        [&sorted_windows](ApplicationWindowPtr const &win1, ApplicationWindowPtr const &win2) {
-            for (auto const &window : sorted_windows) {
-                if (window == win1->window_id())
-                    return false;
-                else if (window == win2->window_id())
-                    return true;
-            }
+    std::sort(windows.begin(), windows.end(),
+              [&sorted_windows](std::shared_ptr<ApplicationWindow> const &win1,
+                                std::shared_ptr<ApplicationWindow> const &win2) {
+                  for (auto const &window : sorted_windows) {
+                      if (window == win1->window_id())
+                          return false;
+                      else if (window == win2->window_id())
+                          return true;
+                  }
 
-            return true;
-        });
+                  return true;
+              });
 
     return windows;
 }
@@ -496,7 +502,7 @@ void WindowedLauncherIcon::Quit() const
 
 void WindowedLauncherIcon::AboutToRemove() { Quit(); }
 
-AbstractLauncherIcon::MenuItemsVector WindowedLauncherIcon::GetWindowsMenuItems()
+LauncherIcon::MenuItemsVector WindowedLauncherIcon::GetWindowsMenuItems()
 {
     auto const &windows = Windows();
     MenuItemsVector menu_items;

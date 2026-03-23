@@ -2,7 +2,7 @@
 #include "AsyncFileWriter.h"
 #include <cstddef>
 #include <glib-object.h>
-#include <glib.h>
+
 #include <glibconfig.h>
 #include <sstream>
 #include <gio/gio.h>

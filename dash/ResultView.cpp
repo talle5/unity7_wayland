@@ -27,8 +27,8 @@
 #include <string>
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "ResultRenderer.h"
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/IntrospectableWrappers.h"

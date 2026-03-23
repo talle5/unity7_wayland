@@ -22,7 +22,6 @@
 #define PANEL_MENU_VIEW_H
 
 #include "../NuxCore/Animation.h"
-#include <UnityCore/GLibSignal.h>
 
 #include "PanelIndicatorsView.h"
 #include "PanelTitlebarGrabAreaView.h"
@@ -85,12 +84,12 @@ class PanelMenuView : public PanelIndicatorsView
 
     void OnActiveChanged(PanelIndicatorEntryView *view, bool is_active);
     void OnEntryViewAdded(PanelIndicatorEntryView *view);
-    void OnApplicationStarted(ApplicationPtr const &);
-    void OnApplicationClosed(ApplicationPtr const &);
-    void OnWindowOpened(ApplicationWindowPtr const &);
-    void OnWindowClosed(ApplicationWindowPtr const &);
-    void OnActiveWindowChanged(ApplicationWindowPtr const &);
-    void OnActiveAppChanged(ApplicationPtr const &);
+    void OnApplicationStarted(std::shared_ptr<Application> const &);
+    void OnApplicationClosed(std::shared_ptr<Application> const &);
+    void OnWindowOpened(std::shared_ptr<ApplicationWindow> const &);
+    void OnWindowClosed(std::shared_ptr<ApplicationWindow> const &);
+    void OnActiveWindowChanged(std::shared_ptr<ApplicationWindow> const &);
+    void OnActiveAppChanged(std::shared_ptr<Application> const &);
     void OnStyleChanged();
     void OnLIMChanged(bool);
     void OnAlwaysShowMenusChanged(bool);
@@ -176,8 +175,8 @@ class PanelMenuView : public PanelIndicatorsView
 
     PanelIndicatorEntryView *last_active_view_;
     std::deque<unsigned long> maximized_wins_;
-    ApplicationPtr new_application_;
-    std::list<ApplicationPtr> new_apps_;
+    std::shared_ptr<Application> new_application_;
+    std::list<std::shared_ptr<Application> > new_apps_;
     std::string panel_title_;
     nux::Rect last_geo_;
     nux::Rect title_geo_;

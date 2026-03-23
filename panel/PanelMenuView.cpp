@@ -25,8 +25,8 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/Events.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/Events.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "PanelIndicatorEntryView.h"
 #include "PanelIndicatorsView.h"
 #include "PanelMenuView.h"
@@ -95,7 +95,8 @@ PanelMenuView::PanelMenuView(menu::Manager::Ptr const &menus)
       integrated_menus_(menu_manager_->integrated_menus()),
       always_show_menus_(menu_manager_->always_show_menus()), desktop_name_(get_current_desktop())
 {
-    if (ApplicationWindowPtr const &win = ApplicationManager::Default().GetActiveWindow())
+    if (std::shared_ptr<ApplicationWindow> const &win
+        = ApplicationManager::Default().GetActiveWindow())
         active_window = win->window_id();
 
     SetupWindowButtons();
@@ -417,7 +418,7 @@ void PanelMenuView::UpdateTargetWindowItems()
     if (old_target != target_window) {
         window_buttons_->controlled_window = target_window;
 
-        if (ApplicationWindowPtr const &win
+        if (std::shared_ptr<ApplicationWindow> const &win
             = ApplicationManager::Default().GetWindowForId(target_window)) {
             auto refresh_cb        = sigc::hide([this](auto const&...args) {
                 PanelMenuView::RefreshAndRedraw(args...);
@@ -425,7 +426,7 @@ void PanelMenuView::UpdateTargetWindowItems()
             { PanelMenuView::RefreshAndRedraw(args...); });
             win_name_changed_conn_ = win->title.changed.connect(refresh_cb);
 
-            if (ApplicationPtr const &app = win->application())
+            if (std::shared_ptr<Application> const &app = win->application())
                 app_name_changed_conn_ = app->title.changed.connect(refresh_cb);
         }
 
@@ -867,7 +868,7 @@ std::string PanelMenuView::GetActiveViewName(bool use_appname) const
     std::string label;
     auto &am = ApplicationManager::Default();
 
-    if (ApplicationWindowPtr const &window = am.GetActiveWindow()) {
+    if (std::shared_ptr<ApplicationWindow> const &window = am.GetActiveWindow()) {
         unsigned long window_xid = window->window_id();
 
         if (window->type() == WindowType::DESKTOP) {
@@ -880,7 +881,7 @@ std::string PanelMenuView::GetActiveViewName(bool use_appname) const
             label = window->title();
 
         if (label.empty()) {
-            if (ApplicationPtr const &app = am.GetActiveApplication())
+            if (std::shared_ptr<Application> const &app = am.GetActiveApplication())
                 label = app->title();
         }
 
@@ -896,12 +897,12 @@ std::string PanelMenuView::GetMaximizedViewName(bool use_appname) const
     unsigned long maximized = maximized_window();
     std::string label;
 
-    if (ApplicationWindowPtr const &window
+    if (std::shared_ptr<ApplicationWindow> const &window
         = ApplicationManager::Default().GetWindowForId(maximized)) {
         label = window->title();
 
         if (use_appname || label.empty()) {
-            if (ApplicationPtr const &app = window->application())
+            if (std::shared_ptr<Application> const &app = window->application())
                 label = app->title();
         }
     }
@@ -1089,7 +1090,7 @@ bool PanelMenuView::OnNewAppHide()
     return false;
 }
 
-void PanelMenuView::OnApplicationStarted(ApplicationPtr const &app)
+void PanelMenuView::OnApplicationStarted(std::shared_ptr<Application> const &app)
 {
     /* FIXME: here we should also check for if the view is also user_visible
      * but it seems that BAMF doesn't handle this correctly after some
@@ -1100,7 +1101,7 @@ void PanelMenuView::OnApplicationStarted(ApplicationPtr const &app)
     new_apps_.push_front(app);
 }
 
-void PanelMenuView::OnApplicationClosed(ApplicationPtr const &app)
+void PanelMenuView::OnApplicationClosed(std::shared_ptr<Application> const &app)
 {
     if (app && !integrated_menus_) {
         if (std::find(new_apps_.begin(), new_apps_.end(), app) != new_apps_.end()) {
@@ -1115,7 +1116,7 @@ void PanelMenuView::OnApplicationClosed(ApplicationPtr const &app)
     }
 }
 
-void PanelMenuView::OnWindowOpened(ApplicationWindowPtr const &win)
+void PanelMenuView::OnWindowOpened(std::shared_ptr<ApplicationWindow> const &win)
 {
     if (win->window_id() == window_buttons_->controlled_window() && win->title.changed.empty()) {
         /* This is a not so nice workaround that we need to include here, since
@@ -1126,14 +1127,14 @@ void PanelMenuView::OnWindowOpened(ApplicationWindowPtr const &win)
     }
 }
 
-void PanelMenuView::OnWindowClosed(ApplicationWindowPtr const &win)
+void PanelMenuView::OnWindowClosed(std::shared_ptr<ApplicationWindow> const &win)
 {
     /* FIXME, this can be removed when window_unmapped WindowManager signal
      * will emit the proper xid */
     OnWindowUnmapped(win->window_id());
 }
 
-void PanelMenuView::OnActiveAppChanged(ApplicationPtr const &new_app)
+void PanelMenuView::OnActiveAppChanged(std::shared_ptr<Application> const &new_app)
 {
     if (new_app) {
         if (integrated_menus_ || always_show_menus_)
@@ -1166,7 +1167,7 @@ void PanelMenuView::OnActiveAppChanged(ApplicationPtr const &new_app)
     }
 }
 
-void PanelMenuView::OnActiveWindowChanged(ApplicationWindowPtr const &new_win)
+void PanelMenuView::OnActiveWindowChanged(std::shared_ptr<ApplicationWindow> const &new_win)
 {
     show_now_activated_      = false;
     is_maximized_            = false;

@@ -25,7 +25,7 @@
 
 #include "../Nux/View.h"
 #include "PreviewContainer.h"
-#include "unity-shared/Introspectable.h"
+
 #include <UnityCore/Preview.h>
 
 namespace unity

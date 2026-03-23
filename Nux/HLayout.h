@@ -12,7 +12,7 @@ class HLayout : public LinearLayout
 {
     public:
     HLayout();
-    HLayout(std::string name);
+    explicit HLayout(std::string name);
     ~HLayout() override;
 
     long ComputeContentSize() override;

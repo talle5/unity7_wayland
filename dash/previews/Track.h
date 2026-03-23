@@ -25,7 +25,7 @@
 
 #include "../Nux/View.h"
 #include "PreviewPlayer.h"
-#include "unity-shared/Introspectable.h"
+
 
 #include <UnityCore/Tracks.h>
 

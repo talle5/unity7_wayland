@@ -3,7 +3,7 @@
 #ifndef ANIMATEDUREAREA_H
 #define ANIMATEDUREAREA_H
 
-#include "NuxGraphics/GraphicsEngine.h"
+#include "Graphics/GraphicsEngine.h"
 #include "TimerProc.h"
 
 namespace nux

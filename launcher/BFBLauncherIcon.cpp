@@ -19,9 +19,9 @@
  */
 
 #include "BFBLauncherIcon.h"
-#include "AbstractLauncherIcon.h"
-#include "SimpleLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "LauncherOptions.h"
+#include "SimpleLauncherIcon.h"
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UnitySettings.h"
@@ -29,13 +29,12 @@
 #include <iostream>
 #include <string>
 
-
 namespace unity::launcher
 {
 
 BFBLauncherIcon::BFBLauncherIcon()
     : SimpleLauncherIcon(IconType::HOME), background_color_(1.0f, 1.0f, 1.0f, 1.0f)
-      
+
 {
     tooltip_text = "Dash";
     // tooltip_secure_ = true;
@@ -80,12 +79,11 @@ void BFBLauncherIcon::OnMenuitemActivated(DbusmenuMenuitem *item, int time,
 {
 }
 
-AbstractLauncherIcon::MenuItemsVector BFBLauncherIcon::GetMenus()
-{ return AbstractLauncherIcon::MenuItemsVector(); }
+LauncherIcon::MenuItemsVector BFBLauncherIcon::GetMenus()
+{ return LauncherIcon::MenuItemsVector(); }
 
 void BFBLauncherIcon::UpdateDefaultSearchText() {}
 
 std::string BFBLauncherIcon::GetName() const { return "BFBLauncherIcon"; }
 
 } // namespace unity::launcher
-

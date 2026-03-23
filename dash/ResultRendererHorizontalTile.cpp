@@ -29,7 +29,7 @@
 #include <pango/pangocairo.h>
 #include <string>
 
-#include "../NuxGraphics/GdkGraphics.h"
+#include "../Graphics/GdkGraphics.h"
 #include "ResultRendererTile.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/RawPixel.h"

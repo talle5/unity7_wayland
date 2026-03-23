@@ -24,7 +24,7 @@
 
 #include <pango/pangocairo.h>
 
-#include "../NuxGraphics/GdkGraphics.h"
+#include "../Graphics/GdkGraphics.h"
 
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DashStyle.h"

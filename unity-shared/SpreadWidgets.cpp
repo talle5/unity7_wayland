@@ -23,7 +23,7 @@
 #include "../Nux/BaseWindow.h"
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/ModernSignals.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "DashStyle.h"
 #include "PanelStyle.h"
 #include "RawPixel.h"

@@ -19,17 +19,17 @@
 
 #include <GLES2/gl2.h>
 #include <cstddef>
-#include <glib.h>
+
 #include <gtkmm-4.0/gtkmm.h>
 #include <limits>
 #include <pango/pangocairo.h>
 
-#include "../NuxGraphics/GLThread.h"
+#include "../Graphics/GLThread.h"
 
 #include <string>
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "IconLoader.h"
 #include "IconTexture.h"
 

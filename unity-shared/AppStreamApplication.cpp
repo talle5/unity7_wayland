@@ -22,9 +22,8 @@
 
 #include <appstream-glib.h>
 
-#include <string>
 #include <sstream>
-
+#include <string>
 
 namespace unity::appstream
 {
@@ -61,14 +60,15 @@ std::string Application::repr() const
     return sout.str();
 }
 
-WindowList const &Application::GetWindows() const { return window_list_; }
+std::vector<std::shared_ptr<ApplicationWindow> > const &Application::GetWindows() const
+{ return window_list_; }
 
 bool Application::OwnsWindow(unsigned long window_id) const { return false; }
 
 std::vector<std::string> Application::GetSupportedMimeTypes() const
 { return std::vector<std::string>(); }
 
-ApplicationWindowPtr Application::GetFocusableWindow() const { return nullptr; }
+std::shared_ptr<ApplicationWindow> Application::GetFocusableWindow() const { return nullptr; }
 
 void Application::Focus(bool show_on_visible, int monitor) const {}
 
@@ -79,4 +79,3 @@ bool Application::CreateLocalDesktopFile() const { return false; }
 std::string Application::desktop_id() const { return ""; }
 
 }
-

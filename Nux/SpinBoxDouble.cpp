@@ -1,7 +1,7 @@
 
 
 #include "../NuxCore/Rect.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
 
 #include "HLayout.h"

@@ -19,7 +19,7 @@
 */
 
 
-#include <glib.h>
+
 #include <string>
 
 #include "FavoriteStore.h"

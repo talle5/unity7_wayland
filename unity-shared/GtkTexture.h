@@ -23,9 +23,9 @@
 #ifndef UNITY_GDK_TEXTURE_H
 #define UNITY_GDK_TEXTURE_H
 
-#include "../NuxGraphics/GLTextureResourceManager.h"
-#include "../NuxGraphics/GdkGraphics.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GLTextureResourceManager.h"
+#include "../Graphics/GdkGraphics.h"
+#include "../Graphics/GraphicsEngine.h"
 
 namespace unity
 {

@@ -34,7 +34,7 @@
 #include "../Nux/TextEntry.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
-#include "../NuxGraphics/GraphicsEngine.h"
+#include "../Graphics/GraphicsEngine.h"
 #include "DashStyle.h"
 #include "IMTextEntry.h"
 #include "IconTexture.h"

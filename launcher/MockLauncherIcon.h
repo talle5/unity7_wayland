@@ -31,8 +31,7 @@
 #include "unity-shared/ApplicationManager.h"
 #include "unity-shared/TimeUtil.h"
 
-
-#include "AbstractLauncherIcon.h"
+#include "LauncherIcon.h"
 #include "MultiMonitor.h"
 
 namespace unity::launcher
@@ -50,7 +49,8 @@ class MockApplicationWindow : public ApplicationWindow
 
     [[nodiscard]] virtual unsigned long window_id() const { return xid_; }
     [[nodiscard]] virtual int monitor() const { return -1; }
-    [[nodiscard]] virtual ApplicationPtr application() const { return ApplicationPtr(); }
+    [[nodiscard]] virtual std::shared_ptr<Application> application() const
+    { return std::shared_ptr<Application>(); }
     [[nodiscard]] virtual bool Focus() const { return false; }
     virtual void Quit() const {}
 
@@ -58,7 +58,7 @@ class MockApplicationWindow : public ApplicationWindow
     unsigned long xid_;
 };
 
-class MockLauncherIcon : public AbstractLauncherIcon
+class MockLauncherIcon : public LauncherIcon
 {
 
     public:
@@ -85,9 +85,9 @@ class MockLauncherIcon : public AbstractLauncherIcon
 
     unsigned long GetShortcut() override { return 0; }
 
-    WindowList Windows()
+    std::vector<std::shared_ptr<ApplicationWindow> > Windows()
     {
-        WindowList result;
+        std::vector<std::shared_ptr<ApplicationWindow> > result;
 
         result.push_back(std::make_shared<MockApplicationWindow>((100 << 16) + 200));
         result.push_back(std::make_shared<MockApplicationWindow>((500 << 16) + 200));
@@ -101,9 +101,9 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return result;
     }
 
-    WindowList WindowsOnViewport()
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsOnViewport()
     {
-        WindowList result;
+        std::vector<std::shared_ptr<ApplicationWindow> > result;
 
         result.push_back(std::make_shared<MockApplicationWindow>((100 << 16) + 200));
         result.push_back(std::make_shared<MockApplicationWindow>((500 << 16) + 200));
@@ -117,9 +117,9 @@ class MockLauncherIcon : public AbstractLauncherIcon
         return result;
     }
 
-    WindowList WindowsForMonitor(int monitor)
+    std::vector<std::shared_ptr<ApplicationWindow> > WindowsForMonitor(int monitor)
     {
-        WindowList result;
+        std::vector<std::shared_ptr<ApplicationWindow> > result;
 
         result.push_back(std::make_shared<MockApplicationWindow>((100 << 16) + 200));
         result.push_back(std::make_shared<MockApplicationWindow>((500 << 16) + 200));
