@@ -1,14 +1,19 @@
 #include "NuxShellHost.h"
+#include "UnityWindowManager.h"
 
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
-#include <miral/runner.h>
-#include <miral/minimal_window_manager.h>
-#include <miral/set_window_management_policy.h>
+
 #include <miral/add_init_callback.h>
+#include <miral/append_keyboard_event_filter.h>
+#include <miral/internal_client.h>
+#include <miral/runner.h>
+#include <miral/set_window_management_policy.h>
+#include <miral/toolkit_event.h>
 #include <miral/wayland_extensions.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 
 static void configure_nested_wayland()
 {
@@ -47,35 +52,83 @@ int main(int argc, char const* argv[])
     configure_nested_wayland();
 
     miral::MirRunner runner(argc, argv);
-    NuxShellHost shell_host;
+    unity::wm::UnityWindowManagerBridge wm_bridge;
+    NuxShellHost shell_host(wm_bridge);
 
-    runner.add_stop_callback([&shell_host]
+    wm_bridge.SetStateChangedCallback([&shell_host]
     {
-        shell_host.Stop();
+        shell_host.NotifyDesktopStateChanged();
     });
 
     miral::WaylandExtensions wayland_extensions;
     wayland_extensions.enable(miral::WaylandExtensions::zwlr_layer_shell_v1);
     wayland_extensions.enable(miral::WaylandExtensions::zwlr_foreign_toplevel_manager_v1);
 
+    miral::StartupInternalClient unity_internal_client(
+        [&shell_host](struct ::wl_display* display)
+        {
+            shell_host.RunOnDisplay(display);
+        },
+        [&wm_bridge](std::weak_ptr<mir::scene::Session> const session)
+        {
+            wm_bridge.SetShellSession(session);
+        },
+        [&shell_host]()
+        {
+            shell_host.Stop();
+        });
+
+    // Classic Unity Super tap toggles the Dash
+    bool super_down = false;
+    bool super_chorded = false;
+    miral::AppendKeyboardEventFilter super_tap_filter(
+        [&shell_host, &super_down, &super_chorded](MirKeyboardEvent const* event)
+        {
+            auto const action = miral::toolkit::mir_keyboard_event_action(event);
+            auto const keysym = miral::toolkit::mir_keyboard_event_keysym(event);
+            bool const is_super = (keysym == XKB_KEY_Super_L || keysym == XKB_KEY_Super_R);
+
+            if (is_super)
+            {
+                if (action == mir_keyboard_action_down)
+                {
+                    super_down = true;
+                    super_chorded = false;
+                }
+                else if (action == mir_keyboard_action_up)
+                {
+                    if (super_down && !super_chorded)
+                    {
+                        shell_host.ToggleDash();
+                    }
+                    super_down = false;
+                    super_chorded = false;
+                }
+                return false;
+            }
+
+            if (super_down && action == mir_keyboard_action_down)
+            {
+                super_chorded = true;
+            }
+            return false;
+        });
+
     int const exit_code = runner.run_with({
         wayland_extensions,
-        miral::set_window_management_policy<miral::MinimalWindowManager>(),
-        miral::AddInitCallback([&runner, &shell_host]
+        super_tap_filter,
+        miral::set_window_management_policy<unity::wm::UnityWindowManager>(wm_bridge),
+        unity_internal_client,
+        miral::AddInitCallback([&runner]
         {
             std::cout << "===============================================" << std::endl;
             std::cout << "[Unity-Server] Servidor Mir iniciado!" << std::endl;
-            std::cout << "===============================================" << std::endl;
-
             if (auto display = runner.wayland_display())
             {
-                shell_host.Start(*display);
+                setenv("WAYLAND_DISPLAY", display->c_str(), 1);
+                std::cout << "[Unity-Server] WAYLAND_DISPLAY=" << *display << std::endl;
             }
-            else
-            {
-                std::cerr << "[Unity-Server] Wayland display indisponivel para o NuxShellHost."
-                          << std::endl;
-            }
+            std::cout << "===============================================" << std::endl;
         })
     });
 

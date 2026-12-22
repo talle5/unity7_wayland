@@ -19,188 +19,109 @@
 #ifndef UNITY_DASH_VIEW_H_
 #define UNITY_DASH_VIEW_H_
 
-#include "../Nux/PaintLayer.h"
-#include "../Nux/VLayout.h"
-#include "../Nux/View.h"
+#include "Nux/View.h"
+#include "NuxCore/ModernSignals.h"
+#include "NuxGraphics/IOpenGLTexture.h"
+#include "unity-shared/MockableBaseWindow.h"
 
-#include <UnityCore/Preview.h>
-#include <UnityCore/Scopes.h>
-
-#include "ApplicationStarter.h"
-#include "PreviewStateMachine.h"
-#include "ScopeBar.h"
-#include "ScopeView.h"
-#include "previews/PreviewContainer.h"
-
-#include "unity-shared/BGHash.h"
-#include "unity-shared/BackgroundEffectHelper.h"
-
-#include "unity-shared/OverlayRenderer.h"
-#include "unity-shared/OverlayWindowButtons.h"
-#include "unity-shared/SearchBar.h"
-#include "unity-shared/UBusWrapper.h"
-
-namespace na = nux::animation;
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace unity::dash
 {
 
-class DashLayout;
+enum class DashLens {
+    HOME = 0,
+    APPS,
+    FILES,
+    MUSIC,
+    VIDEO,
+    PHOTOS
+};
 
-class DashView : public nux::View, public unity::debug::Introspectable
+struct DashAppEntry
 {
+    std::string desktop_id;
+    std::string wm_class;
+    std::string name;
+    std::string exec;
+    std::string icon_name;
+    std::string icon_path;
+    std::string categories;
+    bool loaded_texture = false;
+    std::shared_ptr<nux::IOpenGLTexture2D> icon_tex;
+};
 
-    using ScopeViews = ;
-
-    public:
-    DashView(Scopes::Ptr const &scopes, ApplicationStarter::Ptr const &application_starter);
+class DashView : public nux::View
+{
+public:
+    explicit DashView(MockableBaseWindow *parent = nullptr);
     ~DashView() override;
 
-    nux::Property<double> scale;
+    DashView(DashView const &) = delete;
+    DashView &operator=(DashView const &) = delete;
+
+    void LoadTextures(std::string const &resources_dir);
+    void ReleaseTextures();
+
+    void RefreshApplications();
+    [[nodiscard]] DashAppEntry const *FindAppByIdOrTitle(std::string const &app_id,
+                                                           std::string const &title) const;
 
     void AboutToShow();
     void AboutToHide();
-    void Relayout();
-    void DisableBlur();
-    void OnActivateRequest(GVariant *args);
-    void SetMonitor(int monitor);
-    void SetMonitorOffset(int x, int y);
+    void Resize(int width, int height);
 
-    [[nodiscard]] bool IsCommandLensOpen() const;
+    bool HandleMouseMove(float x, float y);
+    bool HandleMouseLeave();
+    bool HandleMouseClick(float x, float y);
+    bool HandleScroll(double delta_y);
+    bool HandleKeyPress(uint32_t keyval, uint32_t unicode_char);
 
-    [[nodiscard]] std::string const GetIdForShortcutActivation(std::string const &shortcut) const;
-    std::vector<char> GetAllShortcuts();
+    [[nodiscard]] std::string const &GetSearchQuery() const;
+    [[nodiscard]] std::string GetName() const;
 
-    [[nodiscard]] nux::View *default_focus() const;
+    nux::Signal<void()> request_hide;
+    nux::Signal<void(std::string const &)> app_launched;
 
-    [[nodiscard]] nux::Rect const &GetContentGeometry() const;
-
-    protected:
-    void ProcessDndEnter() override;
-
-    Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                           unsigned long special_keys_state) override;
-
-    private:
-    void SetupViews();
-    void SetupUBusConnections();
-    nux::Rect GetBestFitGeometry(nux::Rect const &for_geo);
-
+protected:
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
-    long PostLayoutManagement(long LayoutResult) override;
-    nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
-                                  nux::NuxEventType event_type);
 
-    // Dash animations
-    void DrawDashSplit(nux::GraphicsEngine &render, nux::Rect &split_clip);
-    void DrawPreviewContainer(nux::GraphicsEngine &graphics_engine);
-    void DrawPreviewResultTextures(nux::GraphicsEngine &gfx_context, bool force_draw);
-    void DrawPreview(nux::GraphicsEngine &gfx_context, bool force_draw);
-    void StartPreviewAnimation();
-    void EndPreviewAnimation();
+private:
+    void RebuildFilteredList();
+    void EnsureSelectionVisible();
+    void LaunchEntry(DashAppEntry const &entry);
+    std::string TruncateText(nux::GraphicsEngine &gfx_context, std::string const &text,
+                             float max_width) const;
 
-    void BuildPreview(Preview::Ptr model);
-    void ClosePreview();
-    void OnPreviewAnimationFinished();
-    void OnBackgroundColorChanged(GVariant *args);
-    void OnSearchChanged(std::string const &search_string);
-    void OnLiveSearchReached(std::string const &search_string);
-    void OnScopeAdded(Scope::Ptr const &scope, int position);
-    void OnScopeBarActivated(std::string const &id);
-    void OnScopeSearchFinished(std::string const &scope_id, std::string const &search_string,
-                               glib::Error const &err);
-    void OnResultActivated(ResultView::ActivateType type, LocalResult const &local_result,
-                           GVariant *data, std::string const &unique_id);
-    void OnResultActivatedReply(LocalResult const &local_result, ScopeHandledType type,
-                                std::map<std::string, Variant> const &hints);
-    bool DoFallbackActivation(std::string const &uri);
-    bool LaunchApp(std::string const &appname);
-    void OnEntryActivated();
-    std::string AnalyseScopeURI(std::string const &uri);
-    void UpdateScopeFilter(std::string scope_id, std::string filter, std::string value);
-    void UpdateScopeFilterValue(Filter::Ptr filter, std::string value);
+    MockableBaseWindow *parent_ = nullptr;
 
-    bool AcceptKeyNavFocus() override;
-    bool InspectKeyEvent(unsigned int eventType, unsigned int key_sym,
-                         const char *character) override;
-    [[nodiscard]] std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    std::vector<DashAppEntry> all_apps_;
+    std::vector<std::size_t> filtered_indices_;
 
-    [[nodiscard]] nux::Rect GetRenderAbsoluteGeometry() const;
+    std::string search_query_;
+    DashLens active_lens_ = DashLens::HOME;
+    int selected_index_ = 0;
+    int hovered_index_ = -1;
+    int hovered_lens_ = -1;
+    bool close_hovered_ = false;
+    float scroll_y_ = 0.0f;
 
-    void UpdateDashViewSize();
-    void UpdateScale(double scale);
-    void OnDPIChanged();
-
-    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override;
-
-    nux::Area *SkipUnexpandableHeaderKeyNav();
-
-    UBusManager ubus_manager_;
-    Scopes::Ptr scopes_;
-    ScopeViews scope_views_;
-
-    ApplicationStarter::Ptr application_starter_;
-
-    // View related
-    PreviewStateMachine preview_state_machine_;
-    previews::PreviewContainer::Ptr preview_container_;
-    bool preview_displaying_;
-    std::string stored_activated_unique_id_;
-    dash::previews::Navigation preview_navigation_mode_;
-
-    nux::VLayout *layout_;
-    DashLayout *content_layout_;
-    nux::View *content_view_;
-    nux::HLayout *search_bar_layout_;
-    SearchBar *search_bar_;
-    nux::VLayout *scopes_layout_;
-    ScopeBar *scope_bar_;
-    nux::SpaceLayout *top_space_;
-
-    std::shared_ptr<ScopeView> active_scope_view_;
-    std::shared_ptr<ScopeView> preview_scope_view_;
-    connection::Wrapper scope_can_refine_connection_;
-    connection::Wrapper key_nav_focus_change_connection_;
-
-    // Drawing related
-    nux::Rect content_geo_;
-    OverlayRenderer renderer_;
-
-    LocalResult last_activated_result_;
-    unsigned long last_activated_timestamp_;
-    bool activate_on_finish_;
-    std::unique_ptr<Source> activate_delay_;
-    bool visible_;
-    bool neko_mode_;
-
-    std::shared_ptr<nux::IOpenGLBaseTexture> dash_view_copy_;
-    std::shared_ptr<nux::IOpenGLBaseTexture> search_view_copy_;
-    std::shared_ptr<nux::IOpenGLBaseTexture> filter_view_copy_;
-    std::shared_ptr<nux::IOpenGLBaseTexture> layout_copy_;
-
-    int opening_column_x_;
-    int opening_row_y_;
-    int opening_column_width_;
-    int opening_row_height_;
-
-    std::unique_ptr<na::AnimateValue<float> > split_animation_;
-    float animate_split_value_;
-
-    std::unique_ptr<na::AnimateValue<float> > preview_container_animation_;
-    float animate_preview_container_value_;
-
-    std::unique_ptr<na::AnimateValue<float> > preview_animation_;
-    float animate_preview_value_;
-
-    std::shared_ptr<OverlayWindowButtons> overlay_window_buttons_;
-
-    int monitor_;
-
-    friend class TestDashView;
+    // Official Unity 7 Dash textures
+    std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> noise_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> right_border_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> bottom_border_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> bottom_right_corner_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> glow_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> search_magnify_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> search_close_tex_;
+    std::vector<std::shared_ptr<nux::IOpenGLTexture2D>> lens_textures_;
 };
 
-}
+} // namespace unity::dash
 
-#endif
+#endif // UNITY_DASH_VIEW_H_

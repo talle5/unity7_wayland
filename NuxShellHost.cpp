@@ -3,20 +3,44 @@
 #include "Nux/Layout.h"
 #include "Nux/PaintLayer.h"
 #include "NuxGraphics/GraphicsEngine.h"
+#include "UnityWindowManager.h"
+#include "dash/DashView.h"
 #include "launcher/Launcher.h"
 #include "launcher/LauncherModel.h"
 #include "launcher/LauncherOptions.h"
 #include "panel/PanelView.h"
 #include "unity-shared/MockableBaseWindow.h"
 
-#include <gtk4-layer-shell.h>
-#include <gtk/gtk.h>
+#include "xdg-shell-client-protocol.h"
+#define namespace wl_namespace
+#include "wlr-layer-shell-unstable-v1-client-protocol.h"
+#undef namespace
 
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <linux/input-event-codes.h>
+#include <poll.h>
+#include <sys/eventfd.h>
+#include <sys/mman.h>
+#include <sys/timerfd.h>
+#include <unistd.h>
+#include <wayland-client.h>
+#include <wayland-egl.h>
+#include <xkbcommon/xkbcommon.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cerrno>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <memory>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
+#include <vector>
 
 #ifndef UNITY_RESOURCES_DIR
 #define UNITY_RESOURCES_DIR "resources"
@@ -27,409 +51,1490 @@ namespace
 
 constexpr int kTopPanelHeight = 24;
 constexpr int kLauncherWidth = 64;
+constexpr int kDashDefaultWidth = 920;
+constexpr int kDashDefaultHeight = 620;
 
-struct NuxWindowSurface
+std::string ToLower(std::string s)
 {
+    for (char &ch : s) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    return s;
+}
+
+std::vector<std::string> SplitCommand(std::string const &cmd)
+{
+    std::vector<std::string> args;
+    std::string cur;
+    bool in_single = false;
+    bool in_double = false;
+    bool escaped = false;
+
+    for (char ch : cmd) {
+        if (escaped) {
+            cur.push_back(ch);
+            escaped = false;
+            continue;
+        }
+        if (ch == '\\' && !in_single) {
+            escaped = true;
+            continue;
+        }
+        if (ch == '\'' && !in_double) {
+            in_single = !in_single;
+            continue;
+        }
+        if (ch == '"' && !in_single) {
+            in_double = !in_double;
+            continue;
+        }
+        if (std::isspace(static_cast<unsigned char>(ch)) && !in_single && !in_double) {
+            if (!cur.empty()) {
+                args.push_back(std::move(cur));
+                cur.clear();
+            }
+            continue;
+        }
+        cur.push_back(ch);
+    }
+    if (!cur.empty()) {
+        args.push_back(std::move(cur));
+    }
+    return args;
+}
+
+void SpawnCommand(std::string const &cmd)
+{
+    auto const args = SplitCommand(cmd);
+    if (args.empty()) {
+        return;
+    }
+
+    std::cout << "[Unity-Launcher] Launching: " << cmd << std::endl;
+    pid_t const pid = fork();
+    if (pid == 0) {
+        setsid();
+        std::vector<char *> argv;
+        argv.reserve(args.size() + 1);
+        for (auto const &arg : args) {
+            argv.push_back(const_cast<char *>(arg.c_str()));
+        }
+        argv.push_back(nullptr);
+        execvp(argv[0], argv.data());
+        _exit(127);
+    }
+}
+
+bool MatchesPinnedTokens(std::string const &app_id_l, std::string const &title_l,
+                         std::vector<std::string> const &tokens)
+{
+    for (auto const &tok : tokens) {
+        if (!app_id_l.empty() && app_id_l == tok) {
+            return true;
+        }
+    }
+    for (auto const &tok : tokens) {
+        if (!app_id_l.empty() && app_id_l.find(tok) != std::string::npos) {
+            return true;
+        }
+        if (!title_l.empty() && title_l == tok) {
+            return true;
+        }
+    }
+    return false;
+}
+
+nux::RGBA ColorForAppKey(std::string const &key)
+{
+    std::size_t h = 2166136261u;
+    for (unsigned char c : key) {
+        h ^= c;
+        h *= 16777619u;
+    }
+    static nux::RGBA const kPalette[] = {
+        nux::RGBA(0.24f, 0.36f, 0.56f, 0.92f),
+        nux::RGBA(0.56f, 0.28f, 0.20f, 0.92f),
+        nux::RGBA(0.22f, 0.45f, 0.36f, 0.92f),
+        nux::RGBA(0.46f, 0.24f, 0.44f, 0.92f),
+        nux::RGBA(0.50f, 0.38f, 0.18f, 0.92f),
+    };
+    return kPalette[h % (sizeof(kPalette) / sizeof(kPalette[0]))];
+}
+
+enum class SurfaceKind {
+    PANEL,
+    LAUNCHER,
+    DASH
+};
+
+struct ShellClientState;
+
+struct NuxLayerSurface
+{
+    ShellClientState *client = nullptr;
     std::string name;
-    GtkWidget *window = nullptr;
-    GtkWidget *gl_area = nullptr;
+    SurfaceKind kind = SurfaceKind::PANEL;
+
+    struct wl_surface *wl_surface = nullptr;
+    struct zwlr_layer_surface_v1 *layer_surface = nullptr;
+    struct wl_egl_window *egl_window = nullptr;
+    EGLSurface egl_surface = EGL_NO_SURFACE;
+    struct wl_callback *frame_cb = nullptr;
+
     std::unique_ptr<nux::BaseWindow> nux_window;
     unity::panel::PanelView *panel_view = nullptr;
     unity::launcher::Launcher *launcher_view = nullptr;
+    unity::dash::DashView *dash_view = nullptr;
     nux::GraphicsEngine engine;
+
     int logical_width = 1;
     int logical_height = 1;
-    bool first_frame_logged = false;
-    bool is_launcher = false;
+    int requested_width = 0;
+    int requested_height = 0;
+    int scale = 1;
 
-    ~NuxWindowSurface()
+    bool mapped = false;
+    bool configured = false;
+    bool needs_redraw = false;
+    bool frame_pending = false;
+    bool gl_resources_loaded = false;
+    bool first_frame_logged = false;
+
+    ~NuxLayerSurface()
     {
         delete panel_view;
         panel_view = nullptr;
         delete launcher_view;
         launcher_view = nullptr;
+        delete dash_view;
+        dash_view = nullptr;
     }
 };
 
-void OnRealize(GtkGLArea *area, gpointer user_data)
+struct PinnedFavoriteSpec
 {
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    gtk_gl_area_make_current(area);
-    if (gtk_gl_area_get_error(area) != nullptr) {
-        std::cerr << "[Unity-Nux] Erro ao tornar contexto GL atual em " << surface->name
-                  << std::endl;
+    std::string key;
+    unity::launcher::LauncherIcon::Ptr icon;
+    std::vector<std::string> match_tokens;
+};
+
+struct ShellClientState
+{
+    struct wl_display *display = nullptr;
+    struct wl_registry *registry = nullptr;
+    struct wl_compositor *compositor = nullptr;
+    struct zwlr_layer_shell_v1 *layer_shell = nullptr;
+    struct wl_seat *seat = nullptr;
+    struct wl_pointer *pointer = nullptr;
+    struct wl_keyboard *keyboard = nullptr;
+    struct wl_output *output = nullptr;
+
+    EGLDisplay egl_display = EGL_NO_DISPLAY;
+    EGLConfig egl_config = nullptr;
+    EGLContext egl_context = EGL_NO_CONTEXT;
+    bool using_gles = true;
+
+    struct xkb_context *xkb_ctx = nullptr;
+    struct xkb_keymap *xkb_keymap = nullptr;
+    struct xkb_state *xkb_state = nullptr;
+
+    int output_width = 1366;
+    int output_height = 768;
+    int output_scale = 1;
+
+    std::unique_ptr<NuxLayerSurface> panel;
+    std::unique_ptr<NuxLayerSurface> launcher;
+    std::unique_ptr<NuxLayerSurface> dash;
+
+    NuxLayerSurface *pointer_focus = nullptr;
+    NuxLayerSurface *keyboard_focus = nullptr;
+    double pointer_x = 0.0;
+    double pointer_y = 0.0;
+
+    unity::launcher::LauncherModel::Ptr launcher_model;
+    std::vector<PinnedFavoriteSpec> pinned_favorites;
+    std::unordered_map<std::string, unity::launcher::LauncherIcon::Ptr> dynamic_icons;
+
+    bool dash_visible = false;
+    unity::wm::UnityWindowManagerBridge *bridge = nullptr;
+
+    NuxLayerSurface *FindSurface(struct wl_surface *wl_surf) const
+    {
+        if (!wl_surf) {
+            return nullptr;
+        }
+        if (panel && panel->wl_surface == wl_surf) return panel.get();
+        if (launcher && launcher->wl_surface == wl_surf) return launcher.get();
+        if (dash && dash->wl_surface == wl_surf) return dash.get();
+        return nullptr;
+    }
+};
+
+void UnmapLayerSurface(NuxLayerSurface *surf);
+void MapLayerSurface(NuxLayerSurface *surf);
+void SetDashVisible(ShellClientState *state, bool visible);
+
+// ============================================================================
+// Frame callback
+// ============================================================================
+void OnFrameDone(void *data, struct wl_callback *cb, uint32_t /*time*/)
+{
+    auto *surf = static_cast<NuxLayerSurface *>(data);
+    if (surf && surf->frame_cb == cb) {
+        surf->frame_cb = nullptr;
+        surf->frame_pending = false;
+    }
+    wl_callback_destroy(cb);
+}
+
+constexpr struct wl_callback_listener kFrameListener = {
+    .done = OnFrameDone,
+};
+
+// ============================================================================
+// zwlr_layer_surface_v1 listener
+// ============================================================================
+void OnLayerSurfaceConfigure(void *data, struct zwlr_layer_surface_v1 *layer_surface,
+                             uint32_t serial, uint32_t width, uint32_t height)
+{
+    auto *surf = static_cast<NuxLayerSurface *>(data);
+    zwlr_layer_surface_v1_ack_configure(layer_surface, serial);
+
+    if (!surf || !surf->client || !surf->mapped) {
         return;
     }
 
-    bool const ok = surface->engine.InitializeGL();
-    std::cout << "[Unity-Nux] " << surface->name << " GtkGLArea realized (GL init: "
-              << (ok ? "OK" : "FALHA") << ", GLES: " << (surface->engine.IsGLES2() ? "sim" : "nao")
-              << ")" << std::endl;
+    int const new_w = (width > 0) ? static_cast<int>(width)
+                                  : (surf->requested_width > 0 ? surf->requested_width : 1);
+    int const new_h = (height > 0) ? static_cast<int>(height)
+                                   : (surf->requested_height > 0 ? surf->requested_height : 1);
 
-    if (ok) {
-        float const font_size = surface->is_launcher ? 12.0f : 14.0f;
-        std::string const font_path = std::string(UNITY_RESOURCES_DIR) + "/Ubuntu-Regular.ttf";
-        bool const font_ok = surface->engine.LoadFont(font_path, font_size);
-        std::cout << "[Unity-Nux] " << surface->name << " Ubuntu-Regular.ttf (" << font_size
-                  << "px): " << (font_ok ? "OK" : "FALHA") << std::endl;
+    surf->logical_width = new_w;
+    surf->logical_height = new_h;
+    surf->scale = std::max(1, surf->client->output_scale);
 
-        if (surface->panel_view) {
-            surface->panel_view->LoadTextures(UNITY_RESOURCES_DIR);
+    int const buf_w = std::max(1, surf->logical_width * surf->scale);
+    int const buf_h = std::max(1, surf->logical_height * surf->scale);
+
+    if (!surf->egl_window) {
+        surf->egl_window = wl_egl_window_create(surf->wl_surface, buf_w, buf_h);
+        if (!surf->egl_window) {
+            std::cerr << "[Unity-Nux] Falha ao criar wl_egl_window para " << surf->name
+                      << std::endl;
+            return;
         }
-        if (surface->launcher_view) {
-            surface->launcher_view->LoadTextures(UNITY_RESOURCES_DIR);
+        surf->egl_surface = eglCreateWindowSurface(
+            surf->client->egl_display, surf->client->egl_config,
+            reinterpret_cast<EGLNativeWindowType>(surf->egl_window), nullptr);
+        if (surf->egl_surface == EGL_NO_SURFACE) {
+            std::cerr << "[Unity-Nux] Falha ao criar EGLSurface para " << surf->name
+                      << " (err=0x" << std::hex << eglGetError() << std::dec << ")" << std::endl;
+            wl_egl_window_destroy(surf->egl_window);
+            surf->egl_window = nullptr;
+            return;
+        }
+    } else {
+        wl_egl_window_resize(surf->egl_window, buf_w, buf_h, 0, 0);
+    }
+
+    surf->configured = true;
+    surf->needs_redraw = true;
+}
+
+void OnLayerSurfaceClosed(void *data, struct zwlr_layer_surface_v1 * /*layer_surface*/)
+{
+    auto *surf = static_cast<NuxLayerSurface *>(data);
+    if (!surf || !surf->client) {
+        return;
+    }
+
+    if (surf->kind == SurfaceKind::DASH) {
+        SetDashVisible(surf->client, false);
+    } else {
+        UnmapLayerSurface(surf);
+    }
+}
+
+constexpr struct zwlr_layer_surface_v1_listener kLayerSurfaceListener = {
+    .configure = OnLayerSurfaceConfigure,
+    .closed = OnLayerSurfaceClosed,
+};
+
+// ============================================================================
+// wl_output listener (bound up to v3)
+// ============================================================================
+void OnOutputGeometry(void *, struct wl_output *, int32_t, int32_t, int32_t, int32_t, int32_t,
+                      char const *, char const *, int32_t)
+{
+}
+
+void OnOutputMode(void *data, struct wl_output *, uint32_t flags, int32_t width, int32_t height,
+                  int32_t /*refresh*/)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    if ((flags & WL_OUTPUT_MODE_CURRENT) && width > 0 && height > 0) {
+        state->output_width = width;
+        state->output_height = height;
+    }
+}
+
+void OnOutputDone(void *, struct wl_output *) {}
+
+void OnOutputScale(void *data, struct wl_output *, int32_t factor)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    if (factor > 0) {
+        state->output_scale = factor;
+    }
+}
+
+constexpr struct wl_output_listener kOutputListener = {
+    .geometry = OnOutputGeometry,
+    .mode = OnOutputMode,
+    .done = OnOutputDone,
+    .scale = OnOutputScale,
+};
+
+// ============================================================================
+// wl_pointer listener (bound up to v5)
+// ============================================================================
+void OnPointerEnter(void *data, struct wl_pointer *, uint32_t /*serial*/,
+                    struct wl_surface *wl_surf, wl_fixed_t sx, wl_fixed_t sy)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    auto *surf = state->FindSurface(wl_surf);
+    state->pointer_focus = surf;
+    state->pointer_x = wl_fixed_to_double(sx);
+    state->pointer_y = wl_fixed_to_double(sy);
+
+    if (!surf) {
+        return;
+    }
+
+    surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
+                                  static_cast<float>(state->pointer_y));
+    if (surf->launcher_view
+        && surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+    if (surf->dash_view
+        && surf->dash_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                            static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+}
+
+void OnPointerLeave(void *data, struct wl_pointer *, uint32_t /*serial*/,
+                    struct wl_surface *wl_surf)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    auto *surf = state->FindSurface(wl_surf);
+    if (surf) {
+        if (surf->launcher_view && surf->launcher_view->HandleMouseLeave()) {
+            surf->needs_redraw = true;
+        }
+        if (surf->dash_view && surf->dash_view->HandleMouseLeave()) {
+            surf->needs_redraw = true;
+        }
+    }
+    if (state->pointer_focus == surf) {
+        state->pointer_focus = nullptr;
+    }
+}
+
+void OnPointerMotion(void *data, struct wl_pointer *, uint32_t /*time*/,
+                     wl_fixed_t sx, wl_fixed_t sy)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    state->pointer_x = wl_fixed_to_double(sx);
+    state->pointer_y = wl_fixed_to_double(sy);
+
+    auto *surf = state->pointer_focus;
+    if (!surf) {
+        return;
+    }
+
+    surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
+                                  static_cast<float>(state->pointer_y));
+    if (surf->launcher_view
+        && surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+    if (surf->dash_view
+        && surf->dash_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                            static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+}
+
+void OnPointerButton(void *data, struct wl_pointer *, uint32_t /*serial*/, uint32_t /*time*/,
+                     uint32_t button, uint32_t btn_state)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    auto *surf = state->pointer_focus;
+    if (!surf || button != BTN_LEFT || btn_state != WL_POINTER_BUTTON_STATE_PRESSED) {
+        return;
+    }
+
+    surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
+                                  static_cast<float>(state->pointer_y));
+    if (surf->launcher_view
+        && surf->launcher_view->HandleMouseClick(static_cast<float>(state->pointer_x),
+                                                 static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+    if (surf->dash_view
+        && surf->dash_view->HandleMouseClick(static_cast<float>(state->pointer_x),
+                                             static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+}
+
+void OnPointerAxis(void *data, struct wl_pointer *, uint32_t /*time*/, uint32_t axis,
+                   wl_fixed_t value)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    auto *surf = state->pointer_focus;
+    if (!surf || axis != WL_POINTER_AXIS_VERTICAL_SCROLL || !surf->dash_view) {
+        return;
+    }
+
+    double const dy = wl_fixed_to_double(value) / 15.0;
+    if (surf->dash_view->HandleScroll(dy)) {
+        surf->needs_redraw = true;
+    }
+}
+
+void OnPointerFrame(void *, struct wl_pointer *) {}
+void OnPointerAxisSource(void *, struct wl_pointer *, uint32_t) {}
+void OnPointerAxisStop(void *, struct wl_pointer *, uint32_t, uint32_t) {}
+void OnPointerAxisDiscrete(void *, struct wl_pointer *, uint32_t, int32_t) {}
+
+constexpr struct wl_pointer_listener kPointerListener = {
+    .enter = OnPointerEnter,
+    .leave = OnPointerLeave,
+    .motion = OnPointerMotion,
+    .button = OnPointerButton,
+    .axis = OnPointerAxis,
+    .frame = OnPointerFrame,
+    .axis_source = OnPointerAxisSource,
+    .axis_stop = OnPointerAxisStop,
+    .axis_discrete = OnPointerAxisDiscrete,
+};
+
+// ============================================================================
+// wl_keyboard listener + xkbcommon
+// ============================================================================
+void OnKeyboardKeymap(void *data, struct wl_keyboard *, uint32_t format, int32_t fd, uint32_t size)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+
+    if (format != WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 || size == 0 || !state->xkb_ctx) {
+        close(fd);
+        return;
+    }
+
+    char *map_shm = static_cast<char *>(mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0));
+    if (map_shm == MAP_FAILED) {
+        close(fd);
+        return;
+    }
+
+    struct xkb_keymap *keymap = xkb_keymap_new_from_string(
+        state->xkb_ctx, map_shm, XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
+    munmap(map_shm, size);
+    close(fd);
+
+    if (!keymap) {
+        return;
+    }
+
+    struct xkb_state *xstate = xkb_state_new(keymap);
+    if (!xstate) {
+        xkb_keymap_unref(keymap);
+        return;
+    }
+
+    if (state->xkb_state) {
+        xkb_state_unref(state->xkb_state);
+    }
+    if (state->xkb_keymap) {
+        xkb_keymap_unref(state->xkb_keymap);
+    }
+    state->xkb_keymap = keymap;
+    state->xkb_state = xstate;
+}
+
+void OnKeyboardEnter(void *data, struct wl_keyboard *, uint32_t /*serial*/,
+                     struct wl_surface *wl_surf, struct wl_array * /*keys*/)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    state->keyboard_focus = state->FindSurface(wl_surf);
+}
+
+void OnKeyboardLeave(void *data, struct wl_keyboard *, uint32_t /*serial*/,
+                     struct wl_surface *wl_surf)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    auto *surf = state->FindSurface(wl_surf);
+    if (state->keyboard_focus == surf) {
+        state->keyboard_focus = nullptr;
+    }
+}
+
+void OnKeyboardKey(void *data, struct wl_keyboard *, uint32_t /*serial*/, uint32_t /*time*/,
+                   uint32_t key, uint32_t key_state)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    if (key_state != WL_KEYBOARD_KEY_STATE_PRESSED || !state->xkb_state) {
+        return;
+    }
+
+    auto *surf = state->keyboard_focus;
+    if (!surf || !surf->dash_view) {
+        return;
+    }
+
+    xkb_keycode_t const kc = key + 8;
+    xkb_keysym_t const sym = xkb_state_key_get_one_sym(state->xkb_state, kc);
+    uint32_t const uni = xkb_state_key_get_utf32(state->xkb_state, kc);
+
+    if (surf->dash_view->HandleKeyPress(static_cast<uint32_t>(sym), uni)) {
+        surf->needs_redraw = true;
+    }
+}
+
+void OnKeyboardModifiers(void *data, struct wl_keyboard *, uint32_t /*serial*/,
+                         uint32_t mods_depressed, uint32_t mods_latched, uint32_t mods_locked,
+                         uint32_t group)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+    if (state->xkb_state) {
+        xkb_state_update_mask(state->xkb_state, mods_depressed, mods_latched, mods_locked, 0, 0,
+                              group);
+    }
+}
+
+void OnKeyboardRepeatInfo(void *, struct wl_keyboard *, int32_t, int32_t) {}
+
+constexpr struct wl_keyboard_listener kKeyboardListener = {
+    .keymap = OnKeyboardKeymap,
+    .enter = OnKeyboardEnter,
+    .leave = OnKeyboardLeave,
+    .key = OnKeyboardKey,
+    .modifiers = OnKeyboardModifiers,
+    .repeat_info = OnKeyboardRepeatInfo,
+};
+
+// ============================================================================
+// wl_seat listener
+// ============================================================================
+void OnSeatCapabilities(void *data, struct wl_seat *seat, uint32_t caps)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+
+    bool const has_pointer = (caps & WL_SEAT_CAPABILITY_POINTER) != 0;
+    if (has_pointer && !state->pointer) {
+        state->pointer = wl_seat_get_pointer(seat);
+        wl_pointer_add_listener(state->pointer, &kPointerListener, state);
+    } else if (!has_pointer && state->pointer) {
+        wl_pointer_destroy(state->pointer);
+        state->pointer = nullptr;
+        state->pointer_focus = nullptr;
+    }
+
+    bool const has_keyboard = (caps & WL_SEAT_CAPABILITY_KEYBOARD) != 0;
+    if (has_keyboard && !state->keyboard) {
+        state->keyboard = wl_seat_get_keyboard(seat);
+        wl_keyboard_add_listener(state->keyboard, &kKeyboardListener, state);
+    } else if (!has_keyboard && state->keyboard) {
+        wl_keyboard_destroy(state->keyboard);
+        state->keyboard = nullptr;
+        state->keyboard_focus = nullptr;
+    }
+}
+
+void OnSeatName(void *, struct wl_seat *, char const *) {}
+
+constexpr struct wl_seat_listener kSeatListener = {
+    .capabilities = OnSeatCapabilities,
+    .name = OnSeatName,
+};
+
+// ============================================================================
+// wl_registry listener
+// ============================================================================
+void OnRegistryGlobal(void *data, struct wl_registry *registry, uint32_t name,
+                      char const *interface, uint32_t version)
+{
+    auto *state = static_cast<ShellClientState *>(data);
+
+    if (std::strcmp(interface, wl_compositor_interface.name) == 0 && !state->compositor) {
+        state->compositor = static_cast<struct wl_compositor *>(
+            wl_registry_bind(registry, name, &wl_compositor_interface, std::min(version, 4u)));
+    } else if (std::strcmp(interface, zwlr_layer_shell_v1_interface.name) == 0
+               && !state->layer_shell) {
+        state->layer_shell = static_cast<struct zwlr_layer_shell_v1 *>(
+            wl_registry_bind(registry, name, &zwlr_layer_shell_v1_interface,
+                             std::min(version, 4u)));
+    } else if (std::strcmp(interface, wl_seat_interface.name) == 0 && !state->seat) {
+        state->seat = static_cast<struct wl_seat *>(
+            wl_registry_bind(registry, name, &wl_seat_interface, std::min(version, 5u)));
+        wl_seat_add_listener(state->seat, &kSeatListener, state);
+    } else if (std::strcmp(interface, wl_output_interface.name) == 0 && !state->output) {
+        state->output = static_cast<struct wl_output *>(
+            wl_registry_bind(registry, name, &wl_output_interface, std::min(version, 3u)));
+        wl_output_add_listener(state->output, &kOutputListener, state);
+    }
+}
+
+void OnRegistryGlobalRemove(void *, struct wl_registry *, uint32_t) {}
+
+constexpr struct wl_registry_listener kRegistryListener = {
+    .global = OnRegistryGlobal,
+    .global_remove = OnRegistryGlobalRemove,
+};
+
+// ============================================================================
+// EGL initialization (prefers GLES 3.0, falls back to Desktop GL 3.3 Core)
+// ============================================================================
+bool InitEGL(ShellClientState *state)
+{
+    PFNEGLGETPLATFORMDISPLAYEXTPROC get_platform_display = nullptr;
+    auto *extensions = eglQueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
+    if (extensions && std::strstr(extensions, "EGL_EXT_platform_wayland")) {
+        get_platform_display = reinterpret_cast<PFNEGLGETPLATFORMDISPLAYEXTPROC>(
+            eglGetProcAddress("eglGetPlatformDisplayEXT"));
+    }
+
+    if (get_platform_display) {
+        state->egl_display = get_platform_display(EGL_PLATFORM_WAYLAND_KHR, state->display, nullptr);
+    } else {
+        state->egl_display = eglGetDisplay(reinterpret_cast<EGLNativeDisplayType>(state->display));
+    }
+
+    if (state->egl_display == EGL_NO_DISPLAY) {
+        std::cerr << "[Unity-Nux] eglGetDisplay falhou." << std::endl;
+        return false;
+    }
+
+    EGLint major = 0;
+    EGLint minor = 0;
+    if (!eglInitialize(state->egl_display, &major, &minor)) {
+        std::cerr << "[Unity-Nux] eglInitialize falhou (err=0x" << std::hex << eglGetError()
+                  << std::dec << ")" << std::endl;
+        return false;
+    }
+
+    auto try_api = [&](bool gles) -> bool {
+        if (!eglBindAPI(gles ? EGL_OPENGL_ES_API : EGL_OPENGL_API)) {
+            return false;
+        }
+        EGLint const cfg_attribs[] = {
+            EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+            EGL_RENDERABLE_TYPE, gles ? EGL_OPENGL_ES3_BIT : EGL_OPENGL_BIT,
+            EGL_RED_SIZE, 8,
+            EGL_GREEN_SIZE, 8,
+            EGL_BLUE_SIZE, 8,
+            EGL_ALPHA_SIZE, 8,
+            EGL_NONE,
+        };
+        EGLConfig cfg = nullptr;
+        EGLint num_cfg = 0;
+        if (!eglChooseConfig(state->egl_display, cfg_attribs, &cfg, 1, &num_cfg) || num_cfg < 1) {
+            return false;
+        }
+
+        EGLContext ctx = EGL_NO_CONTEXT;
+        if (gles) {
+            EGLint const ctx_attribs[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+            ctx = eglCreateContext(state->egl_display, cfg, EGL_NO_CONTEXT, ctx_attribs);
+        } else {
+            EGLint const ctx_attribs[] = {
+                EGL_CONTEXT_MAJOR_VERSION, 3,
+                EGL_CONTEXT_MINOR_VERSION, 3,
+                EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,
+                EGL_NONE,
+            };
+            ctx = eglCreateContext(state->egl_display, cfg, EGL_NO_CONTEXT, ctx_attribs);
+        }
+
+        if (ctx == EGL_NO_CONTEXT) {
+            return false;
+        }
+
+        state->egl_config = cfg;
+        state->egl_context = ctx;
+        state->using_gles = gles;
+        return true;
+    };
+
+    if (!try_api(true) && !try_api(false)) {
+        std::cerr << "[Unity-Nux] Falha ao criar EGLContext (GLES 3.0 / GL 3.3)." << std::endl;
+        eglTerminate(state->egl_display);
+        state->egl_display = EGL_NO_DISPLAY;
+        return false;
+    }
+
+    std::cout << "[Unity-Nux] EGL " << major << "." << minor << " inicializado ("
+              << (state->using_gles ? "GLES 3.0" : "Desktop GL 3.3 Core") << ")" << std::endl;
+    return true;
+}
+
+// ============================================================================
+// Layer Surface lifecycle
+// ============================================================================
+void MapLayerSurface(NuxLayerSurface *surf)
+{
+    if (!surf || !surf->client || surf->mapped) {
+        return;
+    }
+
+    auto *state = surf->client;
+    if (!state->compositor || !state->layer_shell) {
+        return;
+    }
+
+    surf->wl_surface = wl_compositor_create_surface(state->compositor);
+    if (!surf->wl_surface) {
+        std::cerr << "[Unity-Nux] Falha ao criar wl_surface para " << surf->name << std::endl;
+        return;
+    }
+
+    uint32_t layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
+    uint32_t anchor = 0;
+    int32_t exclusive_zone = 0;
+    int32_t margin_top = 0;
+    int32_t margin_left = 0;
+    uint32_t kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
+
+    if (surf->kind == SurfaceKind::PANEL) {
+        layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
+        anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT
+            | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+        surf->requested_width = 0;
+        surf->requested_height = kTopPanelHeight;
+        exclusive_zone = kTopPanelHeight;
+        kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
+    } else if (surf->kind == SurfaceKind::LAUNCHER) {
+        layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
+        anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP
+            | ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM;
+        surf->requested_width = kLauncherWidth;
+        surf->requested_height = 0;
+        exclusive_zone = kLauncherWidth;
+        kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
+    } else {
+        int const dash_w = std::min(kDashDefaultWidth,
+                                    std::max(320, state->output_width - kLauncherWidth));
+        int const dash_h = std::min(kDashDefaultHeight,
+                                    std::max(240, state->output_height - kTopPanelHeight));
+        layer = ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY;
+        anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT;
+        surf->requested_width = dash_w;
+        surf->requested_height = dash_h;
+        surf->logical_width = dash_w;
+        surf->logical_height = dash_h;
+        exclusive_zone = -1;
+        margin_top = kTopPanelHeight;
+        margin_left = kLauncherWidth;
+        kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_EXCLUSIVE;
+    }
+
+    surf->layer_surface = zwlr_layer_shell_v1_get_layer_surface(
+        state->layer_shell, surf->wl_surface, nullptr, layer, surf->name.c_str());
+    if (!surf->layer_surface) {
+        std::cerr << "[Unity-Nux] Falha ao criar zwlr_layer_surface_v1 para " << surf->name
+                  << std::endl;
+        wl_surface_destroy(surf->wl_surface);
+        surf->wl_surface = nullptr;
+        return;
+    }
+
+    zwlr_layer_surface_v1_set_anchor(surf->layer_surface, anchor);
+    zwlr_layer_surface_v1_set_size(surf->layer_surface,
+                                   static_cast<uint32_t>(surf->requested_width),
+                                   static_cast<uint32_t>(surf->requested_height));
+    zwlr_layer_surface_v1_set_exclusive_zone(surf->layer_surface, exclusive_zone);
+    zwlr_layer_surface_v1_set_margin(surf->layer_surface, margin_top, 0, 0, margin_left);
+    zwlr_layer_surface_v1_set_keyboard_interactivity(surf->layer_surface, kb_mode);
+    zwlr_layer_surface_v1_add_listener(surf->layer_surface, &kLayerSurfaceListener, surf);
+
+    wl_surface_commit(surf->wl_surface);
+    surf->mapped = true;
+    surf->configured = false;
+    surf->needs_redraw = false;
+    surf->frame_pending = false;
+}
+
+void UnmapLayerSurface(NuxLayerSurface *surf)
+{
+    if (!surf || !surf->client) {
+        return;
+    }
+
+    auto *state = surf->client;
+    if (state->pointer_focus == surf) {
+        state->pointer_focus = nullptr;
+    }
+    if (state->keyboard_focus == surf) {
+        state->keyboard_focus = nullptr;
+    }
+
+    if (surf->frame_cb) {
+        wl_callback_destroy(surf->frame_cb);
+        surf->frame_cb = nullptr;
+    }
+    surf->frame_pending = false;
+
+    if (surf->egl_surface != EGL_NO_SURFACE && state->egl_display != EGL_NO_DISPLAY) {
+        if (eglGetCurrentSurface(EGL_DRAW) == surf->egl_surface) {
+            eglMakeCurrent(state->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        }
+        eglDestroySurface(state->egl_display, surf->egl_surface);
+        surf->egl_surface = EGL_NO_SURFACE;
+    }
+
+    if (surf->egl_window) {
+        wl_egl_window_destroy(surf->egl_window);
+        surf->egl_window = nullptr;
+    }
+
+    if (surf->layer_surface) {
+        zwlr_layer_surface_v1_destroy(surf->layer_surface);
+        surf->layer_surface = nullptr;
+    }
+
+    if (surf->wl_surface) {
+        wl_surface_destroy(surf->wl_surface);
+        surf->wl_surface = nullptr;
+    }
+
+    surf->mapped = false;
+    surf->configured = false;
+    surf->needs_redraw = false;
+}
+
+void SetDashVisible(ShellClientState *state, bool visible)
+{
+    if (!state || !state->dash) {
+        return;
+    }
+    if (state->dash_visible == visible && (visible == state->dash->mapped)) {
+        return;
+    }
+
+    state->dash_visible = visible;
+
+    if (visible) {
+        if (state->dash->dash_view) {
+            state->dash->dash_view->AboutToShow();
+        }
+        MapLayerSurface(state->dash.get());
+        if (state->panel && state->panel->panel_view) {
+            state->panel->panel_view->SetOverlayOpen(true, state->dash->logical_width);
+            state->panel->needs_redraw = true;
+        }
+    } else {
+        if (state->dash->dash_view) {
+            state->dash->dash_view->AboutToHide();
+        }
+        UnmapLayerSurface(state->dash.get());
+        if (state->panel && state->panel->panel_view) {
+            state->panel->panel_view->SetOverlayOpen(false, 0);
+            state->panel->needs_redraw = true;
         }
     }
 }
 
-void OnUnrealize(GtkGLArea *area, gpointer user_data)
+void EnsureGLResources(NuxLayerSurface *surf)
 {
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    gtk_gl_area_make_current(area);
-    if (gtk_gl_area_get_error(area) == nullptr) {
-        if (surface->panel_view) {
-            surface->panel_view->ReleaseTextures();
-        }
-        if (surface->launcher_view) {
-            surface->launcher_view->ReleaseTextures();
-        }
-        surface->engine.ShutdownGL();
+    if (surf->gl_resources_loaded) {
+        return;
     }
+
+    bool const ok = surf->engine.InitializeGL();
+    std::cout << "[Unity-Nux] " << surf->name << " GL init: " << (ok ? "OK" : "FALHA")
+              << " (GLES: " << (surf->engine.IsGLES2() ? "sim" : "nao") << ")" << std::endl;
+    if (!ok) {
+        return;
+    }
+
+    float font_size = 14.0f;
+    if (surf->kind == SurfaceKind::LAUNCHER) {
+        font_size = 12.0f;
+    } else if (surf->kind == SurfaceKind::DASH) {
+        font_size = 15.0f;
+    }
+
+    std::string const font_path = std::string(UNITY_RESOURCES_DIR) + "/Ubuntu-Regular.ttf";
+    bool const font_ok = surf->engine.LoadFont(font_path, font_size);
+    std::cout << "[Unity-Nux] " << surf->name << " Ubuntu-Regular.ttf (" << font_size
+              << "px): " << (font_ok ? "OK" : "FALHA") << std::endl;
+
+    if (surf->panel_view) {
+        surf->panel_view->LoadTextures(UNITY_RESOURCES_DIR);
+    }
+    if (surf->launcher_view) {
+        surf->launcher_view->LoadTextures(UNITY_RESOURCES_DIR);
+    }
+    if (surf->dash_view) {
+        surf->dash_view->LoadTextures(UNITY_RESOURCES_DIR);
+    }
+
+    surf->gl_resources_loaded = true;
 }
 
-void OnResize(GtkGLArea *area, gint width, gint height, gpointer user_data)
+void RenderSurface(NuxLayerSurface *surf)
 {
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    int const scale = gtk_widget_get_scale_factor(GTK_WIDGET(area));
-    int const safe_scale = scale > 0 ? scale : 1;
-
-    surface->logical_width = (width / safe_scale) > 0 ? (width / safe_scale) : 1;
-    surface->logical_height = (height / safe_scale) > 0 ? (height / safe_scale) : 1;
-
-    surface->engine.SetLogicalViewport(surface->logical_width, surface->logical_height, safe_scale);
-    if (surface->panel_view) {
-        surface->panel_view->Resize(surface->logical_width, surface->logical_height);
-    } else if (surface->launcher_view) {
-        surface->launcher_view->Resize(surface->logical_width, surface->logical_height);
-    } else if (surface->nux_window) {
-        surface->nux_window->SetGeometry(
-            nux::Geometry(0, 0, surface->logical_width, surface->logical_height));
-    }
-}
-
-gboolean OnRender(GtkGLArea *area, GdkGLContext * /*context*/, gpointer user_data)
-{
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-
-    int const w = gtk_widget_get_width(GTK_WIDGET(area));
-    int const h = gtk_widget_get_height(GTK_WIDGET(area));
-    int const scale = gtk_widget_get_scale_factor(GTK_WIDGET(area));
-    int const safe_scale = scale > 0 ? scale : 1;
-
-    surface->logical_width = w > 0 ? w : 1;
-    surface->logical_height = h > 0 ? h : 1;
-
-    surface->engine.SetLogicalViewport(surface->logical_width, surface->logical_height, safe_scale);
-    surface->engine.Clear(0.0f, 0.0f, 0.0f, 0.0f);
-
-    if (surface->panel_view) {
-        surface->panel_view->Resize(surface->logical_width, surface->logical_height);
-    }
-    if (surface->launcher_view) {
-        surface->launcher_view->Resize(surface->logical_width, surface->logical_height);
+    if (!surf || !surf->client || !surf->mapped || !surf->configured
+        || surf->egl_surface == EGL_NO_SURFACE || !surf->needs_redraw || surf->frame_pending) {
+        return;
     }
 
-    if (surface->nux_window) {
-        surface->nux_window->SetGeometry(
-            nux::Geometry(0, 0, surface->logical_width, surface->logical_height));
-        surface->engine.BeginFrame();
-        surface->nux_window->ProcessDraw(surface->engine, true);
-        surface->engine.EndFrame();
+    auto *state = surf->client;
+    if (!eglMakeCurrent(state->egl_display, surf->egl_surface, surf->egl_surface,
+                        state->egl_context)) {
+        std::cerr << "[Unity-Nux] eglMakeCurrent falhou em " << surf->name << " (err=0x"
+                  << std::hex << eglGetError() << std::dec << ")" << std::endl;
+        return;
+    }
+    eglSwapInterval(state->egl_display, 0);
+
+    EnsureGLResources(surf);
+    if (!surf->gl_resources_loaded) {
+        return;
     }
 
-    if (!surface->first_frame_logged) {
-        surface->first_frame_logged = true;
+    int const safe_scale = std::max(1, surf->scale);
+    wl_surface_set_buffer_scale(surf->wl_surface, safe_scale);
+
+    surf->engine.SetLogicalViewport(surf->logical_width, surf->logical_height, safe_scale);
+    surf->engine.Clear(0.0f, 0.0f, 0.0f, 0.0f);
+
+    if (surf->panel_view) {
+        surf->panel_view->Resize(surf->logical_width, surf->logical_height);
+    }
+    if (surf->launcher_view) {
+        surf->launcher_view->Resize(surf->logical_width, surf->logical_height);
+    }
+    if (surf->dash_view) {
+        surf->dash_view->Resize(surf->logical_width, surf->logical_height);
+    }
+
+    if (surf->nux_window) {
+        surf->nux_window->SetGeometry(
+            nux::Geometry(0, 0, surf->logical_width, surf->logical_height));
+        surf->engine.BeginFrame();
+        surf->nux_window->ProcessDraw(surf->engine, true);
+        surf->engine.EndFrame();
+    }
+
+    // Request frame callback BEFORE swapping buffers
+    surf->frame_cb = wl_surface_frame(surf->wl_surface);
+    wl_callback_add_listener(surf->frame_cb, &kFrameListener, surf);
+    surf->frame_pending = true;
+    surf->needs_redraw = false;
+
+    if (!eglSwapBuffers(state->egl_display, surf->egl_surface)) {
+        std::cerr << "[Unity-Nux] eglSwapBuffers falhou em " << surf->name << " (err=0x"
+                  << std::hex << eglGetError() << std::dec << ")" << std::endl;
+        if (surf->frame_cb) {
+            wl_callback_destroy(surf->frame_cb);
+            surf->frame_cb = nullptr;
+            surf->frame_pending = false;
+        }
+        return;
+    }
+
+    if (!surf->first_frame_logged) {
+        surf->first_frame_logged = true;
         GLenum const err = glGetError();
-        std::cout << "[Unity-Nux] Primeiro frame renderizado: " << surface->name << " ("
-                  << surface->logical_width << "x" << surface->logical_height
+        std::cout << "[Unity-Nux] Primeiro frame renderizado: " << surf->name << " ("
+                  << surf->logical_width << "x" << surf->logical_height
                   << ", scale=" << safe_scale << ", glError=0x" << std::hex << err << std::dec
                   << ")" << std::endl;
     }
-
-    return TRUE;
 }
 
-void OnMotion(GtkEventControllerMotion * /*controller*/, double x, double y, gpointer user_data)
+void SyncDesktopState(ShellClientState *state)
 {
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    surface->engine.SetMousePosition(static_cast<float>(x), static_cast<float>(y));
+    if (!state || !state->bridge) {
+        return;
+    }
 
-    if (surface->launcher_view
-        && surface->launcher_view->HandleMouseMove(static_cast<float>(x), static_cast<float>(y))) {
-        gtk_gl_area_queue_render(GTK_GL_AREA(surface->gl_area));
+    auto const desktop = state->bridge->GetDesktopState();
+
+    // 1. Update Panel active window title
+    if (state->panel && state->panel->panel_view) {
+        if (state->panel->panel_view->GetActiveTitle() != desktop.active_title) {
+            state->panel->panel_view->SetActiveTitle(desktop.active_title);
+            state->panel->needs_redraw = true;
+        }
+    }
+
+    if (!state->launcher_model) {
+        return;
+    }
+
+    // 2. Reset all pinned favorites
+    struct GroupInfo
+    {
+        std::string app_id;
+        std::string title;
+        bool active = false;
+        std::vector<uint64_t> ids;
+    };
+
+    std::vector<GroupInfo> pinned_groups(state->pinned_favorites.size());
+    std::unordered_map<std::string, GroupInfo> dynamic_groups;
+
+    for (auto const &win : desktop.windows) {
+        std::string const app_id_l = ToLower(win.app_id);
+        std::string const title_l = ToLower(win.title);
+
+        bool matched_pinned = false;
+        for (std::size_t i = 0; i < state->pinned_favorites.size(); ++i) {
+            if (MatchesPinnedTokens(app_id_l, title_l, state->pinned_favorites[i].match_tokens)) {
+                auto &g = pinned_groups[i];
+                if (g.app_id.empty()) g.app_id = win.app_id;
+                if (g.title.empty()) g.title = win.title;
+                g.active = g.active || win.active;
+                g.ids.push_back(win.id);
+                matched_pinned = true;
+                break;
+            }
+        }
+
+        if (!matched_pinned) {
+            std::string key = !app_id_l.empty() ? app_id_l : title_l;
+            if (key.empty()) {
+                key = "app-" + std::to_string(win.id);
+            }
+            auto &g = dynamic_groups[key];
+            if (g.app_id.empty()) g.app_id = win.app_id.empty() ? key : win.app_id;
+            if (g.title.empty()) g.title = win.title;
+            g.active = g.active || win.active;
+            g.ids.push_back(win.id);
+        }
+    }
+
+    for (std::size_t i = 0; i < state->pinned_favorites.size(); ++i) {
+        auto &icon = state->pinned_favorites[i].icon;
+        auto const &g = pinned_groups[i];
+        bool const is_running = !g.ids.empty();
+        icon->SetRunning(is_running);
+        icon->SetActive(g.active);
+        icon->SetWindowIds(g.ids);
+        if (is_running && !g.title.empty()) {
+            icon->tooltip_text = g.title;
+        }
+    }
+
+    // 3. Remove stale dynamic running app icons
+    for (auto it = state->dynamic_icons.begin(); it != state->dynamic_icons.end();) {
+        if (dynamic_groups.find(it->first) == dynamic_groups.end()) {
+            state->launcher_model->RemoveIcon(it->second);
+            it = state->dynamic_icons.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
+    // 4. Add or update dynamic running app icons
+    int dynamic_prio = 50;
+    for (auto const &[key, g] : dynamic_groups) {
+        auto it = state->dynamic_icons.find(key);
+        if (it == state->dynamic_icons.end()) {
+            std::string short_label = !g.title.empty() ? g.title.substr(0, 4) : key.substr(0, 4);
+            auto icon = std::make_shared<unity::launcher::LauncherIcon>(
+                unity::launcher::IconType::APPLICATION, g.title, short_label,
+                ColorForAppKey(key), unity::launcher::LauncherIcon::Position::FLOATING,
+                dynamic_prio++);
+            icon->SetPinned(false);
+            icon->SetAppId(key);
+            icon->SetRunning(true);
+            icon->SetActive(g.active);
+            icon->SetWindowIds(g.ids);
+
+            if (state->dash && state->dash->dash_view) {
+                if (auto const *entry = state->dash->dash_view->FindAppByIdOrTitle(g.app_id,
+                                                                                   g.title)) {
+                    if (!entry->icon_path.empty()) {
+                        icon->SetIconPath(entry->icon_path);
+                    }
+                    if (!entry->name.empty()) {
+                        icon->tooltip_text = entry->name;
+                    }
+                }
+            }
+
+            state->dynamic_icons.emplace(key, icon);
+            state->launcher_model->AddIcon(icon);
+        } else {
+            auto &icon = it->second;
+            icon->SetRunning(true);
+            icon->SetActive(g.active);
+            icon->SetWindowIds(g.ids);
+            if (!g.title.empty()) {
+                icon->tooltip_text = g.title;
+            }
+        }
+    }
+
+    if (state->launcher) {
+        state->launcher->needs_redraw = true;
     }
 }
 
-void OnLeave(GtkEventControllerMotion * /*controller*/, gpointer user_data)
+void DrainFd(int fd)
 {
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    if (surface->launcher_view && surface->launcher_view->HandleMouseLeave()) {
-        gtk_gl_area_queue_render(GTK_GL_AREA(surface->gl_area));
+    uint64_t val = 0;
+    while (read(fd, &val, sizeof(val)) > 0) {
     }
-}
-
-void OnClickPressed(GtkGestureClick * /*gesture*/, gint /*n_press*/, double x, double y,
-                    gpointer user_data)
-{
-    auto *surface = static_cast<NuxWindowSurface *>(user_data);
-    surface->engine.SetMousePosition(static_cast<float>(x), static_cast<float>(y));
-
-    if (surface->launcher_view
-        && surface->launcher_view->HandleMouseClick(static_cast<float>(x), static_cast<float>(y))) {
-        gtk_gl_area_queue_render(GTK_GL_AREA(surface->gl_area));
-    }
-}
-
-std::unique_ptr<NuxWindowSurface> CreateSurfaceWindow(std::string name,
-                                                      std::unique_ptr<nux::BaseWindow> nux_window,
-                                                      unity::panel::PanelView *panel_view,
-                                                      unity::launcher::Launcher *launcher_view,
-                                                      bool is_launcher)
-{
-    auto surface = std::make_unique<NuxWindowSurface>();
-    surface->name = std::move(name);
-    surface->nux_window = std::move(nux_window);
-    surface->panel_view = panel_view;
-    surface->launcher_view = launcher_view;
-    surface->is_launcher = is_launcher;
-
-    surface->window = gtk_window_new();
-    gtk_window_set_title(GTK_WINDOW(surface->window), surface->name.c_str());
-    gtk_window_set_decorated(GTK_WINDOW(surface->window), FALSE);
-
-    gtk_layer_init_for_window(GTK_WINDOW(surface->window));
-    gtk_layer_set_namespace(GTK_WINDOW(surface->window), surface->name.c_str());
-    gtk_layer_set_layer(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_LAYER_TOP);
-    gtk_layer_set_keyboard_mode(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
-
-    if (is_launcher) {
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_TOP, TRUE);
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
-        gtk_layer_set_margin(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_TOP, kTopPanelHeight);
-        gtk_layer_set_exclusive_zone(GTK_WINDOW(surface->window), kLauncherWidth);
-        gtk_widget_set_size_request(surface->window, kLauncherWidth, 200);
-    } else {
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_TOP, TRUE);
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
-        gtk_layer_set_anchor(GTK_WINDOW(surface->window), GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
-        gtk_layer_set_exclusive_zone(GTK_WINDOW(surface->window), kTopPanelHeight);
-        gtk_widget_set_size_request(surface->window, 200, kTopPanelHeight);
-    }
-
-    surface->gl_area = gtk_gl_area_new();
-    gtk_gl_area_set_has_depth_buffer(GTK_GL_AREA(surface->gl_area), FALSE);
-    gtk_gl_area_set_has_stencil_buffer(GTK_GL_AREA(surface->gl_area), FALSE);
-    gtk_gl_area_set_auto_render(GTK_GL_AREA(surface->gl_area), FALSE);
-    gtk_widget_set_hexpand(surface->gl_area, TRUE);
-    gtk_widget_set_vexpand(surface->gl_area, TRUE);
-
-    g_signal_connect(surface->gl_area, "realize", G_CALLBACK(OnRealize), surface.get());
-    g_signal_connect(surface->gl_area, "unrealize", G_CALLBACK(OnUnrealize), surface.get());
-    g_signal_connect(surface->gl_area, "resize", G_CALLBACK(OnResize), surface.get());
-    g_signal_connect(surface->gl_area, "render", G_CALLBACK(OnRender), surface.get());
-
-    auto *motion = gtk_event_controller_motion_new();
-    g_signal_connect(motion, "motion", G_CALLBACK(OnMotion), surface.get());
-    g_signal_connect(motion, "leave", G_CALLBACK(OnLeave), surface.get());
-    gtk_widget_add_controller(surface->gl_area, motion);
-
-    auto *click = gtk_gesture_click_new();
-    g_signal_connect(click, "pressed", G_CALLBACK(OnClickPressed), surface.get());
-    gtk_widget_add_controller(surface->gl_area, GTK_EVENT_CONTROLLER(click));
-
-    gtk_window_set_child(GTK_WINDOW(surface->window), surface->gl_area);
-    gtk_window_present(GTK_WINDOW(surface->window));
-    gtk_gl_area_queue_render(GTK_GL_AREA(surface->gl_area));
-
-    return surface;
-}
-
-gboolean OnClockTick(gpointer user_data)
-{
-    auto *top_panel = static_cast<NuxWindowSurface *>(user_data);
-    if (top_panel && top_panel->gl_area) {
-        gtk_gl_area_queue_render(GTK_GL_AREA(top_panel->gl_area));
-    }
-    return G_SOURCE_CONTINUE;
-}
-
-gboolean QuitLoopIdle(gpointer user_data)
-{
-    auto *loop = static_cast<GMainLoop *>(user_data);
-    if (loop && g_main_loop_is_running(loop)) {
-        g_main_loop_quit(loop);
-    }
-    return G_SOURCE_REMOVE;
 }
 
 } // namespace
 
-NuxShellHost::~NuxShellHost() { Stop(); }
-
-void NuxShellHost::Start(std::string const &wayland_display)
+NuxShellHost::NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge)
+    : bridge_(bridge)
 {
-    if (running_.exchange(true)) {
-        return;
-    }
+}
 
-    stop_requested_.store(false);
-    thread_ = std::thread(&NuxShellHost::Run, this, wayland_display);
+NuxShellHost::~NuxShellHost()
+{
+    Stop();
+}
+
+void NuxShellHost::SignalWakeup()
+{
+    int const fd = wakeup_fd_.load();
+    if (fd >= 0) {
+        uint64_t const one = 1;
+        [[maybe_unused]] ssize_t const r = write(fd, &one, sizeof(one));
+    }
 }
 
 void NuxShellHost::Stop()
 {
     stop_requested_.store(true);
-
-    if (GMainLoop *loop = loop_.load()) {
-        g_idle_add(QuitLoopIdle, loop);
-    }
-
-    if (thread_.joinable()) {
-        thread_.join();
-    }
-
-    loop_.store(nullptr);
-    running_.store(false);
+    SignalWakeup();
 }
 
-void NuxShellHost::Run(std::string wayland_display)
+void NuxShellHost::ToggleDash()
 {
-    setenv("GDK_BACKEND", "wayland", 1);
-    if (!wayland_display.empty()) {
-        setenv("WAYLAND_DISPLAY", wayland_display.c_str(), 1);
-    }
+    toggle_dash_pending_.store(true);
+    SignalWakeup();
+}
 
-    std::cout << "[Unity-Nux] Inicializando GTK4 (WAYLAND_DISPLAY=" << wayland_display << ")..."
-              << std::endl;
+void NuxShellHost::NotifyDesktopStateChanged()
+{
+    desktop_state_dirty_.store(true);
+    SignalWakeup();
+}
 
-    if (!gtk_init_check()) {
-        std::cerr << "[Unity-Nux] Falha ao inicializar GTK4." << std::endl;
-        running_.store(false);
+void NuxShellHost::RunOnDisplay(struct wl_display *display)
+{
+    if (!display) {
+        std::cerr << "[Unity-Nux] wl_display nulo em RunOnDisplay." << std::endl;
         return;
     }
 
-    std::cout << "[Unity-Nux] GTK4 inicializado. gtk4-layer-shell suportado: "
-              << (gtk_layer_is_supported() ? "SIM" : "NAO") << std::endl;
+    stop_requested_.store(false);
+    int const wfd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    wakeup_fd_.store(wfd);
 
-    if (stop_requested_.load()) {
-        running_.store(false);
-        return;
+    int const clock_fd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
+    if (clock_fd >= 0) {
+        struct itimerspec ts{};
+        ts.it_value.tv_sec = 1;
+        ts.it_interval.tv_sec = 1;
+        timerfd_settime(clock_fd, 0, &ts, nullptr);
     }
 
-    GtkCssProvider *css = gtk_css_provider_new();
-    gtk_css_provider_load_from_string(css, "window { background-color: transparent; }");
-    gtk_style_context_add_provider_for_display(
-        gdk_display_get_default(), GTK_STYLE_PROVIDER(css),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    g_object_unref(css);
+    ShellClientState state;
+    state.display = display;
+    state.bridge = &bridge_;
+    state.xkb_ctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
 
-    GMainLoop *loop = g_main_loop_new(nullptr, FALSE);
-    loop_.store(loop);
+    state.registry = wl_display_get_registry(display);
+    wl_registry_add_listener(state.registry, &kRegistryListener, &state);
+    wl_display_roundtrip(display);
+    wl_display_roundtrip(display);
+
+    std::cout << "[Unity-Nux] Wayland interno conectado ("
+              << "wl_compositor=" << (state.compositor ? "OK" : "FALHA")
+              << ", zwlr_layer_shell_v1=" << (state.layer_shell ? "OK" : "FALHA")
+              << ", wl_seat=" << (state.seat ? "OK" : "FALHA")
+              << ", output=" << state.output_width << "x" << state.output_height
+              << "@" << state.output_scale << "x)" << std::endl;
+
+    auto cleanup_wayland = [&]() {
+        UnmapLayerSurface(state.dash.get());
+        UnmapLayerSurface(state.launcher.get());
+        UnmapLayerSurface(state.panel.get());
+
+        if (state.egl_display != EGL_NO_DISPLAY) {
+            if (state.egl_context != EGL_NO_CONTEXT) {
+                eglDestroyContext(state.egl_display, state.egl_context);
+                state.egl_context = EGL_NO_CONTEXT;
+            }
+            eglTerminate(state.egl_display);
+            state.egl_display = EGL_NO_DISPLAY;
+        }
+
+        if (state.xkb_state) xkb_state_unref(state.xkb_state);
+        if (state.xkb_keymap) xkb_keymap_unref(state.xkb_keymap);
+        if (state.xkb_ctx) xkb_context_unref(state.xkb_ctx);
+
+        if (state.pointer) wl_pointer_destroy(state.pointer);
+        if (state.keyboard) wl_keyboard_destroy(state.keyboard);
+        if (state.seat) wl_seat_destroy(state.seat);
+        if (state.output) wl_output_destroy(state.output);
+        if (state.layer_shell) zwlr_layer_shell_v1_destroy(state.layer_shell);
+        if (state.compositor) wl_compositor_destroy(state.compositor);
+        if (state.registry) wl_registry_destroy(state.registry);
+
+        if (clock_fd >= 0) close(clock_fd);
+        wakeup_fd_.store(-1);
+        if (wfd >= 0) close(wfd);
+    };
+
+    if (!state.compositor || !state.layer_shell || !InitEGL(&state)) {
+        cleanup_wayland();
+        return;
+    }
 
     nux::ColorLayer transparent_bg(nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f), true);
 
-    // Real Unity panel::PanelView hosted inside unity::MockableBaseWindow
-    auto panel_window = std::make_unique<unity::MockableBaseWindow>("UnityPanel");
-    panel_window->SetBackgroundLayer(&transparent_bg);
+    // 1. Real Unity panel::PanelView
+    auto panel_win = std::make_unique<unity::MockableBaseWindow>("UnityPanel");
+    panel_win->SetBackgroundLayer(&transparent_bg);
     auto *panel_layout = new nux::Layout();
-    panel_window->SetLayout(panel_layout);
-    auto *panel_view = new unity::panel::PanelView(panel_window.get());
+    panel_win->SetLayout(panel_layout);
+    auto *panel_view = new unity::panel::PanelView(panel_win.get());
     panel_layout->AddView(panel_view);
-    panel_window->ShowWindow(true);
+    panel_win->ShowWindow(true);
 
-    // Real Unity launcher::Launcher + LauncherModel + Options hosted inside MockableBaseWindow
-    auto launcher_window = std::make_unique<unity::MockableBaseWindow>("UnityLauncher");
-    launcher_window->SetBackgroundLayer(&transparent_bg);
+    state.panel = std::make_unique<NuxLayerSurface>();
+    state.panel->client = &state;
+    state.panel->name = "UnityTopPanel";
+    state.panel->kind = SurfaceKind::PANEL;
+    state.panel->nux_window = std::move(panel_win);
+    state.panel->panel_view = panel_view;
+    state.panel->logical_width = state.output_width;
+    state.panel->logical_height = kTopPanelHeight;
+
+    // 2. Real Unity launcher::Launcher + LauncherModel + Options
+    auto launcher_win = std::make_unique<unity::MockableBaseWindow>("UnityLauncher");
+    launcher_win->SetBackgroundLayer(&transparent_bg);
     auto *launcher_layout = new nux::Layout();
-    launcher_window->SetLayout(launcher_layout);
+    launcher_win->SetLayout(launcher_layout);
 
     auto launcher_options = std::make_shared<unity::launcher::Options>();
-    auto launcher_model = std::make_shared<unity::launcher::LauncherModel>();
+    state.launcher_model = std::make_shared<unity::launcher::LauncherModel>();
 
-    launcher_model->AddIcon(std::make_shared<unity::launcher::LauncherIcon>(
+    auto bfb_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::HOME, "Dash (BFB)", "",
-        nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f), unity::launcher::LauncherIcon::Position::BEGIN, 0));
+        nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f),
+        unity::launcher::LauncherIcon::Position::BEGIN, 0);
+    bfb_icon->SetPinned(true);
+    state.launcher_model->AddIcon(bfb_icon);
 
     auto files_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::FAVORITE, "Files", "Files",
-        nux::RGBA(0.86f, 0.56f, 0.24f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 1);
+        nux::RGBA(0.86f, 0.56f, 0.24f, 0.92f),
+        unity::launcher::LauncherIcon::Position::FLOATING, 1);
     files_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/system-file-manager.png");
-    files_icon->SetRunning(true);
-    launcher_model->AddIcon(files_icon);
+    files_icon->SetPinned(true);
+    files_icon->SetAppId("files");
+    files_icon->SetExecCommand("nautilus");
+    state.launcher_model->AddIcon(files_icon);
 
     auto term_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::APPLICATION, "Terminal", "Term",
-        nux::RGBA(0.28f, 0.09f, 0.22f, 0.95f), unity::launcher::LauncherIcon::Position::FLOATING, 2);
+        unity::launcher::IconType::FAVORITE, "Terminal", "Term",
+        nux::RGBA(0.28f, 0.09f, 0.22f, 0.95f),
+        unity::launcher::LauncherIcon::Position::FLOATING, 2);
     term_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/utilities-terminal.png");
-    term_icon->SetRunning(true);
-    term_icon->SetActive(true);
-    launcher_model->AddIcon(term_icon);
+    term_icon->SetPinned(true);
+    term_icon->SetAppId("terminal");
+    term_icon->SetExecCommand("foot");
+    state.launcher_model->AddIcon(term_icon);
 
     auto settings_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::FAVORITE, "Settings", "Cfg",
-        nux::RGBA(0.42f, 0.45f, 0.50f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 3);
+        nux::RGBA(0.42f, 0.45f, 0.50f, 0.92f),
+        unity::launcher::LauncherIcon::Position::FLOATING, 3);
     settings_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/preferences-system.png");
-    launcher_model->AddIcon(settings_icon);
+    settings_icon->SetPinned(true);
+    settings_icon->SetAppId("settings");
+    settings_icon->SetExecCommand("gnome-control-center");
+    state.launcher_model->AddIcon(settings_icon);
 
     auto trash_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::TRASH, "Trash", "Trash",
-        nux::RGBA(0.32f, 0.31f, 0.34f, 0.90f), unity::launcher::LauncherIcon::Position::END, 100);
+        nux::RGBA(0.32f, 0.31f, 0.34f, 0.90f),
+        unity::launcher::LauncherIcon::Position::END, 100);
     trash_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/places/user-trash.png");
-    launcher_model->AddIcon(trash_icon);
+    trash_icon->SetPinned(true);
+    state.launcher_model->AddIcon(trash_icon);
 
-    auto *launcher_view = new unity::launcher::Launcher(launcher_window.get());
+    state.pinned_favorites = {
+        {"files", files_icon, {"nautilus", "org.gnome.nautilus", "files", "dolphin", "thunar"}},
+        {"terminal", term_icon,
+         {"foot", "ptyxis", "org.gnome.ptyxis", "gnome-terminal", "konsole", "kitty",
+          "alacritty", "xterm", "terminal"}},
+        {"settings", settings_icon,
+         {"gnome-control-center", "org.gnome.settings", "settings", "systemsettings"}},
+    };
+
+    auto *launcher_view = new unity::launcher::Launcher(launcher_win.get());
     launcher_view->SetOptions(launcher_options);
-    launcher_view->SetModel(launcher_model);
+    launcher_view->SetModel(state.launcher_model);
     launcher_layout->AddView(launcher_view);
-    launcher_window->ShowWindow(true);
+    launcher_win->ShowWindow(true);
 
-    auto top_panel = CreateSurfaceWindow(
-        "UnityTopPanel", std::move(panel_window), panel_view, nullptr, false);
-    auto launcher = CreateSurfaceWindow(
-        "UnityLauncher", std::move(launcher_window), nullptr, launcher_view, true);
+    state.launcher = std::make_unique<NuxLayerSurface>();
+    state.launcher->client = &state;
+    state.launcher->name = "UnityLauncher";
+    state.launcher->kind = SurfaceKind::LAUNCHER;
+    state.launcher->nux_window = std::move(launcher_win);
+    state.launcher->launcher_view = launcher_view;
+    state.launcher->logical_width = kLauncherWidth;
+    state.launcher->logical_height = std::max(1, state.output_height - kTopPanelHeight);
 
-    // Wire BFB click directly to toggle PanelView overlay mode
-    launcher_view->bfb_clicked.connect([top_panel_ptr = top_panel.get()]() {
-        if (top_panel_ptr && top_panel_ptr->panel_view) {
-            bool const next_state = !top_panel_ptr->panel_view->InOverlayMode();
-            top_panel_ptr->panel_view->SetOverlayOpen(next_state, 960);
-            if (top_panel_ptr->gl_area) {
-                gtk_gl_area_queue_render(GTK_GL_AREA(top_panel_ptr->gl_area));
-            }
+    // 3. Real Unity dash::DashView
+    auto dash_win = std::make_unique<unity::MockableBaseWindow>("UnityDash");
+    dash_win->SetBackgroundLayer(&transparent_bg);
+    auto *dash_layout = new nux::Layout();
+    dash_win->SetLayout(dash_layout);
+    auto *dash_view = new unity::dash::DashView(dash_win.get());
+    dash_view->RefreshApplications();
+    dash_layout->AddView(dash_view);
+    dash_win->ShowWindow(true);
+
+    state.dash = std::make_unique<NuxLayerSurface>();
+    state.dash->client = &state;
+    state.dash->name = "UnityDash";
+    state.dash->kind = SurfaceKind::DASH;
+    state.dash->nux_window = std::move(dash_win);
+    state.dash->dash_view = dash_view;
+    state.dash->logical_width = std::min(kDashDefaultWidth,
+                                         std::max(320, state.output_width - kLauncherWidth));
+    state.dash->logical_height = std::min(kDashDefaultHeight,
+                                          std::max(240, state.output_height - kTopPanelHeight));
+
+    launcher_view->bfb_clicked.connect([&state]() {
+        SetDashVisible(&state, !state.dash_visible);
+    });
+    launcher_view->icon_activated.connect([&state](unity::launcher::LauncherIcon::Ptr const &icon) {
+        if (!icon) {
+            return;
+        }
+        auto const &ids = icon->GetWindowIds();
+        if (!ids.empty()) {
+            state.bridge->ActivateOrToggleAppWindows(ids);
+        } else if (!icon->GetExecCommand().empty()) {
+            SpawnCommand(icon->GetExecCommand());
         }
     });
+    dash_view->request_hide.connect([&state]() {
+        SetDashVisible(&state, false);
+    });
 
-    guint const clock_timer_id = g_timeout_add_seconds(1, OnClockTick, top_panel.get());
+    char const *show_dash_env = std::getenv("UNITY_SHOW_DASH");
+    bool const show_dash_initially = (show_dash_env && show_dash_env[0] == '1');
 
-    if (stop_requested_.load()) {
-        g_idle_add(QuitLoopIdle, loop);
+    MapLayerSurface(state.panel.get());
+    MapLayerSurface(state.launcher.get());
+    if (show_dash_initially) {
+        SetDashVisible(&state, true);
     }
 
-    g_main_loop_run(loop);
+    SyncDesktopState(&state);
+    wl_display_flush(display);
 
-    g_source_remove(clock_timer_id);
+    int const wl_fd = wl_display_get_fd(display);
+    struct pollfd fds[3]{};
+    fds[0].fd = wl_fd;
+    fds[0].events = POLLIN;
+    fds[1].fd = wfd;
+    fds[1].events = POLLIN;
+    fds[2].fd = clock_fd;
+    fds[2].events = POLLIN;
 
-    if (launcher && launcher->window) {
-        gtk_window_destroy(GTK_WINDOW(launcher->window));
-        launcher->window = nullptr;
+    while (!stop_requested_.load()) {
+        if (toggle_dash_pending_.exchange(false)) {
+            SetDashVisible(&state, !state.dash_visible);
+        }
+        if (desktop_state_dirty_.exchange(false)) {
+            SyncDesktopState(&state);
+        }
+
+        RenderSurface(state.panel.get());
+        RenderSurface(state.launcher.get());
+        RenderSurface(state.dash.get());
+
+        while (wl_display_prepare_read(display) != 0) {
+            wl_display_dispatch_pending(display);
+        }
+        if (wl_display_flush(display) < 0 && errno != EAGAIN) {
+            wl_display_cancel_read(display);
+            break;
+        }
+
+        int const pr = poll(fds, 3, -1);
+        if (pr < 0) {
+            wl_display_cancel_read(display);
+            if (errno == EINTR) {
+                continue;
+            }
+            break;
+        }
+
+        if (fds[0].revents & POLLIN) {
+            if (wl_display_read_events(display) < 0) {
+                break;
+            }
+        } else {
+            wl_display_cancel_read(display);
+        }
+
+        if (fds[0].revents & (POLLERR | POLLHUP)) {
+            break;
+        }
+        if (wfd >= 0 && (fds[1].revents & POLLIN)) {
+            DrainFd(wfd);
+        }
+        if (clock_fd >= 0 && (fds[2].revents & POLLIN)) {
+            DrainFd(clock_fd);
+            if (state.panel) {
+                state.panel->needs_redraw = true;
+            }
+        }
+
+        wl_display_dispatch_pending(display);
     }
-    if (top_panel && top_panel->window) {
-        gtk_window_destroy(GTK_WINDOW(top_panel->window));
-        top_panel->window = nullptr;
+
+    // Release GL resources while shared EGLContext can be made current
+    NuxLayerSurface *live = nullptr;
+    if (state.panel && state.panel->egl_surface != EGL_NO_SURFACE) live = state.panel.get();
+    else if (state.launcher && state.launcher->egl_surface != EGL_NO_SURFACE) live = state.launcher.get();
+    else if (state.dash && state.dash->egl_surface != EGL_NO_SURFACE) live = state.dash.get();
+
+    if (live && eglMakeCurrent(state.egl_display, live->egl_surface, live->egl_surface,
+                               state.egl_context)) {
+        if (state.panel && state.panel->panel_view) state.panel->panel_view->ReleaseTextures();
+        if (state.launcher && state.launcher->launcher_view) state.launcher->launcher_view->ReleaseTextures();
+        if (state.dash && state.dash->dash_view) state.dash->dash_view->ReleaseTextures();
+        if (state.panel) state.panel->engine.ShutdownGL();
+        if (state.launcher) state.launcher->engine.ShutdownGL();
+        if (state.dash) state.dash->engine.ShutdownGL();
+        eglMakeCurrent(state.egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     }
 
-    loop_.store(nullptr);
-    g_main_loop_unref(loop);
-    running_.store(false);
+    cleanup_wayland();
+    // Do NOT call wl_display_disconnect(display): miral::StartupInternalClient owns it.
 }

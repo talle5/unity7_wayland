@@ -14,1706 +14,946 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Authored by: Neil Jagdish Patel <neil.patel@canonical.com>
- *              Nick Dedekind <nick.dedekind@canonical.com>
  */
 
 #include "DashView.h"
-#include "../Nux/Area.h"
-#include "../Nux/HLayout.h"
-#include "../Nux/InputArea.h"
-#include "../Nux/PaintLayer.h"
-#include "../Nux/VLayout.h"
-#include "../Nux/View.h"
-#include "../NuxCore/Math/Point.h"
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
-#include "../Graphics/VirtualKeyCodes.h"
-#include "ApplicationStarter.h"
-#include "DashViewPrivate.h"
-#include "MultiMonitor.h"
 
-#include <GLES3/gl3.h>
-#include <cmath>
-#include <cstddef>
+#include "NuxGraphics/GraphicsEngine.h"
 
-#include <glib/gi18n-lib.h>
-#include <gtkmm-4.0/gtkmm.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 
-#include <UnityCore/PaymentPreview.h>
-#include <UnityCore/RadioOptionFilter.h>
-#include <memory>
-#include <string>
-
-#include "PlacesGroup.h"
-#include "ResultView.h"
-#include "ScopeView.h"
-#include "previews/PreviewContainer.h"
-#include "unity-shared/DashStyle.h"
-#include "unity-shared/KeyboardUtil.h"
-#include "unity-shared/PreviewStyle.h"
-#include "unity-shared/UBusMessages.h"
-#include "unity-shared/UnitySettings.h"
-#include "unity-shared/WindowManager.h"
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <unordered_set>
+#include <unistd.h>
 
 namespace unity::dash
 {
-DECLARE_LOGGER(logger, "unity.dash.view");
 namespace
 {
-previews::Style preview_style;
 
-const int PREVIEW_ANIMATION_LENGTH = 250;
+namespace fs = std::filesystem;
 
-const int DASH_TILE_HORIZONTAL_COUNT  = 6;
-const int DASH_DEFAULT_CATEGORY_COUNT = 3;
+constexpr int kColumns = 6;
+constexpr int kPadX = 24;
+constexpr int kSearchBarY = 20;
+constexpr int kSearchBarH = 42;
+constexpr int kHeaderY = 76;
+constexpr int kGridTopY = 104;
+constexpr int kLensBarH = 44;
+constexpr int kIconSize = 48;
+constexpr int kRowH = 104;
+constexpr int kLensCount = 6;
+constexpr int kLensBtnW = 58;
 
-const RawPixel DASH_RESULT_RIGHT_PAD               = 35_em;
-const RawPixel PREVIEW_ICON_SPLIT_OFFSCREEN_OFFSET = 10_em;
-const RawPixel PREVIEW_CONTAINER_TRIANGLE_WIDTH    = 14_em;
-const RawPixel PREVIEW_CONTAINER_TRIANGLE_HEIGHT   = 12_em;
-
-const int MAX_ENTRY_ACTIVATE_WAIT_TIMEOUT = 300;
+std::string ToLower(std::string s)
+{
+    for (char &ch : s) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    return s;
 }
 
-// This is so we can access some protected members in nux::VLayout and
-// break the natural key navigation path.
-class DashLayout : public nux::VLayout
+std::string Trim(std::string s)
 {
-    public:
-    DashLayout(NUX_FILE_LINE_DECL) : nux::VLayout(NUX_FILE_LINE_PARAM) {}
+    auto const is_space = [](unsigned char c) { return std::isspace(c) != 0; };
+    while (!s.empty() && is_space(static_cast<unsigned char>(s.front()))) {
+        s.erase(s.begin());
+    }
+    while (!s.empty() && is_space(static_cast<unsigned char>(s.back()))) {
+        s.pop_back();
+    }
+    return s;
+}
 
-    void SetSpecialArea(nux::Area *area) { area_ = area; }
-
-    protected:
-    nux::Area *KeyNavIteration(nux::KeyNavDirection direction) override
-    {
-        if (direction == nux::KEY_NAV_DOWN && area_ && area_->HasKeyFocus())
-            return nullptr;
-        else
-            return nux::VLayout::KeyNavIteration(direction);
+std::string ResolveIconPath(std::string const &icon_name)
+{
+    if (icon_name.empty()) {
+        return {};
     }
 
-    private:
-    nux::Area *area_{nullptr};
-};
-
-class DashContentView : public nux::View
-{
-    public:
-    DashContentView(NUX_FILE_LINE_DECL) : View(NUX_FILE_LINE_PARAM)
-    { SetRedirectRenderingToTexture(true); }
-
-    void Draw(nux::GraphicsEngine &render, bool force_draw) override {}
-
-    void DrawContent(nux::GraphicsEngine &render, bool force_draw) override
-    {
-        if (GetLayout())
-            GetLayout()->ProcessDraw(render, force_draw);
-    }
-};
-
-DashView::DashView(Scopes::Ptr const &scopes, ApplicationStarter::Ptr const &application_starter)
-    : nux::View(NUX_TRACKER_LOCATION), scale(Settings::Instance().em()->DPIScale()),
-      scopes_(scopes), application_starter_(application_starter), preview_container_(nullptr),
-      preview_displaying_(false), preview_navigation_mode_(previews::Navigation::NONE),
-      last_activated_timestamp_(0), activate_on_finish_(false), visible_(false), neko_mode_(false),
-      opening_column_x_(-1), opening_row_y_(-1), opening_column_width_(0), opening_row_height_(0),
-      animate_split_value_(0.0), animate_preview_container_value_(0.0),
-      animate_preview_value_(0.0), overlay_window_buttons_(new OverlayWindowButtons()), monitor_(0)
-{
-    renderer_.SetOwner(this);
-    renderer_.owner_type = OverlayOwner::Dash;
-    renderer_.need_redraw.connect([this]() { QueueDraw(); });
-
-    gsize tmp_sz;
-    glib::String neko((gchar *)g_base64_decode("VU5JVFlfTkVLTw==", &tmp_sz));
-    neko_mode_ = g_getenv(neko) != nullptr;
-
-    SetupViews();
-    SetupUBusConnections();
-    AddChild(overlay_window_buttons_.get());
-
-    preview_state_machine_.PreviewActivated.connect([this](auto const([this](auto const &...args) {
-        DashView::BuildPreview(args...);
-    })... args) { DashView::BuildPreview(args...); });
-
-    if (scopes_) {
-        scopes_->scope_added.connect([this](auto const([this](auto const &...args) {
-            DashView::OnScopeAdded(args...);
-        })... args) { DashView::OnScopeAdded(args...); });
-        scopes_->LoadScopes();
+    std::error_code ec;
+    fs::path const direct(icon_name);
+    if (direct.is_absolute() && fs::exists(direct, ec)) {
+        return direct.string();
     }
 
-    // If nux resets the focus, we need to set it back to the default focus item.
-    key_nav_focus_change_connection_ = nux::GetWindowCompositor().key_nav_focus_change.connect(
-        [this](nux::Area *area, bool has_focus, nux::KeyNavDirection direction) {
-            if (visible_ && !area)
-                nux::GetWindowCompositor().SetKeyFocusArea(default_focus());
-        });
+    static std::array<char const *, 12> const kSearchDirs = {
+        "/usr/share/icons/AdwaitaLegacy/48x48/apps",
+        "/usr/share/icons/AdwaitaLegacy/48x48/legacy",
+        "/usr/share/icons/AdwaitaLegacy/48x48/places",
+        "/usr/share/icons/AdwaitaLegacy/48x48/categories",
+        "/usr/share/icons/AdwaitaLegacy/48x48/devices",
+        "/usr/share/icons/hicolor/48x48/apps",
+        "/usr/share/icons/hicolor/scalable/apps",
+        "/usr/share/icons/breeze-dark/apps/48",
+        "/usr/share/icons/breeze-dark/apps/32",
+        "/usr/share/icons/breeze-dark/apps/24",
+        "/usr/share/icons/breeze-dark/apps/16",
+        "/usr/share/pixmaps",
+    };
+    static std::array<char const *, 3> const kExts = {".png", ".svg", ""};
 
-    unity::Settings::Instance().dpi_changed.connect([this](auto const([this](auto const &...args) {
-        DashView::OnDPIChanged(args...);
-    })... args) { DashView::OnDPIChanged(args...); });
-    scale.changed.connect([this](auto const([this](auto const &...args) {
-        DashView::UpdateScale(args...);
-    })... args) { DashView::UpdateScale(args...); });
-    UpdateScale(scale());
+    for (char const *dir : kSearchDirs) {
+        for (char const *ext : kExts) {
+            fs::path const candidate = fs::path(dir) / (icon_name + ext);
+            if (fs::is_regular_file(candidate, ec)) {
+                return candidate.string();
+            }
+        }
+    }
+
+    return {};
+}
+
+std::vector<std::string> SplitExecArgs(std::string const &exec_line)
+{
+    std::vector<std::string> args;
+    std::string current;
+    bool in_single = false;
+    bool in_double = false;
+    bool escaped = false;
+
+    for (char const ch : exec_line) {
+        if (escaped) {
+            current.push_back(ch);
+            escaped = false;
+            continue;
+        }
+        if (ch == '\\' && !in_single) {
+            escaped = true;
+            continue;
+        }
+        if (ch == '\'' && !in_double) {
+            in_single = !in_single;
+            continue;
+        }
+        if (ch == '"' && !in_single) {
+            in_double = !in_double;
+            continue;
+        }
+        if (std::isspace(static_cast<unsigned char>(ch)) && !in_single && !in_double) {
+            if (!current.empty()) {
+                args.push_back(std::move(current));
+                current.clear();
+            }
+            continue;
+        }
+        current.push_back(ch);
+    }
+
+    if (!current.empty()) {
+        args.push_back(std::move(current));
+    }
+
+    // Remove freedesktop field codes (%f, %F, %u, %U, %i, %c, %k, etc.)
+    std::vector<std::string> cleaned;
+    cleaned.reserve(args.size());
+    for (auto &tok : args) {
+        if (tok.size() == 2 && tok[0] == '%' && tok[1] != '%') {
+            continue;
+        }
+        cleaned.push_back(std::move(tok));
+    }
+    return cleaned;
+}
+
+std::string LensTitle(DashLens lens)
+{
+    switch (lens) {
+    case DashLens::HOME:   return "Applications";
+    case DashLens::APPS:   return "Installed Applications";
+    case DashLens::FILES:  return "Files & Utilities";
+    case DashLens::MUSIC:  return "Music & Audio";
+    case DashLens::VIDEO:  return "Video";
+    case DashLens::PHOTOS: return "Graphics & Photos";
+    }
+    return "Applications";
+}
+
+bool MatchesLens(DashAppEntry const &entry, DashLens lens)
+{
+    if (lens == DashLens::HOME || lens == DashLens::APPS) {
+        return true;
+    }
+    std::string const cats = ToLower(entry.categories);
+    switch (lens) {
+    case DashLens::FILES:
+        return cats.find("system") != std::string::npos
+            || cats.find("utility") != std::string::npos
+            || cats.find("filemanager") != std::string::npos;
+    case DashLens::MUSIC:
+        return cats.find("audio") != std::string::npos
+            || cats.find("music") != std::string::npos
+            || cats.find("sound") != std::string::npos;
+    case DashLens::VIDEO:
+        return cats.find("video") != std::string::npos
+            || cats.find("audiovideo") != std::string::npos;
+    case DashLens::PHOTOS:
+        return cats.find("graphics") != std::string::npos
+            || cats.find("photo") != std::string::npos
+            || cats.find("photography") != std::string::npos;
+    default:
+        return true;
+    }
+}
+
+nux::RGBA TileTintForName(std::string const &name)
+{
+    static std::array<nux::RGBA, 6> const kPalette = {
+        nux::RGBA(0.42f, 0.24f, 0.36f, 0.85f),
+        nux::RGBA(0.32f, 0.36f, 0.44f, 0.85f),
+        nux::RGBA(0.56f, 0.30f, 0.18f, 0.85f),
+        nux::RGBA(0.28f, 0.40f, 0.36f, 0.85f),
+        nux::RGBA(0.46f, 0.34f, 0.22f, 0.85f),
+        nux::RGBA(0.36f, 0.26f, 0.42f, 0.85f),
+    };
+    std::size_t h = 0;
+    for (unsigned char const c : name) {
+        h = h * 31 + c;
+    }
+    return kPalette[h % kPalette.size()];
+}
+
+} // namespace
+
+DashView::DashView(MockableBaseWindow *parent)
+    : parent_(parent)
+{
+    RefreshApplications();
 }
 
 DashView::~DashView()
 {
-    // Do this explicitely, otherwise dee will complain about invalid access
-    // to the scope models
-    RemoveLayout();
+    ReleaseTextures();
 }
 
-void DashView::SetMonitor(int monitor)
+void DashView::LoadTextures(std::string const &resources_dir)
 {
-    if (monitor_ == monitor)
+    sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
+    noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
+    if (noise_tex_) {
+        noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
+    }
+    right_border_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/dash_right_border_tile.png");
+    bottom_border_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/dash_bottom_border_tile.png");
+    bottom_right_corner_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/dash_bottom_right_corner.png");
+    glow_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_glow_62.png");
+
+    search_magnify_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/search_magnify.svg", 24, 24);
+    search_close_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/search_close.svg", 20, 20);
+
+    static std::array<char const *, kLensCount> const kLensFiles = {
+        "/lens-nav-home.svg",
+        "/lens-nav-app.svg",
+        "/lens-nav-file.svg",
+        "/lens-nav-music.svg",
+        "/lens-nav-video.svg",
+        "/lens-nav-photo.svg",
+    };
+
+    lens_textures_.clear();
+    int lens_ok = 0;
+    for (char const *file : kLensFiles) {
+        auto tex = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + file, 24, 24);
+        if (tex) {
+            ++lens_ok;
+        }
+        lens_textures_.push_back(std::move(tex));
+    }
+
+    std::cout << "[Unity-DashView] Unity 7 Dash textures loaded ("
+              << "sheen=" << (sheen_tex_ ? "OK" : "FALHA")
+              << ", noise=" << (noise_tex_ ? "OK" : "FALHA")
+              << ", right_border=" << (right_border_tex_ ? "OK" : "FALHA")
+              << ", bottom_border=" << (bottom_border_tex_ ? "OK" : "FALHA")
+              << ", corner=" << (bottom_right_corner_tex_ ? "OK" : "FALHA")
+              << ", glow=" << (glow_tex_ ? "OK" : "FALHA")
+              << ", magnify=" << (search_magnify_tex_ ? "OK" : "FALHA")
+              << ", close=" << (search_close_tex_ ? "OK" : "FALHA")
+              << ", lenses=" << lens_ok << "/" << kLensCount
+              << ")" << std::endl;
+}
+
+void DashView::ReleaseTextures()
+{
+    for (auto &entry : all_apps_) {
+        entry.icon_tex.reset();
+        entry.loaded_texture = false;
+    }
+
+    sheen_tex_.reset();
+    noise_tex_.reset();
+    right_border_tex_.reset();
+    bottom_border_tex_.reset();
+    bottom_right_corner_tex_.reset();
+    glow_tex_.reset();
+    search_magnify_tex_.reset();
+    search_close_tex_.reset();
+    lens_textures_.clear();
+}
+
+void DashView::RefreshApplications()
+{
+    all_apps_.clear();
+    std::unordered_set<std::string> seen_names;
+
+    std::vector<fs::path> search_dirs = {"/usr/share/applications"};
+    if (char const *home = std::getenv("HOME"); home && *home) {
+        search_dirs.push_back(fs::path(home) / ".local/share/applications");
+    }
+
+    for (auto const &dir : search_dirs) {
+        std::error_code ec;
+        if (!fs::is_directory(dir, ec)) {
+            continue;
+        }
+
+        for (auto const &item : fs::directory_iterator(dir, ec)) {
+            if (ec) {
+                break;
+            }
+            if (!item.is_regular_file(ec) || item.path().extension() != ".desktop") {
+                continue;
+            }
+
+            std::ifstream file(item.path());
+            if (!file.is_open()) {
+                continue;
+            }
+
+            bool in_desktop_entry = false;
+            bool is_application = false;
+            bool no_display = false;
+            bool hidden = false;
+            DashAppEntry entry;
+            entry.desktop_id = item.path().stem().string();
+
+            std::string line;
+            while (std::getline(file, line)) {
+                line = Trim(std::move(line));
+                if (line.empty() || line[0] == '#') {
+                    continue;
+                }
+                if (line[0] == '[') {
+                    in_desktop_entry = (line == "[Desktop Entry]");
+                    continue;
+                }
+                if (!in_desktop_entry) {
+                    continue;
+                }
+
+                auto const eq = line.find('=');
+                if (eq == std::string::npos) {
+                    continue;
+                }
+                std::string const key = Trim(line.substr(0, eq));
+                std::string const val = Trim(line.substr(eq + 1));
+
+                if (key == "Type") {
+                    is_application = (val == "Application");
+                } else if (key == "NoDisplay") {
+                    no_display = (ToLower(val) == "true");
+                } else if (key == "Hidden") {
+                    hidden = (ToLower(val) == "true");
+                } else if (key == "Name" && entry.name.empty()) {
+                    entry.name = val;
+                } else if (key == "Exec" && entry.exec.empty()) {
+                    entry.exec = val;
+                } else if (key == "Icon" && entry.icon_name.empty()) {
+                    entry.icon_name = val;
+                } else if (key == "Categories" && entry.categories.empty()) {
+                    entry.categories = val;
+                } else if (key == "StartupWMClass" && entry.wm_class.empty()) {
+                    entry.wm_class = val;
+                }
+            }
+
+            if (!is_application || no_display || hidden || entry.name.empty()
+                || entry.exec.empty()) {
+                continue;
+            }
+
+            std::string const key_name = ToLower(entry.name);
+            if (!seen_names.insert(key_name).second) {
+                continue;
+            }
+
+            entry.icon_path = ResolveIconPath(entry.icon_name);
+            all_apps_.push_back(std::move(entry));
+        }
+    }
+
+    std::sort(all_apps_.begin(), all_apps_.end(),
+              [](DashAppEntry const &a, DashAppEntry const &b) {
+                  return ToLower(a.name) < ToLower(b.name);
+              });
+
+    RebuildFilteredList();
+    std::cout << "[Unity-DashView] Indexed " << all_apps_.size() << " desktop applications"
+              << std::endl;
+}
+
+DashAppEntry const *DashView::FindAppByIdOrTitle(std::string const &app_id,
+                                                   std::string const &title) const
+{
+    std::string const id_l = ToLower(Trim(app_id));
+    std::string const title_l = ToLower(Trim(title));
+
+    auto matches = [](std::string const &needle, DashAppEntry const &app) -> bool {
+        if (needle.empty()) {
+            return false;
+        }
+        if (ToLower(app.desktop_id) == needle || ToLower(app.wm_class) == needle
+            || ToLower(app.name) == needle) {
+            return true;
+        }
+        auto const args = SplitExecArgs(app.exec);
+        if (!args.empty()) {
+            std::string const bin = ToLower(fs::path(args[0]).filename().string());
+            if (bin == needle) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    if (!id_l.empty()) {
+        for (auto const &app : all_apps_) {
+            if (matches(id_l, app)) {
+                return &app;
+            }
+        }
+    }
+    if (!title_l.empty()) {
+        for (auto const &app : all_apps_) {
+            if (matches(title_l, app)) {
+                return &app;
+            }
+        }
+    }
+    return nullptr;
+}
+
+void DashView::RebuildFilteredList()
+{
+    filtered_indices_.clear();
+    std::string const q = ToLower(Trim(search_query_));
+
+    for (std::size_t i = 0; i < all_apps_.size(); ++i) {
+        auto const &app = all_apps_[i];
+        if (!MatchesLens(app, active_lens_)) {
+            continue;
+        }
+        if (!q.empty()) {
+            std::string const name_l = ToLower(app.name);
+            std::string const cats_l = ToLower(app.categories);
+            if (name_l.find(q) == std::string::npos && cats_l.find(q) == std::string::npos) {
+                continue;
+            }
+        }
+        filtered_indices_.push_back(i);
+    }
+
+    selected_index_ = filtered_indices_.empty() ? -1 : 0;
+    hovered_index_ = -1;
+    scroll_y_ = 0.0f;
+}
+
+void DashView::EnsureSelectionVisible()
+{
+    if (selected_index_ < 0 || filtered_indices_.empty()) {
         return;
-
-    monitor_ = monitor;
-    scale    = Settings::Instance().em(monitor_)->DPIScale();
-}
-
-void DashView::SetMonitorOffset(int x, int y)
-{
-    renderer_.x_offset = x;
-    renderer_.y_offset = y;
-
-    top_space_->SetMinMaxSize(0, y);
-}
-
-bool DashView::IsCommandLensOpen() const
-{ return (scope_bar_->GetActiveScopeId() == "commands.scope"); }
-
-void DashView::OnResultActivated(ResultView::ActivateType type, LocalResult const &local_result,
-                                 GVariant *data, std::string const &unique_id)
-{
-    last_activated_result_      = local_result;
-    stored_activated_unique_id_ = unique_id;
-
-    if (data) {
-        // Update positioning information.
-        int column_x             = -1;
-        int row_y                = -1;
-        int column_width         = 0;
-        int row_height           = 0;
-        int results_to_the_left  = 0;
-        int results_to_the_right = 0;
-        g_variant_get(data, "(tiiiiii)", &last_activated_timestamp_, &column_x, &row_y,
-                      &column_width, &row_height, &results_to_the_left, &results_to_the_right);
-
-        preview_state_machine_.SetSplitPosition(SplitPosition::CONTENT_AREA, row_y);
-        preview_state_machine_.left_results  = results_to_the_left;
-        preview_state_machine_.right_results = results_to_the_right;
-
-        opening_column_x_     = column_x;
-        opening_row_y_        = row_y;
-        opening_column_width_ = column_width;
-        opening_row_height_   = row_height;
     }
 
-    // we want immediate preview reaction on first opening.
-    if (type == ResultView::ActivateType::PREVIEW && !preview_displaying_) {
-        BuildPreview(Preview::Ptr(nullptr));
+    auto const &geo = GetGeometry();
+    int const grid_h = std::max(kRowH, geo.height - kLensBarH - kGridTopY);
+    int const row = selected_index_ / kColumns;
+    float const row_top = static_cast<float>(row * kRowH);
+    float const row_bot = row_top + static_cast<float>(kRowH);
+
+    if (row_top < scroll_y_) {
+        scroll_y_ = row_top;
+    } else if (row_bot > scroll_y_ + static_cast<float>(grid_h)) {
+        scroll_y_ = row_bot - static_cast<float>(grid_h);
     }
-}
-
-void DashView::BuildPreview(Preview::Ptr model)
-{
-    if (!preview_displaying_) {
-        StartPreviewAnimation();
-
-        content_view_->SetPresentRedirectedView(false);
-        preview_scope_view_ = active_scope_view_;
-        if (preview_scope_view_) {
-            preview_scope_view_->ForceCategoryExpansion(stored_activated_unique_id_, true);
-            preview_scope_view_->EnableResultTextures(true);
-            preview_scope_view_->PushFilterExpansion(false);
-        }
-
-        if (!preview_container_) {
-            preview_container_ = new previews::PreviewContainer();
-            preview_container_->SetRedirectRenderingToTexture(true);
-            AddChild(preview_container_.get());
-            preview_container_->SetParentObject(this);
-        }
-        preview_container_->Preview(model, previews::Navigation::NONE); // no swipe left or right
-        preview_container_->scale = scale();
-        preview_container_->SetGeometry(scopes_layout_->GetGeometry());
-        preview_displaying_ = true;
-
-        // connect to nav left/right signals to request nav left/right movement.
-        preview_container_->navigate_left.connect([this]() {
-            preview_navigation_mode_ = previews::Navigation::LEFT;
-
-            // sends a message to all result views, sending the the uri of the current preview
-            // result and the unique id of the result view that should be handling the results
-            ubus_manager_.SendMessage(
-                UBUS_DASH_PREVIEW_NAVIGATION_REQUEST,
-                g_variant_new("(ivs)", -1, g_variant_ref(last_activated_result_.Variant()),
-                              stored_activated_unique_id_.c_str()));
-        });
-
-        preview_container_->navigate_right.connect([this]() {
-            preview_navigation_mode_ = previews::Navigation::RIGHT;
-
-            // sends a message to all result views, sending the the uri of the current preview
-            // result and the unique id of the result view that should be handling the results
-            ubus_manager_.SendMessage(
-                UBUS_DASH_PREVIEW_NAVIGATION_REQUEST,
-                g_variant_new("(ivs)", 1, g_variant_ref(last_activated_result_.Variant()),
-                              stored_activated_unique_id_.c_str()));
-        });
-
-        preview_container_->request_close.connect([this]() { ClosePreview(); });
-    } else {
-        // got a new preview whilst already displaying, we probably clicked a navigation button.
-        preview_container_->Preview(model, preview_navigation_mode_); // TODO
-        preview_container_->scale = scale();
+    if (scroll_y_ < 0.0f) {
+        scroll_y_ = 0.0f;
     }
-
-    if (G_LIKELY(preview_state_machine_.left_results() > 0
-                 && preview_state_machine_.right_results() > 0))
-        preview_container_->DisableNavButton(previews::Navigation::NONE);
-    else if (preview_state_machine_.left_results() > 0)
-        preview_container_->DisableNavButton(previews::Navigation::RIGHT);
-    else if (preview_state_machine_.right_results() > 0)
-        preview_container_->DisableNavButton(previews::Navigation::LEFT);
-    else
-        preview_container_->DisableNavButton(previews::Navigation::BOTH);
-
-    QueueDraw();
-}
-
-void DashView::ClosePreview()
-{
-    if (preview_displaying_) {
-        EndPreviewAnimation();
-
-        preview_displaying_ = false;
-    }
-
-    preview_navigation_mode_ = previews::Navigation::NONE;
-
-    // re-focus dash view component.
-    nux::GetWindowCompositor().SetKeyFocusArea(default_focus());
-    QueueDraw();
-}
-
-void DashView::StartPreviewAnimation()
-{
-    // We use linear animations so we can easily control when the next animation in the sequence
-    // starts. The animation curve is caluclated separately.
-
-    preview_animation_.reset();
-    preview_container_animation_.reset();
-
-    double anim_length = Settings::Instance().low_gfx() ? 0 : PREVIEW_ANIMATION_LENGTH;
-
-    // Dash Split Open Animation
-    split_animation_.reset(new na::AnimateValue<float>());
-    split_animation_->SetDuration((1.0f - animate_split_value_) * anim_length);
-    split_animation_->SetStartValue(animate_split_value_);
-    split_animation_->SetFinishValue(1.0f);
-    split_animation_->SetEasingCurve(na::EasingCurve(na::EasingCurve::Type::Linear));
-    split_animation_->updated.connect([this,
-                                       anim_length](float const &linear_split_animate_value) {
-        static na::EasingCurve split_animation_curve(na::EasingCurve::Type::InQuad);
-
-        animate_split_value_ = split_animation_curve.ValueForProgress(linear_split_animate_value);
-        QueueDraw();
-
-        // time to start the preview container animation?
-        if (linear_split_animate_value >= 0.5f && !preview_container_animation_) {
-            // Preview Container Close Animation
-            preview_container_animation_.reset(new na::AnimateValue<float>());
-            preview_container_animation_->SetDuration((1.0f - animate_preview_container_value_)
-                                                      * anim_length);
-            preview_container_animation_->SetStartValue(animate_preview_container_value_);
-            preview_container_animation_->SetFinishValue(1.0f);
-            preview_container_animation_->SetEasingCurve(
-                na::EasingCurve(na::EasingCurve::Type::Linear));
-            preview_container_animation_->updated.connect(
-                [this, anim_length](float const &linear_preview_container_animate_value) {
-                    static na::EasingCurve preview_container_animation_curve(
-                        na::EasingCurve::Type::InQuad);
-
-                    animate_preview_container_value_
-                        = preview_container_animation_curve.ValueForProgress(
-                            linear_preview_container_animate_value);
-                    QueueDraw();
-
-                    // time to start the preview animation?
-                    if (linear_preview_container_animate_value >= 0.9f && !preview_animation_) {
-                        // Preview Close Animation
-                        preview_animation_.reset(new na::AnimateValue<float>());
-                        preview_animation_->SetDuration((1.0f - animate_preview_value_)
-                                                        * anim_length);
-                        preview_animation_->SetStartValue(animate_preview_value_);
-                        preview_animation_->SetFinishValue(1.0f);
-                        preview_animation_->SetEasingCurve(
-                            na::EasingCurve(na::EasingCurve::Type::Linear));
-                        preview_animation_->updated.connect(
-                            [this](float const &linear_preview_animate_value) {
-                                animate_preview_value_ = linear_preview_animate_value;
-                                QueueDraw();
-                            });
-
-                        preview_animation_->finished.connect(
-                            [this](auto const([this](auto const &...args) {
-                                DashView::OnPreviewAnimationFinished(args...);
-                            })... args) { DashView::OnPreviewAnimationFinished(args...); });
-                        preview_animation_->Start();
-                    }
-                });
-
-            preview_container_animation_->finished.connect(
-                [this](auto const([this](auto const &...args) {
-                    DashView::OnPreviewAnimationFinished(args...);
-                })... args) { DashView::OnPreviewAnimationFinished(args...); });
-            preview_container_animation_->Start();
-        }
-
-        if (preview_scope_view_)
-            preview_scope_view_->SetResultsPreviewAnimationValue(animate_split_value_);
-    });
-
-    split_animation_->finished.connect([this](auto const([this](auto const &...args) {
-        DashView::OnPreviewAnimationFinished(args...);
-    })... args) { DashView::OnPreviewAnimationFinished(args...); });
-    split_animation_->Start();
-}
-
-void DashView::EndPreviewAnimation()
-{
-    // We use linear animations so we can easily control when the next animation in the sequence
-    // starts. The animation curve is caluclated separately.
-
-    split_animation_.reset();
-    preview_container_animation_.reset();
-
-    double anim_length = Settings::Instance().low_gfx() ? 0 : PREVIEW_ANIMATION_LENGTH;
-
-    // Preview Close Animation
-    preview_animation_.reset(new na::AnimateValue<float>());
-    preview_animation_->SetDuration(animate_preview_value_ * anim_length);
-    preview_animation_->SetStartValue(1.0f - animate_preview_value_);
-    preview_animation_->SetFinishValue(1.0f);
-    preview_animation_->SetEasingCurve(na::EasingCurve(na::EasingCurve::Type::Linear));
-    preview_animation_->updated.connect([this, anim_length](float const &preview_value) {
-        animate_preview_value_ = 1.0f - preview_value;
-        QueueDraw();
-
-        // time to stop the split?
-        if (preview_value >= 0.9f && !preview_container_animation_) {
-            // Preview Container Close Animation
-            preview_container_animation_.reset(new na::AnimateValue<float>());
-            preview_container_animation_->SetDuration(animate_preview_container_value_
-                                                      * anim_length);
-            preview_container_animation_->SetStartValue(1.0f - animate_preview_container_value_);
-            preview_container_animation_->SetFinishValue(1.0f);
-            preview_container_animation_->SetEasingCurve(
-                na::EasingCurve(na::EasingCurve::Type::Linear));
-            preview_container_animation_->updated.connect(
-                [this, anim_length](float const &linear_preview_container_animate_value) {
-                    static na::EasingCurve preview_container_animation_curve(
-                        na::EasingCurve::Type::InQuad);
-
-                    animate_preview_container_value_
-                        = 1.0f
-                          - preview_container_animation_curve.ValueForProgress(
-                              linear_preview_container_animate_value);
-                    QueueDraw();
-
-                    if (linear_preview_container_animate_value >= 0.5f && !split_animation_) {
-                        // Dash Split Close Animation
-                        split_animation_.reset(new na::AnimateValue<float>());
-                        split_animation_->SetDuration(animate_split_value_ * anim_length);
-                        split_animation_->SetStartValue(1.0f - animate_split_value_);
-                        split_animation_->SetFinishValue(1.0f);
-                        split_animation_->SetEasingCurve(
-                            na::EasingCurve(na::EasingCurve::Type::Linear));
-                        split_animation_->updated.connect(
-                            [this](float const &linear_split_animate_value) {
-                                static na::EasingCurve split_animation_curve(
-                                    na::EasingCurve::Type::InQuad);
-
-                                animate_split_value_ = 1.0f
-                                                       - split_animation_curve.ValueForProgress(
-                                                           linear_split_animate_value);
-                                QueueDraw();
-                            });
-                        split_animation_->finished.connect(
-                            [this](auto const([this](auto const &...args) {
-                                DashView::OnPreviewAnimationFinished(args...);
-                            })... args) { DashView::OnPreviewAnimationFinished(args...); });
-                        split_animation_->Start();
-
-                        // if (preview_scope_view_)
-                        //   preview_scope_view_->PopFilterExpansion();
-                    }
-                });
-
-            preview_container_animation_->finished.connect(
-                [this](auto const([this](auto const &...args) {
-                    DashView::OnPreviewAnimationFinished(args...);
-                })... args) { DashView::OnPreviewAnimationFinished(args...); });
-            preview_container_animation_->Start();
-        }
-    });
-
-    preview_animation_->finished.connect([this](auto const([this](auto const &...args) {
-        DashView::OnPreviewAnimationFinished(args...);
-    })... args) { DashView::OnPreviewAnimationFinished(args...); });
-    preview_animation_->Start();
-}
-
-void DashView::OnPreviewAnimationFinished()
-{
-    if (animate_preview_value_ != 0.0f || animate_preview_container_value_ != 0.0f
-        || animate_split_value_ != 0.0f)
-        return;
-
-    // preview close finished.
-    if (preview_container_) {
-        RemoveChild(preview_container_.get());
-        preview_container_->UnParentObject();
-        preview_container_.Release(); // free resources
-        preview_state_machine_.ClosePreview();
-        QueueDraw();
-    }
-
-    // reset the saturation.
-    if (preview_scope_view_.IsValid()) {
-        preview_scope_view_->SetResultsPreviewAnimationValue(0.0);
-        preview_scope_view_->ForceCategoryExpansion(stored_activated_unique_id_, false);
-        preview_scope_view_->EnableResultTextures(false);
-        preview_scope_view_->PopFilterExpansion();
-    }
-    preview_scope_view_.Release();
-    content_view_->SetPresentRedirectedView(true);
 }
 
 void DashView::AboutToShow()
 {
-    visible_ = true;
-    search_bar_->text_entry()->SelectAll();
-
-    /* Give the scopes a chance to prep data before we map them  */
-    if (active_scope_view_) {
-        scope_bar_->Activate(active_scope_view_->scope()->id());
-
-        active_scope_view_->SetVisible(true);
-        active_scope_view_->scope()->view_type = ScopeViewType::SCOPE_VIEW;
-
-        // this will make sure the spinner animates if the search takes a while
-        search_bar_->ForceLiveSearch();
-        search_bar_->search_hint = active_scope_view_->scope()->search_hint;
+    if (all_apps_.empty()) {
+        RefreshApplications();
     }
-
-    // if a preview is open, close it
-    if (preview_displaying_) {
-        ClosePreview();
-    }
-
-    overlay_window_buttons_->Show();
-
-    renderer_.scale = scale();
-    renderer_.UpdateBlurBackgroundSize(content_geo_, GetRenderAbsoluteGeometry(), false);
-    renderer_.AboutToShow();
+    search_query_.clear();
+    active_lens_ = DashLens::HOME;
+    RebuildFilteredList();
 }
 
 void DashView::AboutToHide()
 {
-    if (BackgroundEffectHelper::blur_type == BLUR_STATIC) {
-        content_geo_ = {0, 0, 0, 0};
-        renderer_.UpdateBlurBackgroundSize(content_geo_, GetRenderAbsoluteGeometry(), false);
-    }
-
-    visible_ = false;
-    renderer_.AboutToHide();
-
-    if (scopes_) {
-        for (auto scope : scopes_->GetScopes()) {
-            scope->view_type = ScopeViewType::HIDDEN;
-            LOG_DEBUG(logger) << "Setting ViewType " << ScopeViewType::HIDDEN << " on '"
-                              << scope->id() << "'";
-        }
-    }
-
-    if (active_scope_view_.IsValid())
-        active_scope_view_->SetVisible(false);
-
-    // if a preview is open, close it
-    if (preview_displaying_) {
-        ClosePreview();
-    }
-
-    overlay_window_buttons_->Hide();
+    hovered_index_ = -1;
+    hovered_lens_ = -1;
+    close_hovered_ = false;
 }
 
-void DashView::SetupViews()
+void DashView::Resize(int width, int height)
 {
-    layout_ = new nux::VLayout();
-    SetLayout(layout_);
-
-    top_space_ = new nux::SpaceLayout(0, 0, renderer_.y_offset(), renderer_.y_offset());
-    layout_->AddLayout(top_space_, 0);
-
-    content_layout_ = new DashLayout(NUX_TRACKER_LOCATION);
-
-    content_view_ = new DashContentView(NUX_TRACKER_LOCATION);
-    content_view_->SetLayout(content_layout_);
-    layout_->AddView(content_view_, 1, nux::MINOR_POSITION_START, nux::MINOR_SIZE_FULL);
-
-    search_bar_layout_ = new nux::HLayout();
-    content_layout_->AddLayout(search_bar_layout_, 0, nux::MINOR_POSITION_CENTER,
-                               nux::MINOR_SIZE_FULL);
-
-    search_bar_        = new SearchBar(true);
-    search_bar_->scale = scale();
-    AddChild(search_bar_);
-    search_bar_->activated.connect([this](auto const([this](auto const &...args) {
-        DashView::OnEntryActivated(args...);
-    })... args) { DashView::OnEntryActivated(args...); });
-    search_bar_->search_changed.connect([this](auto const([this](auto const &...args) {
-        DashView::OnSearchChanged(args...);
-    })... args) { DashView::OnSearchChanged(args...); });
-    search_bar_->live_search_reached.connect([this](auto const([this](auto const &...args) {
-        DashView::OnLiveSearchReached(args...);
-    })... args) { DashView::OnLiveSearchReached(args...); });
-    search_bar_->showing_filters.changed.connect([this](bool showing) {
-        if (active_scope_view_) {
-            active_scope_view_->filters_expanded = showing;
-            QueueDraw();
-        }
-    });
-    search_bar_layout_->AddView(search_bar_, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-    content_layout_->SetSpecialArea(search_bar_->show_filters());
-
-    scopes_layout_ = new nux::VLayout();
-    content_layout_->AddLayout(scopes_layout_, 1, nux::MINOR_POSITION_START);
-
-    scope_bar_ = new ScopeBar();
-    AddChild(scope_bar_);
-    scope_bar_->scope_activated.connect([this](auto const([this](auto const &...args) {
-        DashView::OnScopeBarActivated(args...);
-    })... args) { DashView::OnScopeBarActivated(args...); });
-    content_layout_->AddView(scope_bar_, 0, nux::MINOR_POSITION_CENTER);
-
-    OnDPIChanged();
-}
-
-void DashView::OnDPIChanged() { scale = Settings::Instance().em(monitor_)->DPIScale(); }
-
-void DashView::UpdateScale(double scale)
-{
-    UpdateDashViewSize();
-
-    for (auto &scope : scope_views_)
-        scope.second->scale = scale;
-
-    search_bar_->scale = scale;
-    scope_bar_->scale  = scale;
-    renderer_.scale    = scale;
-
-    if (preview_container_)
-        preview_container_->scale = scale;
-
-    Relayout();
-}
-
-void DashView::UpdateDashViewSize()
-{
-    dash::Style const &style = dash::Style::Instance();
-
-    layout_->SetLeftAndRightPadding(style.GetVSeparatorSize().CP(scale), 0);
-    layout_->SetTopAndBottomPadding(style.GetHSeparatorSize().CP(scale), 0);
-
-    content_layout_->SetTopAndBottomPadding(style.GetDashViewTopPadding().CP(scale), 0);
-    search_bar_layout_->SetLeftAndRightPadding(style.GetSearchBarLeftPadding().CP(scale), 0);
-}
-
-void DashView::SetupUBusConnections()
-{
-    ubus_manager_.RegisterInterest(UBUS_PLACE_ENTRY_ACTIVATE_REQUEST,
-                                   [this](auto const([this](auto const &...args) {
-                                       DashView::OnActivateRequest(args...);
-                                   })... args) { DashView::OnActivateRequest(args...); });
-}
-
-long DashView::PostLayoutManagement(long LayoutResult)
-{
-    Relayout();
-    return LayoutResult;
-}
-
-void DashView::Relayout()
-{
-    nux::Rect const &geo = GetGeometry();
-    content_geo_         = GetBestFitGeometry(geo);
-    dash::Style &style   = dash::Style::Instance();
-
-    int top_padding = style.GetDashViewTopPadding().CP(scale);
-
-    // kinda hacky, but it makes sure the content isn't so big that it throws
-    // the bottom of the dash off the screen
-    // not hugely happy with this, so FIXME
-    scopes_layout_->SetMaximumHeight(
-        std::max(0, content_geo_.height - search_bar_->GetGeometry().height
-                        - scope_bar_->GetGeometry().height - top_padding));
-
-    scopes_layout_->SetMinimumHeight(
-        std::max(0, content_geo_.height - search_bar_->GetGeometry().height
-                        - scope_bar_->GetGeometry().height - top_padding));
-
-    layout_->SetMinMaxSize(content_geo_.width, content_geo_.y + content_geo_.height);
-
-    // Minus the padding that gets added to the left
-    style.columns_number
-        = floorf((content_geo_.width - (32_em).CP(scale)) / style.GetTileWidth().CP(scale));
-
-    ubus_manager_.SendMessage(UBUS_DASH_SIZE_CHANGED,
-                              g_variant_new("(ii)", content_geo_.width, content_geo_.height));
-
-    if (preview_displaying_) {
-        if (Settings::Instance().launcher_position() == LauncherPosition::BOTTOM) {
-            auto preview_geo    = content_geo_;
-            int padding         = style.GetDashHorizontalBorderHeight().CP(scale());
-            preview_geo.y      += padding;
-            preview_geo.height -= padding;
-            preview_container_->SetGeometry(preview_geo);
-        } else {
-            preview_container_->SetGeometry(layout_->GetGeometry());
-        }
-    }
-
-    renderer_.UpdateBlurBackgroundSize(content_geo_, GetRenderAbsoluteGeometry(), false);
-
-    QueueDraw();
-}
-
-// Gives us the width and height of the contents that will give us the best "fit",
-// which means that the icons/views will not have unnecessary padding, everything will
-// look tight
-nux::Rect DashView::GetBestFitGeometry(nux::Rect const &for_geo)
-{
-    dash::Style &style  = dash::Style::Instance();
-    int vertical_offset = renderer_.y_offset;
-
-    if (style.always_maximised) {
-        return {0, vertical_offset, for_geo.width, for_geo.height - vertical_offset};
-    }
-
-    int width = 0, height = 0;
-    int tile_width = style.GetTileWidth().CP(scale);
-
-    int category_height
-        = (style.GetPlacesGroupTopSpace().CP(scale) + style.GetCategoryIconSize().CP(scale)
-           + style.GetPlacesGroupResultTopPadding().CP(scale) + style.GetTileHeight().CP(scale));
-
-    int half = for_geo.width / 2;
-
-    // if default dash size is bigger than half a screens worth of items, go for that.
-    while ((width += tile_width) < half)
-        ;
-
-    width  = std::max(width, tile_width * DASH_TILE_HORIZONTAL_COUNT);
-    width += style.GetVSeparatorSize().CP(scale);
-    width += style.GetPlacesGroupResultLeftPadding().CP(scale) + DASH_RESULT_RIGHT_PAD.CP(scale);
-
-    height  = style.GetHSeparatorSize().CP(scale);
-    height += style.GetDashViewTopPadding().CP(scale);
-    height += search_bar_->GetGeometry().height;
-    height += category_height * DASH_DEFAULT_CATEGORY_COUNT; // adding three categories
-    height += scope_bar_->GetGeometry().height;
-
-    // width/height shouldn't be bigger than the geo available.
-    width  = std::min(width, for_geo.width); // launcher width is taken into account in for_geo.
-    height = std::min(height,
-                      for_geo.height
-                          - vertical_offset); // panel height is not taken into account in for_geo.
-
-    return {0, vertical_offset, width, height};
-}
-
-void DashView::Draw(nux::GraphicsEngine &render, bool force_draw)
-{
-    nux::Rect const &renderer_geo_abs(GetRenderAbsoluteGeometry());
-    nux::Rect renderer_geo(GetGeometry());
-    renderer_geo.y      += renderer_.y_offset;
-    renderer_geo.height += renderer_.y_offset;
-
-    renderer_.DrawFull(render, content_geo_, renderer_geo_abs, renderer_geo, false);
-}
-
-void DashView::DrawContent(nux::GraphicsEngine &render, bool force_draw)
-{
-    int renderer_y_offset = renderer_.y_offset();
-
-    nux::Rect renderer_geo_abs(GetAbsoluteGeometry());
-    renderer_geo_abs.y      += renderer_y_offset;
-    renderer_geo_abs.height -= renderer_y_offset;
-
-    nux::Rect renderer_geo(GetGeometry());
-    renderer_geo.y      += renderer_y_offset;
-    renderer_geo.height += renderer_y_offset;
-
-    renderer_.DrawInner(render, content_geo_, renderer_geo_abs, renderer_geo);
-
-    nux::Rect const &geo_layout(layout_->GetGeometry());
-
-    // See lp bug: 1125346 (The sharp white line between dash and launcher is missing)
-    nux::Rect clip_geo  = geo_layout;
-    clip_geo.x         += 1;
-    if (Settings::Instance().launcher_position() == LauncherPosition::BOTTOM)
-        clip_geo.y += renderer_y_offset;
-    graphics_engine.PushClippingRectangle(clip_geo);
-
-    if (IsFullRedraw()) {
-        nux::GetPainter().PushBackgroundStack();
-    } else {
-        nux::GetPainter().PaintBackground(render, geo_layout);
-    }
-
-    if (preview_container_.IsValid()) {
-        nux::Rect geo_split_clip;
-        DrawDashSplit(render, geo_split_clip);
-
-        graphics_engine.PushClippingRectangle(geo_split_clip);
-
-        if (preview_scope_view_.IsValid()) {
-            DrawPreviewResultTextures(render, force_draw);
-        }
-
-        DrawPreviewContainer(graphics_engine);
-
-        // preview always on top.
-        DrawPreview(render, force_draw);
-
-        graphics_engine.PopClippingRectangle();
-    } else {
-        layout_->ProcessDraw(render, force_draw);
-    }
-
-    if (IsFullRedraw()) {
-        nux::GetPainter().PopBackgroundStack();
-    }
-
-    graphics_engine.PopClippingRectangle();
-
-    renderer_.DrawInnerCleanup(render, content_geo_, renderer_geo_abs, renderer_geo);
-}
-
-void DashView::DrawDashSplit(nux::GraphicsEngine &render, nux::Rect &split_clip)
-{
-    nux::Rect const &geo_layout(layout_->GetGeometry());
-    split_clip = geo_layout;
-
-    if (animate_split_value_ == 1.0)
-        return;
-
-    // if we're not presenting, then we must be manually rendering it's backup texture.
-    if (!content_view_->PresentRedirectedView() && content_view_->BackupTexture().IsValid()) {
-        unsigned int alpha, src, dest = 0;
-        graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
-        graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        nux::TexCoordXForm texxform;
-        texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-        texxform.FlipVCoord(true);
-
-        // Scope Bar
-        texxform.uoffset
-            = (scope_bar_->GetX() - content_view_->GetX()) / (float)content_view_->GetWidth();
-        texxform.voffset
-            = (scope_bar_->GetY() - content_view_->GetY()) / (float)content_view_->GetHeight();
-
-        int start_y = scope_bar_->GetY();
-        int final_y
-            = geo_layout.y + geo_layout.height + PREVIEW_ICON_SPLIT_OFFSCREEN_OFFSET.CP(scale);
-
-        int scope_y = (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y);
-
-        graphics_engine.QRP_1Tex(
-            scope_bar_->GetX(), scope_y, scope_bar_->GetWidth(), scope_bar_->GetHeight(),
-            content_view_->BackupTexture(), texxform,
-            nux::RGBA((1.0 - animate_split_value_), (1.0 - animate_split_value_),
-                      (1.0 - animate_split_value_), (1.0 - animate_split_value_)));
-
-        split_clip.height = std::min(scope_y, geo_layout.height);
-
-        if (active_scope_view_ && active_scope_view_->GetPushedFilterExpansion()) {
-            // Search Bar
-            texxform.uoffset
-                = (search_bar_->GetX() - content_view_->GetX()) / (float)content_view_->GetWidth();
-            texxform.voffset = (search_bar_->GetY() - content_view_->GetY())
-                               / (float)content_view_->GetHeight();
-
-            start_y = search_bar_->GetY();
-            final_y = geo_layout.y - search_bar_->GetHeight()
-                      - PREVIEW_ICON_SPLIT_OFFSCREEN_OFFSET.CP(scale);
-
-            graphics_engine.QRP_1Tex(
-                search_bar_->GetX(),
-                (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
-                search_bar_->GetWidth() - active_scope_view_->filter_bar()->GetWidth(),
-                search_bar_->GetHeight(), content_view_->BackupTexture(), texxform,
-                nux::RGBA((1.0 - animate_split_value_), (1.0 - animate_split_value_),
-                          (1.0 - animate_split_value_), (1.0 - animate_split_value_)));
-
-            // Filter Bar
-            texxform.uoffset = (active_scope_view_->filter_bar()->GetX() - content_view_->GetX())
-                               / (float)content_view_->GetWidth();
-            texxform.voffset = (search_bar_->GetY() - content_view_->GetY())
-                               / (float)content_view_->GetHeight();
-
-            int start_x = active_scope_view_->filter_bar()->GetX();
-            int final_x = content_view_->GetX() + content_view_->GetWidth()
-                          + PREVIEW_ICON_SPLIT_OFFSCREEN_OFFSET.CP(scale);
-
-            int filter_x
-                = (1.0f - animate_split_value_) * start_x + (animate_split_value_ * final_x);
-
-            graphics_engine.QRP_1Tex(
-                filter_x, search_bar_->GetY(), active_scope_view_->filter_bar()->GetWidth(),
-                active_scope_view_->filter_bar()->GetY()
-                    + active_scope_view_->filter_bar()->GetHeight(),
-                content_view_->BackupTexture(), texxform,
-                nux::RGBA((1.0 - animate_split_value_), (1.0 - animate_split_value_),
-                          (1.0 - animate_split_value_), (1.0 - animate_split_value_)));
-
-            split_clip.width = filter_x;
-        } else {
-            // Search Bar
-            texxform.uoffset
-                = (search_bar_->GetX() - content_view_->GetX()) / (float)content_view_->GetWidth();
-            texxform.voffset = (search_bar_->GetY() - content_view_->GetY())
-                               / (float)content_view_->GetHeight();
-
-            int start_y = search_bar_->GetY();
-            int final_y = geo_layout.y - search_bar_->GetHeight()
-                          - PREVIEW_ICON_SPLIT_OFFSCREEN_OFFSET.CP(scale);
-
-            graphics_engine.QRP_1Tex(
-                search_bar_->GetX(),
-                (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
-                search_bar_->GetWidth(), search_bar_->GetHeight(), content_view_->BackupTexture(),
-                texxform,
-                nux::RGBA((1.0 - animate_split_value_), (1.0 - animate_split_value_),
-                          (1.0 - animate_split_value_), (1.0 - animate_split_value_)));
-        }
-
-        graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
+    int const safe_w = width > 0 ? width : 920;
+    int const safe_h = height > 0 ? height : 620;
+
+    SetMinimumSize(safe_w, safe_h);
+    SetMaximumSize(safe_w, safe_h);
+    SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
+
+    if (parent_) {
+        parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
     }
 }
 
-void DashView::DrawPreviewContainer(nux::GraphicsEngine &graphics_engine)
-{
-    if (animate_preview_container_value_ == 0.0f)
-        return;
+std::string const &DashView::GetSearchQuery() const { return search_query_; }
 
-    nux::Rect const &geo_content = content_view_->GetGeometry();
-    nux::Rect geo_abs            = GetAbsoluteGeometry();
-    nux::Rect geo_abs_preview    = preview_container_->GetLayoutGeometry();
-
-    unsigned int alpha, src, dest = 0;
-    graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
-    graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-
-    // Triangle pointed at preview item
-    if (opening_column_x_ != -1) {
-        int final_width  = PREVIEW_CONTAINER_TRIANGLE_WIDTH.CP(scale);
-        int final_height = PREVIEW_CONTAINER_TRIANGLE_HEIGHT.CP(scale);
-
-        int x_center = geo_content.x + (opening_column_x_ - geo_abs.x) + opening_column_width_ / 2;
-        int start_y  = geo_abs_preview.y - geo_abs.y;
-
-        int x1       = x_center - final_width / 2;
-        int final_y1 = start_y;
-
-        int x2       = x_center + final_width / 2;
-        int final_y2 = start_y;
-
-        int x3       = x_center;
-        int final_y3 = start_y - final_height;
-
-        graphics_engine.QRP_Triangle(x1,
-                                     (1.0f - animate_preview_container_value_) * start_y
-                                         + (animate_preview_container_value_ * final_y1),
-
-                                     x2,
-                                     (1.0f - animate_preview_container_value_) * start_y
-                                         + (animate_preview_container_value_ * final_y2),
-
-                                     x3,
-                                     (1.0f - animate_preview_container_value_) * start_y
-                                         + (animate_preview_container_value_ * final_y3),
-
-                                     nux::RGBA(0.0f, 0.0f, 0.0f, 0.10f));
-    }
-
-    // Preview Background
-    int start_width = geo_content.width;
-    int start_x     = geo_content.x;
-    int start_y     = geo_abs_preview.y - geo_abs.y;
-
-    int final_x      = geo_content.x;
-    int final_y      = start_y;
-    int final_width  = geo_content.width;
-    int final_height = geo_abs_preview.height;
-
-    graphics_engine.QRP_Color((1.0f - animate_preview_container_value_) * start_x
-                                  + (animate_preview_container_value_ * final_x),
-                              (1.0f - animate_preview_container_value_) * start_y
-                                  + (animate_preview_container_value_ * final_y),
-                              (1.0f - animate_preview_container_value_) * start_width
-                                  + (animate_preview_container_value_ * final_width),
-                              (animate_preview_container_value_ * final_height),
-                              nux::RGBA(0.0f, 0.0f, 0.0f, 0.10f));
-
-    graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
-}
-
-void DashView::DrawPreviewResultTextures(nux::GraphicsEngine &render, bool /*force_draw*/)
-{
-    nux::Rect const &geo_layout = layout_->GetGeometry();
-    nux::Rect geo_abs           = GetAbsoluteGeometry();
-    nux::Rect geo_abs_preview   = preview_container_->GetLayoutGeometry();
-
-    unsigned int alpha, src, dest = 0;
-    graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
-    graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-
-    nux::TexCoordXForm texxform;
-    texxform.FlipVCoord(true);
-    texxform.uoffset = 0.0f;
-    texxform.voffset = 0.0f;
-    texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-
-    std::vector<ResultViewTexture::Ptr> result_textures
-        = preview_scope_view_->GetResultTextureContainers();
-    std::vector<ResultViewTexture::Ptr> top_textures;
-
-    int height_concat_below = 0;
-
-    // int i = 0;
-    for (auto it = result_textures.begin(); it != result_textures.end(); ++it) {
-        ResultViewTexture::Ptr const &result_texture = *it;
-        if (!result_texture)
-            continue;
-
-        // split above.
-        if (result_texture->abs_geo.y <= opening_row_y_) {
-            top_textures.push_back(result_texture);
-            continue;
-        }
-
-        // Bottom textures.
-        int start_x = result_texture->abs_geo.x - geo_abs.x;
-        int final_x = start_x;
-
-        int start_y  = result_texture->abs_geo.y - geo_abs.y;
-        int final_y  = geo_abs_preview.y + geo_abs_preview.height - geo_abs.y;
-        final_y     += std::min(60, ((geo_layout.y + geo_layout.height) - final_y) / 4);
-        final_y     += height_concat_below;
-
-        nux::Rect geo_tex_top(
-            (1.0f - animate_split_value_) * start_x + (animate_split_value_ * final_x),
-            (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
-            result_texture->abs_geo.width, result_texture->abs_geo.height);
-
-        height_concat_below += geo_tex_top.height;
-
-        // off the bottom
-        if (geo_tex_top.y <= geo_layout.y + geo_layout.height) {
-            preview_scope_view_->RenderResultTexture(result_texture);
-            // If we haven't got it now, we're not going to get it
-            if (!result_texture->texture.IsValid())
-                continue;
-
-            graphics_engine.QRP_1Tex(geo_tex_top.x, geo_tex_top.y, geo_tex_top.width,
-                                     geo_tex_top.height, result_texture->texture, texxform,
-                                     nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
-        }
-    }
-
-    // Top Textures (in reverse)
-    int height_concat_above = 0;
-    for (auto it = top_textures.rbegin(); it != top_textures.rend(); ++it) {
-        ResultViewTexture::Ptr const &result_texture = *it;
-
-        // each texture starts at a higher position.
-        height_concat_above += result_texture->abs_geo.height;
-
-        int start_x = result_texture->abs_geo.x - geo_abs.x;
-        int final_x = start_x;
-
-        int start_y = result_texture->abs_geo.y - geo_abs.y;
-        int final_y = -height_concat_above + (geo_abs_preview.y - geo_abs.y);
-
-        nux::Rect geo_tex_top(
-            (1.0f - animate_split_value_) * start_x + (animate_split_value_ * final_x),
-            (1.0f - animate_split_value_) * start_y + (animate_split_value_ * final_y),
-            result_texture->abs_geo.width, result_texture->abs_geo.height);
-
-        // off the top
-        if (geo_tex_top.y + geo_tex_top.height >= geo_layout.y) {
-            preview_scope_view_->RenderResultTexture(result_texture);
-            // If we haven't got it now, we're not going to get it
-            if (!result_texture->texture.IsValid())
-                continue;
-
-            graphics_engine.QRP_1Tex(geo_tex_top.x, geo_tex_top.y, geo_tex_top.width,
-                                     geo_tex_top.height, result_texture->texture, texxform,
-                                     nux::RGBA(1.0f, 1.0f, 1.0f, 1.0f));
-        }
-    }
-
-    graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
-}
-
-void DashView::DrawPreview(nux::GraphicsEngine &render, bool force_draw)
-{
-    if (animate_preview_value_ > 0.0f) {
-        bool animating          = animate_split_value_ != 1.0f || animate_preview_value_ < 1.0f;
-        bool preview_force_draw = force_draw || animating || IsFullRedraw();
-
-        if (preview_force_draw)
-            nux::GetPainter().PushBackgroundStack();
-
-        if (animate_preview_value_ < 1.0f && preview_container_->RedirectRenderingToTexture()) {
-            preview_container_->SetPresentRedirectedView(false);
-            preview_container_->ProcessDraw(render, preview_force_draw);
-
-            unsigned int alpha, src, dest = 0;
-            graphics_engine.GetRenderStates().GetBlend(alpha, src, dest);
-            graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-
-            std::shared_ptr<nux::IOpenGLBaseTexture> preview_texture
-                = preview_container_->BackupTexture();
-            if (preview_texture) {
-                nux::TexCoordXForm texxform;
-                texxform.FlipVCoord(true);
-                texxform.uoffset = 0.0f;
-                texxform.voffset = 0.0f;
-                texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-
-                nux::Rect const &geo_preview = preview_container_->GetGeometry();
-                graphics_engine.QRP_1Tex(geo_preview.x, geo_preview.y, geo_preview.width,
-                                         geo_preview.height, preview_texture, texxform,
-                                         nux::RGBA(animate_preview_value_, animate_preview_value_,
-                                                   animate_preview_value_,
-                                                   animate_preview_value_));
-            }
-
-            preview_container_->SetPresentRedirectedView(true);
-
-            graphics_engine.GetRenderStates().SetBlend(alpha, src, dest);
-        } else {
-            preview_container_->ProcessDraw(render, preview_force_draw);
-        }
-
-        if (preview_force_draw)
-            nux::GetPainter().PopBackgroundStack();
-    }
-}
-
-void DashView::OnActivateRequest(GVariant *args)
-{
-    glib::String uri;
-    glib::String search_string;
-    ScopeHandledType handled_type;
-
-    g_variant_get(args, "(sus)", &uri, &handled_type, &search_string);
-
-    std::string id(AnalyseScopeURI(uri.Str()));
-
-    LOG_DEBUG(logger) << "External activation request: " << id << " (uri: " << uri.Str() << ")";
-
-    // we got an activation request, we should probably close the preview
-    if (preview_displaying_) {
-        ClosePreview();
-    }
-
-    if (visible_ && handled_type == ScopeHandledType::NOT_HANDLED) {
-        ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST, NULL,
-                                  unity::launcher::ActionArg::Source::Priority::HIGH);
-    } else if (!visible_ || handled_type == ScopeHandledType::GOTO_DASH_URI) {
-        if (!scopes_->GetScope(id)) {
-            // should trigger the addition of the scope.
-            scopes_->AppendScope(id);
-        }
-        scope_bar_->Activate(id);
-
-        if (!visible_)
-            ubus_manager_.SendMessage(UBUS_DASH_EXTERNAL_ACTIVATION);
-    }
-}
-
-std::string DashView::AnalyseScopeURI(std::string const &uri)
-{
-    impl::ScopeFilter filter = impl::parse_scope_uri(uri);
-
-    if (!filter.filters.empty()) {
-        if (scope_views_.find(filter.id) != std::end(scope_views_))
-            scope_views_[filter.id]->filters_expanded = true;
-
-        // update the scope for each filter
-        for (auto p : filter.filters) {
-            UpdateScopeFilter(filter.id, p.first, p.second);
-        }
-    }
-
-    return filter.id;
-}
-
-void DashView::UpdateScopeFilter(std::string scope_id, std::string filter_name, std::string value)
-{
-    if (scopes_ && scopes_->GetScope(scope_id)) {
-        Scope::Ptr scope = scopes_->GetScope(scope_id);
-
-        Filters::Ptr filters = scope->filters;
-
-        for (unsigned int i = 0; i < filters->count(); ++i) {
-            Filter::Ptr filter = filters->FilterAtIndex(i);
-
-            if (filter->id() == filter_name) {
-                UpdateScopeFilterValue(filter, value);
-            }
-        }
-    }
-}
-
-void DashView::UpdateScopeFilterValue(Filter::Ptr filter, std::string value)
-{
-    if (filter->renderer_name == "filter-radiooption") {
-        RadioOptionFilter::Ptr radio = std::static_pointer_cast<RadioOptionFilter>(filter);
-        for (auto option : radio->options()) {
-            if (option->id == value)
-                option->active = true;
-        }
-    }
-}
-
-void DashView::OnSearchChanged(std::string const &search_string) { activate_on_finish_ = false; }
-
-void DashView::OnLiveSearchReached(std::string const &search_string)
-{
-    LOG_DEBUG(logger) << "Live search reached: " << search_string;
-    if (!active_scope_view_.IsValid())
-        return;
-
-    if (active_scope_view_->PerformSearch(
-            search_string, [this](auto const([this](auto const &...args) {
-                DashView::OnScopeSearchFinished(args...);
-            })... args) { DashView::OnScopeSearchFinished(args...); })) {
-        activate_delay_.reset(new glib::Timeout(MAX_ENTRY_ACTIVATE_WAIT_TIMEOUT, [this] {
-            if (activate_on_finish_) {
-                activate_on_finish_ = false;
-                active_scope_view_->ActivateFirst();
-            }
-
-            activate_delay_.reset();
-            return false;
-        }));
-    }
-}
-
-void DashView::OnScopeSearchFinished(std::string const &scope_id, std::string const &search_string,
-                                     glib::Error const &err)
-{
-    // match active scope?
-    auto scope_pos = scope_views_.find(scope_id);
-    if (scope_pos == scope_views_.end() || scope_pos->second != active_scope_view_)
-        return;
-
-    if (search_string == search_bar_->search_string) {
-        if (err)
-            LOG_WARNING(logger) << "Search failed  '" << search_string << "'=> " << err;
-        else
-            LOG_DEBUG(logger) << "Search completed: " << search_string;
-
-        search_bar_->SetSearchFinished();
-
-        if (activate_on_finish_) {
-            activate_on_finish_ = false;
-            activate_delay_.reset();
-
-            if (!err)
-                active_scope_view_->ActivateFirst();
-        }
-    }
-}
-
-void DashView::OnScopeAdded(Scope::Ptr const &scope, int position)
-{
-    LOG_DEBUG(logger) << "Scope Added: " << scope->id();
-
-    scope_bar_->AddScope(scope);
-
-    std::shared_ptr<ScopeView> view(new ScopeView(scope, search_bar_->show_filters()));
-    AddChild(view.get());
-    view->scale     = scale();
-    view->neko_mode = neko_mode_;
-    view->SetVisible(false);
-    view->result_activated.connect([this](auto const([this](auto const &...args) {
-        DashView::OnResultActivated(args...);
-    })... args) { DashView::OnResultActivated(args...); });
-
-    scopes_layout_->AddView(view.get(), 1);
-    scope_views_[scope->id] = view;
-
-    // set form factor used for the searches
-    scope->form_factor = "desktop";
-    scope->activated.connect([this](auto const([this](auto const &...args) {
-        DashView::OnResultActivatedReply(args...);
-    })... args) { DashView::OnResultActivatedReply(args...); });
-    scope->connected.changed.connect([this](bool value) {});
-
-    // Hook up to the new preview infrastructure
-    scope->preview_ready.connect([this](LocalResult const &result, Preview::Ptr model) {
-        // HACK: Atm we don't support well the fact that a preview can be sent from
-        // an ActionResponse and therefore transition does not work, this hack allows
-        // to set the navigation mode to ensure that we have a nice transition
-        if (dynamic_cast<PaymentPreview *>(model.get()) != NULL) {
-            preview_state_machine_.left_results.Set(0);
-            preview_state_machine_.right_results.Set(0);
-            preview_navigation_mode_ = previews::Navigation::RIGHT;
-        }
-        preview_state_machine_.ActivatePreview(
-            model); // this does not immediately display a preview - we now wait.
-    });
-}
-
-void DashView::OnScopeBarActivated(std::string const &id)
-{
-    if (scope_views_.find(id) == scope_views_.end()) {
-        LOG_WARN(logger) << "Unable to find Scope " << id;
-        return;
-    }
-
-    if (IsCommandLensOpen() && scope_bar_->IsVisible()) {
-        scope_bar_->SetVisible(false);
-    } else if (!scope_bar_->IsVisible()) {
-        scope_bar_->SetVisible(true);
-    }
-
-    if (active_scope_view_.IsValid())
-        active_scope_view_->SetVisible(false);
-
-    std::shared_ptr<ScopeView> view = active_scope_view_ = scope_views_[id];
-
-    view->SetVisible(true);
-    view->AboutToShow();
-
-    for (auto it : scope_views_) {
-        bool id_matches         = it.first == id;
-        ScopeViewType view_type = id_matches ? ScopeViewType::SCOPE_VIEW : ScopeViewType::HIDDEN;
-        it.second->SetVisible(id_matches);
-        it.second->view_type = view_type;
-
-        LOG_DEBUG(logger) << "Setting ViewType " << view_type << " on '" << it.first << "'";
-    }
-
-    search_bar_->SetVisible(true);
-    QueueRelayout();
-    search_bar_->search_string   = view->search_string;
-    search_bar_->search_hint     = view->scope()->search_hint;
-    search_bar_->showing_filters = view->filters_expanded();
-    search_bar_->ForceLiveSearch();
-
-    search_bar_->text_entry()->SelectAll();
-    search_bar_->can_refine_search = view->can_refine_search();
-    scope_can_refine_connection_   = view->can_refine_search.changed.connect(
-        [this](bool can_refine_search) { search_bar_->can_refine_search = can_refine_search; });
-
-    // Fix for a nux quirk. Unparented objects cannot have focus because there will be a break in
-    // the parent tree and the compositor will not be able to walk the focus tree. This still needs
-    // to be here for when scopes switch via the scope bar and the focus nees to move away from the
-    // scope bar to the search bar..
-    if (GetParentObject())
-        nux::GetWindowCompositor().SetKeyFocusArea(default_focus());
-
-    view->QueueDraw();
-    QueueDraw();
-}
-
-void DashView::OnResultActivatedReply(LocalResult const &local_result, ScopeHandledType type,
-                                      std::map<std::string, Variant> const &hints)
-{
-    // We don't want to close the dash if there was another activation pending
-    if (type == NOT_HANDLED) {
-        if (!DoFallbackActivation(local_result.uri))
-            return;
-    } else if (type == SHOW_DASH) {
-        return;
-    } else if (type == PERFORM_SEARCH) {
-        auto it = hints.find("query");
-        if (it != hints.end()) {
-            search_bar_->search_string = it->second.GetString();
-            return;
-        }
-    }
-
-    ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-}
-
-bool DashView::DoFallbackActivation(std::string const &uri)
-{
-    if (g_str_has_prefix(uri.c_str(), "application://")) {
-        std::string const &appname = uri.substr(14);
-        return application_starter_->Launch(appname, last_activated_timestamp_);
-    } else if (g_str_has_prefix(uri.c_str(), "unity-runner://")) {
-        std::string const &appname = uri.substr(15);
-        return application_starter_->Launch(appname, last_activated_timestamp_);
-    } else
-        return gtk_show_uri(NULL, uri.c_str(), last_activated_timestamp_, NULL);
-
-    return false;
-}
-
-void DashView::DisableBlur() { renderer_.DisableBlur(); }
-void DashView::OnEntryActivated()
-{
-    if (active_scope_view_.IsValid()) {
-        const std::array<const gchar *, 2> nekos = {
-            "d2VsY29tZSBiYWNrIHVuaXR5=",
-            "ZmFyZXdlbGwgdW5pdHk=",
-        };
-
-        for (unsigned i = 0; i < nekos.size(); ++i) {
-            gsize tmp_sz;
-            glib::String neko((gchar *)g_base64_decode(nekos[i], &tmp_sz));
-            if (search_bar_->search_string() == neko.Str()) {
-                for (auto const &view : scope_views_)
-                    view.second->neko_mode = (i != 0);
-
-                search_bar_->search_string = "";
-                return;
-            }
-        }
-
-        if (!activate_delay_ && !search_bar_->in_live_search())
-            active_scope_view_->ActivateFirst();
-        else
-            activate_on_finish_ = true;
-    }
-}
-
-// Keyboard navigation
-bool DashView::AcceptKeyNavFocus() { return false; }
-
-std::string const DashView::GetIdForShortcutActivation(std::string const &shortcut) const
-{
-    Scope::Ptr scope = scopes_ ? scopes_->GetScopeForShortcut(shortcut) : Scope::Ptr();
-    if (scope)
-        return scope->id;
-    return "";
-}
-
-std::vector<char> DashView::GetAllShortcuts()
-{
-    std::vector<char> result;
-
-    if (scopes_) {
-        for (Scope::Ptr scope : scopes_->GetScopes()) {
-            std::string const &shortcut = scope->shortcut;
-            if (!shortcut.empty())
-                result.push_back(shortcut.at(0));
-        }
-    }
-    return result;
-}
-
-bool DashView::InspectKeyEvent(unsigned int eventType, unsigned int key_sym, const char *character)
-{
-    if ((eventType == nux::NUX_KEYDOWN) && (key_sym == NUX_VK_ESCAPE)) {
-        if (preview_displaying_)
-            ClosePreview();
-        else if (!search_bar_->search_string().empty())
-            search_bar_->search_string = "";
-        else
-            ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-
-        return true;
-    }
-    return false;
-}
-
-nux::View *DashView::default_focus() const { return search_bar_->text_entry(); }
-
-// Introspectable
 std::string DashView::GetName() const { return "DashView"; }
 
-void DashView::AddProperties(debug::IntrospectionData &introspection)
+std::string DashView::TruncateText(nux::GraphicsEngine &gfx_context, std::string const &text,
+                                   float max_width) const
 {
-    dash::Style &style = dash::Style::Instance();
-    int num_rows       = 1; // The search bar
-    std::vector<bool> button_on_monitor;
-
-    if (active_scope_view_.IsValid())
-        num_rows += active_scope_view_->GetNumRows();
-
-    std::string form_factor("unknown");
-
-    if (Settings::Instance().form_factor() == FormFactor::NETBOOK)
-        form_factor = "netbook";
-    else if (Settings::Instance().form_factor() == FormFactor::DESKTOP)
-        form_factor = "desktop";
-    else if (Settings::Instance().form_factor() == FormFactor::TV)
-        form_factor = "tv";
-
-    for (unsigned i = 0; i < monitors::MAX; ++i)
-        button_on_monitor.push_back(overlay_window_buttons_->IsVisibleOnMonitor(i));
-
-    introspection
-        .add(nux::Rect(GetAbsoluteX(), GetAbsoluteY(), content_geo_.width, content_geo_.height))
-        .add("num_rows", num_rows)
-        .add("form_factor", form_factor)
-        .add("vertical-border-width", style.GetDashVerticalBorderWidth().CP(scale))
-        .add("horizontal-border-height", style.GetDashHorizontalBorderHeight().CP(scale))
-        .add("preview_displaying", preview_displaying_)
-        .add("preview_animation",
-             animate_split_value_ * animate_preview_container_value_ * animate_preview_value_)
-        .add("dash_maximized", style.always_maximised())
-        .add("overlay_window_buttons_shown", glib::Variant::FromVector(button_on_monitor));
-}
-
-nux::Area *DashView::KeyNavIteration(nux::KeyNavDirection direction)
-{
-    if (preview_displaying_) {
-        return preview_container_->KeyNavIteration(direction);
-    } else if (direction == nux::KEY_NAV_DOWN && search_bar_ && active_scope_view_.IsValid()) {
-        auto show_filters = search_bar_->show_filters();
-        auto fscroll_view = active_scope_view_->fscroll_view();
-
-        if (show_filters && show_filters->HasKeyFocus()) {
-            if (fscroll_view->IsVisible() && fscroll_view)
-                return fscroll_view->KeyNavIteration(direction);
-            else
-                return active_scope_view_->KeyNavIteration(direction);
-        }
-    }
-    return this;
-}
-
-void DashView::ProcessDndEnter()
-{
-    auto const &event = nux::GetGraphicsDisplay()->GetCurrentEvent();
-
-    // Don't close the dash if the mouse is over the vertical line between the dash and the
-    // launcher.
-    if (event.x != GetAbsoluteX())
-        ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-}
-
-nux::Area *DashView::SkipUnexpandableHeaderKeyNav()
-{
-    PlacesGroup::Ptr prev_view;
-    auto category_views = active_scope_view_->GetOrderedCategoryViews();
-
-    for (auto category : category_views) {
-        if (category->GetLayout() != nullptr) {
-            auto header = category->GetHeaderFocusableView();
-            if (header && header->HasKeyFocus() && !category->IsExpandable()) {
-                if (prev_view)
-                    return prev_view->GetChildView();
-                else
-                    return search_bar_->text_entry();
-            }
-
-            if (category->IsVisible())
-                prev_view = category;
-        }
+    if (!gfx_context.IsFontLoaded() || gfx_context.MeasureTextWidth(text) <= max_width) {
+        return text;
     }
 
-    return nullptr;
+    std::string out = text;
+    while (!out.empty() && gfx_context.MeasureTextWidth(out + "...") > max_width) {
+        out.pop_back();
+    }
+    return out + "...";
 }
 
-nux::Area *DashView::FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                      unsigned long special_keys_state)
+void DashView::LaunchEntry(DashAppEntry const &entry)
 {
-    // Only care about states of Alt, Ctrl, Super, Shift, not the lock keys
-    special_keys_state &= (nux::NUX_STATE_ALT | nux::NUX_STATE_CTRL | nux::NUX_STATE_SUPER
-                           | nux::NUX_STATE_SHIFT);
-
-    // Do what nux::View does, but if the event isn't a key navigation,
-    // designate the text entry to process it.
-
-    using namespace nux;
-    nux::KeyNavDirection direction = KEY_NAV_NONE;
-    bool ctrl                      = (special_keys_state & NUX_STATE_CTRL);
-
-    switch (x11_key_code) {
-    case NUX_VK_UP:
-        direction = KEY_NAV_UP;
-        break;
-    case NUX_VK_DOWN:
-        direction = KEY_NAV_DOWN;
-        break;
-    case NUX_VK_LEFT:
-        direction = KEY_NAV_LEFT;
-        break;
-    case NUX_VK_RIGHT:
-        direction = KEY_NAV_RIGHT;
-        break;
-    case NUX_VK_LEFT_TAB:
-        direction = KEY_NAV_TAB_PREVIOUS;
-        break;
-    case NUX_VK_TAB:
-        direction = KEY_NAV_TAB_NEXT;
-        break;
-    case NUX_VK_ENTER:
-    case NUX_KP_ENTER:
-        // Not sure if Enter should be a navigation key
-        direction = KEY_NAV_ENTER;
-        break;
-    case NUX_VK_PAGE_UP:
-    case NUX_VK_PAGE_DOWN:
-        if (!preview_displaying_) {
-            active_scope_view_->PerformPageNavigation(
-                (x11_key_code == NUX_VK_PAGE_UP) ? ScrollDir::UP : ScrollDir::DOWN);
-            return nux::GetWindowCompositor().GetKeyFocusArea();
-        }
-        break;
-    default:
-        auto const &close_key = WindowManager::Default().close_window_key();
-
-        if (close_key.first == special_keys_state && close_key.second == x11_key_code) {
-            ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-            return nullptr;
-        }
-
-        direction = KEY_NAV_NONE;
+    auto const args = SplitExecArgs(entry.exec);
+    if (args.empty()) {
+        return;
     }
 
-    if (preview_displaying_) {
-        return preview_container_->FindKeyFocusArea(key_symbol, x11_key_code, special_keys_state);
+    std::cout << "[Unity-DashView] Launching: " << entry.name << " (" << args[0] << ")"
+              << std::endl;
+
+    pid_t const pid = fork();
+    if (pid == 0) {
+        setsid();
+        std::vector<char *> argv;
+        argv.reserve(args.size() + 1);
+        for (auto const &arg : args) {
+            argv.push_back(const_cast<char *>(arg.c_str()));
+        }
+        argv.push_back(nullptr);
+        execvp(argv[0], argv.data());
+        _exit(127);
     }
 
-    // We should not do it here, but I really don't want to make DashView
-    // focusable and I'm not able to know if ctrl is pressed in
-    // DashView::KeyNavIteration.
-    nux::InputArea *focus_area = nux::GetWindowCompositor().GetKeyFocusArea();
+    app_launched.emit(entry.name);
+    request_hide.emit();
+}
 
-    if (direction != KEY_NAV_NONE && key_symbol == nux::NUX_KEYDOWN && !search_bar_->im_preedit) {
-        std::list<nux::Area *> tabs;
-        if (active_scope_view_.IsValid()) {
-            for (auto category : active_scope_view_->GetOrderedCategoryViews()) {
-                if (category->IsVisible())
-                    tabs.push_back(category.get());
-            }
+void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
+{
+    nux::Geometry const &geo = GetGeometry();
+    if (geo.width <= 0 || geo.height <= 0) {
+        return;
+    }
+
+    gfx_context.PushClippingRectangle(geo);
+
+    // Classic Unity 7 translucent aubergine vertical gradient
+    gfx_context.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
+                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.91f),
+                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.95f));
+
+    // Subtle frosted grain
+    if (noise_tex_) {
+        gfx_context.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_.get(),
+                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
+    }
+
+    // Iconic diagonal Unity sheen
+    if (sheen_tex_) {
+        int const sheen_h = std::min(geo.height, sheen_tex_->GetHeight());
+        gfx_context.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_.get(),
+                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.22f));
+    }
+
+    // Subtle inner white highlight + outer Unity border tiles
+    gfx_context.QRP_Color(geo.x, geo.y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+    gfx_context.QRP_Color(geo.x + geo.width - 1, geo.y, 1, geo.height,
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
+    gfx_context.QRP_Color(geo.x, geo.y + geo.height - 1, geo.width, 1,
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
+
+    if (right_border_tex_) {
+        int const bw = right_border_tex_->GetWidth();
+        int const bh = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetHeight() : 0;
+        gfx_context.QRP_1TexTiled(geo.x + geo.width - bw, geo.y, bw,
+                                  std::max(0, geo.height - bh), right_border_tex_.get(),
+                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+    }
+    if (bottom_border_tex_) {
+        int const bh = bottom_border_tex_->GetHeight();
+        int const bw = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetWidth() : 0;
+        gfx_context.QRP_1TexTiled(geo.x, geo.y + geo.height - bh,
+                                  std::max(0, geo.width - bw), bh, bottom_border_tex_.get(),
+                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+    }
+    if (bottom_right_corner_tex_) {
+        int const cw = bottom_right_corner_tex_->GetWidth();
+        int const ch = bottom_right_corner_tex_->GetHeight();
+        gfx_context.QRP_1Tex(geo.x + geo.width - cw, geo.y + geo.height - ch, cw, ch,
+                             bottom_right_corner_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.80f));
+    }
+
+    gfx_context.PopClippingRectangle();
+}
+
+void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
+{
+    nux::Geometry const &geo = GetGeometry();
+    if (geo.width <= 0 || geo.height <= 0) {
+        return;
+    }
+
+    gfx_context.PushClippingRectangle(geo);
+
+    nux::RGBA const text_white(0.95f, 0.94f, 0.92f, 0.98f);
+    nux::RGBA const text_muted(0.82f, 0.76f, 0.80f, 0.65f);
+    nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
+
+    // 1. Classic Unity Search Bar
+    int const sb_x = geo.x + kPadX;
+    int const sb_y = geo.y + kSearchBarY;
+    int const sb_w = std::max(120, geo.width - kPadX * 2);
+
+    gfx_context.QRP_BorderRect(sb_x, sb_y, sb_w, kSearchBarH, 4.0f, 1.0f,
+                               nux::RGBA(0.0f, 0.0f, 0.0f, 0.28f),
+                               nux::RGBA(1.0f, 1.0f, 1.0f, 0.34f));
+
+    if (search_magnify_tex_) {
+        gfx_context.QRP_1Tex(sb_x + 12, sb_y + (kSearchBarH - 22) / 2, 22, 22,
+                             search_magnify_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.88f));
+    }
+
+    if (gfx_context.IsFontLoaded()) {
+        float const sy = static_cast<float>(sb_y)
+            + (static_cast<float>(kSearchBarH) - gfx_context.GetFontHeight()) * 0.5f;
+        float const sx = static_cast<float>(sb_x + 44);
+        if (search_query_.empty()) {
+            gfx_context.DrawText("Search your computer", sx, sy, text_muted);
+        } else {
+            gfx_context.DrawText(search_query_ + "|", sx, sy + 1.0f, text_shadow);
+            gfx_context.DrawText(search_query_ + "|", sx, sy, text_white);
+        }
+    }
+
+    if (!search_query_.empty() && search_close_tex_) {
+        gfx_context.QRP_1Tex(sb_x + sb_w - 32, sb_y + (kSearchBarH - 20) / 2, 20, 20,
+                             search_close_tex_.get(),
+                             nux::RGBA(1.0f, 1.0f, 1.0f, close_hovered_ ? 1.0f : 0.72f));
+    }
+
+    // 2. Category header
+    std::string const header_text = LensTitle(active_lens_) + " ("
+        + std::to_string(filtered_indices_.size()) + ")";
+    if (gfx_context.IsFontLoaded()) {
+        gfx_context.DrawText(header_text, static_cast<float>(sb_x),
+                             static_cast<float>(geo.y + kHeaderY + 1), text_shadow);
+        gfx_context.DrawText(header_text, static_cast<float>(sb_x),
+                             static_cast<float>(geo.y + kHeaderY), text_white);
+    }
+    gfx_context.QRP_Color(sb_x, geo.y + kGridTopY - 6, sb_w, 1,
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+
+    // 3. 6-column Application Grid (clipped between header and bottom lens bar)
+    int const grid_y = geo.y + kGridTopY;
+    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    nux::Geometry const grid_clip(sb_x, grid_y, sb_w, grid_h);
+    gfx_context.PushClippingRectangle(grid_clip);
+
+    int const cell_w = std::max(64, sb_w / kColumns);
+
+    for (std::size_t idx = 0; idx < filtered_indices_.size(); ++idx) {
+        int const row = static_cast<int>(idx) / kColumns;
+        int const col = static_cast<int>(idx) % kColumns;
+        int const cx = sb_x + col * cell_w;
+        int const cy = grid_y + row * kRowH - static_cast<int>(scroll_y_);
+
+        if (cy + kRowH < grid_y || cy > grid_y + grid_h) {
+            continue;
         }
 
-        if (search_bar_ && search_bar_->show_filters()
-            && search_bar_->show_filters()->IsVisible()) {
-            tabs.push_back(search_bar_->show_filters());
+        auto &entry = all_apps_[filtered_indices_[idx]];
+        bool const is_selected = (static_cast<int>(idx) == selected_index_);
+        bool const is_hovered = (static_cast<int>(idx) == hovered_index_);
+
+        if (is_selected || is_hovered) {
+            if (glow_tex_) {
+                gfx_context.QRP_1Tex(cx + (cell_w - 68) / 2, cy + 2, 68, 68, glow_tex_.get(),
+                                     nux::RGBA(1.0f, 1.0f, 1.0f, is_hovered ? 0.55f : 0.35f));
+            }
+            gfx_context.QRP_BorderRect(cx + 4, cy + 2, cell_w - 8, kRowH - 8, 6.0f, 1.0f,
+                                       nux::RGBA(1.0f, 1.0f, 1.0f, is_hovered ? 0.18f : 0.12f),
+                                       nux::RGBA(1.0f, 1.0f, 1.0f, is_selected ? 0.55f : 0.30f));
         }
 
-        if (active_scope_view_.IsValid() && active_scope_view_->filter_bar()
-            && active_scope_view_->fscroll_view()
-            && active_scope_view_->fscroll_view()->IsVisible()) {
-            for (auto child : active_scope_view_->filter_bar()->GetLayout()->GetChildren()) {
-                FilterExpanderLabel *filter = dynamic_cast<FilterExpanderLabel *>(child);
-                if (filter)
-                    tabs.push_back(filter->expander_view());
-            }
-        }
-
-        if (direction == KEY_NAV_TAB_PREVIOUS) {
-            if (ctrl) {
-                scope_bar_->ActivatePrevious();
-            } else {
-                auto rbegin = tabs.rbegin();
-                auto rend   = tabs.rend();
-
-                bool use_the_prev = false;
-                for (auto tab = rbegin; tab != rend; ++tab) {
-                    const auto &tab_ptr = *tab;
-
-                    if (use_the_prev)
-                        return tab_ptr;
-
-                    if (focus_area)
-                        use_the_prev = focus_area->IsChildOf(tab_ptr);
-                }
-
-                for (auto tab = rbegin; tab != rend; ++tab)
-                    return *tab;
-            }
-        } else if (direction == KEY_NAV_TAB_NEXT) {
-            if (ctrl) {
-                scope_bar_->ActivateNext();
-            } else {
-                bool use_the_next = false;
-                for (auto tab : tabs) {
-                    if (use_the_next)
-                        return tab;
-
-                    if (focus_area)
-                        use_the_next = focus_area->IsChildOf(tab);
-                }
-
-                for (auto tab : tabs)
-                    return tab;
+        // Lazy-load app icon texture when tile becomes visible
+        if (!entry.loaded_texture) {
+            entry.loaded_texture = true;
+            if (!entry.icon_path.empty()) {
+                entry.icon_tex = nux::IOpenGLTexture2D::LoadFromFile(
+                    entry.icon_path, kIconSize, kIconSize);
             }
         }
-    }
 
-    if (direction == KEY_NAV_UP) {
-        if (auto skip_view = SkipUnexpandableHeaderKeyNav()) {
-            return skip_view;
+        int const ix = cx + (cell_w - kIconSize) / 2;
+        int const iy = cy + 12;
+        if (entry.icon_tex) {
+            gfx_context.QRP_1Tex(ix, iy, kIconSize, kIconSize, entry.icon_tex.get());
+        } else {
+            gfx_context.QRP_BorderRect(ix, iy, kIconSize, kIconSize, 8.0f, 1.0f,
+                                       TileTintForName(entry.name),
+                                       nux::RGBA(1.0f, 1.0f, 1.0f, 0.25f));
+            if (gfx_context.IsFontLoaded() && !entry.name.empty()) {
+                std::string const mono(1, static_cast<char>(
+                    std::toupper(static_cast<unsigned char>(entry.name[0]))));
+                float const mw = gfx_context.MeasureTextWidth(mono);
+                gfx_context.DrawText(
+                    mono, static_cast<float>(ix) + (static_cast<float>(kIconSize) - mw) * 0.5f,
+                    static_cast<float>(iy)
+                        + (static_cast<float>(kIconSize) - gfx_context.GetFontHeight()) * 0.5f,
+                    text_white);
+            }
+        }
+
+        if (gfx_context.IsFontLoaded()) {
+            std::string const lbl = TruncateText(gfx_context, entry.name,
+                                                 static_cast<float>(cell_w - 14));
+            float const lw = gfx_context.MeasureTextWidth(lbl);
+            float const lx = static_cast<float>(cx) + (static_cast<float>(cell_w) - lw) * 0.5f;
+            float const ly = static_cast<float>(iy + kIconSize + 8);
+            gfx_context.DrawText(lbl, lx, ly + 1.0f, text_shadow);
+            gfx_context.DrawText(lbl, lx, ly, text_white);
         }
     }
 
-    bool search_key = false;
+    if (filtered_indices_.empty() && gfx_context.IsFontLoaded()) {
+        std::string const empty_msg = "No applications found";
+        float const mw = gfx_context.MeasureTextWidth(empty_msg);
+        gfx_context.DrawText(empty_msg,
+                             static_cast<float>(sb_x) + (static_cast<float>(sb_w) - mw) * 0.5f,
+                             static_cast<float>(grid_y) + 40.0f, text_muted);
+    }
 
-    if (direction == KEY_NAV_NONE) {
-        if (keyboard::is_printable_key_symbol(x11_key_code)
-            || keyboard::is_move_key_symbol(x11_key_code)) {
-            search_key = true;
+    gfx_context.PopClippingRectangle();
+
+    // 4. Bottom Lens/Scope Navigation Bar
+    int const lens_bar_y = geo.y + geo.height - kLensBarH;
+    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, kLensBarH,
+                          nux::RGBA(0.0f, 0.0f, 0.0f, 0.30f));
+    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, 1,
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+
+    int const total_lens_w = kLensCount * kLensBtnW;
+    int const lens_start_x = geo.x + (geo.width - total_lens_w) / 2;
+
+    for (int i = 0; i < kLensCount; ++i) {
+        int const bx = lens_start_x + i * kLensBtnW;
+        bool const is_active = (static_cast<int>(active_lens_) == i);
+        bool const is_hov = (hovered_lens_ == i);
+
+        if (is_active || is_hov) {
+            gfx_context.QRP_RoundedRect(bx + 6, lens_bar_y + 5, kLensBtnW - 12, kLensBarH - 10,
+                                        4.0f,
+                                        nux::RGBA(1.0f, 1.0f, 1.0f, is_active ? 0.14f : 0.08f));
+        }
+
+        if (i < static_cast<int>(lens_textures_.size()) && lens_textures_[i]) {
+            gfx_context.QRP_1Tex(bx + (kLensBtnW - 24) / 2, lens_bar_y + (kLensBarH - 24) / 2,
+                                 24, 24, lens_textures_[i].get(),
+                                 nux::RGBA(1.0f, 1.0f, 1.0f,
+                                           is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
+        }
+
+        if (is_active) {
+            gfx_context.QRP_RoundedRect(bx + 14, lens_bar_y + kLensBarH - 4,
+                                        kLensBtnW - 28, 3, 1.5f,
+                                        nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f));
         }
     }
 
-    if (!preview_displaying_ && (search_key || search_bar_->im_preedit)) {
-        // then send the event to the search entry
-        return search_bar_->text_entry();
-    } else if (next_object_to_key_focus_area_) {
-        return next_object_to_key_focus_area_->FindKeyFocusArea(key_symbol, x11_key_code,
-                                                                special_keys_state);
+    nux::View::DrawContent(gfx_context, force_draw);
+    gfx_context.PopClippingRectangle();
+}
+
+bool DashView::HandleMouseMove(float x, float y)
+{
+    auto const &geo = GetGeometry();
+    int const sb_x = geo.x + kPadX;
+    int const sb_y = geo.y + kSearchBarY;
+    int const sb_w = std::max(120, geo.width - kPadX * 2);
+
+    bool const prev_close = close_hovered_;
+    int const prev_idx = hovered_index_;
+    int const prev_lens = hovered_lens_;
+
+    close_hovered_ = !search_query_.empty()
+        && x >= static_cast<float>(sb_x + sb_w - 36)
+        && x <= static_cast<float>(sb_x + sb_w - 4)
+        && y >= static_cast<float>(sb_y)
+        && y <= static_cast<float>(sb_y + kSearchBarH);
+
+    hovered_lens_ = -1;
+    int const lens_bar_y = geo.y + geo.height - kLensBarH;
+    if (y >= static_cast<float>(lens_bar_y) && y <= static_cast<float>(geo.y + geo.height)) {
+        int const total_lens_w = kLensCount * kLensBtnW;
+        int const lens_start_x = geo.x + (geo.width - total_lens_w) / 2;
+        if (x >= static_cast<float>(lens_start_x)
+            && x < static_cast<float>(lens_start_x + total_lens_w)) {
+            hovered_lens_ = static_cast<int>((x - static_cast<float>(lens_start_x)) / kLensBtnW);
+        }
     }
 
-    return nullptr;
-}
-
-nux::Area *DashView::FindAreaUnderMouse(const nux::Point2D<float> &mouse_position,
-                                        nux::NuxEventType event_type)
-{
-    nux::Area *view = nullptr;
-
-    if (overlay_window_buttons_->GetGeometry().IsInside(mouse_position)) {
-        return overlay_window_buttons_->FindAreaUnderMouse(mouse_position, event_type);
-    } else if (preview_displaying_) {
-        nux::Point2D<float> newpos = mouse_position;
-        view                       = dynamic_cast<nux::Area *>(preview_container_.get())
-                                         ->FindAreaUnderMouse(newpos, event_type);
-    } else {
-        view = View::FindAreaUnderMouse(mouse_position, event_type);
+    hovered_index_ = -1;
+    int const grid_y = geo.y + kGridTopY;
+    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    if (x >= static_cast<float>(sb_x) && x < static_cast<float>(sb_x + sb_w)
+        && y >= static_cast<float>(grid_y) && y < static_cast<float>(grid_y + grid_h)) {
+        int const cell_w = std::max(64, sb_w / kColumns);
+        int const col = static_cast<int>((x - static_cast<float>(sb_x)) / cell_w);
+        int const row = static_cast<int>((y - static_cast<float>(grid_y) + scroll_y_) / kRowH);
+        if (col >= 0 && col < kColumns && row >= 0) {
+            int const idx = row * kColumns + col;
+            if (idx >= 0 && idx < static_cast<int>(filtered_indices_.size())) {
+                hovered_index_ = idx;
+                selected_index_ = idx;
+            }
+        }
     }
 
-    return (view == nullptr) ? this : view;
+    return prev_close != close_hovered_ || prev_idx != hovered_index_ || prev_lens != hovered_lens_;
 }
 
-nux::Rect const &DashView::GetContentGeometry() const { return content_geo_; }
-
-nux::Rect DashView::GetRenderAbsoluteGeometry() const
+bool DashView::HandleMouseLeave()
 {
-    nux::Rect renderer_geo_abs(GetAbsoluteGeometry());
-    renderer_geo_abs.y      += renderer_.y_offset;
-    renderer_geo_abs.height -= renderer_.y_offset;
-    return renderer_geo_abs;
+    bool const changed = close_hovered_ || hovered_index_ != -1 || hovered_lens_ != -1;
+    close_hovered_ = false;
+    hovered_index_ = -1;
+    hovered_lens_ = -1;
+    return changed;
 }
 
+bool DashView::HandleMouseClick(float x, float y)
+{
+    HandleMouseMove(x, y);
+
+    if (close_hovered_ && !search_query_.empty()) {
+        search_query_.clear();
+        RebuildFilteredList();
+        return true;
+    }
+
+    if (hovered_lens_ >= 0 && hovered_lens_ < kLensCount) {
+        active_lens_ = static_cast<DashLens>(hovered_lens_);
+        RebuildFilteredList();
+        return true;
+    }
+
+    if (hovered_index_ >= 0 && hovered_index_ < static_cast<int>(filtered_indices_.size())) {
+        selected_index_ = hovered_index_;
+        LaunchEntry(all_apps_[filtered_indices_[static_cast<std::size_t>(hovered_index_)]]);
+        return true;
+    }
+
+    return false;
 }
+
+bool DashView::HandleScroll(double delta_y)
+{
+    auto const &geo = GetGeometry();
+    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    int const rows = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
+    float const max_scroll = std::max(0.0f, static_cast<float>(rows * kRowH - grid_h));
+
+    float const prev = scroll_y_;
+    scroll_y_ = std::clamp(scroll_y_ + static_cast<float>(delta_y * 48.0), 0.0f, max_scroll);
+    return scroll_y_ != prev;
+}
+
+bool DashView::HandleKeyPress(uint32_t keyval, uint32_t unicode_char)
+{
+    if (keyval == XKB_KEY_Escape) {
+        request_hide.emit();
+        return true;
+    }
+
+    if (keyval == XKB_KEY_Return || keyval == XKB_KEY_KP_Enter) {
+        if (selected_index_ >= 0 && selected_index_ < static_cast<int>(filtered_indices_.size())) {
+            LaunchEntry(all_apps_[filtered_indices_[static_cast<std::size_t>(selected_index_)]]);
+            return true;
+        }
+        return false;
+    }
+
+    if (keyval == XKB_KEY_BackSpace) {
+        if (!search_query_.empty()) {
+            search_query_.pop_back();
+            RebuildFilteredList();
+            return true;
+        }
+        return false;
+    }
+
+    int const count = static_cast<int>(filtered_indices_.size());
+    if (count > 0) {
+        if (keyval == XKB_KEY_Left && selected_index_ > 0) {
+            --selected_index_;
+            EnsureSelectionVisible();
+            return true;
+        }
+        if (keyval == XKB_KEY_Right && selected_index_ + 1 < count) {
+            ++selected_index_;
+            EnsureSelectionVisible();
+            return true;
+        }
+        if (keyval == XKB_KEY_Up && selected_index_ - kColumns >= 0) {
+            selected_index_ -= kColumns;
+            EnsureSelectionVisible();
+            return true;
+        }
+        if (keyval == XKB_KEY_Down) {
+            selected_index_ = std::min(count - 1, selected_index_ + kColumns);
+            EnsureSelectionVisible();
+            return true;
+        }
+    }
+
+    if (unicode_char >= 32 && unicode_char <= 126) {
+        search_query_.push_back(static_cast<char>(unicode_char));
+        RebuildFilteredList();
+        return true;
+    }
+
+    return false;
+}
+
+} // namespace unity::dash

@@ -26,10 +26,12 @@
 #include "NuxGraphics/IOpenGLTexture.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace unity::launcher
 {
@@ -145,11 +147,20 @@ public:
     void SetShortLabel(std::string const &lbl) { short_label_ = lbl; }
     [[nodiscard]] std::string const &ShortLabel() const { return short_label_; }
 
-    void SetIconPath(std::string const &path) { icon_path_ = path; }
+    void SetIconPath(std::string const &path)
+    {
+        if (icon_path_ != path) {
+            icon_path_ = path;
+            texture_attempted_ = false;
+        }
+    }
     [[nodiscard]] std::string const &GetIconPath() const { return icon_path_; }
 
     void SetIconTexture(std::shared_ptr<nux::IOpenGLTexture2D> tex)
     {
+        if (!tex) {
+            texture_attempted_ = false;
+        }
         icon_tex_ = std::move(tex);
     }
 
@@ -157,6 +168,21 @@ public:
     {
         return icon_tex_;
     }
+
+    [[nodiscard]] bool TextureAttempted() const { return texture_attempted_; }
+    void SetTextureAttempted(bool attempted) { texture_attempted_ = attempted; }
+
+    void SetAppId(std::string const &app_id) { app_id_ = app_id; }
+    [[nodiscard]] std::string const &GetAppId() const { return app_id_; }
+
+    void SetExecCommand(std::string const &exec_cmd) { exec_cmd_ = exec_cmd; }
+    [[nodiscard]] std::string const &GetExecCommand() const { return exec_cmd_; }
+
+    void SetWindowIds(std::vector<uint64_t> ids) { window_ids_ = std::move(ids); }
+    [[nodiscard]] std::vector<uint64_t> const &GetWindowIds() const { return window_ids_; }
+
+    void SetPinned(bool pinned) { pinned_ = pinned; }
+    [[nodiscard]] bool IsPinned() const { return pinned_; }
 
     virtual void Activate()
     {
@@ -261,6 +287,11 @@ private:
     bool hovered_ = false;
     std::string short_label_;
     std::string icon_path_;
+    std::string app_id_;
+    std::string exec_cmd_;
+    std::vector<uint64_t> window_ids_;
+    bool pinned_ = false;
+    bool texture_attempted_ = false;
     nux::RGBA bg_color_;
     nux::Geometry geometry_;
     nux::Point2D<float> center_{};

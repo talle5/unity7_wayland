@@ -134,7 +134,7 @@ void Launcher::ReleaseTextures()
 
 void Launcher::ApplyIconTextures()
 {
-    if (!model_) {
+    if (!model_ || !bfb_tex_) {
         return;
     }
 
@@ -286,6 +286,12 @@ void Launcher::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
     if (model_) {
         for (auto const &icon : *model_) {
             if (icon && icon->IsVisible()) {
+                if (icon->GetIconType() != IconType::HOME && !icon->IconTexture()
+                    && !icon->TextureAttempted() && !icon->GetIconPath().empty()) {
+                    icon->SetTextureAttempted(true);
+                    icon->SetIconTexture(
+                        nux::IOpenGLTexture2D::LoadFromFile(icon->GetIconPath(), 48, 48));
+                }
                 icon->Draw(GfxContext, theme_);
             }
         }
@@ -359,6 +365,8 @@ bool Launcher::HandleMouseClick(float x, float y)
             icon->Activate();
             if (icon->GetIconType() == IconType::HOME) {
                 bfb_clicked.emit();
+            } else {
+                icon_activated.emit(icon);
             }
             return true;
         }

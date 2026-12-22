@@ -66,6 +66,7 @@ public:
     [[nodiscard]] std::string GetName() const;
 
     nux::Signal<void()> bfb_clicked;
+    nux::Signal<void(LauncherIcon::Ptr const &)> icon_activated;
 
 protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;

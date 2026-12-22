@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(unity-shell-wayland LANGUAGES CXX VERSION 4.0.0)
+project(unity-shell-wayland LANGUAGES C CXX VERSION 4.0.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,15 +12,57 @@ find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 
 pkg_check_modules(MIRAL REQUIRED miral)
-pkg_check_modules(GTK4 REQUIRED gtk4)
-pkg_check_modules(GTK4_LAYER_SHELL REQUIRED gtk4-layer-shell-0)
+pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
+pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
+find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 
 pkg_check_modules(NUX_CORE_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
 pkg_check_modules(NUX_GFX_DEPS REQUIRED IMPORTED_TARGET
-    glib-2.0 gtk4 epoxy lunasvg wayland-client wayland-egl egl
+    glib-2.0 epoxy lunasvg wayland-client wayland-egl egl
 )
 pkg_check_modules(NUX_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
 pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
+
+# ==============================================================================
+# Wayland Client Protocol Code Generation
+# ==============================================================================
+set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+file(MAKE_DIRECTORY ${GENERATED_DIR})
+
+set(XDG_SHELL_XML ${WAYLAND_PROTOCOLS_DIR}/stable/xdg-shell/xdg-shell.xml)
+set(XDG_SHELL_HEADER ${GENERATED_DIR}/xdg-shell-client-protocol.h)
+set(XDG_SHELL_CODE ${GENERATED_DIR}/xdg-shell-protocol.c)
+
+add_custom_command(
+    OUTPUT ${XDG_SHELL_HEADER}
+    COMMAND ${WAYLAND_SCANNER} client-header ${XDG_SHELL_XML} ${XDG_SHELL_HEADER}
+    DEPENDS ${XDG_SHELL_XML}
+    VERBATIM
+)
+add_custom_command(
+    OUTPUT ${XDG_SHELL_CODE}
+    COMMAND ${WAYLAND_SCANNER} private-code ${XDG_SHELL_XML} ${XDG_SHELL_CODE}
+    DEPENDS ${XDG_SHELL_XML}
+    VERBATIM
+)
+
+set(LAYER_SHELL_XML ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-layer-shell-unstable-v1.xml)
+set(LAYER_SHELL_HEADER ${GENERATED_DIR}/wlr-layer-shell-unstable-v1-client-protocol.h)
+set(LAYER_SHELL_CODE ${GENERATED_DIR}/wlr-layer-shell-unstable-v1-protocol.c)
+
+add_custom_command(
+    OUTPUT ${LAYER_SHELL_HEADER}
+    COMMAND ${WAYLAND_SCANNER} client-header ${LAYER_SHELL_XML} ${LAYER_SHELL_HEADER}
+    DEPENDS ${LAYER_SHELL_XML}
+    VERBATIM
+)
+add_custom_command(
+    OUTPUT ${LAYER_SHELL_CODE}
+    COMMAND ${WAYLAND_SCANNER} private-code ${LAYER_SHELL_XML} ${LAYER_SHELL_CODE}
+    DEPENDS ${LAYER_SHELL_XML}
+    VERBATIM
+)
 
 # ==============================================================================
 # Nux Libraries (root NuxCore / NuxGraphics / Nux)
@@ -95,40 +137,44 @@ target_link_libraries(nux PUBLIC nux-core nux-graphics PkgConfig::NUX_DEPS)
 target_link_libraries(nux PRIVATE PkgConfig::PCRE2)
 
 # ==============================================================================
-# Unity Shell (Mir compositor + GTK4 layer-shell + Nux)
+# Unity Shell (Mir compositor + internal Wayland/EGL client + Nux)
 # ==============================================================================
 add_executable(unity_shell
     main.cpp
+    UnityWindowManager.cpp
     NuxShellHost.cpp
     panel/PanelView.cpp
     launcher/LauncherOptions.cpp
     launcher/LauncherModel.cpp
     launcher/Launcher.cpp
+    dash/DashView.cpp
+    ${XDG_SHELL_CODE}
+    ${LAYER_SHELL_CODE}
+    ${XDG_SHELL_HEADER}
+    ${LAYER_SHELL_HEADER}
 )
 
 target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${GENERATED_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux
     ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore
     ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics
     ${CMAKE_CURRENT_SOURCE_DIR}/launcher
     ${CMAKE_CURRENT_SOURCE_DIR}/panel
+    ${CMAKE_CURRENT_SOURCE_DIR}/dash
     ${CMAKE_CURRENT_SOURCE_DIR}/switcher
     ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
     ${CMAKE_CURRENT_SOURCE_DIR}/UnityCore
     ${MIRAL_INCLUDE_DIRS}
-    ${GTK4_LAYER_SHELL_INCLUDE_DIRS}
-    ${GTK4_INCLUDE_DIRS}
 )
 
-# gtk4-layer-shell MUST be linked before gtk4
 target_link_libraries(unity_shell PRIVATE
-    ${GTK4_LAYER_SHELL_LIBRARIES}
-    ${GTK4_LIBRARIES}
     nux
     nux-graphics
     nux-core
     ${MIRAL_LIBRARIES}
+    PkgConfig::XKBCOMMON
     pthread
     dl
 )

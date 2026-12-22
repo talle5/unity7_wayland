@@ -1,0 +1,99 @@
+#pragma once
+
+#include <miral/application.h>
+#include <miral/floating_window_manager.h>
+#include <miral/window.h>
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <sys/types.h>
+#include <utility>
+#include <vector>
+
+namespace mir::scene
+{
+class Session;
+}
+
+namespace unity::wm
+{
+
+struct WindowEntry
+{
+    uint64_t id = 0;
+    std::string app_id;
+    std::string title;
+    pid_t pid = 0;
+    bool active = false;
+    bool minimized = false;
+};
+
+struct DesktopState
+{
+    std::string active_title = "Unity Desktop";
+    std::string active_app_id;
+    std::vector<WindowEntry> windows;
+};
+
+class UnityWindowManagerBridge
+{
+public:
+    void SetShellSession(std::weak_ptr<mir::scene::Session> session);
+    [[nodiscard]] bool IsShellSession(miral::Application const &app) const;
+
+    void UpdateDesktopState(DesktopState state);
+    [[nodiscard]] DesktopState GetDesktopState() const;
+
+    void SetStateChangedCallback(std::function<void()> cb);
+    void SetWindowActionCallbacks(
+        std::function<void(std::vector<uint64_t> const &)> activate_or_toggle_cb,
+        std::function<void(uint64_t)> close_cb);
+
+    void ActivateOrToggleAppWindows(std::vector<uint64_t> const &window_ids);
+    void CloseWindow(uint64_t window_id);
+
+private:
+    mutable std::mutex session_mutex_;
+    std::weak_ptr<mir::scene::Session> shell_session_;
+
+    mutable std::mutex state_mutex_;
+    DesktopState state_;
+    std::function<void()> state_changed_cb_;
+
+    mutable std::mutex action_mutex_;
+    std::function<void(std::vector<uint64_t> const &)> activate_or_toggle_cb_;
+    std::function<void(uint64_t)> close_cb_;
+};
+
+class UnityWindowManager : public miral::FloatingWindowManager
+{
+public:
+    UnityWindowManager(miral::WindowManagerTools const &tools, UnityWindowManagerBridge &bridge);
+    ~UnityWindowManager() override;
+
+    void handle_window_ready(miral::WindowInfo &window_info) override;
+    void handle_modify_window(miral::WindowInfo &window_info,
+                              miral::WindowSpecification const &modifications) override;
+
+    void advise_new_window(miral::WindowInfo const &window_info) override;
+    void advise_focus_gained(miral::WindowInfo const &window_info) override;
+    void advise_focus_lost(miral::WindowInfo const &window_info) override;
+    void advise_state_change(miral::WindowInfo const &window_info, MirWindowState state) override;
+    void advise_delete_window(miral::WindowInfo const &window_info) override;
+
+private:
+    [[nodiscard]] bool IsUserWindow(miral::WindowInfo const &info) const;
+    void EnsureTracked(miral::WindowInfo const &info, bool log_new);
+    void PublishSnapshot();
+    void ActivateOrToggleWindows(std::vector<uint64_t> const &ids);
+    void CloseTrackedWindow(uint64_t id);
+
+    UnityWindowManagerBridge &bridge_;
+    std::vector<std::pair<uint64_t, miral::Window>> tracked_windows_;
+    uint64_t next_id_ = 1;
+};
+
+} // namespace unity::wm

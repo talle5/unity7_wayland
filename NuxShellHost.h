@@ -1,29 +1,34 @@
 #pragma once
 
 #include <atomic>
-#include <string>
-#include <thread>
 
-struct _GMainLoop;
-typedef struct _GMainLoop GMainLoop;
+struct wl_display;
+
+namespace unity::wm
+{
+class UnityWindowManagerBridge;
+}
 
 class NuxShellHost
 {
 public:
-    NuxShellHost() = default;
+    explicit NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge);
     ~NuxShellHost();
 
     NuxShellHost(NuxShellHost const &) = delete;
     NuxShellHost &operator=(NuxShellHost const &) = delete;
 
-    void Start(std::string const &wayland_display);
+    void RunOnDisplay(struct wl_display *display);
     void Stop();
+    void ToggleDash();
+    void NotifyDesktopStateChanged();
 
 private:
-    void Run(std::string wayland_display);
+    void SignalWakeup();
 
-    std::thread thread_;
-    std::atomic<bool> running_{false};
+    unity::wm::UnityWindowManagerBridge &bridge_;
     std::atomic<bool> stop_requested_{false};
-    std::atomic<GMainLoop *> loop_{nullptr};
+    std::atomic<bool> toggle_dash_pending_{false};
+    std::atomic<bool> desktop_state_dirty_{false};
+    std::atomic<int> wakeup_fd_{-1};
 };
