@@ -21,7 +21,7 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Size.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "../Graphics/VirtualKeyCodes.h"
 #include "MultiMonitor.h"
 

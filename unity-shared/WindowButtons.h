@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -21,64 +20,95 @@
 #ifndef WINDOW_BUTTONS_H
 #define WINDOW_BUTTONS_H
 
-#include "../Nux/Button.h"
-#include "../Nux/HLayout.h"
+#include "Nux/View.h"
+#include "NuxCore/ModernSignals.h"
+#include "NuxGraphics/IOpenGLTexture.h"
 
-
-#include "unity-shared/UBusWrapper.h"
+#include <array>
+#include <memory>
+#include <string>
 
 namespace unity
 {
-enum class FormFactor;
 
-class WindowButtons : public nux::HLayout, public debug::Introspectable
+class WindowButtons : public nux::View
 {
-    // These are the [close][minimize][restore] buttons on the panel when there
-    // is a maximized window
-
-    public:
+public:
     WindowButtons();
+    ~WindowButtons() override;
 
-    nux::Property<int> monitor;
-    nux::Property<unsigned long> controlled_window;
-    nux::Property<double> opacity;
-    nux::Property<bool> focused;
+    WindowButtons(WindowButtons const &) = delete;
+    WindowButtons &operator=(WindowButtons const &) = delete;
 
-    bool IsMouseOwner();
-    void UpdateDPIChanged();
-    virtual nux::Area *FindAreaUnderMouse(const nux::Point2D<float> &mouse_pos,
-                                          nux::NuxEventType event_type);
+    void LoadTextures(std::string const &resources_dir);
+    void ReleaseTextures();
 
-    nux::SimpleSignal<void()> close_clicked;
-    nux::SimpleSignal<void()> minimize_clicked;
-    nux::SimpleSignal<void()> restore_clicked;
-    nux::SimpleSignal<void()> maximize_clicked;
-    nux::SimpleSignal<void(int(int(int(int(unsigned long(unsigned long))))))> mouse_move;
-    nux::SimpleSignal<void(int(int(unsigned long(unsigned long))))> mouse_enter;
-    nux::SimpleSignal<void(int(int(unsigned long(unsigned long))))> mouse_leave;
+    void SetVisible(bool visible);
+    [[nodiscard]] bool IsVisible() const { return visible_; }
 
-    protected:
-    [[nodiscard]] std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
+    void SetOverlayMode(bool overlay);
+    [[nodiscard]] bool IsOverlayMode() const { return overlay_mode_; }
 
-    private:
-    void OnCloseClicked(nux::Button *button);
-    void OnMinimizeClicked(nux::Button *button);
-    void OnRestoreClicked(nux::Button *button);
-    void OnMaximizeClicked(nux::Button *button);
-    void OnOverlayShown(GVariant *data);
-    void OnOverlayHidden(GVariant *data);
-    void OnSpreadInitiate();
-    void OnSpreadTerminate();
-    void OnDashSettingsUpdated(FormFactor form_factor);
-    void OnControlledWindowChanged(unsigned long xid);
-    void ResetNormalButtonState();
-    bool OpacitySetter(double &target, double new_value);
-    void OnMonitorChanged(int monitor);
+    void SetMaximized(bool maximized);
+    [[nodiscard]] bool IsMaximized() const { return maximized_; }
 
-    std::string active_overlay_;
-    UBusManager ubus_manager_;
+    [[nodiscard]] int GetContentWidth() const;
+
+    bool HandleMouseMove(float x, float y);
+    bool HandleMouseLeave();
+    bool HandleMouseButton(float x, float y, bool pressed, bool &consumed);
+
+    void DrawButtons(nux::GraphicsEngine &gfx, int origin_x, int origin_y, int bar_height);
+
+    nux::Signal<void()> close_clicked;
+    nux::Signal<void()> minimize_clicked;
+    nux::Signal<void()> maximize_toggle_clicked;
+
+protected:
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+
+private:
+    enum ButtonIndex {
+        BTN_CLOSE = 0,
+        BTN_MINIMIZE = 1,
+        BTN_MAXIMIZE = 2,
+        BTN_COUNT = 3
+    };
+
+    struct ButtonStateTextures
+    {
+        std::shared_ptr<nux::IOpenGLTexture2D> normal;
+        std::shared_ptr<nux::IOpenGLTexture2D> prelight;
+        std::shared_ptr<nux::IOpenGLTexture2D> pressed;
+        std::shared_ptr<nux::IOpenGLTexture2D> disabled;
+
+        void Reset()
+        {
+            normal.reset();
+            prelight.reset();
+            pressed.reset();
+            disabled.reset();
+        }
+    };
+
+    [[nodiscard]] bool IsButtonEnabled(int index) const;
+    [[nodiscard]] int HitTest(float x, float y) const;
+    [[nodiscard]] bool IsInsideStrip(float x, float y) const;
+    [[nodiscard]] nux::IOpenGLTexture2D *TextureForButton(int index) const;
+
+    std::array<ButtonStateTextures, 4> tex_sets_; // close, minimize, maximize, unmaximize
+
+    bool visible_ = false;
+    bool overlay_mode_ = false;
+    bool maximized_ = false;
+    int hovered_button_ = -1;
+    int pressed_button_ = -1;
+    int last_origin_x_ = 0;
+    int last_origin_y_ = 0;
+    int last_bar_height_ = 24;
 };
-}
 
-#endif
+} // namespace unity
+
+#endif // WINDOW_BUTTONS_H

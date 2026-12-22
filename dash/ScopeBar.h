@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "../Nux/PaintLayer.h"
 #include "../Nux/View.h"

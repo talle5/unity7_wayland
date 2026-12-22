@@ -20,7 +20,7 @@
 #include "OverlayRenderer.h"
 
 #include "../Nux/PaintLayer.h"
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "../Nux/AbstractButton.h"
 #include "../Nux/View.h"

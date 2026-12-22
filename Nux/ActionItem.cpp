@@ -12,8 +12,6 @@
 namespace nux
 {
 
-(ActionItem);
-
 ActionItem::ActionItem(const char *label, int UserValue)
     : m_UserValue(UserValue), m_Label(""), m_IsActivated(true), m_Menu(0), m_Enable(true)
 {

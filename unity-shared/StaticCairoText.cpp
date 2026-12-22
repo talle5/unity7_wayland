@@ -40,7 +40,7 @@
 #include "../Nux/View.h"
 #include "../NuxCore/Rect.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "UnitySettings.h"
 
 using namespace nux;

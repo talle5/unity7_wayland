@@ -24,7 +24,7 @@
 #ifndef SOCIAL_PREVIEW_CONTENT_H
 #define SOCIAL_PREVIEW_CONTENT_H
 
-#include "../Nux/CairoWrapper.h"
+
 #include "../Nux/View.h"
 
 #include "PreviewContainer.h"

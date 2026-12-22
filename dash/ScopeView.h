@@ -20,25 +20,12 @@
 #ifndef UNITY_SCOPE_VIEW_H_
 #define UNITY_SCOPE_VIEW_H_
 
-#include <string>
-
-#include "../Graphics/GraphicsEngine.h"
-
 #include "../Nux/HLayout.h"
 #include "../Nux/VLayout.h"
 #include "../Nux/View.h"
-
-
-#include <UnityCore/Scope.h>
-
-#include "FilterBar.h"
-#include "PlacesGroup.h"
-#include "ResultViewGrid.h"
-
 #include "unity-shared/NuxObjectPtrHash.h"
 #include "unity-shared/PlacesOverlayVScrollBar.h"
-#include "unity-shared/UBusWrapper.h"
-
+#include <string>
 
 namespace unity::dash
 {
@@ -49,7 +36,7 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
 {
 
     using CategoryGroups = ;
-    using ResultCounts = ;
+    using ResultCounts   = ;
 
     public:
     ScopeView(Scope::Ptr const &scope, nux::Area *show_filters);
@@ -77,8 +64,8 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
         ResultView::ActivateType(LocalResult const &(GVariant *(std::string const &))))>
         result_activated;
 
-    using SearchCallback = std::function<void(std::string const &scope_id, std::string const &search_query,
-                               glib::Error const &err)>;
+    using SearchCallback = std::function<void(
+        std::string const &scope_id, std::string const &search_query, glib::Error const &err)>;
     bool PerformSearch(std::string const &search_query, SearchCallback const &callback);
 
     void ForceCategoryExpansion(std::string const &view_id, bool expand);
@@ -105,8 +92,8 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     void OnResultAdded(Result const &result);
     void OnResultRemoved(Result const &result);
 
-    void OnSearchComplete(std::string const &search_string, std::map<std::string, Variant> const &hints,
-                          glib::Error const &err);
+    void OnSearchComplete(std::string const &search_string,
+                          std::map<std::string, Variant> const &hints, glib::Error const &err);
 
     void OnGroupExpanded(PlacesGroup *group);
     void CheckScrollBarState();
@@ -167,10 +154,10 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
     StaticCairoText *no_results_;
 
     UBusManager ubus_manager_;
-    std::unique_ptr<Source>model_updated_timeout_;
+    std::unique_ptr<Source> model_updated_timeout_;
     int last_good_filter_model_;
-    std::unique_ptr<Source>fix_filter_models_idle_;
-    std::unique_ptr<Source>hide_message_delay_;
+    std::unique_ptr<Source> fix_filter_models_idle_;
+    std::unique_ptr<Source> hide_message_delay_;
 
     bool filter_expansion_pushed_;
 
@@ -198,6 +185,5 @@ class ScopeView : public nux::View, public unity::debug::Introspectable
 };
 
 } // namespace unity::dash
-
 
 #endif // UNITY_SCOPE_VIEW_H_

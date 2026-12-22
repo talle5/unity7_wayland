@@ -16,7 +16,7 @@
  * Authored by: Jason Smith <jason.smith@canonical.com>
  */
 
-#include "../Graphics/GraphicsEngine.h"
+
 #include <GLES2/gl2.h>
 #include <array>
 #include <cmath>

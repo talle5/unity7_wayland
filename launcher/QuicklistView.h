@@ -26,7 +26,7 @@
 #include "../Nux/TextureArea.h"
 #include "../Nux/VLayout.h"
 
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "CairoBaseWindow.h"
 #include "QuicklistMenuItem.h"

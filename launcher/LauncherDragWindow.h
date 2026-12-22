@@ -23,7 +23,7 @@
 #include <functional>
 
 #include "../Nux/BaseWindow.h"
-#include "../Graphics/GraphicsEngine.h"
+
 
 
 #include "LauncherIcon.h"

@@ -35,7 +35,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/GraphicsUtils.h"
 #include "unity-shared/StaticCairoText.h"
 #include "unity-shared/UBusMessages.h"

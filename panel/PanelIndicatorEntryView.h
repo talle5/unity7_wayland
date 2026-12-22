@@ -24,7 +24,7 @@
 #include "../Nux/TextureArea.h"
 #include "../Nux/View.h"
 
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include <UnityCore/IndicatorEntry.h>
 

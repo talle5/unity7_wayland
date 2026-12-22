@@ -22,7 +22,7 @@
 #include "../NuxCore/Math/Matrix4.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/RawPixel.h"
 #include <GLES3/gl3.h>

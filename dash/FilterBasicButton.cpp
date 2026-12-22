@@ -24,7 +24,7 @@
 #include "../Nux/Button.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/UnitySettings.h"
 #include <GLES3/gl3.h>

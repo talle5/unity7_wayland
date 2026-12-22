@@ -26,7 +26,7 @@
 #include "../Nux/Area.h"
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "ScopeBarIcon.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/DashStyle.h"

@@ -26,7 +26,7 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "PanelIndicatorEntryView.h"
 #include "PanelIndicatorsView.h"
 #include "PanelMenuView.h"

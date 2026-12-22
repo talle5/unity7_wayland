@@ -10,6 +10,7 @@
 #include "launcher/LauncherOptions.h"
 #include "panel/PanelView.h"
 #include "unity-shared/MockableBaseWindow.h"
+#include "unity-shared/WallpaperView.h"
 
 #include "xdg-shell-client-protocol.h"
 #define namespace wl_namespace
@@ -50,6 +51,7 @@ namespace
 {
 
 constexpr int kTopPanelHeight = 24;
+constexpr int kPanelShadowHeight = 20;
 constexpr int kLauncherWidth = 64;
 constexpr int kDashDefaultWidth = 920;
 constexpr int kDashDefaultHeight = 620;
@@ -162,6 +164,7 @@ nux::RGBA ColorForAppKey(std::string const &key)
 }
 
 enum class SurfaceKind {
+    WALLPAPER,
     PANEL,
     LAUNCHER,
     DASH
@@ -182,6 +185,7 @@ struct NuxLayerSurface
     struct wl_callback *frame_cb = nullptr;
 
     std::unique_ptr<nux::BaseWindow> nux_window;
+    unity::WallpaperView *wallpaper_view = nullptr;
     unity::panel::PanelView *panel_view = nullptr;
     unity::launcher::Launcher *launcher_view = nullptr;
     unity::dash::DashView *dash_view = nullptr;
@@ -202,6 +206,8 @@ struct NuxLayerSurface
 
     ~NuxLayerSurface()
     {
+        delete wallpaper_view;
+        wallpaper_view = nullptr;
         delete panel_view;
         panel_view = nullptr;
         delete launcher_view;
@@ -242,6 +248,7 @@ struct ShellClientState
     int output_height = 768;
     int output_scale = 1;
 
+    std::unique_ptr<NuxLayerSurface> wallpaper;
     std::unique_ptr<NuxLayerSurface> panel;
     std::unique_ptr<NuxLayerSurface> launcher;
     std::unique_ptr<NuxLayerSurface> dash;
@@ -263,6 +270,7 @@ struct ShellClientState
         if (!wl_surf) {
             return nullptr;
         }
+        if (wallpaper && wallpaper->wl_surface == wl_surf) return wallpaper.get();
         if (panel && panel->wl_surface == wl_surf) return panel.get();
         if (launcher && launcher->wl_surface == wl_surf) return launcher.get();
         if (dash && dash->wl_surface == wl_surf) return dash.get();
@@ -335,6 +343,15 @@ void OnLayerSurfaceConfigure(void *data, struct zwlr_layer_surface_v1 *layer_sur
         }
     } else {
         wl_egl_window_resize(surf->egl_window, buf_w, buf_h, 0, 0);
+    }
+
+    // Restrict Top Panel pointer input strictly to the top 24px bar (shadow passes clicks through)
+    if (surf->kind == SurfaceKind::PANEL && surf->client->compositor) {
+        if (auto *region = wl_compositor_create_region(surf->client->compositor)) {
+            wl_region_add(region, 0, 0, surf->logical_width, kTopPanelHeight);
+            wl_surface_set_input_region(surf->wl_surface, region);
+            wl_region_destroy(region);
+        }
     }
 
     surf->configured = true;
@@ -413,6 +430,11 @@ void OnPointerEnter(void *data, struct wl_pointer *, uint32_t /*serial*/,
 
     surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
                                   static_cast<float>(state->pointer_y));
+    if (surf->panel_view
+        && surf->panel_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                             static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
     if (surf->launcher_view
         && surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
                                                 static_cast<float>(state->pointer_y))) {
@@ -431,6 +453,9 @@ void OnPointerLeave(void *data, struct wl_pointer *, uint32_t /*serial*/,
     auto *state = static_cast<ShellClientState *>(data);
     auto *surf = state->FindSurface(wl_surf);
     if (surf) {
+        if (surf->panel_view && surf->panel_view->HandleMouseLeave()) {
+            surf->needs_redraw = true;
+        }
         if (surf->launcher_view && surf->launcher_view->HandleMouseLeave()) {
             surf->needs_redraw = true;
         }
@@ -457,6 +482,11 @@ void OnPointerMotion(void *data, struct wl_pointer *, uint32_t /*time*/,
 
     surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
                                   static_cast<float>(state->pointer_y));
+    if (surf->panel_view
+        && surf->panel_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                             static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
     if (surf->launcher_view
         && surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
                                                 static_cast<float>(state->pointer_y))) {
@@ -469,17 +499,35 @@ void OnPointerMotion(void *data, struct wl_pointer *, uint32_t /*time*/,
     }
 }
 
-void OnPointerButton(void *data, struct wl_pointer *, uint32_t /*serial*/, uint32_t /*time*/,
+void OnPointerButton(void *data, struct wl_pointer *, uint32_t /*serial*/, uint32_t time,
                      uint32_t button, uint32_t btn_state)
 {
     auto *state = static_cast<ShellClientState *>(data);
     auto *surf = state->pointer_focus;
-    if (!surf || button != BTN_LEFT || btn_state != WL_POINTER_BUTTON_STATE_PRESSED) {
+    if (!surf || button != BTN_LEFT) {
         return;
     }
 
+    bool const pressed = (btn_state == WL_POINTER_BUTTON_STATE_PRESSED);
     surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
                                   static_cast<float>(state->pointer_y));
+
+    if (surf->panel_view
+        && surf->panel_view->HandleMouseButton(static_cast<float>(state->pointer_x),
+                                               static_cast<float>(state->pointer_y),
+                                               pressed, time)) {
+        surf->needs_redraw = true;
+    }
+
+    if (!pressed) {
+        return;
+    }
+
+    if (surf->kind == SurfaceKind::WALLPAPER && state->dash_visible) {
+        SetDashVisible(state, false);
+        return;
+    }
+
     if (surf->launcher_view
         && surf->launcher_view->HandleMouseClick(static_cast<float>(state->pointer_x),
                                                  static_cast<float>(state->pointer_y))) {
@@ -810,12 +858,20 @@ void MapLayerSurface(NuxLayerSurface *surf)
     int32_t margin_left = 0;
     uint32_t kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
 
-    if (surf->kind == SurfaceKind::PANEL) {
+    if (surf->kind == SurfaceKind::WALLPAPER) {
+        layer = ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND;
+        anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM
+            | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+        surf->requested_width = 0;
+        surf->requested_height = 0;
+        exclusive_zone = -1;
+        kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
+    } else if (surf->kind == SurfaceKind::PANEL) {
         layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
         anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT
             | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
         surf->requested_width = 0;
-        surf->requested_height = kTopPanelHeight;
+        surf->requested_height = kTopPanelHeight + kPanelShadowHeight;
         exclusive_zone = kTopPanelHeight;
         kb_mode = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
     } else if (surf->kind == SurfaceKind::LAUNCHER) {
@@ -962,18 +1018,23 @@ void EnsureGLResources(NuxLayerSurface *surf)
         return;
     }
 
-    float font_size = 14.0f;
-    if (surf->kind == SurfaceKind::LAUNCHER) {
-        font_size = 12.0f;
-    } else if (surf->kind == SurfaceKind::DASH) {
-        font_size = 15.0f;
+    if (surf->kind != SurfaceKind::WALLPAPER) {
+        float font_size = 14.0f;
+        if (surf->kind == SurfaceKind::LAUNCHER) {
+            font_size = 12.0f;
+        } else if (surf->kind == SurfaceKind::DASH) {
+            font_size = 15.0f;
+        }
+
+        std::string const font_path = std::string(UNITY_RESOURCES_DIR) + "/Ubuntu-Regular.ttf";
+        bool const font_ok = surf->engine.LoadFont(font_path, font_size);
+        std::cout << "[Unity-Nux] " << surf->name << " Ubuntu-Regular.ttf (" << font_size
+                  << "px): " << (font_ok ? "OK" : "FALHA") << std::endl;
     }
 
-    std::string const font_path = std::string(UNITY_RESOURCES_DIR) + "/Ubuntu-Regular.ttf";
-    bool const font_ok = surf->engine.LoadFont(font_path, font_size);
-    std::cout << "[Unity-Nux] " << surf->name << " Ubuntu-Regular.ttf (" << font_size
-              << "px): " << (font_ok ? "OK" : "FALHA") << std::endl;
-
+    if (surf->wallpaper_view) {
+        surf->wallpaper_view->LoadTextures(UNITY_RESOURCES_DIR);
+    }
     if (surf->panel_view) {
         surf->panel_view->LoadTextures(UNITY_RESOURCES_DIR);
     }
@@ -1014,6 +1075,9 @@ void RenderSurface(NuxLayerSurface *surf)
     surf->engine.SetLogicalViewport(surf->logical_width, surf->logical_height, safe_scale);
     surf->engine.Clear(0.0f, 0.0f, 0.0f, 0.0f);
 
+    if (surf->wallpaper_view) {
+        surf->wallpaper_view->Resize(surf->logical_width, surf->logical_height);
+    }
     if (surf->panel_view) {
         surf->panel_view->Resize(surf->logical_width, surf->logical_height);
     }
@@ -1067,10 +1131,14 @@ void SyncDesktopState(ShellClientState *state)
 
     auto const desktop = state->bridge->GetDesktopState();
 
-    // 1. Update Panel active window title
+    // 1. Update Panel active window state (id, title, maximized)
     if (state->panel && state->panel->panel_view) {
-        if (state->panel->panel_view->GetActiveTitle() != desktop.active_title) {
-            state->panel->panel_view->SetActiveTitle(desktop.active_title);
+        auto *pv = state->panel->panel_view;
+        if (pv->GetActiveTitle() != desktop.active_title
+            || pv->GetActiveWindowId() != desktop.active_window_id
+            || pv->IsActiveWindowMaximized() != desktop.active_window_maximized) {
+            pv->SetActiveWindowState(desktop.active_window_id, desktop.active_title,
+                                     desktop.active_window_maximized);
             state->panel->needs_redraw = true;
         }
     }
@@ -1275,6 +1343,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
         UnmapLayerSurface(state.dash.get());
         UnmapLayerSurface(state.launcher.get());
         UnmapLayerSurface(state.panel.get());
+        UnmapLayerSurface(state.wallpaper.get());
 
         if (state.egl_display != EGL_NO_DISPLAY) {
             if (state.egl_context != EGL_NO_CONTEXT) {
@@ -1309,6 +1378,24 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
 
     nux::ColorLayer transparent_bg(nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f), true);
 
+    // 0. Classic Ubuntu Unity 7 Wallpaper background layer
+    auto wallpaper_win = std::make_unique<unity::MockableBaseWindow>("UnityWallpaper");
+    wallpaper_win->SetBackgroundLayer(&transparent_bg);
+    auto *wallpaper_layout = new nux::Layout();
+    wallpaper_win->SetLayout(wallpaper_layout);
+    auto *wallpaper_view = new unity::WallpaperView(wallpaper_win.get());
+    wallpaper_layout->AddView(wallpaper_view);
+    wallpaper_win->ShowWindow(true);
+
+    state.wallpaper = std::make_unique<NuxLayerSurface>();
+    state.wallpaper->client = &state;
+    state.wallpaper->name = "UnityWallpaper";
+    state.wallpaper->kind = SurfaceKind::WALLPAPER;
+    state.wallpaper->nux_window = std::move(wallpaper_win);
+    state.wallpaper->wallpaper_view = wallpaper_view;
+    state.wallpaper->logical_width = state.output_width;
+    state.wallpaper->logical_height = state.output_height;
+
     // 1. Real Unity panel::PanelView
     auto panel_win = std::make_unique<unity::MockableBaseWindow>("UnityPanel");
     panel_win->SetBackgroundLayer(&transparent_bg);
@@ -1325,7 +1412,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     state.panel->nux_window = std::move(panel_win);
     state.panel->panel_view = panel_view;
     state.panel->logical_width = state.output_width;
-    state.panel->logical_height = kTopPanelHeight;
+    state.panel->logical_height = kTopPanelHeight + kPanelShadowHeight;
 
     // 2. Real Unity launcher::Launcher + LauncherModel + Options
     auto launcher_win = std::make_unique<unity::MockableBaseWindow>("UnityLauncher");
@@ -1425,6 +1512,28 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     state.dash->logical_height = std::min(kDashDefaultHeight,
                                           std::max(240, state.output_height - kTopPanelHeight));
 
+    panel_view->close_clicked.connect([&state, panel_view]() {
+        if (state.dash_visible) {
+            SetDashVisible(&state, false);
+        } else if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
+            state.bridge->CloseWindow(id);
+        }
+    });
+    panel_view->minimize_clicked.connect([&state, panel_view]() {
+        if (!state.dash_visible) {
+            if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
+                state.bridge->MinimizeWindow(id);
+            }
+        }
+    });
+    panel_view->maximize_toggle_clicked.connect([&state, panel_view]() {
+        if (!state.dash_visible) {
+            if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
+                state.bridge->ToggleMaximizeWindow(id);
+            }
+        }
+    });
+
     launcher_view->bfb_clicked.connect([&state]() {
         SetDashVisible(&state, !state.dash_visible);
     });
@@ -1446,6 +1555,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     char const *show_dash_env = std::getenv("UNITY_SHOW_DASH");
     bool const show_dash_initially = (show_dash_env && show_dash_env[0] == '1');
 
+    MapLayerSurface(state.wallpaper.get());
     MapLayerSurface(state.panel.get());
     MapLayerSurface(state.launcher.get());
     if (show_dash_initially) {
@@ -1472,6 +1582,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
             SyncDesktopState(&state);
         }
 
+        RenderSurface(state.wallpaper.get());
         RenderSurface(state.panel.get());
         RenderSurface(state.launcher.get());
         RenderSurface(state.dash.get());
@@ -1520,14 +1631,17 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     // Release GL resources while shared EGLContext can be made current
     NuxLayerSurface *live = nullptr;
     if (state.panel && state.panel->egl_surface != EGL_NO_SURFACE) live = state.panel.get();
+    else if (state.wallpaper && state.wallpaper->egl_surface != EGL_NO_SURFACE) live = state.wallpaper.get();
     else if (state.launcher && state.launcher->egl_surface != EGL_NO_SURFACE) live = state.launcher.get();
     else if (state.dash && state.dash->egl_surface != EGL_NO_SURFACE) live = state.dash.get();
 
     if (live && eglMakeCurrent(state.egl_display, live->egl_surface, live->egl_surface,
                                state.egl_context)) {
+        if (state.wallpaper && state.wallpaper->wallpaper_view) state.wallpaper->wallpaper_view->ReleaseTextures();
         if (state.panel && state.panel->panel_view) state.panel->panel_view->ReleaseTextures();
         if (state.launcher && state.launcher->launcher_view) state.launcher->launcher_view->ReleaseTextures();
         if (state.dash && state.dash->dash_view) state.dash->dash_view->ReleaseTextures();
+        if (state.wallpaper) state.wallpaper->engine.ShutdownGL();
         if (state.panel) state.panel->engine.ShutdownGL();
         if (state.launcher) state.launcher->engine.ShutdownGL();
         if (state.dash) state.dash->engine.ShutdownGL();

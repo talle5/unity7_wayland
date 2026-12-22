@@ -22,10 +22,10 @@
 #include "../Nux/HScrollBar.h"
 #include "../Nux/VScrollBar.h"
 
+
 #include "../Nux/Area.h"
 #include "../Nux/Layout.h"
 #include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
 #include "FilterBar.h"
 #include "PlacesGroup.h"
 #include "ResultView.h"
@@ -409,15 +409,11 @@ void ScopeView::SetupFilters(Filters::Ptr const &filters)
     if (!filters)
         return;
 
-    auto conn = filters->filter_added.connect([this](auto const&...args) {
-        ScopeView::OnFilterAdded(args...);
-    })... args)
-    { ScopeView::OnFilterAdded(args...); });
+    auto conn = filters->filter_added.connect(
+        [this](auto const &...args) { ScopeView::OnFilterAdded(args...); });
     filter_added_connection_ = conn_manager_.Add(conn);
-    conn = filters->filter_removed.connect([this](auto const&...args) {
-        ScopeView::OnFilterRemoved(args...);
-    })... args)
-    { ScopeView::OnFilterRemoved(args...); });
+    conn                     = filters->filter_removed.connect(
+        [this](auto const &...args) { ScopeView::OnFilterRemoved(args...); });
     filter_removed_connection_ = conn_manager_.Add(conn);
 
     auto clear_filters = [this]() {
@@ -477,9 +473,7 @@ void ScopeView::OnCategoryAdded(Category const &category)
 
     category_views_.insert(category_views_.begin() + index, group);
 
-    group->expanded.connect([this](auto const&...args) {
-        ScopeView::OnGroupExpanded(args...);
-    })... args)
+    group->expanded.connect([this](auto const&... args)
     { ScopeView::OnGroupExpanded(args...); });
 
     /* Reset result count */

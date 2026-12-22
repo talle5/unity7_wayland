@@ -27,7 +27,7 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/color/Color.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "../Graphics/VirtualKeyCodes.h"
 #include "DashStyle.h"
 #include "RatingsButton.h"

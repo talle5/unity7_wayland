@@ -24,7 +24,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/ThemeSettings.h"
 #include "unity-shared/UBusMessages.h"
 #include "unity-shared/UBusWrapper.h"

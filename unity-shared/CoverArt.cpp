@@ -28,7 +28,7 @@
 #include "../NuxCore/Math/Matrix4.h"
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "/home/talles/Documentos/code/c++/unity/Nux/StaticText.h"
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/IntrospectableWrappers.h"

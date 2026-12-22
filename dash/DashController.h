@@ -25,7 +25,7 @@
 
 #include "../NuxCore/Animation.h"
 #include "../NuxCore/ModernSignals.h"
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "DashView.h"
 

@@ -29,7 +29,7 @@
 #include <string>
 
 #include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "IconLoader.h"
 #include "IconTexture.h"
 

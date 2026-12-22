@@ -33,7 +33,7 @@
 #include "../Nux/Area.h"
 #include "../NuxCore/Rect.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "../Graphics/VirtualKeyCodes.h"
 #include "ResultRenderer.h"
 #include "ResultView.h"

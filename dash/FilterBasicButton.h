@@ -22,7 +22,7 @@
 #ifndef UNITYSHELL_FILTERBASICBUTTON_H
 #define UNITYSHELL_FILTERBASICBUTTON_H
 
-#include "../Nux/CairoWrapper.h"
+
 #include "../Nux/ToggleButton.h"
 
 namespace unity::dash

@@ -19,7 +19,7 @@
  */
 
 #include "../Nux/BaseWindow.h"
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "../Nux/PaintLayer.h"
 #include "../NuxCore/Math/Point.h"

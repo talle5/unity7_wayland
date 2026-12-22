@@ -18,7 +18,7 @@
 
 #include "ScopeBarIcon.h"
 #include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/DashStyle.h"
 #include <GLES3/gl3.h>
 #include <string>

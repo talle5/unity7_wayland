@@ -3,7 +3,6 @@
 #ifndef ABSTRACTBUTTON_H
 #define ABSTRACTBUTTON_H
 
-#include "../NuxCore/Property.h"
 #include "../NuxCore/color/Colors.h"
 #include "View.h"
 #include <string>

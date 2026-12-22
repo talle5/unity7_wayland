@@ -25,7 +25,7 @@
 // FIXME: Nux/TextureArea.h needs View included first.
 #include "../Nux/TextureArea.h"
 
-#include "../Graphics/GraphicsEngine.h"
+
 
 
 

@@ -32,7 +32,7 @@
 #include "../Nux/Area.h"
 #include "../Nux/View.h"
 #include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "DashStyle.h"
 #include "GraphicsUtils.h"
 #include "IMTextEntry.h"

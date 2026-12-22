@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -18,671 +17,263 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include <string>
-
-#include "../Nux/AbstractButton.h"
-#include "../Nux/Area.h"
-#include "../Nux/Button.h"
-#include "../NuxCore/Math/Point.h"
-#include "../NuxCore/Rect.h"
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
-#include "WindowButtonPriv.h"
 #include "WindowButtons.h"
 
-#include "unity-shared/UBusMessages.h"
-#include "unity-shared/UnitySettings.h"
-#include "unity-shared/WindowManager.h"
+#include "NuxGraphics/GraphicsEngine.h"
+
+#include <iostream>
 
 namespace unity
 {
+namespace
+{
 
-namespace internal
+constexpr int kButtonSize = 19;
+constexpr int kButtonGap = 2;
+constexpr int kLeftPadding = 6;
+constexpr int kStripWidth = kLeftPadding + 3 * kButtonSize + 2 * kButtonGap + 3; // 70
+
+constexpr int kTexClose = 0;
+constexpr int kTexMinimize = 1;
+constexpr int kTexMaximize = 2;
+constexpr int kTexUnmaximize = 3;
+
+} // namespace
+
+WindowButtons::WindowButtons() = default;
+
+WindowButtons::~WindowButtons()
 {
-WindowButton::WindowButton(panel::WindowButtonType type)
-    : nux::Button("", NUX_TRACKER_LOCATION),
-      enabled([this](auto const([this](auto const &...args) {
-                  WindowButton::IsViewEnabled(args...);
-              })... args) { WindowButton::IsViewEnabled(args...); },
-              [this](auto const([this](auto const &...args) {
-                  WindowButton::EnabledSetter(args...);
-              })... args) { WindowButton::EnabledSetter(args...); }),
-      overlay_mode(false), type_(type), monitor_(0)
-{
-    overlay_mode.changed.connect([this](bool) {
-        UpdateSize();
-        QueueDraw();
-    });
-    SetAcceptKeyNavFocusOnMouseDown(false);
-    panel::Style::Instance().changed.connect([this](auto const([this](auto const &...args) {
-        WindowButton::LoadImages(args...);
-    })... args) { WindowButton::LoadImages(args...); });
-    LoadImages();
+    ReleaseTextures();
 }
 
-void WindowButton::UpdateDPIChanged() { LoadImages(); }
-
-void WindowButton::OnMonitorChanged(int monitor)
+void WindowButtons::LoadTextures(std::string const &resources_dir)
 {
-    monitor_ = monitor;
-    LoadImages();
+    struct Spec
+    {
+        int slot;
+        char const *base;
+    };
+
+    static constexpr Spec kSpecs[] = {
+        {kTexClose, "close_dash"},
+        {kTexMinimize, "minimize_dash"},
+        {kTexMaximize, "maximize_dash"},
+        {kTexUnmaximize, "unmaximize_dash"},
+    };
+
+    int loaded = 0;
+    for (auto const &spec : kSpecs) {
+        std::string const prefix = resources_dir + "/" + spec.base;
+        auto &set = tex_sets_[static_cast<std::size_t>(spec.slot)];
+        set.normal = nux::IOpenGLTexture2D::LoadFromFile(prefix + ".svg", kButtonSize, kButtonSize);
+        set.prelight = nux::IOpenGLTexture2D::LoadFromFile(
+            prefix + "_prelight.svg", kButtonSize, kButtonSize);
+        set.pressed = nux::IOpenGLTexture2D::LoadFromFile(
+            prefix + "_pressed.svg", kButtonSize, kButtonSize);
+        set.disabled = nux::IOpenGLTexture2D::LoadFromFile(
+            prefix + "_disabled.svg", kButtonSize, kButtonSize);
+
+        if (set.normal) ++loaded;
+        if (set.prelight) ++loaded;
+        if (set.pressed) ++loaded;
+        if (set.disabled) ++loaded;
+    }
+
+    std::cout << "[Unity-WindowButtons] SVG textures loaded: " << loaded << "/16" << std::endl;
 }
 
-void WindowButton::SetVisualState(nux::ButtonVisualState new_state)
+void WindowButtons::ReleaseTextures()
 {
-    if (new_state != visual_state_) {
-        visual_state_ = new_state;
-        visual_state_change.emit(this);
-        QueueDraw();
+    for (auto &set : tex_sets_) {
+        set.Reset();
     }
 }
 
-void WindowButton::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
+void WindowButtons::SetVisible(bool visible)
 {
-    nux::Rect const &geo         = GetGeometry();
-    nux::IOpenGLBaseTexture *tex = nullptr;
-
-    GfxContext.PushClippingRectangle(geo);
-
-    if (overlay_mode()) {
-        if (!enabled()) {
-            tex = disabled_dash_tex_.get();
-        } else {
-            switch (visual_state_) {
-            case nux::VISUAL_STATE_PRESSED:
-                tex = pressed_dash_tex_.get();
-                break;
-            case nux::VISUAL_STATE_PRELIGHT:
-                tex = prelight_dash_tex_.get();
-                break;
-            default:
-                tex = normal_dash_tex_.get();
-            }
-        }
-    } else if (!enabled()) {
-        tex = disabled_tex_.get();
-    } else if (!Parent()->focused()) {
-        switch (visual_state_) {
-        case nux::VISUAL_STATE_PRESSED:
-            tex = unfocused_pressed_tex_.get();
-            break;
-        case nux::VISUAL_STATE_PRELIGHT:
-            tex = unfocused_prelight_tex_.get();
-            break;
-        default:
-            tex = unfocused_tex_.get();
-        }
-    } else {
-        switch (visual_state_) {
-        case nux::VISUAL_STATE_PRESSED:
-            tex = pressed_tex_.get();
-            break;
-        case nux::VISUAL_STATE_PRELIGHT:
-            tex = prelight_tex_.get();
-            break;
-        default:
-            tex = normal_tex_.get();
-        }
+    if (visible_ == visible) {
+        return;
     }
-
-    if (tex) {
-        nux::TexCoordXForm texxform;
-        GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, tex->GetDeviceTexture(), texxform,
-                            nux::color::White * Parent()->opacity());
+    visible_ = visible;
+    if (!visible_) {
+        hovered_button_ = -1;
+        pressed_button_ = -1;
     }
-
-    GfxContext.PopClippingRectangle();
 }
 
-void WindowButton::UpdateSize()
+void WindowButtons::SetOverlayMode(bool overlay)
 {
-    int panel_height = panel::Style::Instance().PanelHeight(monitor_);
-    nux::IOpenGLBaseTexture *tex;
-    tex        = (overlay_mode()) ? normal_dash_tex_.get() : normal_tex_.get();
-    int width  = 0;
-    int height = 0;
-
-    if (tex) {
-        width  = std::min(panel_height, tex->GetWidth());
-        height = std::min(panel_height, tex->GetHeight());
+    if (overlay_mode_ == overlay) {
+        return;
     }
-
-    SetMinMaxSize(width, height);
+    overlay_mode_ = overlay;
+    if (overlay_mode_ && pressed_button_ != BTN_CLOSE) {
+        pressed_button_ = -1;
+    }
 }
 
-void WindowButton::LoadImages()
+void WindowButtons::SetMaximized(bool maximized)
 {
-    panel::Style &style = panel::Style::Instance();
-
-    normal_tex_    = style.GetWindowButton(type_, panel::WindowState::NORMAL, monitor_);
-    prelight_tex_  = style.GetWindowButton(type_, panel::WindowState::PRELIGHT, monitor_);
-    pressed_tex_   = style.GetWindowButton(type_, panel::WindowState::PRESSED, monitor_);
-    unfocused_tex_ = style.GetWindowButton(type_, panel::WindowState::BACKDROP, monitor_);
-    disabled_tex_  = style.GetWindowButton(type_, panel::WindowState::DISABLED, monitor_);
-    unfocused_prelight_tex_
-        = style.GetWindowButton(type_, panel::WindowState::BACKDROP_PRELIGHT, monitor_);
-    unfocused_pressed_tex_
-        = style.GetWindowButton(type_, panel::WindowState::BACKDROP_PRESSED, monitor_);
-    normal_dash_tex_   = style.GetDashWindowButton(type_, panel::WindowState::NORMAL, monitor_);
-    prelight_dash_tex_ = style.GetDashWindowButton(type_, panel::WindowState::PRELIGHT, monitor_);
-    pressed_dash_tex_  = style.GetDashWindowButton(type_, panel::WindowState::PRESSED, monitor_);
-    disabled_dash_tex_ = style.GetDashWindowButton(type_, panel::WindowState::DISABLED, monitor_);
-
-    UpdateSize();
-    QueueDraw();
+    maximized_ = maximized;
 }
 
-panel::WindowButtonType WindowButton::GetType() const { return type_; }
-
-bool WindowButton::EnabledSetter(bool new_value)
+int WindowButtons::GetContentWidth() const
 {
-    if (enabled() == new_value)
+    return visible_ ? kStripWidth : 0;
+}
+
+bool WindowButtons::IsButtonEnabled(int index) const
+{
+    if (index == BTN_CLOSE) {
+        return true;
+    }
+    if (index == BTN_MINIMIZE || index == BTN_MAXIMIZE) {
+        return !overlay_mode_;
+    }
+    return false;
+}
+
+bool WindowButtons::IsInsideStrip(float x, float y) const
+{
+    if (!visible_) {
         return false;
+    }
+    float const x0 = static_cast<float>(last_origin_x_);
+    float const y0 = static_cast<float>(last_origin_y_);
+    return x >= x0 && x < x0 + static_cast<float>(kStripWidth)
+        && y >= y0 && y < y0 + static_cast<float>(last_bar_height_);
+}
 
-    SetEnableView(new_value);
-    QueueDraw();
+int WindowButtons::HitTest(float x, float y) const
+{
+    if (!visible_) {
+        return -1;
+    }
+
+    int const btn_y = last_origin_y_ + (last_bar_height_ - kButtonSize) / 2;
+    if (y < static_cast<float>(btn_y - 2)
+        || y > static_cast<float>(btn_y + kButtonSize + 2)) {
+        return -1;
+    }
+
+    for (int i = 0; i < BTN_COUNT; ++i) {
+        int const bx = last_origin_x_ + kLeftPadding + i * (kButtonSize + kButtonGap);
+        if (x >= static_cast<float>(bx) && x <= static_cast<float>(bx + kButtonSize)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool WindowButtons::HandleMouseMove(float x, float y)
+{
+    int const hit = HitTest(x, y);
+    if (hovered_button_ == hit) {
+        return false;
+    }
+    hovered_button_ = hit;
     return true;
 }
 
-std::string WindowButton::GetName() const { return "WindowButton"; }
-
-void WindowButton::AddProperties(debug::IntrospectionData &introspection)
+bool WindowButtons::HandleMouseLeave()
 {
-    std::string type_name;
-    std::string state_name;
+    bool const changed = (hovered_button_ != -1 || pressed_button_ != -1);
+    hovered_button_ = -1;
+    pressed_button_ = -1;
+    return changed;
+}
 
-    switch (type_) {
-    case panel::WindowButtonType::CLOSE:
-        type_name = "Close";
-        break;
-    case panel::WindowButtonType::MINIMIZE:
-        type_name = "Minimize";
-        break;
-    case panel::WindowButtonType::MAXIMIZE:
-        type_name = "Maximize";
-        break;
-    case panel::WindowButtonType::UNMAXIMIZE:
-        type_name = "Unmaximize";
-        break;
-    default:
-        break;
+bool WindowButtons::HandleMouseButton(float x, float y, bool pressed, bool &consumed)
+{
+    consumed = false;
+    if (!visible_) {
+        return false;
     }
 
-    switch (visual_state_) {
-    case nux::VISUAL_STATE_PRESSED:
-        state_name = "pressed";
-        break;
-    case nux::VISUAL_STATE_PRELIGHT:
-        state_name = "prelight";
-        break;
-    default:
-        state_name = "normal";
+    int const hit = HitTest(x, y);
+    if (pressed) {
+        if (IsInsideStrip(x, y)) {
+            consumed = true;
+        }
+        int const next_pressed = (hit >= 0 && IsButtonEnabled(hit)) ? hit : -1;
+        bool const changed = (pressed_button_ != next_pressed || hovered_button_ != hit);
+        hovered_button_ = hit;
+        pressed_button_ = next_pressed;
+        return changed;
     }
 
-    introspection.add(GetAbsoluteGeometry())
-        .add("type", type_name)
-        .add("visible", IsVisible() && Parent()->opacity() != 0.0f)
-        .add("sensitive", Parent()->GetInputEventSensitivity())
-        .add("enabled", enabled())
-        .add("visual_state", state_name)
-        .add("opacity", Parent()->opacity())
-        .add("focused", Parent()->focused())
-        .add("overlay_mode", overlay_mode());
-}
-} // Internal Namespace
+    // Release
+    if (pressed_button_ < 0) {
+        return false;
+    }
 
-WindowButtons::WindowButtons()
-    : HLayout("", NUX_TRACKER_LOCATION), monitor(0), controlled_window(0),
-      opacity(1.0f, [this](auto const([this](auto const &...args) {
-                  WindowButtons::OpacitySetter(args...);
-              })... args) { WindowButtons::OpacitySetter(args...); }),
-      focused(true)
-{
-    controlled_window.changed.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnControlledWindowChanged(args...);
-    })... args) { WindowButtons::OnControlledWindowChanged(args...); });
-    focused.changed.connect(sigc::hide([this](auto const([this](auto const &...args) {
-        WindowButtons::QueueDraw(args...);
-    })... args) { WindowButtons::QueueDraw(args...); }));
-    monitor.changed.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnMonitorChanged(args...);
-    })... args) { WindowButtons::OnMonitorChanged(args...); });
+    int const released_btn = pressed_button_;
+    pressed_button_ = -1;
+    hovered_button_ = hit;
+    consumed = true;
 
-    auto lambda_enter = [this](int x, int y, unsigned long button_flags, unsigned long key_flags) {
-        mouse_enter.emit(x, y, button_flags, key_flags);
-    };
-
-    auto lambda_leave = [this](int x, int y, unsigned long button_flags, unsigned long key_flags) {
-        mouse_leave.emit(x, y, button_flags, key_flags);
-    };
-
-    auto lambda_moved = [this](int x, int y, int dx, int dy, unsigned long button_flags,
-                               unsigned long key_flags) {
-        mouse_move.emit(x, y, dx, dy, button_flags, key_flags);
-    };
-
-    internal::WindowButton *but;
-    but = new internal::WindowButton(panel::WindowButtonType::CLOSE);
-    AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
-    AddChild(but);
-    but->click.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnCloseClicked(args...);
-    })... args) { WindowButtons::OnCloseClicked(args...); });
-    but->mouse_enter.connect(lambda_enter);
-    but->mouse_leave.connect(lambda_leave);
-    but->mouse_move.connect(lambda_moved);
-
-    but = new internal::WindowButton(panel::WindowButtonType::MINIMIZE);
-    AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
-    AddChild(but);
-    but->click.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnMinimizeClicked(args...);
-    })... args) { WindowButtons::OnMinimizeClicked(args...); });
-    but->mouse_enter.connect(lambda_enter);
-    but->mouse_leave.connect(lambda_leave);
-    but->mouse_move.connect(lambda_moved);
-
-    but = new internal::WindowButton(panel::WindowButtonType::UNMAXIMIZE);
-    AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
-    AddChild(but);
-    but->click.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnRestoreClicked(args...);
-    })... args) { WindowButtons::OnRestoreClicked(args...); });
-    but->mouse_enter.connect(lambda_enter);
-    but->mouse_leave.connect(lambda_leave);
-    but->mouse_move.connect(lambda_moved);
-
-    but = new internal::WindowButton(panel::WindowButtonType::MAXIMIZE);
-    AddView(but, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FIX);
-    AddChild(but);
-    but->click.connect([this](auto const([this](auto const &...args) {
-        WindowButtons::OnMaximizeClicked(args...);
-    })... args) { WindowButtons::OnMaximizeClicked(args...); });
-    but->mouse_enter.connect(lambda_enter);
-    but->mouse_leave.connect(lambda_leave);
-    but->mouse_move.connect(lambda_moved);
-    but->SetVisible(false);
-
-    SetContentDistribution(nux::MAJOR_POSITION_START);
-
-    ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN,
-                                   [this](auto const([this](auto const &...args) {
-                                       WindowButtons::OnOverlayShown(args...);
-                                   })... args) { WindowButtons::OnOverlayShown(args...); });
-    ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN,
-                                   [this](auto const([this](auto const &...args) {
-                                       WindowButtons::OnOverlayHidden(args...);
-                                   })... args) { WindowButtons::OnOverlayHidden(args...); });
-    Settings::Instance().form_factor.changed.connect(
-        [this](auto const([this](auto const &...args) {
-            WindowButtons::OnDashSettingsUpdated(args...);
-        })... args) { WindowButtons::OnDashSettingsUpdated(args...); });
-    WindowManager::Default().initiate_spread.connect(
-        [this](auto const([this](auto const &...args) {
-            WindowButtons::OnSpreadInitiate(args...);
-        })... args) { WindowButtons::OnSpreadInitiate(args...); });
-    WindowManager::Default().terminate_spread.connect(
-        [this](auto const([this](auto const &...args) {
-            WindowButtons::OnSpreadTerminate(args...);
-        })... args) { WindowButtons::OnSpreadTerminate(args...); });
-}
-
-void WindowButtons::UpdateDPIChanged()
-{
-    for (auto area : GetChildren())
-        static_cast<internal::WindowButton *>(area)->UpdateDPIChanged();
-
-    ComputeContentSize();
-    int width = GetContentWidth();
-    SetMaximumWidth(width);
-    SetMinimumWidth(width);
-}
-
-void WindowButtons::OnMonitorChanged(int monitor)
-{
-    // Need to update the EMConverter in each window button if the monitor changes
-    for (auto area : GetChildren())
-        static_cast<internal::WindowButton *>(area)->OnMonitorChanged(monitor);
-}
-
-nux::Area *WindowButtons::FindAreaUnderMouse(const nux::Point2D<float> &mouse,
-                                             nux::NuxEventType event_type)
-{
-    if (!GetInputEventSensitivity())
-        return nullptr;
-
-    /* The first button should be clickable on the left space too, to
-     * make Fitts happy. All also on their top side. See bug #839690 */
-    bool first_found = false;
-
-    for (auto area : GetChildren()) {
-        if (area->IsVisible()) {
-            nux::Rect const &geo = area->GetAbsoluteGeometry();
-
-            if (!first_found) {
-                first_found = true;
-
-                if (mouse.x < geo.x && mouse.y < (geo.y + geo.height))
-                    return area;
-            }
-
-            if (geo.IsPointInside(mouse.x, mouse.y))
-                return area;
-
-            if (mouse.x >= geo.x && mouse.x <= (geo.x + geo.width) && mouse.y <= geo.y)
-                return area;
+    if (hit == released_btn && IsButtonEnabled(released_btn)) {
+        if (released_btn == BTN_CLOSE) {
+            close_clicked.emit();
+        } else if (released_btn == BTN_MINIMIZE) {
+            minimize_clicked.emit();
+        } else if (released_btn == BTN_MAXIMIZE) {
+            maximize_toggle_clicked.emit();
         }
     }
 
-    return nullptr;
+    return true;
 }
 
-void WindowButtons::OnCloseClicked(nux::Button *button)
+nux::IOpenGLTexture2D *WindowButtons::TextureForButton(int index) const
 {
-    auto win_button = static_cast<internal::WindowButton *>(button);
-
-    if (!win_button->enabled())
-        return;
-
-    if (win_button->overlay_mode()) {
-        auto &wm = WindowManager::Default();
-
-        if (wm.IsScaleActive())
-            wm.TerminateScale();
-        else
-            ubus_manager_.SendMessage(UBUS_OVERLAY_CLOSE_REQUEST);
-    } else {
-        WindowManager::Default().Close(controlled_window());
+    int slot = kTexClose;
+    if (index == BTN_MINIMIZE) {
+        slot = kTexMinimize;
+    } else if (index == BTN_MAXIMIZE) {
+        slot = maximized_ ? kTexUnmaximize : kTexMaximize;
     }
 
-    close_clicked.emit();
-}
-
-void WindowButtons::OnMinimizeClicked(nux::Button *button)
-{
-    auto win_button = static_cast<internal::WindowButton *>(button);
-
-    if (!win_button->enabled())
-        return;
-
-    if (!win_button->overlay_mode())
-        WindowManager::Default().Minimize(controlled_window());
-
-    minimize_clicked.emit();
-}
-
-void WindowButtons::OnRestoreClicked(nux::Button *button)
-{
-    auto win_button = static_cast<internal::WindowButton *>(button);
-
-    if (!win_button->enabled())
-        return;
-
-    if (win_button->overlay_mode()) {
-        Settings::Instance().form_factor = FormFactor::DESKTOP;
-    } else {
-        WindowManager &wm        = WindowManager::Default();
-        unsigned long to_restore = controlled_window();
-        int button               = nux::GetGraphicsDisplay()->GetCurrentEvent().GetEventButton();
-
-        wm.Raise(to_restore);
-        wm.Activate(to_restore);
-
-        if (button == nux::NUX_MOUSE_BUTTON1) {
-            wm.Restore(to_restore);
-        } else if (button == nux::NUX_MOUSE_BUTTON2) {
-            wm.VerticallyMaximize(to_restore);
-        } else if (button == nux::NUX_MOUSE_BUTTON3) {
-            wm.HorizontallyMaximize(to_restore);
-        }
+    auto const &set = tex_sets_[static_cast<std::size_t>(slot)];
+    if (!IsButtonEnabled(index)) {
+        return set.disabled ? set.disabled.get() : set.normal.get();
     }
-
-    restore_clicked.emit();
-}
-
-void WindowButtons::OnMaximizeClicked(nux::Button *button)
-{
-    auto win_button = static_cast<internal::WindowButton *>(button);
-
-    if (!win_button->enabled())
-        return;
-
-    if (win_button->overlay_mode()) {
-        Settings::Instance().form_factor = FormFactor::NETBOOK;
+    if (pressed_button_ == index && hovered_button_ == index) {
+        return set.pressed ? set.pressed.get() : set.normal.get();
     }
-
-    maximize_clicked.emit();
+    if (hovered_button_ == index) {
+        return set.prelight ? set.prelight.get() : set.normal.get();
+    }
+    return set.normal.get();
 }
 
-void WindowButtons::OnOverlayShown(GVariant *data)
+void WindowButtons::DrawButtons(nux::GraphicsEngine &gfx, int origin_x, int origin_y,
+                                int bar_height)
 {
-    internal::WindowButton *maximize_button = nullptr;
-    internal::WindowButton *restore_button  = nullptr;
-    glib::String overlay_identity;
-    gboolean can_maximise  = FALSE;
-    gint32 overlay_monitor = 0;
-    int width, height;
-    g_variant_get(data, UBUS_OVERLAY_FORMAT_STRING, &overlay_identity, &can_maximise,
-                  &overlay_monitor, &width, &height);
+    last_origin_x_ = origin_x;
+    last_origin_y_ = origin_y;
+    last_bar_height_ = bar_height > 0 ? bar_height : 24;
 
-    if (overlay_monitor != monitor()) {
-        for (auto area : GetChildren())
-            static_cast<internal::WindowButton *>(area)->enabled = false;
-
+    if (!visible_) {
         return;
     }
 
-    active_overlay_ = overlay_identity.Str();
-
-    for (auto area : GetChildren()) {
-        auto button = static_cast<internal::WindowButton *>(area);
-        if (button->GetType() == panel::WindowButtonType::CLOSE)
-            button->enabled = true;
-
-        if (button->GetType() == panel::WindowButtonType::UNMAXIMIZE)
-            restore_button = button;
-
-        if (button->GetType() == panel::WindowButtonType::MAXIMIZE)
-            maximize_button = button;
-
-        if (button->GetType() == panel::WindowButtonType::MINIMIZE)
-            button->enabled = false;
-
-        button->overlay_mode = true;
-    }
-
-    if (restore_button && maximize_button) {
-        Settings &dash_settings = Settings::Instance();
-        bool maximizable        = (dash_settings.form_factor() == FormFactor::DESKTOP);
-
-        restore_button->enabled  = can_maximise;
-        maximize_button->enabled = can_maximise;
-
-        if (maximizable != maximize_button->IsVisible()) {
-            if (maximize_button->IsVisible())
-                restore_button->SetVisualState(maximize_button->GetVisualState());
-            else if (restore_button->IsVisible())
-                maximize_button->SetVisualState(restore_button->GetVisualState());
-
-            restore_button->SetVisible(!maximizable);
-            maximize_button->SetVisible(maximizable);
-
-            QueueDraw();
+    int const btn_y = origin_y + (last_bar_height_ - kButtonSize) / 2;
+    for (int i = 0; i < BTN_COUNT; ++i) {
+        int const bx = origin_x + kLeftPadding + i * (kButtonSize + kButtonGap);
+        if (auto *tex = TextureForButton(i)) {
+            gfx.QRP_1Tex(bx, btn_y, kButtonSize, kButtonSize, tex);
         }
     }
 }
 
-void WindowButtons::OnOverlayHidden(GVariant *data)
+void WindowButtons::Draw(nux::GraphicsEngine & /*GfxContext*/, bool /*force_draw*/) {}
+
+void WindowButtons::DrawContent(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 {
-    glib::String overlay_identity;
-    gboolean can_maximise  = FALSE;
-    gint32 overlay_monitor = 0;
-    int width, height;
-    g_variant_get(data, UBUS_OVERLAY_FORMAT_STRING, &overlay_identity, &can_maximise,
-                  &overlay_monitor, &width, &height);
-
-    if (overlay_monitor != monitor()) {
-        for (auto area : GetChildren())
-            static_cast<internal::WindowButton *>(area)->enabled = true;
-    }
-
-    if (active_overlay_ != overlay_identity.Str())
-        return;
-
-    active_overlay_ = "";
-
-    if (!WindowManager::Default().IsScaleActive())
-        ResetNormalButtonState();
+    auto const &geo = GetGeometry();
+    DrawButtons(GfxContext, geo.x, geo.y, geo.height);
 }
 
-void WindowButtons::OnSpreadInitiate()
-{
-    for (auto area : GetChildren()) {
-        auto button          = static_cast<internal::WindowButton *>(area);
-        button->enabled      = (button->GetType() == panel::WindowButtonType::CLOSE);
-        button->overlay_mode = true;
-    }
-}
-
-void WindowButtons::OnSpreadTerminate()
-{
-    if (!active_overlay_.empty())
-        return;
-
-    ResetNormalButtonState();
-}
-
-void WindowButtons::ResetNormalButtonState()
-{
-    WindowManager &wm                       = WindowManager::Default();
-    internal::WindowButton *maximize_button = nullptr;
-    internal::WindowButton *restore_button  = nullptr;
-
-    for (auto *area : GetChildren()) {
-        auto button = static_cast<internal::WindowButton *>(area);
-
-        if (controlled_window()) {
-            if (button->GetType() == panel::WindowButtonType::CLOSE)
-                button->enabled = wm.IsWindowClosable(controlled_window());
-
-            if (button->GetType() == panel::WindowButtonType::MINIMIZE)
-                button->enabled = wm.IsWindowMinimizable(controlled_window());
-        }
-
-        if (button->GetType() == panel::WindowButtonType::UNMAXIMIZE)
-            restore_button = button;
-
-        if (button->GetType() == panel::WindowButtonType::MAXIMIZE)
-            maximize_button = button;
-
-        button->overlay_mode = false;
-    }
-
-    if (restore_button && maximize_button) {
-        restore_button->enabled  = true;
-        maximize_button->enabled = true;
-
-        if (!restore_button->IsVisible()) {
-            restore_button->SetVisualState(maximize_button->GetVisualState());
-
-            restore_button->SetVisible(true);
-            maximize_button->SetVisible(false);
-
-            QueueDraw();
-        }
-    }
-}
-
-void WindowButtons::OnDashSettingsUpdated(FormFactor form_factor)
-{
-    internal::WindowButton *maximize_button = nullptr;
-    internal::WindowButton *restore_button  = nullptr;
-
-    for (auto area : GetChildren()) {
-        auto button = static_cast<internal::WindowButton *>(area);
-
-        if (!button->overlay_mode())
-            break;
-
-        if (button->GetType() == panel::WindowButtonType::UNMAXIMIZE)
-            restore_button = button;
-
-        if (button->GetType() == panel::WindowButtonType::MAXIMIZE)
-            maximize_button = button;
-
-        if (restore_button && maximize_button)
-            break;
-    }
-
-    if (restore_button && restore_button->overlay_mode() && maximize_button) {
-        bool maximizable = (form_factor == FormFactor::DESKTOP);
-
-        if (maximizable != maximize_button->IsVisible()) {
-            if (maximize_button->IsVisible())
-                restore_button->SetVisualState(maximize_button->GetVisualState());
-            else if (restore_button->IsVisible())
-                maximize_button->SetVisualState(restore_button->GetVisualState());
-
-            restore_button->SetVisible(!maximizable);
-            maximize_button->SetVisible(maximizable);
-
-            QueueRelayout();
-        }
-    }
-}
-
-bool WindowButtons::OpacitySetter(double &target, double new_value)
-{
-    double opacity = CLAMP(new_value, 0.0f, 1.0f);
-
-    if (opacity != target) {
-        target = opacity;
-        SetInputEventSensitivity(opacity != 0.0f);
-        QueueDraw();
-
-        return true;
-    }
-
-    return false;
-}
-
-void WindowButtons::OnControlledWindowChanged(unsigned long xid)
-{
-    if (xid && active_overlay_.empty()) {
-        WindowManager &wm = WindowManager::Default();
-        for (auto area : GetChildren()) {
-            auto button = static_cast<internal::WindowButton *>(area);
-
-            if (button->GetType() == panel::WindowButtonType::CLOSE)
-                button->enabled = wm.IsWindowClosable(xid);
-
-            if (button->GetType() == panel::WindowButtonType::MINIMIZE)
-                button->enabled = wm.IsWindowMinimizable(xid);
-        }
-    }
-}
-
-bool WindowButtons::IsMouseOwner()
-{
-    for (auto *area : GetChildren()) {
-        if (static_cast<internal::WindowButton *>(area)->IsMouseOwner())
-            return true;
-    }
-
-    return false;
-}
-
-std::string WindowButtons::GetName() const { return "WindowButtons"; }
-
-void WindowButtons::AddProperties(debug::IntrospectionData &introspection)
-{
-    introspection.add(GetAbsoluteGeometry())
-        .add("monitor", monitor())
-        .add("opacity", opacity())
-        .add("visible", opacity() != 0.0f)
-        .add("sensitive", GetInputEventSensitivity())
-        .add("focused", focused())
-        .add("controlled_window", controlled_window());
-}
-
-} // unity namespace
+} // namespace unity

@@ -25,8 +25,6 @@
 #include "../Nux/AbstractButton.h"
 #include "../Nux/View.h"
 
-#include <cairo.h>
-
 namespace nux
 {
 class AbstractPaintLayer;

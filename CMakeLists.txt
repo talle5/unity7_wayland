@@ -134,6 +134,8 @@ add_executable(unity_shell
     main.cpp
     UnityWindowManager.cpp
     NuxShellHost.cpp
+    unity-shared/WallpaperView.cpp
+    unity-shared/WindowButtons.cpp
     panel/PanelView.cpp
     launcher/LauncherOptions.cpp
     launcher/LauncherModel.cpp

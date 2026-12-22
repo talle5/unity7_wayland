@@ -25,7 +25,7 @@
 
 #include "../Graphics/GLTextureResourceManager.h"
 #include "../Graphics/GdkGraphics.h"
-#include "../Graphics/GraphicsEngine.h"
+
 
 namespace unity
 {

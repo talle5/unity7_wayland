@@ -25,7 +25,7 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/color/Color.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/DecorationStyle.h"
 #include <cstddef>
 #include <string>

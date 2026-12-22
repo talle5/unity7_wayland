@@ -23,7 +23,7 @@
 #ifndef SOCIAL_PREVIEW_COMMENTS_H
 #define SOCIAL_PREVIEW_COMMENTS_H
 
-#include "../Nux/CairoWrapper.h"
+
 
 #include "PreviewContainer.h"
 

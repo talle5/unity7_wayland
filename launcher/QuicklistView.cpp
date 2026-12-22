@@ -25,7 +25,7 @@
 #include "../Nux/WindowCompositor.h"
 #include "../Nux/WindowThread.h"
 
-#include "../Graphics/GraphicsEngine.h"
+
 
 #include "../Nux/Area.h"
 #include "../Nux/Layout.h"

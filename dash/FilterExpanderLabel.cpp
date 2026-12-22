@@ -27,7 +27,7 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxCore/Rect.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/DashStyle.h"
 #include "unity-shared/GraphicsUtils.h"
 #include <string>

@@ -30,7 +30,7 @@
 #include "../NuxCore/Rect.h"
 #include "../NuxCore/Size.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include "unity-shared/CairoTexture.h"
 #include "unity-shared/PanelStyle.h"
 #include "unity-shared/RawPixel.h"

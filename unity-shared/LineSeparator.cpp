@@ -20,7 +20,7 @@
 #include "LineSeparator.h"
 #include "../NuxCore/Rect.h"
 #include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+
 #include <GLES3/gl3.h>
 
 namespace unity
