@@ -359,27 +359,34 @@ void NuxShellHost::Run(std::string wayland_display)
 
     launcher_model->AddIcon(std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::HOME, "Dash (BFB)", "",
-        nux::RGBA(0.91f, 0.33f, 0.13f, 0.96f), unity::launcher::LauncherIcon::Position::BEGIN, 0));
+        nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f), unity::launcher::LauncherIcon::Position::BEGIN, 0));
 
     auto files_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::FAVORITE, "Files", "Files",
-        nux::RGBA(0.30f, 0.24f, 0.31f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 1);
+        nux::RGBA(0.86f, 0.56f, 0.24f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 1);
+    files_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/system-file-manager.png");
     files_icon->SetRunning(true);
     launcher_model->AddIcon(files_icon);
 
     auto term_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::APPLICATION, "Terminal", "Term",
-        nux::RGBA(0.18f, 0.04f, 0.14f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 2);
+        nux::RGBA(0.28f, 0.09f, 0.22f, 0.95f), unity::launcher::LauncherIcon::Position::FLOATING, 2);
+    term_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/utilities-terminal.png");
     term_icon->SetRunning(true);
+    term_icon->SetActive(true);
     launcher_model->AddIcon(term_icon);
 
-    launcher_model->AddIcon(std::make_shared<unity::launcher::LauncherIcon>(
+    auto settings_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::FAVORITE, "Settings", "Cfg",
-        nux::RGBA(0.27f, 0.27f, 0.30f, 0.90f), unity::launcher::LauncherIcon::Position::FLOATING, 3));
+        nux::RGBA(0.42f, 0.45f, 0.50f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING, 3);
+    settings_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/legacy/preferences-system.png");
+    launcher_model->AddIcon(settings_icon);
 
-    launcher_model->AddIcon(std::make_shared<unity::launcher::LauncherIcon>(
+    auto trash_icon = std::make_shared<unity::launcher::LauncherIcon>(
         unity::launcher::IconType::TRASH, "Trash", "Trash",
-        nux::RGBA(0.24f, 0.22f, 0.26f, 0.90f), unity::launcher::LauncherIcon::Position::END, 100));
+        nux::RGBA(0.32f, 0.31f, 0.34f, 0.90f), unity::launcher::LauncherIcon::Position::END, 100);
+    trash_icon->SetIconPath("/usr/share/icons/AdwaitaLegacy/48x48/places/user-trash.png");
+    launcher_model->AddIcon(trash_icon);
 
     auto *launcher_view = new unity::launcher::Launcher(launcher_window.get());
     launcher_view->SetOptions(launcher_options);

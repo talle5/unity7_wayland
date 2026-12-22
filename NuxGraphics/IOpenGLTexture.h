@@ -95,7 +95,9 @@ public:
         return std::make_shared<IOpenGLTexture2D>(width, height, GL_RGBA, pixels);
     }
 
-    static std::shared_ptr<IOpenGLTexture2D> LoadFromFile(std::string const &path);
+    static std::shared_ptr<IOpenGLTexture2D> LoadFromFile(std::string const &path,
+                                                          int target_width = -1,
+                                                          int target_height = -1);
 };
 
 } // namespace nux

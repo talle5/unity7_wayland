@@ -41,6 +41,7 @@ private:
     GLint u_radius_ = -1;
     GLint u_border_width_ = -1;
     GLint u_fill_color_ = -1;
+    GLint u_fill_color_bottom_ = -1;
     GLint u_border_color_ = -1;
 
     GLint u_tex_viewport_ = -1;
@@ -126,12 +127,16 @@ public:
     void EndFrame();
 
     void QRP_Color(int x, int y, int w, int h, RGBA const &color);
+    void QRP_ColorGradientV(int x, int y, int w, int h, RGBA const &top_color,
+                            RGBA const &bottom_color);
     void QRP_RoundedRect(int x, int y, int w, int h, float radius, RGBA const &color);
     void QRP_BorderRect(int x, int y, int w, int h, float radius, float border_width,
                         RGBA const &fill, RGBA const &border);
 
     void QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
                   RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+    void QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
+                       RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id,
                     float u0, float v0, float u1, float v1,
                     RGBA const &tint, bool alpha_only = false);

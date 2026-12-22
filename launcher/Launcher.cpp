@@ -77,12 +77,42 @@ std::string Launcher::GetName() const { return "Launcher"; }
 
 void Launcher::LoadTextures(std::string const &resources_dir)
 {
-    bfb_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_bfb.png");
-    glow_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_glow_62.png");
+    // Official Unity 7 SVG layers rasterized via lunasvg
+    theme_.shadow = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_shadow_62.svg", 62, 62);
+    theme_.back = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_back_54.svg", 54, 54);
+    theme_.edge = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_edge_54.svg", 54, 54);
+    theme_.shine = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_shine_54.svg", 54, 54);
+    theme_.arrow_ltr = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_arrow_ltr_19.svg", 19, 19);
+    theme_.pip_ltr = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_pip_ltr_19.svg", 19, 19);
 
-    std::cout << "[Unity-Launcher] Textures loaded: "
-              << "launcher_bfb=" << (bfb_tex_ ? "OK" : "FALHA")
-              << ", launcher_icon_glow_62=" << (glow_tex_ ? "OK" : "FALHA") << std::endl;
+    // Official Unity 7 PNG textures
+    theme_.glow = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/launcher_icon_glow_62.png");
+    bfb_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_bfb.png");
+    sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
+    noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
+    if (noise_tex_) {
+        noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
+    }
+
+    std::cout << "[Unity-Launcher] Unity 7 theme textures loaded ("
+              << "shadow=" << (theme_.shadow ? "OK" : "FALHA")
+              << ", back=" << (theme_.back ? "OK" : "FALHA")
+              << ", edge=" << (theme_.edge ? "OK" : "FALHA")
+              << ", shine=" << (theme_.shine ? "OK" : "FALHA")
+              << ", glow=" << (theme_.glow ? "OK" : "FALHA")
+              << ", arrow_ltr=" << (theme_.arrow_ltr ? "OK" : "FALHA")
+              << ", pip_ltr=" << (theme_.pip_ltr ? "OK" : "FALHA")
+              << ", bfb=" << (bfb_tex_ ? "OK" : "FALHA")
+              << ", sheen=" << (sheen_tex_ ? "OK" : "FALHA")
+              << ", noise=" << (noise_tex_ ? "OK" : "FALHA")
+              << ")" << std::endl;
 
     ApplyIconTextures();
 }
@@ -91,25 +121,45 @@ void Launcher::ReleaseTextures()
 {
     if (model_) {
         for (auto const &icon : *model_) {
-            if (icon && icon->GetIconType() == IconType::HOME) {
+            if (icon) {
                 icon->SetIconTexture(nullptr);
             }
         }
     }
+    theme_.Reset();
     bfb_tex_.reset();
-    glow_tex_.reset();
+    sheen_tex_.reset();
+    noise_tex_.reset();
 }
 
 void Launcher::ApplyIconTextures()
 {
-    if (!model_ || !bfb_tex_) {
+    if (!model_) {
         return;
     }
 
+    int app_icons_ok = 0;
+    int app_icons_total = 0;
+
     for (auto const &icon : *model_) {
-        if (icon && icon->GetIconType() == IconType::HOME) {
-            icon->SetIconTexture(bfb_tex_);
+        if (!icon) {
+            continue;
         }
+        if (icon->GetIconType() == IconType::HOME) {
+            icon->SetIconTexture(bfb_tex_);
+        } else if (!icon->GetIconPath().empty()) {
+            ++app_icons_total;
+            auto tex = nux::IOpenGLTexture2D::LoadFromFile(icon->GetIconPath(), 48, 48);
+            if (tex) {
+                ++app_icons_ok;
+            }
+            icon->SetIconTexture(tex);
+        }
+    }
+
+    if (app_icons_total > 0) {
+        std::cout << "[Unity-Launcher] App icons loaded: " << app_icons_ok << "/"
+                  << app_icons_total << std::endl;
     }
 }
 
@@ -192,15 +242,32 @@ void Launcher::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 
     GfxContext.PushClippingRectangle(geo);
 
-    nux::RGBA bg = options_ ? options_->background_color()
-                            : nux::RGBA(95.0f / 255.0f, 18.0f / 255.0f, 45.0f / 255.0f, 1.0f);
-    bg.a = options_ ? options_->background_alpha() : 0.6667f;
+    float const base_alpha = options_ ? options_->background_alpha() : 0.6667f;
+    float const alpha = std::clamp(base_alpha + 0.14f, 0.55f, 0.92f);
 
-    GfxContext.QRP_Color(geo.x, geo.y, geo.width, geo.height, bg);
+    // Classic Unity 7 translucent aubergine vertical gradient
+    nux::RGBA const top_bg(0.20f, 0.06f, 0.15f, alpha);
+    nux::RGBA const bot_bg(0.10f, 0.03f, 0.08f, std::min(1.0f, alpha + 0.08f));
+    GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height, top_bg, bot_bg);
 
-    // Subtle right-edge hairline matching Unity 7 Launcher
+    // Subtle frosted noise grain
+    if (noise_tex_) {
+        GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_.get(),
+                                 nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
+    }
+
+    // Classic diagonal sheen across the upper Launcher bar
+    if (sheen_tex_) {
+        int const sheen_h = std::min(geo.height, sheen_tex_->GetHeight());
+        GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_.get(),
+                            nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
+    }
+
+    // Authentic Unity 7 double right border: inner highlight + outer shadow
+    GfxContext.QRP_Color(geo.x + geo.width - 2, geo.y, 1, geo.height,
+                         nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
     GfxContext.QRP_Color(geo.x + geo.width - 1, geo.y, 1, geo.height,
-                         nux::RGBA(1.0f, 1.0f, 1.0f, 0.12f));
+                         nux::RGBA(0.0f, 0.0f, 0.0f, 0.45f));
 
     GfxContext.PopClippingRectangle();
 }
@@ -219,7 +286,7 @@ void Launcher::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
     if (model_) {
         for (auto const &icon : *model_) {
             if (icon && icon->IsVisible()) {
-                icon->Draw(GfxContext, glow_tex_.get());
+                icon->Draw(GfxContext, theme_);
             }
         }
     }

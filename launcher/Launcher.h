@@ -80,8 +80,10 @@ private:
     Options::Ptr options_;
     int monitor_ = 0;
 
+    LauncherThemeTextures theme_;
     std::shared_ptr<nux::IOpenGLTexture2D> bfb_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> glow_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> noise_tex_;
 };
 
 } // namespace unity::launcher

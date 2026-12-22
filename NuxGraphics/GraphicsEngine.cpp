@@ -2,7 +2,10 @@
 
 #include "stb_image.h"
 
+#include <lunasvg.h>
+
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -73,10 +76,41 @@ GLuint LinkProgram(char const *vert_src, char const *frag_src, char const *label
     return program;
 }
 
+bool HasSvgExtension(std::string const &path)
+{
+    if (path.size() < 4) {
+        return false;
+    }
+    std::string ext = path.substr(path.size() - 4);
+    for (char &ch : ext) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    return ext == ".svg";
+}
+
 } // namespace
 
-std::shared_ptr<IOpenGLTexture2D> IOpenGLTexture2D::LoadFromFile(std::string const &path)
+std::shared_ptr<IOpenGLTexture2D> IOpenGLTexture2D::LoadFromFile(std::string const &path,
+                                                                 int target_width,
+                                                                 int target_height)
 {
+    if (HasSvgExtension(path)) {
+        auto doc = lunasvg::Document::loadFromFile(path);
+        if (!doc) {
+            std::cerr << "[Unity-Nux] Falha ao carregar SVG via lunasvg: " << path << std::endl;
+            return nullptr;
+        }
+
+        auto bitmap = doc->renderToBitmap(target_width, target_height, 0x00000000);
+        if (bitmap.isNull() || bitmap.width() <= 0 || bitmap.height() <= 0) {
+            std::cerr << "[Unity-Nux] Falha ao rasterizar SVG via lunasvg: " << path << std::endl;
+            return nullptr;
+        }
+
+        bitmap.convertToRGBA();
+        return CreateFromRGBA(bitmap.width(), bitmap.height(), bitmap.data());
+    }
+
     int w = 0;
     int h = 0;
     int channels = 0;
@@ -112,11 +146,13 @@ layout(location = 0) in vec2 a_pos;
 uniform vec2 u_viewport;
 uniform vec4 u_rect;
 out vec2 v_local_pos;
+out float v_uv_y;
 
 void main()
 {
     vec2 pixel_pos = u_rect.xy + a_pos * u_rect.zw;
     v_local_pos = a_pos * u_rect.zw;
+    v_uv_y = a_pos.y;
     vec2 ndc = (pixel_pos / max(u_viewport, vec2(1.0))) * 2.0 - 1.0;
     gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
 }
@@ -124,12 +160,14 @@ void main()
 
     std::string rect_frag_src = header + R"(
 in vec2 v_local_pos;
+in float v_uv_y;
 out vec4 frag_color;
 
 uniform vec4 u_rect;
 uniform float u_radius;
 uniform float u_border_width;
 uniform vec4 u_fill_color;
+uniform vec4 u_fill_color_bottom;
 uniform vec4 u_border_color;
 
 float rounded_box_sdf(vec2 p, vec2 half_size, float r)
@@ -148,10 +186,10 @@ void main()
     float aa = max(fwidth(dist), 0.75);
     float outer_alpha = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, dist);
 
-    vec4 color = u_fill_color;
+    vec4 color = mix(u_fill_color, u_fill_color_bottom, v_uv_y);
     if (u_border_width > 0.0) {
         float inner_alpha = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, dist + u_border_width);
-        color = mix(u_border_color, u_fill_color, inner_alpha);
+        color = mix(u_border_color, color, inner_alpha);
     }
 
     float final_alpha = color.a * outer_alpha;
@@ -213,6 +251,7 @@ void main()
     u_radius_ = glGetUniformLocation(shader_program_, "u_radius");
     u_border_width_ = glGetUniformLocation(shader_program_, "u_border_width");
     u_fill_color_ = glGetUniformLocation(shader_program_, "u_fill_color");
+    u_fill_color_bottom_ = glGetUniformLocation(shader_program_, "u_fill_color_bottom");
     u_border_color_ = glGetUniformLocation(shader_program_, "u_border_color");
 
     u_tex_viewport_ = glGetUniformLocation(tex_program_, "u_viewport");
@@ -391,6 +430,25 @@ void GraphicsEngine::QRP_Color(int x, int y, int w, int h, RGBA const &color)
     QRP_BorderRect(x, y, w, h, 0.0f, 0.0f, color, color);
 }
 
+void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const &top_color,
+                                        RGBA const &bottom_color)
+{
+    if (!gl_initialized_ || w <= 0 || h <= 0) {
+        return;
+    }
+
+    UseProgram(shader_program_);
+    glUniform4f(u_rect_, static_cast<float>(x), static_cast<float>(y),
+                static_cast<float>(w), static_cast<float>(h));
+    glUniform1f(u_radius_, 0.0f);
+    glUniform1f(u_border_width_, 0.0f);
+    glUniform4f(u_fill_color_, top_color.r, top_color.g, top_color.b, top_color.a);
+    glUniform4f(u_fill_color_bottom_, bottom_color.r, bottom_color.g, bottom_color.b,
+                bottom_color.a);
+    glUniform4f(u_border_color_, top_color.r, top_color.g, top_color.b, top_color.a);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
 void GraphicsEngine::QRP_RoundedRect(int x, int y, int w, int h, float radius, RGBA const &color)
 {
     QRP_BorderRect(x, y, w, h, radius, 0.0f, color, color);
@@ -409,6 +467,7 @@ void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, fl
     glUniform1f(u_radius_, radius);
     glUniform1f(u_border_width_, border_width);
     glUniform4f(u_fill_color_, fill.r, fill.g, fill.b, fill.a);
+    glUniform4f(u_fill_color_bottom_, fill.r, fill.g, fill.b, fill.a);
     glUniform4f(u_border_color_, border.r, border.g, border.b, border.a);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 }
@@ -422,6 +481,20 @@ void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture *te
     QRP_1TexUV(static_cast<float>(x), static_cast<float>(y),
                static_cast<float>(w), static_cast<float>(h),
                tex->GetID(), 0.0f, 0.0f, 1.0f, 1.0f, tint, false);
+}
+
+void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
+                                   RGBA const &tint)
+{
+    if (!tex || tex->GetWidth() <= 0 || tex->GetHeight() <= 0) {
+        return;
+    }
+    tex->SetWrap(GL_REPEAT, GL_REPEAT);
+    float const u1 = static_cast<float>(w) / static_cast<float>(tex->GetWidth());
+    float const v1 = static_cast<float>(h) / static_cast<float>(tex->GetHeight());
+    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y),
+               static_cast<float>(w), static_cast<float>(h),
+               tex->GetID(), 0.0f, 0.0f, u1, v1, tint, false);
 }
 
 void GraphicsEngine::QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id,

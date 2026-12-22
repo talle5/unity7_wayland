@@ -195,12 +195,13 @@ void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
     UpdateBackground();
     GfxContext.PushClippingRectangle(geo);
 
-    if (bg_layer_) {
-        bg_layer_->SetGeometry(geo);
-        bg_layer_->Renderlayer(GfxContext);
-    }
-
     if (overlay_is_open_) {
+        // Translucent aubergine vertical gradient when Dash/overlay is active
+        float const ov_alpha = std::min(opacity_, 0.85f);
+        GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
+                                      nux::RGBA(0.20f, 0.08f, 0.16f, ov_alpha),
+                                      nux::RGBA(0.11f, 0.04f, 0.09f, ov_alpha));
+
         if (bg_darken_layer_) {
             bg_darken_layer_->SetGeometry(geo);
             bg_darken_layer_->Renderlayer(GfxContext);
@@ -222,12 +223,17 @@ void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, panel_sheen_.get(),
                                 nux::RGBA(1.0f, 1.0f, 1.0f, 0.35f));
         }
+    } else {
+        // Authentic Unity 7 Ambiance metallic vertical gradient (#59574F -> #3C3B37)
+        GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
+                                      nux::RGBA(0.35f, 0.34f, 0.31f, opacity_),
+                                      nux::RGBA(0.235f, 0.231f, 0.216f, opacity_));
     }
 
-    // Subtle top highlight + crisp 1px bottom hairline
-    GfxContext.QRP_Color(geo.x, geo.y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.08f));
+    // Subtle top highlight + crisp 1px dark bottom border
+    GfxContext.QRP_Color(geo.x, geo.y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.12f));
     GfxContext.QRP_Color(geo.x, geo.y + geo.height - 1, geo.width, 1,
-                         nux::RGBA(0.0f, 0.0f, 0.0f, 0.35f));
+                         nux::RGBA(0.0f, 0.0f, 0.0f, 0.55f));
 
     if (panel_shadow_ && geo.height > kDefaultPanelHeight) {
         GfxContext.QRP_1Tex(geo.x, geo.y + kDefaultPanelHeight, geo.width,
@@ -249,23 +255,29 @@ void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
     if (GfxContext.IsFontLoaded()) {
         float const text_y = static_cast<float>(geo.y)
             + (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
+        // Warm Ambiance off-white (#DFDBD2) with classic 1px dark drop shadow
+        nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
+        nux::RGBA const text_color(0.875f, 0.859f, 0.824f, 1.0f);
 
-        GfxContext.DrawText(active_title_, static_cast<float>(geo.x) + 12.0f, text_y,
-                            nux::RGBA(0.95f, 0.95f, 0.95f, 0.96f));
+        float const title_x = static_cast<float>(geo.x) + 12.0f;
+        GfxContext.DrawText(active_title_, title_x, text_y + 1.0f, text_shadow);
+        GfxContext.DrawText(active_title_, title_x, text_y, text_color);
 
         std::string const clock_str = CurrentClockString();
         float const clock_w = GfxContext.MeasureTextWidth(clock_str);
         float const clock_x = static_cast<float>(geo.x + geo.width) - clock_w - 14.0f;
 
-        GfxContext.DrawText(clock_str, clock_x, text_y,
-                            nux::RGBA(0.95f, 0.95f, 0.95f, 0.96f));
+        GfxContext.DrawText(clock_str, clock_x, text_y + 1.0f, text_shadow);
+        GfxContext.DrawText(clock_str, clock_x, text_y, text_color);
 
         // Subtle Unity status indicator dots to the left of the clock
         int dot_x = static_cast<int>(clock_x) - 20;
         int const dot_y = geo.y + (geo.height - 6) / 2;
         for (int i = 0; i < 3; ++i) {
+            GfxContext.QRP_RoundedRect(dot_x, dot_y + 1, 6, 6, 3.0f,
+                                       nux::RGBA(0.0f, 0.0f, 0.0f, 0.45f));
             GfxContext.QRP_RoundedRect(dot_x, dot_y, 6, 6, 3.0f,
-                                       nux::RGBA(0.88f, 0.88f, 0.88f, 0.65f));
+                                       nux::RGBA(0.875f, 0.859f, 0.824f, 0.80f));
             dot_x -= 14;
         }
     }

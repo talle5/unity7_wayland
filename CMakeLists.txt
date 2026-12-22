@@ -17,7 +17,7 @@ pkg_check_modules(GTK4_LAYER_SHELL REQUIRED gtk4-layer-shell-0)
 
 pkg_check_modules(NUX_CORE_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
 pkg_check_modules(NUX_GFX_DEPS REQUIRED IMPORTED_TARGET
-    glib-2.0 gtk4 epoxy wayland-client wayland-egl egl
+    glib-2.0 gtk4 epoxy lunasvg wayland-client wayland-egl egl
 )
 pkg_check_modules(NUX_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
 pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
