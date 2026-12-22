@@ -1129,7 +1129,7 @@ void SyncDesktopState(ShellClientState *state)
         icon->SetActive(g.active);
         icon->SetWindowIds(g.ids);
         if (is_running && !g.title.empty()) {
-            icon->tooltip_text = g.title;
+            icon->SetTooltipText(g.title);
         }
     }
 
@@ -1166,7 +1166,7 @@ void SyncDesktopState(ShellClientState *state)
                         icon->SetIconPath(entry->icon_path);
                     }
                     if (!entry->name.empty()) {
-                        icon->tooltip_text = entry->name;
+                        icon->SetTooltipText(entry->name);
                     }
                 }
             }
@@ -1179,7 +1179,7 @@ void SyncDesktopState(ShellClientState *state)
             icon->SetActive(g.active);
             icon->SetWindowIds(g.ids);
             if (!g.title.empty()) {
-                icon->tooltip_text = g.title;
+                icon->SetTooltipText(g.title);
             }
         }
     }
@@ -1411,7 +1411,6 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     auto *dash_layout = new nux::Layout();
     dash_win->SetLayout(dash_layout);
     auto *dash_view = new unity::dash::DashView(dash_win.get());
-    dash_view->RefreshApplications();
     dash_layout->AddView(dash_view);
     dash_win->ShowWindow(true);
 

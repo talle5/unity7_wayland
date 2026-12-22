@@ -19,7 +19,6 @@
 
 #include "NuxCore/Math/Point.h"
 #include "NuxCore/ModernSignals.h"
-#include "NuxCore/Property.h"
 #include "NuxCore/Rect.h"
 #include "NuxCore/color/Color.h"
 #include "NuxGraphics/GraphicsEngine.h"
@@ -93,21 +92,20 @@ public:
                  int sort_priority = 0)
         : icon_type_(type),
           sort_priority_(sort_priority),
+          position_(pos),
+          tooltip_text_(std::move(tooltip)),
           short_label_(std::move(short_label)),
           bg_color_(bg_color)
     {
-        position = pos;
-        tooltip_text = std::move(tooltip);
     }
 
     virtual ~LauncherIcon() = default;
 
-    nux::Property<Position> position{Position::FLOATING};
-    nux::Property<bool> removed{false};
-    nux::Property<bool> visible{true};
-    nux::Property<bool> running{false};
-    nux::Property<bool> active{false};
-    nux::Property<std::string> tooltip_text{std::string()};
+    [[nodiscard]] Position GetPosition() const { return position_; }
+    void SetPosition(Position pos) { position_ = pos; }
+
+    [[nodiscard]] bool IsRemoved() const { return removed_; }
+    void SetRemoved(bool r) { removed_ = r; }
 
     [[nodiscard]] IconType GetIconType() const { return icon_type_; }
     void SetIconType(IconType type) { icon_type_ = type; }
@@ -115,14 +113,17 @@ public:
     [[nodiscard]] int SortPriority() const { return sort_priority_; }
     void SetSortPriority(int priority) { sort_priority_ = priority; }
 
-    [[nodiscard]] bool IsVisible() const { return visible(); }
-    void SetVisible(bool v) { visible = v; }
+    [[nodiscard]] bool IsVisible() const { return visible_; }
+    void SetVisible(bool v) { visible_ = v; }
 
-    [[nodiscard]] bool IsRunning() const { return running(); }
-    void SetRunning(bool r) { running = r; }
+    [[nodiscard]] bool IsRunning() const { return running_; }
+    void SetRunning(bool r) { running_ = r; }
 
-    [[nodiscard]] bool IsActive() const { return active(); }
-    void SetActive(bool a) { active = a; }
+    [[nodiscard]] bool IsActive() const { return active_; }
+    void SetActive(bool a) { active_ = a; }
+
+    [[nodiscard]] std::string const &GetTooltipText() const { return tooltip_text_; }
+    void SetTooltipText(std::string const &text) { tooltip_text_ = text; }
 
     [[nodiscard]] bool IsHovered() const { return hovered_; }
     void SetHovered(bool h) { hovered_ = h; }
@@ -186,7 +187,7 @@ public:
 
     virtual void Activate()
     {
-        std::cout << "[Unity-Launcher] Activate icon: " << tooltip_text() << std::endl;
+        std::cout << "[Unity-Launcher] Activate icon: " << tooltip_text_ << std::endl;
         activate_signal.emit();
     }
 
@@ -212,7 +213,7 @@ public:
         }
 
         // 2. Hover / active outer glow
-        if ((hovered_ || active()) && theme.glow) {
+        if ((hovered_ || active_) && theme.glow) {
             GfxContext.QRP_1Tex(geo.x - 5, geo.y - 5, geo.width + 10, geo.height + 10,
                                 theme.glow.get(),
                                 nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.72f : 0.42f));
@@ -259,8 +260,8 @@ public:
         }
 
         // 6. Authentic Unity 7 white left-edge indicators
-        if (running()) {
-            auto const &indicator_tex = active() ? theme.arrow_ltr : theme.pip_ltr;
+        if (running_) {
+            auto const &indicator_tex = active_ ? theme.arrow_ltr : theme.pip_ltr;
             int const ind_h = 19;
             int const ind_w = 10;
             int const ind_y = geo.y + (geo.height - ind_h) / 2;
@@ -273,7 +274,7 @@ public:
             }
         }
 
-        if (active()) {
+        if (active_) {
             GfxContext.QRP_RoundedRect(geo.x + geo.width + 2, geo.y + (geo.height / 2) - 3,
                                        3, 6, 1.5f, nux::RGBA(1.0f, 1.0f, 1.0f, 0.90f));
         }
@@ -284,7 +285,13 @@ public:
 private:
     IconType icon_type_ = IconType::APPLICATION;
     int sort_priority_ = 0;
+    Position position_ = Position::FLOATING;
+    bool removed_ = false;
+    bool visible_ = true;
+    bool running_ = false;
+    bool active_ = false;
     bool hovered_ = false;
+    std::string tooltip_text_;
     std::string short_label_;
     std::string icon_path_;
     std::string app_id_;

@@ -26,7 +26,7 @@ class CairoGraphics;
 class PangoText : public View
 {
     public:
-    PangoText(const char *text;
+    PangoText(const char *text);
 
     ~PangoText();
 

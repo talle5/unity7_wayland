@@ -4,7 +4,6 @@
 #include "../NuxCore/Math/Point.h"
 #include "../NuxGraphics/Events.h"
 #include "PaintLayer.h"
-#include "Property.h"
 #include "View.h"
 #include <memory>
 
@@ -22,7 +21,7 @@ class BaseWindow : public View
     BaseWindow(const char *WindowName = "");
     ~BaseWindow() override;
 
-    nux::Property<bool> premultiply;
+    bool premultiply = true;
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type) override;

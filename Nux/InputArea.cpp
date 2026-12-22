@@ -2,7 +2,6 @@
 #include "Area.h"
 #include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "GraphicsEngine.h"
-#include <glib.h>
 
 namespace nux
 {

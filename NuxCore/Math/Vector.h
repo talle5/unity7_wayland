@@ -1,7 +1,7 @@
 #ifndef VECTOR2_H
 #define VECTOR2_H
 
-#include "../Exception.h"
+#include <stdexcept>
 
 namespace nux
 {
@@ -68,7 +68,7 @@ template <typename T> class Vec2
     Vec2<T> operator/(const T &f) const
     {
         if (f == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         return Vec2(x / f, y / f);
@@ -96,7 +96,7 @@ template <typename T> class Vec2
         T l = Length();
 
         if (l == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         x = x / l;
@@ -188,7 +188,7 @@ template <typename T> class Vec3
     Vec3<T> operator/(const T &f) const
     {
         if (f == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         return Vec3<T>(x / f, y / f, z / f);
@@ -199,7 +199,7 @@ template <typename T> class Vec3
     Vec3 &operator/=(const T &f)
     {
         if (f == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         x = x / f;
@@ -235,7 +235,7 @@ template <typename T> class Vec3
         l = Length();
 
         if (l == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         x = x / l;
@@ -339,7 +339,7 @@ template <typename T> class Vec4
     Vec4<T> operator/(const T &f) const
     {
         if (f == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         return Vec4(x / f, y / f, z / f, w / f);
@@ -350,7 +350,7 @@ template <typename T> class Vec4
     Vec4 &operator/=(const T &f)
     {
         if (f == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         x = x / f;
@@ -379,7 +379,7 @@ template <typename T> class Vec4
     void divide_xyz_by_w()
     {
         if (w == 0) {
-            throw DivisionByZeroException();
+            throw std::domain_error("Division by zero");
         }
 
         x = x / w;

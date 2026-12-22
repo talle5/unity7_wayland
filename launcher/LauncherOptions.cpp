@@ -25,48 +25,27 @@ namespace unity::launcher
 {
     Options::Options()
     // defaults from XML file
-        : hide_mode(LAUNCHER_HIDE_NEVER)
-          , launch_animation(LAUNCH_ANIMATION_PULSE)
-          , urgent_animation(URGENT_ANIMATION_WIGGLE)
-          , auto_hide_animation(FADE_AND_SLIDE)
-          , backlight_mode(BACKLIGHT_NORMAL)
-          , reveal_trigger(RevealTrigger::EDGE)
-          , background_color(nux::RGBA(95.0f / 255.0f, 18.0f / 255.0f, 45.0f / 255.0f, 1.0f))
-          , background_alpha(0.6667)
-          , icon_size(48)
-          , tile_size(54)
-          , super_tap_duration(250)
-          , edge_decay_rate(1500)
-          , edge_overcome_pressure(2000)
-          , edge_stop_velocity(6500)
-          , edge_reveal_pressure(2000)
-          , edge_responsiveness(2.0f)
-          , edge_passed_disabled_ms(1000)
-          , edge_resist(true)
-          , show_for_all(false)
-          , scroll_inactive_icons(false)
-          , minimize_window_on_click(false)
+        : hide_mode_(LAUNCHER_HIDE_NEVER)
+          , launch_animation_(LAUNCH_ANIMATION_PULSE)
+          , urgent_animation_(URGENT_ANIMATION_WIGGLE)
+          , auto_hide_animation_(FADE_AND_SLIDE)
+          , backlight_mode_(BACKLIGHT_NORMAL)
+          , reveal_trigger_(RevealTrigger::EDGE)
+          , background_color_(nux::RGBA(95.0f / 255.0f, 18.0f / 255.0f, 45.0f / 255.0f, 1.0f))
+          , background_alpha_(0.6667f)
+          , icon_size_(48)
+          , tile_size_(54)
+          , super_tap_duration_(250)
+          , edge_decay_rate_(1500)
+          , edge_overcome_pressure_(2000)
+          , edge_stop_velocity_(6500)
+          , edge_reveal_pressure_(2000)
+          , edge_responsiveness_(2.0f)
+          , edge_passed_disabled_ms_(1000)
+          , edge_resist_(true)
+          , show_for_all_(false)
+          , scroll_inactive_icons_(false)
+          , minimize_window_on_click_(false)
     {
-        auto changed_cb = [this](auto&&...) { option_changed.emit(); };
-        auto_hide_animation.changed.connect(changed_cb);
-        background_alpha.changed.connect(changed_cb);
-        background_color.changed.connect(changed_cb);
-        backlight_mode.changed.connect(changed_cb);
-        edge_decay_rate.changed.connect(changed_cb);
-        edge_overcome_pressure.changed.connect(changed_cb);
-        edge_responsiveness.changed.connect(changed_cb);
-        edge_reveal_pressure.changed.connect(changed_cb);
-        edge_stop_velocity.changed.connect(changed_cb);
-        edge_passed_disabled_ms.changed.connect(changed_cb);
-        hide_mode.changed.connect(changed_cb);
-        icon_size.changed.connect(changed_cb);
-        launch_animation.changed.connect(changed_cb);
-        reveal_trigger.changed.connect(changed_cb);
-        tile_size.changed.connect(changed_cb);
-        super_tap_duration.changed.connect(changed_cb);
-        urgent_animation.changed.connect(changed_cb);
-        edge_resist.changed.connect(changed_cb);
-        scroll_inactive_icons.changed.connect(changed_cb);
-        minimize_window_on_click.changed.connect(changed_cb);
     }
 }

@@ -17,12 +17,9 @@ pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 
-pkg_check_modules(NUX_CORE_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
 pkg_check_modules(NUX_GFX_DEPS REQUIRED IMPORTED_TARGET
-    glib-2.0 epoxy lunasvg wayland-client wayland-egl egl
+    epoxy lunasvg wayland-client wayland-egl egl
 )
-pkg_check_modules(NUX_DEPS REQUIRED IMPORTED_TARGET glib-2.0)
-pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 
 # ==============================================================================
 # Wayland Client Protocol Code Generation
@@ -68,10 +65,8 @@ add_custom_command(
 # Nux Libraries (root NuxCore / NuxGraphics / Nux)
 # ==============================================================================
 file(GLOB_RECURSE NUX_CORE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore/*.cpp)
-list(FILTER NUX_CORE_SOURCES EXCLUDE REGEX "/(FileManager/NFileManagerWindows|SystemWindows|ThreadWin|Win32Dialogs/|Plugin/|Character/NAscii|Character/NUnicodeGNU)\\.cpp$")
 
 file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics/*.cpp)
-list(FILTER NUX_GFX_SOURCES EXCLUDE REGEX "/(GraphicsDisplayWin|FreetypeFont|GdiImageLoader|IOpenGLCgShader|GestureEvent)\\.cpp$")
 
 set(NUX_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/Area.cpp
@@ -98,21 +93,18 @@ target_compile_definitions(nux-core PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
     DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
-    G_LOG_DOMAIN="NuxCore"
 )
 target_compile_definitions(nux-graphics PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
     DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
     PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}"
-    G_LOG_DOMAIN="NuxGraphics"
 )
 target_compile_definitions(nux PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
     DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
     PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}"
-    G_LOG_DOMAIN="Nux"
 )
 
 target_include_directories(nux-core PUBLIC
@@ -131,10 +123,9 @@ target_include_directories(nux PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics
 )
 
-target_link_libraries(nux-core PUBLIC PkgConfig::NUX_CORE_DEPS pthread)
+target_link_libraries(nux-core PUBLIC pthread)
 target_link_libraries(nux-graphics PUBLIC nux-core PkgConfig::NUX_GFX_DEPS OpenGL::GL)
-target_link_libraries(nux PUBLIC nux-core nux-graphics PkgConfig::NUX_DEPS)
-target_link_libraries(nux PRIVATE PkgConfig::PCRE2)
+target_link_libraries(nux PUBLIC nux-core nux-graphics)
 
 # ==============================================================================
 # Unity Shell (Mir compositor + internal Wayland/EGL client + Nux)

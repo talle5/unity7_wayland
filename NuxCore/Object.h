@@ -11,11 +11,7 @@ class Object
     public:
     Object()          = default;
     virtual ~Object() = default;
-
-
     virtual const char *GetTypeName() const { return "Object"; }
-
-
     const char * GetName() const { return "NuxObject"; }
 };
 

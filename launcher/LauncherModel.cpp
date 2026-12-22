@@ -33,15 +33,15 @@ std::string LauncherModel::GetName() const { return "LauncherModel"; }
 
 bool LauncherModel::IconShouldShelf(std::shared_ptr<LauncherIcon> const &icon) const
 {
-    return icon->position() == LauncherIcon::Position::END;
+    return icon->GetPosition() == LauncherIcon::Position::END;
 }
 
 bool LauncherModel::CompareIcons(std::shared_ptr<LauncherIcon> const &first,
                                  std::shared_ptr<LauncherIcon> const &second)
 {
-    if (first->position() < second->position())
+    if (first->GetPosition() < second->GetPosition())
         return true;
-    else if (first->position() > second->position())
+    else if (first->GetPosition() > second->GetPosition())
         return false;
 
     return first->SortPriority() < second->SortPriority();
@@ -107,7 +107,7 @@ void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
 
 void LauncherModel::OnIconRemove(std::shared_ptr<LauncherIcon> const &icon)
 {
-    icon->removed = true;
+    icon->SetRemoved(true);
 }
 
 void LauncherModel::Save() { saved.emit(); }
@@ -142,7 +142,7 @@ void LauncherModel::ReorderAfter(std::shared_ptr<LauncherIcon> const &icon,
     if (icon == other || !icon || !other)
         return;
 
-    if (icon->position() != other->position())
+    if (icon->GetPosition() != other->GetPosition())
         return;
 
     icon->SetSortPriority(other->SortPriority() + 1);
@@ -167,7 +167,7 @@ void LauncherModel::ReorderBefore(std::shared_ptr<LauncherIcon> const &icon,
     if (icon == other || !icon || !other)
         return;
 
-    if (icon->position() != other->position())
+    if (icon->GetPosition() != other->GetPosition())
         return;
 
     bool found_target = false;
@@ -215,7 +215,7 @@ void LauncherModel::ReorderSmart(std::shared_ptr<LauncherIcon> const &icon,
     if (icon == other || !icon || !other)
         return;
 
-    if (icon->position() != other->position())
+    if (icon->GetPosition() != other->GetPosition())
         return;
 
     bool found_icon = false;
@@ -328,7 +328,7 @@ std::shared_ptr<LauncherIcon> LauncherModel::GetClosestIcon(
     bool found_target = false;
 
     for (auto const &current : _inner) {
-        if (current->position() != icon->position())
+        if (current->GetPosition() != icon->GetPosition())
             continue;
 
         if (!found_target) {

@@ -9,6 +9,7 @@
 #include "NuxCore.h"
 #include "PaintLayer.h"
 #include "View.h"
+#include <algorithm>
 
 namespace nux
 {
@@ -227,7 +228,7 @@ void BaseWindow::SetOpacity(float opacity)
 
     _opacity = opacity;
 
-    _opacity = CLAMP(_opacity, 0.0f, 1.0f);
+    _opacity = std::clamp(_opacity, 0.0f, 1.0f);
 }
 
 float BaseWindow::GetOpacity() { return _opacity; }
@@ -244,8 +245,6 @@ void BaseWindow::PresentInEmbeddedModeOnThisFrame(bool force)
         return;
 
     _present_in_embedded_mode = true;
-
-    // Futuramente poderemos chamar gtk_widget_queue_draw() aqui
 }
 
 void BaseWindow::MarkPresentedInEmbeddedMode()

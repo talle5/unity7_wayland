@@ -7,7 +7,6 @@
 
 #include "../NuxGraphics/Events.h"
 #include "GraphicsEngine.h"
-#include "ImageSurface.h"
 #include "NuxCore/color/Color.h"
 
 namespace nux
