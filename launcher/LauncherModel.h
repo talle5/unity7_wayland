@@ -22,6 +22,8 @@
 #define LAUNCHERMODEL_H
 
 #include <list>
+#include <string>
+#include <vector>
 
 #include "LauncherIcon.h"
 #include "NuxCore/ModernSignals.h"

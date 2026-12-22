@@ -12,10 +12,13 @@ namespace nux
 {
 class CairoGraphics;
 
+
 class StaticText : public View
 {
 
     public:
+
+
     enum TextAlignment {
         ALIGN_CENTER = 0,
         ALIGN_LEFT,
@@ -25,24 +28,40 @@ class StaticText : public View
     StaticText(const std::string &text);
     ~StaticText() override;
 
+
+
     void SetSizeMatchText(bool size_match_text);
+
 
     [[nodiscard]] bool GetSizeMatchText() const;
 
+
     void SetText(const std::string &text);
+
 
     [[nodiscard]] std::string GetText() const;
 
+
+
     void SetTextColor(const RGB &text_color) override;
+
+
 
     [[nodiscard]] RGB GetTextColor() const override;
 
+
+
     void SetFontName(const std::string &font_name);
+
+
 
     [[nodiscard]] std::string GetFontName() const;
 
+
+
     void SetFontSize(int size);
     void SetTextPointSize(int size);
+
 
     [[nodiscard]] int GetFontSize() const;
     [[nodiscard]] int GetTextPointSize() const;
@@ -51,18 +70,24 @@ class StaticText : public View
 
     [[nodiscard]] Size GetTextLayoutSize() const;
 
+
+
     void SetTextAlignment(TextAlignment alignment);
+
+
 
     [[nodiscard]] TextAlignment GetTextAlignment() const;
 
+
+
     std::shared_ptr<nux::IOpenGLBaseTexture> GetTextTexture();
 
-    nux::SimpleSignal<void(StaticText *)> text_changed;
+    nux::Signal<void(StaticText *)> text_changed;
 
     protected:
     void ApplyMinWidth() override;
     long ComputeContentSize() override;
-    void Draw(Renderer2D& render, bool forceDraw) override;
+    void Draw(GraphicsEngine &graphics_engine, bool forceDraw) override;
 
     int text_width_{0};
     int text_height_{0};
@@ -109,15 +134,22 @@ class StaticText : public View
 #endif
 
     private:
+
+
     void SetMinimumHeight(int h) override {};
 
+
+
     void SetMaximumHeight(int h) override {};
+
+
 
     Size GetTextSizeNoClip();
 
     float padding_x_;
     float padding_y_;
     Size no_clip_size_;
+
 };
 
 }

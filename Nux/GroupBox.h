@@ -1,36 +1,35 @@
+
+
 #ifndef GROUPBOX_H
 #define GROUPBOX_H
 
-#include "View.h"
-#include "BasicView.h"
-
-namespace nux
-{
+namespace nux {
 
 class Layout;
 
-class GroupBox : public View
-{
-    public:
-    GroupBox(const char *Caption = "");
-    ~GroupBox() override;
 
-    virtual void Draw(Renderer2D& render, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
+class GroupBox : public View {
+public:
+  GroupBox(const char *Caption = "",
+           );
+  ~GroupBox();
 
-    bool SetLayout(Layout *layout) override;
-    void SetCaption(const char *Caption);
+  virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+  virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
 
-    protected:
-    bool AcceptKeyNavFocus() override;
+  virtual bool SetLayout(Layout *layout);
+  void SetCaption(const char *Caption);
 
-    private:
-    void PreLayoutManagement() override;
-    long PostLayoutManagement(long LayoutResult) override;
-    void ComputeContentPosition(float offsetX, float offsetY) override;
+protected:
+  virtual bool AcceptKeyNavFocus();
 
-    BasicView m_CaptionArea;
-    Layout *m_layout{nullptr};
+private:
+  virtual void PreLayoutManagement();
+  virtual long PostLayoutManagement(long LayoutResult);
+  virtual void ComputeContentPosition(float offsetX, float offsetY);
+
+  BasicView m_CaptionArea;
+  Layout *m_layout{0};
 };
 }
 

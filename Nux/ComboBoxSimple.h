@@ -6,60 +6,72 @@
 #include "AbstractComboBox.h"
 #include "ActionItem.h"
 
-namespace nux
-{
+namespace nux {
 
 class MenuPage;
 class ActionItem;
 class TableItem;
 class TableCtrl;
 
-class ComboBoxSimple : public AbstractComboBox
-{
-    public:
-    ComboBoxSimple();
-    ~ComboBoxSimple() override;
+class ComboBoxSimple : public AbstractComboBox {
+public:
+  ComboBoxSimple(
+      );
+  ~ComboBoxSimple() override;
 
-    public:
-    ActionItem *AddItem(const char *label, int Uservalue = 0);
-    void RemoveItem(ActionItem *item);
-    void RemoveAllItem();
 
-    void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnPopupStop();
 
-    void RecvMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvSigActionTriggered(MenuPage *, ActionItem *);
-    void RecvSigActionTriggered2(TableCtrl *table, TableItem *item, unsigned int row,
-                                 unsigned int column);
-    void RecvSigTerminateMenuCascade();
-    void RecvGeometryChanged(Area *area, Rect &geo);
 
-    [[nodiscard]] const char *GetSelectionLabel() const;
-    [[nodiscard]] int GetSelectionUserValue() const;
-    [[nodiscard]] int GetNumItem() const;
-    [[nodiscard]] ActionItem *GetItem(int index) const;
-    [[nodiscard]] int GetSelectionIndex() const;
-    void SetSelectionIndex(int index);
 
-    void MoveSelectionUp();
-    void MoveSelectionDown();
 
-    MenuPage *GetMenuPage() { return m_CurrentMenu; }
+public:
+  ActionItem *AddItem(const char *label, int Uservalue = 0);
+  void RemoveItem(ActionItem *item);
+  void RemoveAllItem();
 
-    nux::SimpleSignal<void(ComboBoxSimple *)> sigTriggered;
-    nux::SimpleSignal<void(ActionItem *)> sigActionTriggered;
 
-    protected:
-    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type);
+  void OnMouseDown(int x, int y, unsigned long button_flags,
+                   unsigned long key_flags);
+  void OnMouseUp(int x, int y, unsigned long button_flags,
+                 unsigned long key_flags);
+  void OnPopupStop();
 
-    void RecvClosingMenuSignal(MenuPage *menu_page);
 
-    MenuPage *m_CurrentMenu;
-    ActionItem *m_SelectedAction;
+  void RecvMouseDown(int x, int y, unsigned long button_flags,
+                     unsigned long key_flags);
+  void RecvMouseUp(int x, int y, unsigned long button_flags,
+                   unsigned long key_flags);
+  void RecvSigActionTriggered(MenuPage *, ActionItem *);
+  void RecvSigActionTriggered2(TableCtrl *table, TableItem *item,
+                               unsigned int row, unsigned int column);
+  void RecvSigTerminateMenuCascade();
+  void RecvGeometryChanged(Area *area, Geometry &geo);
+
+  [[nodiscard]] const char *GetSelectionLabel() const;
+  [[nodiscard]] int GetSelectionUserValue() const;
+  [[nodiscard]] int GetNumItem() const;
+  [[nodiscard]] ActionItem *GetItem(int index) const;
+  [[nodiscard]] int GetSelectionIndex() const;
+  void SetSelectionIndex(int index);
+
+
+
+  void MoveSelectionUp();
+  void MoveSelectionDown();
+
+  MenuPage *GetMenuPage() { return m_CurrentMenu; }
+
+  nux::Signal<void(ComboBoxSimple *)> sigTriggered;
+  nux::Signal<void(ActionItem *)> sigActionTriggered;
+
+protected:
+  virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                   NuxEventType event_type);
+
+  void RecvClosingMenuSignal(MenuPage *menu_page);
+
+  MenuPage *m_CurrentMenu;
+  ActionItem *m_SelectedAction;
 };
 
 }

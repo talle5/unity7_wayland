@@ -6,7 +6,7 @@
 #include "AbstractPaintLayer.h"
 #include "Nux/Theme.h"
 #include "Nux/Utils.h"
-#include "../NuxCore/color/Color.h"
+#include "color/Color.h"
 
 #include <memory>
 
@@ -36,16 +36,21 @@ class ColorLayer : public AbstractPaintLayer
     public:
     ColorLayer(const RGB &color, bool WriteAlpha = false,
                const ROPConfig &ROP = ROPConfig::Default);
+    ColorLayer(const RGBA &color, bool WriteAlpha = false,
+               const ROPConfig &ROP = ROPConfig::Default);
 
     void SetColor(const RGB &color);
     [[nodiscard]] RGB GetColor() const;
+    void SetAlpha(float alpha);
+    [[nodiscard]] float GetAlpha() const;
     void Renderlayer(GraphicsEngine &graphics_engine) override;
     [[nodiscard]] AbstractPaintLayer *Clone() const override;
 
     private:
     RGB _color;
-    bool m_write_alpha;
-    ROPConfig m_rop;
+    float _alpha = 1.0f;
+    bool m_write_alpha = false;
+    ROPConfig m_rop = ROPConfig::Default;
 };
 
 class ShapeLayer : public AbstractPaintLayer

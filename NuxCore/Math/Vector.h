@@ -1,7 +1,7 @@
 #ifndef VECTOR2_H
 #define VECTOR2_H
 
-#include "../Error.h"
+#include "../Exception.h"
 
 namespace nux
 {
@@ -22,7 +22,8 @@ template <typename T> class Vec2
         y = v.y;
     }
 
-    Vec2 &operator=(const Vec2 &v) = default;
+    Vec2 &operator=(const Vec2 &v)
+    = default;
 
     bool operator==(const Vec2<T> &v) const
     {
@@ -138,7 +139,8 @@ template <typename T> class Vec3
         z = v.z;
     }
 
-    Vec3<float> &operator=(const Vec3<T> &v) = default;
+    Vec3 &operator=(const Vec3<T> &v)
+    = default;
 
     bool operator==(const Vec3<T> &v) const
     {
@@ -153,13 +155,13 @@ template <typename T> class Vec3
 
     Vec3<T> operator+(const Vec3<T> &v) const { return Vec3<T>(x + v.x, y + v.y, z + v.z); }
 
-    Vec3<T> operator*(const Vec3<float> &v) const { return Vec3<T>(x * v.x, y * v.y, z * v.z); }
+    Vec3<T> operator*(const Vec3 &v) const { return Vec3<T>(x * v.x, y * v.y, z * v.z); }
 
-    Vec3<T> operator-(const Vec3<float> &v) const { return Vec3<T>(x - v.x, y - v.y, z - v.z); }
+    Vec3<T> operator-(const Vec3 &v) const { return Vec3<T>(x - v.x, y - v.y, z - v.z); }
 
     Vec3<T> operator-() const { return Vec3(-x, -y, -z); }
 
-    Vec3<float> &operator*=(const Vec3<float> &v)
+    Vec3 &operator*=(const Vec3 &v)
     {
         x *= v.x;
         y *= v.y;
@@ -167,7 +169,7 @@ template <typename T> class Vec3
         return *this;
     }
 
-    Vec3<float> &operator+=(const Vec3<float> &v)
+    Vec3 &operator+=(const Vec3 &v)
     {
         x += v.x;
         y += v.y;
@@ -175,7 +177,7 @@ template <typename T> class Vec3
         return *this;
     }
 
-    Vec3<float> &operator-=(const Vec3<float> &v)
+    Vec3 &operator-=(const Vec3 &v)
     {
         x -= v.x;
         y -= v.y;
@@ -194,7 +196,7 @@ template <typename T> class Vec3
 
     Vec3<T> operator*(const T &f) const { return Vec3<T>(x * f, y * f, z * f); }
 
-    Vec3<float> &operator/=(const T &f)
+    Vec3 &operator/=(const T &f)
     {
         if (f == 0) {
             throw DivisionByZeroException();
@@ -206,7 +208,7 @@ template <typename T> class Vec3
         return *this;
     }
 
-    Vec3<float> &operator*=(const T &f)
+    Vec3 &operator*=(const T &f)
     {
         x = x * f;
         y = y * f;
@@ -218,13 +220,13 @@ template <typename T> class Vec3
 
     const T &operator[](int i) const { return *(&x + i); }
 
-    [[nodiscard]] T Length() const { return sqrt(x * x + y * y + z * z); }
+    T Length() const { return sqrt(x * x + y * y + z * z); }
 
-    [[nodiscard]] T LengthSquared() const { return (x * x + y * y + z * z); }
+    T LengthSquared() const { return (x * x + y * y + z * z); }
 
-    [[nodiscard]] T DotProduct(const Vec3<T> &v) const { return x * v.x + y * v.y + z * v.z; }
+    T DotProduct(const Vec3<T> &v) const { return x * v.x + y * v.y + z * v.z; }
 
-    [[nodiscard]] Vec3<T> CrossProduct(const Vec3<T> &v) const
+    Vec3<T> CrossProduct(const Vec3<T> &v) const
     { return Vec3<T>(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
 
     void Normalize()
@@ -291,7 +293,9 @@ template <typename T> class Vec4
     Vec4 &operator=(const Vec4<T> &v) = default;
 
     bool operator==(const Vec4<T> &v) const
-    { return ((x == v.x) && (y == v.y) && (z == v.z) && (w == v.w)); }
+    {
+        return  ((x == v.x) && (y == v.y) && (z == v.z) && (w == v.w));
+    }
 
     bool operator!=(const Vec4<T> &v) const { return !(*this == v); }
 
@@ -365,7 +369,8 @@ template <typename T> class Vec4
         return *this;
     }
 
-    Vec4<T> operator*(T f) { return Vec4(f * x, f * y, f * z, f * w); }
+    Vec4<T> operator*(T f)
+    { return Vec4(f * x, f * y, f * z, f * w); }
 
     T &operator[](int i) { return *(&x + i); }
 

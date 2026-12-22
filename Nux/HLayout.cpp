@@ -1,12 +1,11 @@
 
 
 #include "HLayout.h"
-#include "../NuxCore/NuxCore.h"
-#include "../NuxCore/Rect.h"
-#include "../View.h"
+#include "View.h"
 #include "Area.h"
 #include "Layout.h"
 #include "LinearLayout.h"
+#include "NuxCore.h"
 #include "Rect.h"
 #include <string>
 
@@ -26,6 +25,8 @@ HLayout::HLayout() : LinearLayout()
     top_padding_            = 10;
     bottom_padding_         = 10;
 #endif
+
+
 
     m_ContentStacking = eStackLeft;
 }
@@ -146,21 +147,29 @@ long HLayout::ComputeContentSize()
 
     if (GetScaleFactor() == 0) {
 
+
+
         if (GetParentObject()
             && GetParentObject()->Type().IsObjectType(HLayout::StaticObjectType)) {
+
 
             Area::SetBaseWidth(1);
         } else if (GetParentObject()
                    && GetParentObject()->Type().IsObjectType(VLayout::StaticObjectType)) {
 
+
             Area::SetBaseHeight(1);
         } else {
+
 
             Area::SetBaseWidth(1);
             Area::SetBaseHeight(1);
         }
 
+
     } else {
+
+
     }
 
     bool unadjusted_layout = false;
@@ -173,14 +182,19 @@ long HLayout::ComputeContentSize()
                 num_element++;
         }
 
+
         int width  = GetBaseWidth();
         int height = GetBaseHeight();
+
+
 
         width
             -= (int)(num_element - 1) * space_between_children_ + (left_padding_ + right_padding_);
         height -= (top_padding_ + bottom_padding_);
 
+
         HLayoutManagement(width, height);
+
 
         int current_x = GetBaseX() + left_padding_;
         int current_y = GetBaseY() + top_padding_;
@@ -203,8 +217,11 @@ long HLayout::ComputeContentSize()
             MinorDimensionPosition positioning = (*it)->GetPositioning();
             float percentage                   = (*it)->GetPercentage();
 
+
             switch (extend) {
             case MINOR_SIZE_PERCENTAGE: {
+
+
 
                 int percentage_height = (height * percentage) / 100.0f;
                 (*it)->SetBaseHeight(percentage_height);
@@ -212,6 +229,8 @@ long HLayout::ComputeContentSize()
             }
 
             case MINOR_SIZE_MATCHCONTENT: {
+
+
 
                 (*it)->ApplyMinHeight();
                 break;
@@ -228,6 +247,7 @@ long HLayout::ComputeContentSize()
                 break;
             }
             }
+
 
             if ((*it)->GetBaseHeight() < height) {
                 int widget_height = (*it)->GetBaseHeight();
@@ -260,16 +280,26 @@ long HLayout::ComputeContentSize()
             current_x += (*it)->GetBaseWidth() + space_after_element + space_between_children_;
         }
 
+
         if (num_element == 0)
             m_fittingWidth = (int)(left_padding_ + right_padding_);
         else
             m_fittingWidth = (int)(num_element - 1) * space_between_children_
                              + (left_padding_ + right_padding_);
 
-        m_contentHeight = GetBaseHeight() - (top_padding_ + bottom_padding_);
+        m_contentHeight
+            = GetBaseHeight() - (top_padding_ + bottom_padding_);
 
         int element_height = 0;
         unadjusted_layout  = false;
+
+
+
+
+
+
+
+
 
         std::vector<int> FullSizeUnadjusted;
 
@@ -279,10 +309,11 @@ long HLayout::ComputeContentSize()
 
             int ret = 0;
 
-            if (((*it)->IsLayout() || (*it)->IsView())) {
-                Rect pre_geo  = (*it)->GetGeometry();
-                ret           = (*it)->ComputeContentSize();
-                Rect post_geo = (*it)->GetGeometry();
+            if (((*it)->IsLayout() || (*it)->IsView())
+                ) {
+                Geometry pre_geo  = (*it)->GetGeometry();
+                ret               = (*it)->ComputeContentSize();
+                Geometry post_geo = (*it)->GetGeometry();
 
                 bool larger_width   = pre_geo.width < post_geo.width;
                 bool smaller_width  = pre_geo.width > post_geo.width;
@@ -290,6 +321,18 @@ long HLayout::ComputeContentSize()
                 bool smaller_height = pre_geo.height > post_geo.height;
 
                 if ((larger_width || smaller_width) && ((*it)->IsLayoutDone() == false)) {
+
+
+
+
+
+
+
+
+
+
+
+
 
                     {
                         unadjusted_layout = true;
@@ -300,6 +343,11 @@ long HLayout::ComputeContentSize()
                 if ((smaller_height == false) && ((*it)->GetExtend() == MINOR_SIZE_FULL)
                     && ((*it)->GetBaseHeight() < (*it)->GetMaximumHeight())) {
 
+
+
+
+
+
                     if (!((*it)->IsLayout() && (*it)->GetScaleFactor() == 0))
                         FullSizeUnadjusted.push_back((*it)->GetBaseHeight());
                 }
@@ -309,6 +357,11 @@ long HLayout::ComputeContentSize()
                     (*it)->SetMinimumHeight((*it)->GetBaseHeight());
                     unadjusted_layout = true;
                 }
+
+
+
+
+
             }
 
             m_fittingWidth += (*it)->GetBaseWidth();
@@ -320,6 +373,7 @@ long HLayout::ComputeContentSize()
                     if (m_contentHeight < element_height) {
                         if (m_contentHeight < GetMaximumHeight()) {
 
+
                             m_contentHeight   = element_height;
                             unadjusted_layout = true;
                         }
@@ -328,11 +382,22 @@ long HLayout::ComputeContentSize()
                     if (m_contentHeight <= element_height) {
                         m_contentHeight = element_height;
                     }
+
+
+
+
+
                 }
             }
         }
 
+
+
+
+
         SetBaseHeight(m_contentHeight + (top_padding_ + bottom_padding_));
+
+
 
         // content.
         int temp                               = GetHeight() - (top_padding_ + bottom_padding_);
@@ -490,7 +555,7 @@ void HLayout::HLayoutManagement(int width, int /* height */)
                 continue;
 
             if (((*it)->GetScaleFactor() != 0) && ((*it)->IsLayoutDone() == false)) {
-                auto sf                      = (float)(*it)->GetScaleFactor();
+                auto sf                     = (float)(*it)->GetScaleFactor();
                 cumul                       += sf / max_stretchfactor;
                 LastElementThatCanBeResized  = (*it);
             } else {
@@ -719,7 +784,7 @@ Area *HLayout::KeyNavIteration(KeyNavDirection direction)
 
         if (it == _layout_element_list.end()) {
             // Should never happen
-            nuxAssert(false);
+            nuxAssert(0);
             return nullptr;
         }
 

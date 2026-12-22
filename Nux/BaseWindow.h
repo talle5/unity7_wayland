@@ -2,9 +2,9 @@
 #define BASEWINDOW_H
 
 #include "../NuxCore/Math/Point.h"
-#include "../NuxCore/ModernSignals.h"
-#include "../Graphics/Events.h"
+#include "../NuxGraphics/Events.h"
 #include "PaintLayer.h"
+#include "Property.h"
 #include "View.h"
 #include <memory>
 
@@ -13,7 +13,7 @@ namespace nux
 class HLayout;
 class PopUpWindow;
 
-using ConfigureNotifyCallback = void (*)(int, int, Rect &, void *);
+using ConfigureNotifyCallback = void (*)(int, int, Geometry &, void *);
 
 class BaseWindow : public View
 {
@@ -25,9 +25,9 @@ class BaseWindow : public View
     nux::Property<bool> premultiply;
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                             NuxEventType event_type) override;
-    void Draw(Renderer2D &render, bool force_draw) override;
-    void DrawContent(Renderer2D &render, bool force_draw) override;
+                                     NuxEventType event_type) override;
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
     Layout *GetLayout() override;
     bool SetLayout(Layout *layout) override;
@@ -49,7 +49,7 @@ class BaseWindow : public View
     [[nodiscard]] bool IsModal() const;
     [[nodiscard]] bool IsVisible() const;
 
-    void SetGeometry(const Rect &geo) override;
+    virtual void SetGeometry(const Geometry &geo);
 
     void SetConfigureNotifyCallback(ConfigureNotifyCallback Callback, void *Data);
 
@@ -76,16 +76,16 @@ class BaseWindow : public View
 
     void *GetBackupTextureData(int &width, int &height, int &format);
 
-    nux::SimpleSignal<void(BaseWindow *)> sigVisible;
+    nux::Signal<void(BaseWindow *)> sigVisible;
 
-    nux::SimpleSignal<void(BaseWindow *)> sigHidden;
+    nux::Signal<void(BaseWindow *)> sigHidden;
 
     std::string GetWindowName() { return _name; }
 
     void PresentInEmbeddedModeOnThisFrame(bool force = false);
     void MarkPresentedInEmbeddedMode();
     [[nodiscard]] bool AllowPresentationInEmbeddedMode() const;
-    [[nodiscard]] nux::Rect const &LastPresentedGeometryInEmbeddedMode() const;
+    [[nodiscard]] nux::Geometry const &LastPresentedGeometryInEmbeddedMode() const;
 
     void PrepareParentRedirectedView();
 
@@ -142,11 +142,13 @@ class BaseWindow : public View
 
     bool _present_in_embedded_mode{false};
 
-    nux::Rect _last_presented_geometry_in_embedded_mode;
+    nux::Geometry _last_presented_geometry_in_embedded_mode;
 
     bool _contents_ready_for_presentation{false};
 
     friend class PopUpWindow;
+
+
 };
 
 }

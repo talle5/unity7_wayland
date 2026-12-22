@@ -17,8 +17,8 @@ public:
       );
   ~AbstractComboBox() override;
 
-  void Draw(Renderer2D& render, bool force_draw) override;
-  void DrawContent(GraphicsEngine &render, bool force_draw) override;
+  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+  void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
   void RecvMouseEnter(int x, int y, unsigned long button_flags,
                       unsigned long key_flags);

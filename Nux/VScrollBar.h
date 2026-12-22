@@ -6,112 +6,129 @@
 #include "ScrollBar.h"
 #include "TimerProc.h"
 
-namespace nux
-{
+namespace nux {
 class VLayout;
 
-class VScrollBar : public ScrollBar
-{
-    public:
-    VScrollBar();
-    ~VScrollBar();
+class VScrollBar : public ScrollBar {
+public:
+  VScrollBar();
+  ~VScrollBar();
 
-    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type);
-    void DrawDownTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
-                          BasePainter &painter);
-    void DrawUpTriangle(GraphicsEngine &render, int width, int height, const Rect &geo,
-                        BasePainter &painter);
+  virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                   NuxEventType event_type);
+  void DrawDownTriangle(GraphicsEngine &graphics_engine, int width, int height,
+                        const Geometry &geo, BasePainter &painter);
+  void DrawUpTriangle(GraphicsEngine &graphics_engine, int width, int height,
+                      const Geometry &geo, BasePainter &painter);
 
-    void Draw(Renderer2D &render, bool force_draw) override;
+  virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
 
-    private:
-    void DrawContent(GraphicsEngine &, bool) override {};
+private:
+  virtual void DrawContent(GraphicsEngine & ,
+                           bool ) {};
 
-    void VScrollBarHandler(void *v);
-    void ScrollDown(void *v);
-    void ScrollUp(void *v);
-    void TrackUp(void *v);
-    void TrackDown(void *v);
+  void VScrollBarHandler(void *v);
+  void ScrollDown(void *v);
+  void ScrollUp(void *v);
+  void TrackUp(void *v);
+  void TrackDown(void *v);
 
-    public:
-    void SetContainerSize(int x, int y, int w, int h);
-    void SetContentSize(int x, int y, int w, int h);
-    void SetContentOffset(float dx, float dy);
-    void ComputeScrolling();
+public:
+  void SetContainerSize(int x, int y, int w, int h);
+  void SetContentSize(int x, int y, int w, int h);
+  void SetContentOffset(float dx, float dy);
+  void ComputeScrolling();
 
-    void SetValue(float value);
-    void SetParameterName(const char *parameter_name);
 
-    void RecvStartScrollDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvStartScrollUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvEndScrollDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvEndScrollUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
 
-    void RecvTrackMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvTrackMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvTrackMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
-                            unsigned long key_flags);
 
-    void OnSliderMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnSliderMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnSliderMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+  void SetValue(float value);
+  void SetParameterName(const char *parameter_name);
+
+
+
+  void RecvStartScrollDown(int x, int y, unsigned long button_flags,
                            unsigned long key_flags);
+  void RecvStartScrollUp(int x, int y, unsigned long button_flags,
+                         unsigned long key_flags);
+  void RecvEndScrollDown(int x, int y, unsigned long button_flags,
+                         unsigned long key_flags);
+  void RecvEndScrollUp(int x, int y, unsigned long button_flags,
+                       unsigned long key_flags);
 
-    nux::SimpleSignal<void()> sigClick;
-    nux::SimpleSignal<void(float(int))> OnScrollUp;
-    nux::SimpleSignal<void(float(int))> OnScrollDown;
-    nux::SimpleSignal<void()> sigVScrollBarSliderMouseDown;
+  void RecvTrackMouseDown(int x, int y, unsigned long button_flags,
+                          unsigned long key_flags);
+  void RecvTrackMouseUp(int x, int y, unsigned long button_flags,
+                        unsigned long key_flags);
+  void RecvTrackMouseDrag(int x, int y, int dx, int dy,
+                          unsigned long button_flags, unsigned long key_flags);
 
-    bool b_MouseDownTimer;
-    bool b_MouseUpTimer;
-    float m_color_factor;
+  void OnSliderMouseDown(int x, int y, unsigned long button_flags,
+                         unsigned long key_flags);
+  void OnSliderMouseUp(int x, int y, unsigned long button_flags,
+                       unsigned long key_flags);
+  void OnSliderMouseDrag(int x, int y, int dx, int dy,
+                         unsigned long button_flags, unsigned long key_flags);
 
-    protected:
-    long PostLayoutManagement(long LayoutResult) override;
 
-    bool AtMinimum();
-    bool AtMaximum();
 
-    VLayout *vlayout;
-    BasicView *_slider;
-    BasicView *_scroll_up_button;
-    BasicView *_scroll_down_button;
-    BasicView *_track;
 
-    int content_width_;
-    int content_height_;
-    float content_offset_x_;
-    float content_offset_y_;
+  nux::Signal<void()> sigClick;
+  nux::Signal<void(float, int)> OnScrollUp;
+  nux::Signal<void(float, int)> OnScrollDown;
+  nux::Signal<void()> sigVScrollBarSliderMouseDown;
 
-    int container_width_;
-    int container_height_;
+  bool b_MouseDownTimer;
+  bool b_MouseUpTimer;
+  float m_color_factor;
 
-    int m_TrackWidth;
-    int m_TrackHeight;
+protected:
 
-    int m_SlideBarOffsetX;
-    int m_SlideBarOffsetY;
 
-    float stepX;
-    float stepY;
+  virtual long PostLayoutManagement(long LayoutResult);
 
-    int m_SliderDragPositionX;
-    int m_SliderDragPositionY;
+  bool AtMinimum();
+  bool AtMaximum();
 
-    TimerFunctor *callback;
-    TimerFunctor *up_callback;
-    TimerFunctor *down_callback;
-    TimerFunctor *trackup_callback;
-    TimerFunctor *trackdown_callback;
-    TimerHandle m_UpTimerHandler;
-    TimerHandle m_DownTimerHandler;
-    TimerHandle m_TrackUpTimerHandler;
-    TimerHandle m_TrackDownTimerHandler;
+  VLayout *vlayout;
+  BasicView *_slider;
+  BasicView *_scroll_up_button;
+  BasicView *_scroll_down_button;
+  BasicView *_track;
 
-    Point2D<float> m_TrackMouseCoord;
-    friend class VLayout;
-    friend class ScrollView;
+  int content_width_;
+  int content_height_;
+  float content_offset_x_;
+  float content_offset_y_;
+
+  int container_width_;
+  int container_height_;
+
+  int m_TrackWidth;
+  int m_TrackHeight;
+
+  int m_SlideBarOffsetX;
+  int m_SlideBarOffsetY;
+
+  float stepX;
+  float stepY;
+
+  int m_SliderDragPositionX;
+  int m_SliderDragPositionY;
+
+  TimerFunctor *callback;
+  TimerFunctor *up_callback;
+  TimerFunctor *down_callback;
+  TimerFunctor *trackup_callback;
+  TimerFunctor *trackdown_callback;
+  TimerHandle m_UpTimerHandler;
+  TimerHandle m_DownTimerHandler;
+  TimerHandle m_TrackUpTimerHandler;
+  TimerHandle m_TrackDownTimerHandler;
+
+  Point2D<float> m_TrackMouseCoord;
+  friend class VLayout;
+  friend class ScrollView;
 };
 
 }

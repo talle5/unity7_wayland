@@ -3,7 +3,7 @@
 #ifndef ACTIONITEM_H
 #define ACTIONITEM_H
 
-#include "Graphics/GraphicsEngine.h"
+#include "NuxGraphics/GraphicsEngine.h"
 
 namespace nux
 {
@@ -14,7 +14,7 @@ class MenuPage;
 class ActionItem
 {
     public:
-    ActionItem(const char *label = nullptr, int UserValue = 0);
+    ActionItem(const char *label = nullptr, int UserValue = 0;
     ~ActionItem();
 
     void Activate(bool b);
@@ -24,25 +24,30 @@ class ActionItem
                         bool draw_icone);
     void DrawAsToolButton(GraphicsEngine &GfxContext, InputArea &area);
     void Enable(bool b);
-    [[nodiscard]] bool isEnabled() const;
+    bool isEnabled() const;
 
     void SetLabel(const char *label);
-    [[nodiscard]] const char *GetLabel() const;
-    [[nodiscard]] int GetUserValue() const { return m_UserValue; }
+    const char *GetLabel() const;
+    int GetUserValue() const {
+        return m_UserValue; }
+
+
+
 
     void SetFont(std::shared_ptr<FontTexture> font);
     void SetIcon(const IOpenGLBaseTexture *icon);
     const IOpenGLBaseTexture *GetIcon();
 
-    nux::SimpleSignal<void()> sigAction;
+    nux::Signal<void()> sigAction;
 
     private:
+
     int m_UserValue;
     IOpenGLBaseTexture *m_Icon;
     std::string m_Label;
-    bool m_IsActivated{true};
-    MenuPage *m_Menu{nullptr};
-    bool m_Enable{true};
+    bool m_IsActivated;
+    MenuPage *m_Menu;
+    bool m_Enable;
 
     friend class MenuBar;
     friend class MenuPage;

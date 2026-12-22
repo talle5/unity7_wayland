@@ -1,18 +1,18 @@
 
 
-#include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
 #include "Area.h"
+#include "GraphicsEngine.h"
 
-#include "../NuxCore/NuxCore.h"
 #include "ActionItem.h"
 #include "MenuPage.h"
+#include "NuxCore.h"
 #include "Rect.h"
 #include "StaticText.h"
 #include "View.h"
 
+#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
-
+#include <glib.h>
 
 namespace nux
 {
@@ -27,6 +27,22 @@ static const int MENU_ITEM_MIN_HEIGHT            = 20;
 static const int MENU_ITEM_BORDER_TO_ICON_MARGIN = 5;
 static const int MENU_ITEM_ICON_TO__MARGIN       = 5;
 static const int MENU_ITEM__TO_BORDER_MARGIN     = 5;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 MenuItem::MenuItem(const char *label, int UserValue) : View()
 {
@@ -95,14 +111,20 @@ int MenuItem::GetTextHeight()
     return 0;
 }
 
-void MenuItem::Draw(GraphicsEngine &, bool) {}
 
-void MenuItem::DrawAsMenuItem(GraphicsEngine &render, const RGB &, bool is_highlighted, bool, bool,
-                              bool)
+
+
+
+
+void MenuItem::Draw(GraphicsEngine & , bool ) {}
+
+void MenuItem::DrawAsMenuItem(GraphicsEngine &graphics_engine, const RGB & ,
+                              bool is_highlighted, bool , bool ,
+                              bool )
 {
-    Rect geo = GetGeometry();
-    Rect icon_geo(0, 0, 20, 20);
-    Rect text_geo = geo;
+    Geometry geo = GetGeometry();
+    Geometry icon_geo(0, 0, 20, 20);
+    Geometry text_geo = geo;
 
     text_geo.OffsetPosition(24, 0);
     text_geo.OffsetSize(2 * 24, 0);
@@ -114,19 +136,27 @@ void MenuItem::DrawAsMenuItem(GraphicsEngine &render, const RGB &, bool is_highl
 
     if (is_highlighted) {
 
-        GetPainter().Paint2DQuadColor(render, geo, RGB(0x44000000));
+        GetPainter().Paint2DQuadColor(graphics_engine, geo,
+                                      RGB(0x44000000) );
         _pango_static_text->SetTextColor(RGB(1.0f, 1.0f, 1.0f, 1.0f));
     } else {
         _pango_static_text->SetTextColor(RGB(0.0f, 0.0f, 0.0f, 1.0f));
+
     }
 
+
     {
+
+
+
     }
 
     if (label) {
 
+
+
         _pango_static_text->SetGeometry(text_geo);
-        _pango_static_text->ProcessDraw(render, true);
+        _pango_static_text->ProcessDraw(graphics_engine, true);
     }
 }
 
@@ -134,12 +164,13 @@ MenuSeparator::MenuSeparator()) : View() {}
 
 MenuSeparator::~MenuSeparator() {}
 
-void MenuSeparator::Draw(Renderer2D &render, bool)
+void MenuSeparator::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
-    int y0    = base.y + base.GetHeight() / 2;
-    GetPainter().Draw2DLine(render, base.x, y0, base.x + base.GetWidth(), y0, RGB(0xFF222222));
-    GetPainter().Draw2DLine(render, base.x, y0 + 1, base.x + base.GetWidth(), y0 + 1,
+    Geometry base = GetGeometry();
+    int y0        = base.y + base.GetHeight() / 2;
+    GetPainter().Draw2DLine(graphics_engine, base.x, y0, base.x + base.GetWidth(), y0,
+                            RGB(0xFF222222));
+    GetPainter().Draw2DLine(graphics_engine, base.x, y0 + 1, base.x + base.GetWidth(), y0 + 1,
                             RGB(0xFFAAAAAA));
 }
 
@@ -156,32 +187,20 @@ MenuPage::MenuPage(const char *title) : View()
 
     on_closure_continue_with_event_ = false;
 
-    mouse_move.connect([this](auto const&...args) {
-        MenuPage::EmitMouseMove(args...);
-    })... args)
-    { MenuPage::EmitMouseMove(args...); });
-    mouse_drag.connect([this](auto const&...args) {
-        MenuPage::EmitMouseDrag(args...);
-    })... args)
-    { MenuPage::EmitMouseDrag(args...); });
-    mouse_down.connect([this](auto const&...args) {
-        MenuPage::EmitMouseDown(args...);
-    })... args)
-    { MenuPage::EmitMouseDown(args...); });
-    mouse_up.connect([this](auto const&...args) {
-        MenuPage::EmitMouseUp(args...);
-    })... args)
-    { MenuPage::EmitMouseUp(args...); });
-    mouse_leave.connect([this](auto const&...args) {
-        MenuPage::RecvMouseLeave(args...);
-    })... args)
-    { MenuPage::RecvMouseLeave(args...); });
-    mouse_down_outside_pointer_grab_area.connect([this](auto const&...args) {
-        MenuPage::Terminate(args...);
-    })... args)
-    { MenuPage::Terminate(args...); });
 
-    SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+
+
+    mouse_move.connect(nux::MemFun(this, &MenuPage::EmitMouseMove));
+    mouse_drag.connect(nux::MemFun(this, &MenuPage::EmitMouseDrag));
+    mouse_down.connect(nux::MemFun(this, &MenuPage::EmitMouseDown));
+    mouse_up.connect(nux::MemFun(this, &MenuPage::EmitMouseUp));
+    mouse_leave.connect(nux::MemFun(this, &MenuPage::RecvMouseLeave));
+    mouse_down_outside_pointer_grab_area.connect(nux::MemFun(this, &MenuPage::Terminate));
+
+
+    SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+
+
 
     m_numItem             = 0;
     m_HighlightedItem     = -1;
@@ -191,6 +210,7 @@ MenuPage::MenuPage(const char *title) : View()
 
     _vlayout = new VLayout();
 
+
     SetLayout(_vlayout);
 
     SetTextColor(color::Black);
@@ -199,10 +219,20 @@ MenuPage::MenuPage(const char *title) : View()
 MenuPage::~MenuPage()
 {
 
+
+
+
+
+
     m_MenuItemVector.clear();
     m_MenuSeparatorVector.clear();
     RemoveLayout();
 }
+
+
+
+
+
 
 const char *MenuPage::GetName() const { return m_Name.c_str(); }
 
@@ -220,20 +250,22 @@ Area *MenuPage::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEven
     return this;
 }
 
-void MenuPage::Draw(Renderer2D &render, bool force_draw)
+void MenuPage::Draw(GraphicsEngine &graphics_engine, bool force_draw)
 {
     if (m_IsActive) {
-        Rect base = GetGeometry();
-        Rect shadow;
+        Geometry base = GetGeometry();
+        Geometry shadow;
         shadow = base;
         shadow.OffsetPosition(4, 4);
 
+
+
         graphics_engine.PushClippingRectangle(base);
         graphics_engine.GetRenderStates().SetBlend(GL_TRUE, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        GetPainter().Paint2DQuadColor(render, base, RGB(0xCCFFFFFF));
+        GetPainter().Paint2DQuadColor(graphics_engine, base, RGB(0xCCFFFFFF));
         graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
 
-        Rect text_area;
+        Geometry text_area;
         text_area.SetX(base.x);
         text_area.SetY(base.y);
         text_area.SetWidth(base.GetWidth());
@@ -245,22 +277,22 @@ void MenuPage::Draw(Renderer2D &render, bool force_draw)
 
         for (it = m_MenuItemVector.begin(), i = 0; it != m_MenuItemVector.end(); it++, i++) {
             bool is_highlighted = (m_HighlightedItem == i);
-            (*it)->DrawAsMenuItem(render, RGB(0xFFFFFFFF), is_highlighted, i == 0,
-                                  i == (numItem - 1), true);
+            (*it)->DrawAsMenuItem(graphics_engine, RGB(0xFFFFFFFF) ,
+                                  is_highlighted, i == 0, i == (numItem - 1), true);
         }
 
         std::vector<MenuSeparator *>::iterator separator_iterator;
 
         for (separator_iterator = m_MenuSeparatorVector.begin();
              separator_iterator != m_MenuSeparatorVector.end(); separator_iterator++) {
-            (*separator_iterator)->Draw(render, force_draw);
+            (*separator_iterator)->Draw(graphics_engine, force_draw);
         }
 
         graphics_engine.PopClippingRectangle();
     }
 }
 
-void MenuPage::DrawContent(GraphicsEngine &, bool) {}
+void MenuPage::DrawContent(GraphicsEngine & , bool ) {}
 
 void MenuPage::SetFontName(char *font_name)
 {
@@ -283,7 +315,9 @@ ActionItem *MenuPage::AddAction(const char *label, int UserValue)
     m_MenuItemVector.push_back(pMenuItem);
     pMenuItem->SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
-    int new_item_width = pMenuItem->GetTextWidth();
+    int new_item_width
+        = pMenuItem
+              ->GetTextWidth();
 
     if (new_item_width < m_item_width) {
         std::vector<MenuItem *>::iterator it;
@@ -319,6 +353,9 @@ ActionItem *MenuPage::AddAction(const char *label, int UserValue)
         }
 
         m_item_width = new_item_width;
+
+
+
     }
 
     if (pMenuItem->GetChildMenu() != 0) {
@@ -332,12 +369,87 @@ ActionItem *MenuPage::AddAction(const char *label, int UserValue)
     return pMenuItem->GetActionItem();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 MenuPage *MenuPage::AddMenu(const char *label)
 {
 
     MenuItem *pMenuItem(new MenuItem(label, 0));
 
     pMenuItem->SetChildMenu(new MenuPage(label));
+
 
     m_MenuItemVector.push_back(pMenuItem);
     pMenuItem->SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
@@ -390,7 +502,7 @@ MenuPage *MenuPage::AddMenu(const char *label)
     return pMenuItem->GetChildMenu();
 }
 
-ActionItem *MenuPage::AddSubMenu(const char *, MenuPage *menu)
+ActionItem *MenuPage::AddSubMenu(const char * , MenuPage *menu)
 {
     menu->m_IsTopOfMenuChain = false;
 
@@ -469,7 +581,7 @@ void MenuPage::AddSeparator()
     ComputeContentSize();
 }
 
-void MenuPage::RemoveItem(ActionItem *) {}
+void MenuPage::RemoveItem(ActionItem * ) {}
 
 void MenuPage::RemoveAllItem()
 {
@@ -479,12 +591,15 @@ void MenuPage::RemoveAllItem()
     _vlayout->Clear();
     ComputeContentSize();
 
-    Rect base   = GetGeometry();
-    base.height = 0;
+
+
+    Geometry base = GetGeometry();
+    base.height   = 0;
     View::SetGeometry(base);
 }
 
-void MenuPage::EmitMouseMove(int, int y, int, int, unsigned long, unsigned long)
+void MenuPage::EmitMouseMove(int , int y, int , int ,
+                             unsigned long , unsigned long )
 {
     if (IsMouseInside()) {
         m_NextMouseUpMeanStop = true;
@@ -517,10 +632,11 @@ void MenuPage::EmitMouseMove(int, int y, int, int, unsigned long, unsigned long)
         if ((selected_action->GetChildMenu() != 0)
             && selected_action->GetActionItem()->isEnabled()) {
 
-            Rect geo = selected_action->GetGeometry();
+            Geometry geo = selected_action->GetGeometry();
             selected_action->GetChildMenu()->m_MenuWindow
                 = selected_action->GetChildMenu()->GetParentMenu()->m_MenuWindow;
             selected_action->GetChildMenu()->StartMenu(geo.x + geo.GetWidth() - 5, geo.y, 0, 0);
+
 
             if (m_SubMenuAction != selected_action) {
 
@@ -564,6 +680,7 @@ void MenuPage::EmitMouseUp(int x, int y, unsigned long button_flags, unsigned lo
             } else if (m_HighlightedItem != -1) {
                 if (m_MenuItemVector[m_HighlightedItem]->GetActionItem()->isEnabled() == false) {
 
+
                     m_Action_Triggered = false;
                 } else {
                     m_Action_Triggered = true;
@@ -599,8 +716,10 @@ bool MenuPage::TestMouseUp(int x, int y, unsigned long button_flags, unsigned lo
             if (m_SubMenuAction) {
                 m_Action_Triggered = false;
 
+
             } else if (m_HighlightedItem != -1) {
                 if (m_MenuItemVector[m_HighlightedItem]->GetActionItem()->isEnabled() == false) {
+
 
                     m_Action_Triggered = false;
                 } else {
@@ -608,6 +727,8 @@ bool MenuPage::TestMouseUp(int x, int y, unsigned long button_flags, unsigned lo
 
                     ExecuteActionItem(m_MenuItemVector[m_HighlightedItem]);
                     NotifyActionTriggeredToParent(this, m_MenuItemVector[m_HighlightedItem]);
+
+
                 }
             }
         }
@@ -634,14 +755,15 @@ bool MenuPage::TestMouseDown()
     }
 }
 
-void MenuPage::EmitMouseDrag(int x, int y, int, int, unsigned long button_flags,
+void MenuPage::EmitMouseDrag(int x, int y, int , int , unsigned long button_flags,
                              unsigned long key_flags)
 {
     if (IsMouseInside())
         EmitMouseMove(x, y, 0, 0, button_flags, key_flags);
 }
 
-void MenuPage::RecvMouseLeave(int, int, unsigned long, unsigned long)
+void MenuPage::RecvMouseLeave(int , int , unsigned long ,
+                              unsigned long )
 {
 
     if (m_HighlightedItem != -1) {
@@ -657,14 +779,19 @@ void MenuPage::RecvMouseLeave(int, int, unsigned long, unsigned long)
     }
 }
 
-void MenuPage::StartMenu(int MenuXPosition, int MenuYPosition, int, int, bool)
+void MenuPage::StartMenu(int MenuXPosition, int MenuYPosition, int , int ,
+                         bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     base.SetX(MenuXPosition);
     base.SetY(MenuYPosition);
 
-    int WindowWidth  = (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetWindowWidth();
-    int WindowHeight = (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetWindowHeight();
+    int WindowWidth  = (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetWindowWidth();
+    int WindowHeight = (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetWindowHeight();
+
+
+
+
 
     int MenuLeft = base.x + base.GetWidth() + 5;
 
@@ -694,18 +821,20 @@ void MenuPage::StartMenu(int MenuXPosition, int MenuYPosition, int, int, bool)
 
     SetActive(true);
 
+
     if (GetParentMenu() == 0) {
 
         m_MenuWindow = nux::GraphicsEngine::GetWindowCompositor().GetProcessingTopView();
     }
 
-    nux::GraphicsEngine::GetWindowCompositor().AddMenu(this, m_MenuWindow);
+    nux::GraphicsEngine::GetWindowCompositor().AddMenu(
+        this, m_MenuWindow );
     m_NextMouseUpMeanStop = false;
 
     StopActionSubMenu();
 }
 
-void MenuPage::StopMenu(int, int)
+void MenuPage::StopMenu(int , int )
 {
     SetActive(false);
 
@@ -713,9 +842,19 @@ void MenuPage::StopMenu(int, int)
     m_HighlightedItem     = -1;
 
     StopActionSubMenu();
+
+
+
+
+
+
 }
 
-void MenuPage::Terminate(int, int, unsigned long, unsigned long) {}
+
+void MenuPage::Terminate(int , int , unsigned long ,
+                         unsigned long )
+{
+}
 
 void MenuPage::StopActionSubMenu()
 {
@@ -748,6 +887,11 @@ void MenuPage::NotifyTerminateMenuCascade()
     } else {
         sigTerminateMenuCascade.emit();
     }
+
+
+
+
+
 }
 
 void MenuPage::NotifyMouseDownOutsideMenuCascade(int x, int y)
@@ -756,11 +900,17 @@ void MenuPage::NotifyMouseDownOutsideMenuCascade(int x, int y)
         m_Parent->NotifyMouseDownOutsideMenuCascade(x, y);
     } else {
 
+
+
         sigMouseDownOutsideMenuCascade.emit(this, x, y);
+
+
 
         if (m_IsTopOfMenuChain == false) {
 
-            if (IsActive()) {}
+            if (IsActive()) {
+
+            }
         }
     }
 }
@@ -771,10 +921,13 @@ MenuPage *MenuPage::GetParentMenu() { return m_Parent; }
 
 long MenuPage::ComputeContentSize() { return View::ComputeContentSize(); }
 
-void MenuPage::SetGeometry(const Rect &geo)
+void MenuPage::SetGeometry(const Geometry &geo)
 {
 
-    Rect base = GetGeometry();
+
+
+    Geometry base = GetGeometry();
+
 
     base.SetX(geo.x);
     base.SetY(geo.y);
@@ -811,9 +964,9 @@ int MenuPage::GetActionItemIndex(ActionItem *action) const
     return -1;
 }
 
-Rect MenuPage::GetAbsoluteGeometry() const { return GetGeometry(); }
+Geometry MenuPage::GetAbsoluteGeometry() const { return GetGeometry(); }
 
-Rect MenuPage::GetRootGeometry() const { return GetGeometry(); }
+Geometry MenuPage::GetRootGeometry() const { return GetGeometry(); }
 
 void MenuPage::SetOnClosureContinueEventCycle(bool on_closure_continue_with_event)
 { on_closure_continue_with_event_ = on_closure_continue_with_event; }

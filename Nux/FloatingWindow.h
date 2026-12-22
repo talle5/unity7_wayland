@@ -3,7 +3,7 @@
 #ifndef floatINGWINDOW_H
 #define floatINGWINDOW_H
 
-#include "Graphics/Events.h"
+#include "NuxGraphics/Events.h"
 
 #include "BasicView.h"
 #include "HLayout.h"
@@ -23,7 +23,7 @@ class FloatingWindow : public BaseWindow
 {
 
     public:
-    FloatingWindow(const char *WindowName = "");
+    FloatingWindow(const char *WindowName = "";
     ~FloatingWindow();
 
     void SetVisibleSizeGrip(bool b)
@@ -38,7 +38,7 @@ class FloatingWindow : public BaseWindow
         return m_bIsVisibleSizeGrip; }
 
     void EnableTitleBar(bool b);
-    [[nodiscard]] bool HasTitleBar() const;
+    bool HasTitleBar() const;
     void OnSizeGrigMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void OnSizeGrigMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                              unsigned long key_flags);
@@ -64,8 +64,8 @@ class FloatingWindow : public BaseWindow
     protected:
     virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
                                      NuxEventType event_type);
-    virtual void Draw(Renderer2D& render, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
+    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
 
     virtual void PreLayoutManagement();
     virtual long PostLayoutManagement(long LayoutResult);

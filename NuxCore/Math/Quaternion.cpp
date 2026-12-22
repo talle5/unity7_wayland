@@ -2,7 +2,6 @@
 
 #include "Quaternion.h"
 #include "Matrix4.h"
-#include "Vector.h"
 #include <cmath>
 
 
@@ -24,7 +23,7 @@ Quaternion::Quaternion(const Quaternion &quat)
 Quaternion::Quaternion(const Vec3<float> &vec, float angle)
 { FromAngleAxis(vec.x, vec.y, vec.z, angle); }
 
-Quaternion::Quaternion(const Vec4 &vec) { FromAngleAxis(vec.w, vec.x, vec.y, vec.z); }
+Quaternion::Quaternion(const Vec4<float> &vec) { FromAngleAxis(vec.w, vec.x, vec.y, vec.z); }
 
 Quaternion::Quaternion(float axis_x, float axis_y, float axis_z, float angle_radian)
 { FromAngleAxis(axis_x, axis_y, axis_z, angle_radian); }

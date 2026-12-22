@@ -33,7 +33,7 @@ template <typename T> class Line2D
 
 template <typename T> Line2D<T>::Line2D() { x_start = y_start = x_end = y_end = 0; }
 
-template <typename T> Line2D<T>::~Line2D() {}
+template <typename T> Line2D<T>::~Line2D() = default;
 
 template <typename T> Line2D<T>::Line2D(const Line2D &line)
 {
@@ -112,7 +112,7 @@ template <typename T> class Line3D
     ~Line3D();
     Line3D(const Line3D &line);
     Line3D(T lx_start, T ly_start, T lz_start, T lx_end, T ly_end, T lz_end);
-    Line3D(const Vec3<T> &pt, Vec3<T> v);
+    Line3D(const Vec3 &pt, Vec3 v);
 
     const Line3D<T> &operator=(const Line3D<T> &);
     bool operator==(const Line3D<T> &line) const;
@@ -130,7 +130,7 @@ template <typename T> class Line3D
 template <typename T> Line3D<T>::Line3D()
 { x_start = y_start = z_start = x_end = y_end = z_end = 0; }
 
-template <typename T> Line3D<T>::~Line3D() {}
+template <typename T> Line3D<T>::~Line3D() = default;
 
 template <typename T> Line3D<T>::Line3D(const Line3D &line)
 {
@@ -153,7 +153,7 @@ Line3D<T>::Line3D(T lx_start, T ly_start, T lz_start, T lx_end, T ly_end, T lz_e
     z_end   = lz_end;
 }
 
-template <typename T> Line3D<T>::Line3D(const Vec3<T>&pt, Vec3<T> v)
+template <typename T> Line3D<T>::Line3D(const Vec3 &pt, Vec3 v)
 {
     x_start = pt.x;
     y_start = pt.y;

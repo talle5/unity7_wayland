@@ -1,15 +1,29 @@
 #include "PaintLayer.h"
 #include "AbstractPaintLayer.h"
+#include "GraphicsEngine.h"
 #include <memory>
 
 namespace nux
 {
 
 // --- ColorLayer ---
-ColorLayer::ColorLayer(const RGB &color, bool write_alpha, const ROPConfig &ROP) : _color(color) {}
-void ColorLayer::SetColor(const RGB &color) {}
-RGB ColorLayer::GetColor() const { return RGB(0); }
-void ColorLayer::Renderlayer(GraphicsEngine &graphics_engine) {}
+ColorLayer::ColorLayer(const RGB &color, bool write_alpha, const ROPConfig &ROP)
+    : _color(color), _alpha(1.0f), m_write_alpha(write_alpha), m_rop(ROP)
+{
+}
+ColorLayer::ColorLayer(const RGBA &color, bool write_alpha, const ROPConfig &ROP)
+    : _color(color.r, color.g, color.b), _alpha(color.a), m_write_alpha(write_alpha), m_rop(ROP)
+{
+}
+void ColorLayer::SetColor(const RGB &color) { _color = color; }
+RGB ColorLayer::GetColor() const { return _color; }
+void ColorLayer::SetAlpha(float alpha) { _alpha = alpha; }
+float ColorLayer::GetAlpha() const { return _alpha; }
+void ColorLayer::Renderlayer(GraphicsEngine &graphics_engine)
+{
+    graphics_engine.QRP_Color(geometry_.x, geometry_.y, geometry_.width, geometry_.height,
+                              RGBA(_color.r, _color.g, _color.b, _alpha));
+}
 AbstractPaintLayer *ColorLayer::Clone() const { return new ColorLayer(*this); }
 
 // --- ShapeLayer ---

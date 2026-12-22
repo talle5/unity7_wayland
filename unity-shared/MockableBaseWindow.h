@@ -19,7 +19,9 @@
 #ifndef MOCKABLE_BASEWINDOW_H
 #define MOCKABLE_BASEWINDOW_H
 
-#include "../Nux/BaseWindow.h"
+#include "Nux/BaseWindow.h"
+
+#include <memory>
 
 namespace unity
 {
@@ -32,14 +34,14 @@ class MockableBaseWindow : public nux::BaseWindow
     public:
     using Ptr = std::shared_ptr<MockableBaseWindow>;
 
-    MockableBaseWindow(char const *window_name = "")
-        : nux::BaseWindow(window_name, NUX_TRACKER_LOCATION) 
+    explicit MockableBaseWindow(char const *window_name = "")
+        : nux::BaseWindow(window_name)
     {
     }
 
     /**
      * Sets the window opacity.
-     * @param[in] opacity unsigned long opacity (alpha) value on [0, 1).
+     * @param[in] opacity opacity (alpha) value on [0, 1].
      *
      * This function override is provided so the window can be mocked during
      * testing.
@@ -63,5 +65,6 @@ class MockableBaseWindow : public nux::BaseWindow
     bool struts_enabled_{false};
 };
 
-}
+} // namespace unity
+
 #endif // MOCKABLE_BASEWINDOW_H

@@ -10,12 +10,12 @@ KineticScrollView::KineticScrollView())
   last_child_mouse_position_x_(0),
   last_child_mouse_position_y_(0)
 {
-    mouse_down.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseDown(args...); })... args) { KineticScrollView::OnMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseUp(args...); })... args) { KineticScrollView::OnMouseUp(args...); });
-    mouse_drag.connect([this](auto const([this](auto const&... args) { KineticScrollView::OnMouseDrag(args...); })... args) { KineticScrollView::OnMouseDrag(args...); });
+    mouse_down.connect(nux::MemFun(this, &KineticScrollView::OnMouseDown));
+    mouse_up.connect(nux::MemFun(this, &KineticScrollView::OnMouseUp));
+    mouse_drag.connect(nux::MemFun(this, &KineticScrollView::OnMouseDrag));
 
     scroller_.content_position_changed.connect(
-        [this](auto const([this](auto const&... args) { KineticScrollView::SetLayoutTranslation(args...); })... args) { KineticScrollView::SetLayoutTranslation(args...); });
+        nux::MemFun(this, &KineticScrollView::SetLayoutTranslation));
 
     SetTrackChildMouseEvents(true);
 
@@ -64,10 +64,10 @@ void KineticScrollView::Draw(GraphicsEngine & , bool )
     }
 }
 
-void KineticScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
+void KineticScrollView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
     if (view_layout_)
-        view_layout_->ProcessDraw(render, force_draw);
+        view_layout_->ProcessDraw(graphics_engine, force_draw);
 }
 
 long KineticScrollView::PostLayoutManagement(long )

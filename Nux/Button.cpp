@@ -1,11 +1,10 @@
 
 
 #include "Button.h"
-#include "../NuxCore/Rect.h"
 #include "AbstractButton.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
-#include "Layout.h"
+#include "GraphicsEngine.h"
 #include "LinearLayout.h"
 #include "Rect.h"
 
@@ -15,8 +14,9 @@
 #include "View.h"
 #include "WidgetMetrics.h"
 
-#include <epoxy/gl_generated.h>
+#include <epoxy/gl.h>
 #include <string>
+#include <epoxy/gl_generated.h>
 
 namespace nux
 {
@@ -67,6 +67,7 @@ void Button::Initialize(const std::string &str, TextureArea *image)
     right_clip_  = clip;
     top_clip_    = clip;
     bottom_clip_ = clip;
+
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -144,6 +145,8 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
         if (image) {
             image_ = new TextureArea();
 
+
+
             AbstractPaintLayer *temp = image->GetPaintLayer();
             image_->SetPaintLayer(temp);
             delete temp;
@@ -204,6 +207,7 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
             layout->AddView(image_, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
             layout->SetVerticalInternalMargin(space_between_items_);
         }
+
 
         nuxAssert(image_->GetReferenceCount() == 2);
         nuxAssert(static_text_->GetReferenceCount() == 2);
@@ -271,9 +275,9 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
     ComputeContentSize();
 }
 
-void Button::Draw(Renderer2D &render, bool)
+void Button::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
 
@@ -293,19 +297,19 @@ void Button::Draw(Renderer2D &render, bool)
     rop.SrcBlend = GL_ONE;
     rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
 
-    GetPainter().PushDrawSliceScaledTextureLayer(render, base, ref_style, color::White,
+    GetPainter().PushDrawSliceScaledTextureLayer(graphics_engine, base, ref_style, color::White,
                                                  eAllCorners, true, rop);
 
     if (GetCompositionLayout()) {
         GetPainter().PushPaintLayerStack();
         {
-            Rect clip_geo = base;
+            Geometry clip_geo = base;
             clip_geo.OffsetPosition(left_clip_, top_clip_);
             clip_geo.OffsetSize(-left_clip_ - right_clip_, -top_clip_ - bottom_clip_);
 
             graphics_engine.PushClippingRectangle(clip_geo);
 
-            GetCompositionLayout()->ProcessDraw(render, true);
+            GetCompositionLayout()->ProcessDraw(graphics_engine, true);
 
             graphics_engine.PopClippingRectangle();
         }
@@ -349,7 +353,8 @@ void Button::Deactivate()
     state_change.emit(this);
 }
 
-void Button::RecvClick(int, int, unsigned long, unsigned long)
+void Button::RecvClick(int , int , unsigned long ,
+                       unsigned long )
 {
     if (persistent_active_state_) {
         active_ = !active_;

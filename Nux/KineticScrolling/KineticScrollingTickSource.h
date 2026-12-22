@@ -3,9 +3,9 @@
 #ifndef NUX_KS_TICK_SOURCE_H
 #define NUX_KS_TICK_SOURCE_H
 
-#include "../Nux/TimerProc.h"
+#include <Nux/TimerProc.h>
 #include <cstdint>
-
+#include "NuxCore/ModernSignals.h"
 
 namespace nux::kinetic_scrolling
 {
@@ -17,7 +17,7 @@ class TickSourceInterface
     virtual void Start() = 0;
     virtual void Stop()  = 0;
 
-    nux::SimpleSignal<void(int)> tick;
+    nux::Signal<void(int)> tick;
 };
 
 class TimerTickSource : public TickSourceInterface
@@ -25,12 +25,8 @@ class TimerTickSource : public TickSourceInterface
     public:
     TimerTickSource()
     {
-        timer_functor_.tick.connect([this](auto const([this](auto const &...args) {
-            TimerTickSource::Tick(args...);
-        })... args) { TimerTickSource::Tick(args...); });
-        timer_functor_.expired.connect([this](auto const([this](auto const &...args) {
-            TimerTickSource::TimerExpired(args...);
-        })... args) { TimerTickSource::TimerExpired(args...); });
+        timer_functor_.tick.connect(nux::MemFun(this, &TimerTickSource::Tick));
+        timer_functor_.expired.connect(nux::MemFun(this, &TimerTickSource::TimerExpired));
     }
 
     virtual ~TimerTickSource() { Stop(); }

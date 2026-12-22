@@ -3,45 +3,50 @@
 #ifndef NUX_KINETIC_SCROLL_VIEW_H
 #define NUX_KINETIC_SCROLL_VIEW_H
 
-#include "../Nux/KineticScrolling/KineticScroller.h"
-#include "../Nux/KineticScrolling/KineticScrollingEnums.h"
-#include "../Nux/View.h"
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+#include "Events.h"
+#include "GraphicsEngine.h"
+#include <Nux/KineticScrolling/KineticScroller.h>
+#include <Nux/KineticScrolling/KineticScrollingEnums.h>
+#include <Nux/View.h>
 
-namespace nux
-{
+namespace nux {
 
-class KineticScrollView : public View
-{
-    public:
-    KineticScrollView();
-    virtual ~KineticScrollView();
 
-    void SetScrollableDirections(ScrollableDirections scrollable_directions);
+class KineticScrollView : public View {
+public:
+  KineticScrollView(
+      );
+  virtual ~KineticScrollView();
 
-    void SetBoundsBehavior(BoundsBehavior bounds_behavior);
+  void SetScrollableDirections(ScrollableDirections scrollable_directions);
 
-    virtual bool ChildMouseEvent(const Event &event);
 
-    protected:
-    virtual void Draw(Renderer2D& render, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
-    virtual long PostLayoutManagement(long LayoutResult);
-    virtual void PostResizeGeometry();
+  void SetBoundsBehavior(BoundsBehavior bounds_behavior);
 
-    private:
-    void OnMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void OnMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
-                     unsigned long key_flags);
-    void SetLayoutTranslation(int x, int y);
 
-    KineticScroller scroller_;
+  virtual bool ChildMouseEvent(const Event &event);
 
-    bool mouse_pressed_on_child_;
-    int last_child_mouse_position_x_;
-    int last_child_mouse_position_y_;
+protected:
+  virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+  virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
+  virtual long PostLayoutManagement(long LayoutResult);
+  virtual void PostResizeGeometry();
+
+private:
+  void OnMouseDown(int x, int y, unsigned long button_flags,
+                   unsigned long key_flags);
+  void OnMouseUp(int x, int y, unsigned long button_flags,
+                 unsigned long key_flags);
+  void OnMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
+                   unsigned long key_flags);
+  void SetLayoutTranslation(int x, int y);
+
+  KineticScroller scroller_;
+
+
+  bool mouse_pressed_on_child_;
+  int last_child_mouse_position_x_;
+  int last_child_mouse_position_y_;
 };
 
 }

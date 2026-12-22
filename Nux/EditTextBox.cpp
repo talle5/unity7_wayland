@@ -1,12 +1,11 @@
 
 
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+#include "Events.h"
+#include "GraphicsEngine.h"
 
-#include "../NuxCore/NuxCore.h"
-#include "../Graphics/VirtualKeyCodes.h"
 #include "EditTextBox.h"
 #include "KeyboardHandler.h"
+#include "NuxCore.h"
 
 #include "Rect.h"
 #include "TimerProc.h"
@@ -30,39 +29,18 @@ EditTextBox::EditTextBox(const char *Caption) : View()
     key_nav_mode_    = false;
     text_input_mode_ = false;
 
-    SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
-    SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
-    mouse_down.connect([this](auto const&...args) {
-        EditTextBox::RecvMouseDown(args...);
-    })... args)
-    { EditTextBox::RecvMouseDown(args...); });
-    mouse_drag.connect([this](auto const&...args) {
-        EditTextBox::RecvMouseDrag(args...);
-    })... args)
-    { EditTextBox::RecvMouseDrag(args...); });
-    mouse_up.connect([this](auto const&...args) {
-        EditTextBox::RecvMouseUp(args...);
-    })... args)
-    { EditTextBox::RecvMouseUp(args...); });
-    mouse_double_click.connect([this](auto const&...args) {
-        EditTextBox::RecvMouseDoubleClick(args...);
-    })... args)
-    { EditTextBox::RecvMouseDoubleClick(args...); });
+    SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    mouse_down.connect(nux::MemFun(this, &EditTextBox::RecvMouseDown));
+    mouse_drag.connect(nux::MemFun(this, &EditTextBox::RecvMouseDrag));
+    mouse_up.connect(nux::MemFun(this, &EditTextBox::RecvMouseUp));
+    mouse_double_click.connect(nux::MemFun(this, &EditTextBox::RecvMouseDoubleClick));
 
-    key_down.connect([this](auto const&...args) {
-        EditTextBox::RecvKeyEvent(args...);
-    })... args)
-    { EditTextBox::RecvKeyEvent(args...); });
+    key_down.connect(nux::MemFun(this, &EditTextBox::RecvKeyEvent));
 
-    begin_key_focus.connect([this](auto const&...args) {
-        EditTextBox::RecvStartKeyFocus(args...);
-    })... args)
-    { EditTextBox::RecvStartKeyFocus(args...); });
-    end_key_focus.connect([this](auto const&...args) {
-        EditTextBox::RecvEndKeyFocus(args...);
-    })... args)
-    { EditTextBox::RecvEndKeyFocus(args...); });
+    begin_key_focus.connect(nux::MemFun(this, &EditTextBox::RecvStartKeyFocus));
+    end_key_focus.connect(nux::MemFun(this, &EditTextBox::RecvEndKeyFocus));
 
     SetText(Caption);
     SetTextColor(color::White);
@@ -76,16 +54,11 @@ EditTextBox::EditTextBox(const char *Caption) : View()
     SetLayout(hlayout);
 
     m_BlinkTimerFunctor = new TimerFunctor();
-    m_BlinkTimerFunctor->tick.connect([this](auto const&...args) {
-        EditTextBox::BlinkCursorTimerInterrupt(args...);
-    })... args)
-    { EditTextBox::BlinkCursorTimerInterrupt(args...); });
+    m_BlinkTimerFunctor->tick.connect(
+        nux::MemFun(this, &EditTextBox::BlinkCursorTimerInterrupt));
 
     m_ScrollTimerFunctor = new TimerFunctor();
-    m_ScrollTimerFunctor->tick.connect([this](auto const&...args) {
-        EditTextBox::ScrollTimerInterrupt(args...);
-    })... args)
-    { EditTextBox::ScrollTimerInterrupt(args...); });
+    m_ScrollTimerFunctor->tick.connect(nux::MemFun(this, &EditTextBox::ScrollTimerInterrupt));
 
     SetAcceptKeyboardEvent(true);
     EnableDoubleClick(true);
@@ -103,10 +76,10 @@ EditTextBox::~EditTextBox()
     m_BlinkTimerHandler = 0;
 }
 
-void EditTextBox::ScrollTimerInterrupt(void *)
+void EditTextBox::ScrollTimerInterrupt(void * )
 {
-    Rect base          = GetGeometry();
-    const Event &event = nux::GraphicsEngine::GetInstance().GetCurrentEvent();
+    Geometry base      = GetGeometry();
+    const Event &event = nux::GraphicsEngine::GetPtr().GetCurrentEvent();
 
     int X = event.x;
     m_KeyboardHandler.CaretAutoScroll(event.x, event.y, base);
@@ -120,11 +93,12 @@ void EditTextBox::ScrollTimerInterrupt(void *)
         m_ScrollTimerHandler = 0;
     }
 
+
     StopBlinkCursor(false);
     StartBlinkCursor(false);
 }
 
-void EditTextBox::BlinkCursorTimerInterrupt(void *)
+void EditTextBox::BlinkCursorTimerInterrupt(void * )
 {
     GetTimer().RemoveTimerHandler(m_BlinkTimerHandler);
     m_BlinkTimerHandler = GetTimer().AddOneShotTimer(500, m_BlinkTimerFunctor, this);
@@ -151,32 +125,32 @@ void EditTextBox::SetValidator(const Validator *validator)
     m_Validator = validator->Clone();
 }
 
-void EditTextBox::Draw(Renderer2D &render, bool)
+void EditTextBox::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     {
         graphics_engine.PushClippingRectangle(base);
 
-        GetPainter().Paint2DQuadColor(render, base, RGB(m_BackgroundColor));
+        GetPainter().Paint2DQuadColor(graphics_engine, base, RGB(m_BackgroundColor));
 
         if (HasKeyboardFocus()) {
 
             GetPainter().PaintColorTextLineEdit(
-                render, GetGeometry(), m_KeyboardHandler.GetTextLine(), GetTextColor(),
+                graphics_engine, GetGeometry(), m_KeyboardHandler.GetTextLine(), GetTextColor(),
                 m_WriteAlpha, m_SelectedTextColor, m_SelectedTextBackgroundColor, m_TextBlinkColor,
                 m_CursorColor, !BlinkCursor, m_KeyboardHandler.GetCursorPosition(),
                 m_KeyboardHandler.GetPositionX(), m_KeyboardHandler.GetTextSelectionStart(),
                 m_KeyboardHandler.GetTextSelectionEnd());
         } else {
-            GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(),
+            GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(),
                                              m_KeyboardHandler.GetTextLine(), GetTextColor());
         }
     }
     graphics_engine.PopClippingRectangle();
 }
 
-void EditTextBox::DrawContent(GraphicsEngine &, bool) {}
+void EditTextBox::DrawContent(GraphicsEngine & , bool ) {}
 
 void EditTextBox::SetText(const char *Caption)
 {
@@ -206,6 +180,7 @@ void EditTextBox::SetText(const std::string &Caption)
 
 const char *EditTextBox::GetText() const { return m_Text.c_str(); }
 
+
 std::string EditTextBox::GetCleanText() const
 {
     std::string CleanText(m_Text);
@@ -220,10 +195,12 @@ std::string EditTextBox::GetCleanText() const
     return CleanText;
 }
 
-void EditTextBox::RecvMouseDoubleClick(int, int, unsigned long, unsigned long)
+void EditTextBox::RecvMouseDoubleClick(int , int , unsigned long ,
+                                       unsigned long )
 { m_KeyboardHandler.SelectAllText(); }
 
-void EditTextBox::RecvMouseUp(int x, int y, unsigned long, unsigned long)
+void EditTextBox::RecvMouseUp(int x, int y, unsigned long ,
+                              unsigned long )
 {
     m_KeyboardHandler.MouseUp(x, y);
 
@@ -233,7 +210,8 @@ void EditTextBox::RecvMouseUp(int x, int y, unsigned long, unsigned long)
     }
 }
 
-void EditTextBox::RecvMouseDown(int x, int y, unsigned long, unsigned long)
+void EditTextBox::RecvMouseDown(int x, int y, unsigned long ,
+                                unsigned long )
 {
     if (HasKeyboardFocus() == false) {
 
@@ -243,14 +221,16 @@ void EditTextBox::RecvMouseDown(int x, int y, unsigned long, unsigned long)
         m_KeyboardHandler.UnselectAllText();
         m_KeyboardHandler.MouseDown(x, y);
 
+
         StopBlinkCursor(false);
         StartBlinkCursor(false);
     }
 }
 
-void EditTextBox::RecvMouseDrag(int x, int y, int, int, unsigned long, unsigned long)
+void EditTextBox::RecvMouseDrag(int x, int y, int , int ,
+                                unsigned long , unsigned long )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     int X = x + base.x;
 
@@ -258,6 +238,7 @@ void EditTextBox::RecvMouseDrag(int x, int y, int, int, unsigned long, unsigned 
         m_ScrollTimerHandler = GetTimer().AddOneShotTimer(25, m_ScrollTimerFunctor, this);
     } else if ((X >= base.x) && (X < base.x + base.GetWidth())) {
         m_KeyboardHandler.MouseDrag(x, y);
+
 
         StopBlinkCursor(false);
         StartBlinkCursor(false);
@@ -272,14 +253,18 @@ long EditTextBox::PostLayoutManagement(long LayoutResult)
     return ret;
 }
 
-void EditTextBox::RecvKeyEvent(unsigned long eventType, unsigned long keysym, unsigned long state,
-                               const char *character, unsigned short)
+void EditTextBox::RecvKeyEvent(unsigned long eventType,
+                               unsigned long keysym,
+                               unsigned long state,
+                               const char *character,
+                               unsigned short  )
 {
 
     if (eventType == NUX_KEYDOWN)
         text_input_mode_ = true;
 
     m_KeyboardHandler.ProcessKey(eventType, keysym, state, character[0], GetGeometry());
+
 
     StopBlinkCursor(false);
 
@@ -331,6 +316,7 @@ bool EditTextBox::ValidateKeyboardEntry(const char *text) const
 void EditTextBox::EscapeKeyboardFocus()
 {
 
+
     m_Text = m_temporary_caption;
     sigEscapeKeyboardFocus.emit(this);
 }
@@ -339,6 +325,7 @@ void EditTextBox::EnteringKeyboardFocus()
 {
     m_KeyboardHandler.SetText(m_Text);
     m_KeyboardHandler.SelectAllText();
+
 
     m_temporary_caption = m_Text;
     sigStartKeyboardFocus.emit(this);
@@ -392,8 +379,7 @@ void EditTextBox::RecvEndKeyFocus()
     BlinkCursor         = false;
 }
 
-void EditTextBox::SetDoubleValue(double d)
-{ SetText(std::to_string(static_cast<long double>(d))); }
+void EditTextBox::SetDoubleValue(double d) { SetText(std::to_string(static_cast<long double>(d))); }
 
 void EditTextBox::SetIntegerValue(int i) { SetText(std::to_string(static_cast<long long>(i))); }
 
@@ -410,7 +396,8 @@ bool EditTextBox::IsEmpty()
     return false;
 }
 
-bool EditTextBox::InspectKeyEvent(unsigned int eventType, unsigned int keysym, const char *)
+bool EditTextBox::InspectKeyEvent(unsigned int eventType, unsigned int keysym,
+                                  const char * )
 {
     if ((eventType == NUX_KEYDOWN) && (key_nav_mode_ == true) && (text_input_mode_ == false)) {
         if (keysym == NUX_VK_ENTER || keysym == NUX_KP_ENTER || keysym == NUX_VK_UP

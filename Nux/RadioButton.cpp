@@ -1,9 +1,10 @@
 
 
 #include "RadioButton.h"
-#include "../NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/unity/NuxCore/color/Color.h"
 #include "AbstractCheckedButton.h"
+#include "AbstractPaintLayer.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
+#include "GraphicsEngine.h"
 
 #include "Painter.h"
 #include "RadioButtonGroup.h"
@@ -33,9 +34,9 @@ RadioButton::~RadioButton()
     }
 }
 
-void RadioButton::Draw(Renderer2D &render, bool)
+void RadioButton::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     InteractState is;
@@ -52,15 +53,17 @@ void RadioButton::Draw(Renderer2D &render, bool)
 
     GetPainter().PushPaintLayerStack();
     {
-        GetPainter().PaintRadioButton(render, check_area_->GetGeometry(), is, RGB(0xff000000));
-        static_text_->ProcessDraw(render, true);
+        GetPainter().PaintRadioButton(graphics_engine, check_area_->GetGeometry(), is,
+                                      RGB(0xff000000));
+        static_text_->ProcessDraw(graphics_engine, true);
     }
     GetPainter().PopPaintLayerStack();
 
     graphics_engine.PopClippingRectangle();
 }
 
-void RadioButton::RecvClick(int, int, unsigned long, unsigned long)
+void RadioButton::RecvClick(int , int , unsigned long ,
+                            unsigned long )
 {
     if (radio_button_group_.IsValid()) {
         block_changed_signal_ = true;
@@ -87,6 +90,7 @@ void RadioButton::Activate()
 void RadioButton::Deactivate()
 {
     if (radio_button_group_.IsValid()) {
+
 
         return;
     }

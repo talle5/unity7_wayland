@@ -10,7 +10,7 @@ namespace nux {
 class NFileName : public std::string {
 public:
   NFileName() : std::string() {}
-  NFileName(const NFileName &Filename) {}
+  NFileName(const NFileName &Filename)  = default;
 
   NFileName(const std::string &str) : std::string(str) {}
 

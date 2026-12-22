@@ -8,104 +8,111 @@
 #include "TimerProc.h"
 #include "View.h"
 
-namespace nux
-{
+namespace nux {
 
-class TabView : public View
-{
-    public:
-    TabView();
-    ~TabView() override;
+class TabView : public View {
+public:
+  TabView();
+  ~TabView() override;
 
-    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type);
-    void Draw(Renderer2D &render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
+  virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                   NuxEventType event_type);
+  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+  void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
-    void AddTab(const char *tab_name, Layout *tab_layout);
-    void SetActiveTad(int index);
+  void AddTab(const char *tab_name, Layout *tab_layout);
+  void SetActiveTad(int index);
 
-    bool CanBreakLayout() override { return false; }
 
-    nux::SimpleSignal<void(TabView *)> sigTabChanged;
-    nux::SimpleSignal<void(int)> sigTabIndexChanged;
+  bool CanBreakLayout() override { return false; }
 
-    private:
-    class TabElement
-    {
-        public:
-        TabElement(std::string TabName, Layout *TabLayout);
-        ~TabElement();
+  nux::Signal<void(TabView *)> sigTabChanged;
+  nux::Signal<void(int)> sigTabIndexChanged;
 
-        void SetIndex(int index);
-        [[nodiscard]] int GetIndex() const;
-        void SetGeometry(const Rect &geo);
-        [[nodiscard]] Rect const &GetGeometry() const;
-        [[nodiscard]] const std::string &GetName() const;
+private:
+  class TabElement {
+  public:
+    TabElement(std::string TabName, Layout *TabLayout);
+    ~TabElement();
 
-        std::string _tab_name;
-        Layout *_tab_content_layout;
-        BasicView *_tab_area;
-        int _index;
-    };
+    void SetIndex(int index);
+    [[nodiscard]] int GetIndex() const;
+    void SetGeometry(const Geometry &geo);
+    [[nodiscard]] Geometry const &GetGeometry() const;
+    [[nodiscard]] const std::string &GetName() const;
 
-    public:
-    void RecvTabMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags,
-                          TabElement *);
-    void RecvTabMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags,
-                        TabElement *);
+    std::string _tab_name;
+    Layout *_tab_content_layout;
+    BasicView *_tab_area;
+    int _index;
+  };
 
-    void RecvMouseEnter(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvMouseLeave(int x, int y, unsigned long button_flags, unsigned long key_flags);
+public:
+  void RecvTabMouseDown(int x, int y, unsigned long button_flags,
+                        unsigned long key_flags, TabElement *);
+  void RecvTabMouseUp(int x, int y, unsigned long button_flags,
+                      unsigned long key_flags, TabElement *);
 
-    protected:
-    bool AcceptKeyNavFocus() override;
+  void RecvMouseEnter(int x, int y, unsigned long button_flags,
+                      unsigned long key_flags);
+  void RecvMouseLeave(int x, int y, unsigned long button_flags,
+                      unsigned long key_flags);
 
-    private:
-    void RecvTabRightTimerExpired(void *v);
-    void RecvTabLeftTimerExpired(void *v);
-    void RecvTabRightMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvTabLeftMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void RecvTabButtonMouseUp(int x, int y, unsigned long button_flags, unsigned long key_flags);
+protected:
+  bool AcceptKeyNavFocus() override;
 
-    void PreLayoutManagement() override;
-    long PostLayoutManagement(long LayoutResult) override;
-    void ComputeContentPosition(float offsetX, float offsetY) override;
+private:
+  void RecvTabRightTimerExpired(void *v);
+  void RecvTabLeftTimerExpired(void *v);
+  void RecvTabRightMouseDown(int x, int y, unsigned long button_flags,
+                             unsigned long key_flags);
+  void RecvTabLeftMouseDown(int x, int y, unsigned long button_flags,
+                            unsigned long key_flags);
+  void RecvTabButtonMouseUp(int x, int y, unsigned long button_flags,
+                            unsigned long key_flags);
 
-    void TranslateLeft(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void TranslateRight(int x, int y, unsigned long button_flags, unsigned long key_flags);
-    void TranslateTabLayout(int offset);
+  void PreLayoutManagement() override;
+  long PostLayoutManagement(long LayoutResult) override;
+  void ComputeContentPosition(float offsetX, float offsetY) override;
 
-    BasicView *_scroll_right;
-    BasicView *_scroll_left;
+  void TranslateLeft(int x, int y, unsigned long button_flags,
+                     unsigned long key_flags);
+  void TranslateRight(int x, int y, unsigned long button_flags,
+                      unsigned long key_flags);
+  void TranslateTabLayout(int offset);
 
-    Layout *_visible_tab_content_layout;
-    HLayout *_tabview_heads_layout;
-    HLayout *_tabview_scroll_button_layout;
+  BasicView *_scroll_right;
+  BasicView *_scroll_left;
 
-    int m_TabPositionOffset;
-    int m_FocusTabIndex;
+  Layout *_visible_tab_content_layout;
+  HLayout *_tabview_heads_layout;
+  HLayout *_tabview_scroll_button_layout;
 
-    TimerFunctor *tabright_callback;
-    TimerFunctor *tableft_callback;
-    TimerHandle m_TabRightTimerHandler;
-    TimerHandle m_TabLeftTimerHandler;
+  int m_TabPositionOffset;
+  int m_FocusTabIndex;
 
-    std::vector<TabElement *> _tab_array;
+  TimerFunctor *tabright_callback;
+  TimerFunctor *tableft_callback;
+  TimerHandle m_TabRightTimerHandler;
+  TimerHandle m_TabLeftTimerHandler;
 
-    static RGB TAB_HEADER_BACKGROUND_COLOR;
-    static RGB TAB_BACKGROUND_COLOR;
-    static RGB TAB_HEADER_COLOR;
-    static RGB TAB_HEADER_FOCUS_COLOR;
+  std::vector<TabElement *> _tab_array;
 
-    static int TAB_BUTTON_WIDTH;
-    static int TAB_BUTTON_HEIGHT;
-    static int TAB_HEIGHT;
-    static int TAB_X_BORDER;
-    static int TAB_Y_BORDER;
+  static RGB TAB_HEADER_BACKGROUND_COLOR;
+  static RGB TAB_BACKGROUND_COLOR;
+  static RGB TAB_HEADER_COLOR;
+  static RGB TAB_HEADER_FOCUS_COLOR;
 
-    Rect m_PreviousGeometry;
-    bool m_DrawBackgroundOnPreviousGeometry;
+  static int TAB_BUTTON_WIDTH;
+  static int TAB_BUTTON_HEIGHT;
+  static int TAB_HEIGHT;
+  static int TAB_X_BORDER;
+  static int TAB_Y_BORDER;
+
+
+
+  Geometry m_PreviousGeometry;
+  bool m_DrawBackgroundOnPreviousGeometry;
 };
 }
 

@@ -7,12 +7,12 @@
 #include "KineticScrollingEnums.h"
 #include "KineticScrollingTickSource.h"
 #include <memory>
-
+#include "NuxCore/ModernSignals.h"
 
 namespace nux
 {
 
-class KineticScroller
+class KineticScroller : public nux::Trackable
 {
     public:
     static constexpr int MOVEMENT_THRESHOLD = 5;
@@ -31,7 +31,7 @@ class KineticScroller
         SetupTickSource();
     }
 
-    virtual ~KineticScroller() {}
+    virtual ~KineticScroller() = default;
 
     void SetViewportSize(int width, int height)
     {
@@ -96,7 +96,7 @@ class KineticScroller
         CheckChangesInContentPosition();
     }
 
-    nux::SimpleSignal<void(int(int))> content_position_changed;
+    nux::Signal<void(int, int)> content_position_changed;
 
     KineticScrollerAxisState GetHorizontalAxisState() const { return scroller_x_.GetState(); }
     KineticScrollerAxisState GetVerticalAxisState() const { return scroller_y_.GetState(); }
@@ -110,11 +110,7 @@ class KineticScroller
     }
 
     void SetupTickSource()
-    {
-        tick_source_->tick.connect([this](auto const([this](auto const &...args) {
-            KineticScroller::UpdateAnimations(args...);
-        })... args) { KineticScroller::UpdateAnimations(args...); });
-    }
+    { tick_source_->tick.connect(nux::MemFun(this, &KineticScroller::UpdateAnimations)); }
 
     void UpdateAnimations(int delta_time)
     {

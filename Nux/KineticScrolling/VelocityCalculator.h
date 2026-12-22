@@ -4,7 +4,7 @@
 #define NUX_VELOCITY_CALCULATOR_H
 
 #include <cstdint>
-
+#include <glib.h>
 
 namespace nux
 {

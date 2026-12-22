@@ -20,6 +20,7 @@
  */
 
 #include "MenuBar.h"
+#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -64,7 +65,7 @@ MenuBar::MenuBar())
 
     SetMinimumSize(24, 24);
     SetMaximumSize(AREA_MAX_WIDTH, 24);
-    SetGeometry(Rect(0, 0, 200, 20));
+    SetGeometry(Geometry(0, 0, 200, 20));
 
     m_hlayout->SetHorizontalInternalMargin(4);
     m_hlayout->SetVerticalExternalMargin(0);
@@ -81,12 +82,12 @@ MenuBar::~MenuBar()
     m_MenuBarItemList.clear();
 }
 
-void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
+void MenuBar::Draw(GraphicsEngine &graphics_engine, bool /* force_draw */)
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
-    Rect item_geometry;
+    Geometry item_geometry;
     std::list<MenuBarItem *>::iterator it;
 
     for (it = m_MenuBarItemList.begin(); it != m_MenuBarItemList.end(); it++) {
@@ -95,15 +96,15 @@ void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
 
         if (area->IsMouseInside()) {
 
-            GetPainter().PaintBackground(render, item_geometry);
+            GetPainter().PaintBackground(graphics_engine, item_geometry);
 
             if (!m_MenuIsActive) {
-                GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
-                // GetPainter().PaintShape(render, item_geometry,
+                GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
+                // GetPainter().PaintShape(graphics_engine, item_geometry,
                 // RGB(0xFF000000), eSHAPE_CORNER_ROUND2);
             } else {
-                GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
-                // GetPainter().PaintShapeCorner(render, item_geometry,
+                GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
+                // GetPainter().PaintShapeCorner(graphics_engine, item_geometry,
                 // RGB(0xFF000000), eSHAPE_CORNER_ROUND2,
                 // eCornerTopLeft|eCornerTopRight, false);
             }
@@ -111,25 +112,27 @@ void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x, item_geometry.y);
+                GetPainter().Draw2DTexture(graphics_engine, (*it)->icon, item_geometry.x,
+                                           item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
-                GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
+                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
                                                  area->GetBaseString(), GetTextColor(), true,
                                                  eAlignTextCenter);
             }
         } else {
-            GetPainter().PaintBackground(render, item_geometry);
+            GetPainter().PaintBackground(graphics_engine, item_geometry);
 
             if ((*it)->icon) {
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-                GetPainter().Draw2DTexture(render, (*it)->icon, item_geometry.x, item_geometry.y);
+                GetPainter().Draw2DTexture(graphics_engine, (*it)->icon, item_geometry.x,
+                                           item_geometry.y);
                 graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                 graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
             } else {
-                GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
+                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
                                                  area->GetBaseString(), GetTextColor(), true,
                                                  eAlignTextCenter);
             }
@@ -139,21 +142,21 @@ void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
     if (m_MenuIsActive) {
         BasicView *area = m_CurrentMenu->area;
         item_geometry   = area->GetGeometry();
-        GetPainter().PaintBackground(render, item_geometry);
-        GetPainter().Paint2DQuadColor(render, item_geometry, RGB(0xFF000000));
-        // GetPainter().PaintShapeCorner(render, item_geometry,
+        GetPainter().PaintBackground(graphics_engine, item_geometry);
+        GetPainter().Paint2DQuadColor(graphics_engine, item_geometry, RGB(0xFF000000));
+        // GetPainter().PaintShapeCorner(graphics_engine, item_geometry,
         // RGB(0xFF000000), eSHAPE_CORNER_ROUND2, eCornerTopLeft|eCornerTopRight,
         // true);
 
         if (m_CurrentMenu->icon) {
             graphics_engine.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-            GetPainter().Draw2DTexture(render, m_CurrentMenu->icon, item_geometry.x,
+            GetPainter().Draw2DTexture(graphics_engine, m_CurrentMenu->icon, item_geometry.x,
                                        item_geometry.y);
             graphics_engine.GetRenderStates().SetColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
             graphics_engine.GetRenderStates().SetBlend(GL_FALSE);
         } else {
-            GetPainter().PaintTextLineStatic(render, GetFont(), item_geometry,
+            GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), item_geometry,
                                              area->GetBaseString(), GetTextColor(), true,
                                              eAlignTextCenter);
         }
@@ -162,7 +165,7 @@ void MenuBar::Draw(Renderer2D &render, bool /* force_draw */)
     graphics_engine.PopClippingRectangle();
 }
 
-void MenuBar::DrawContent(GraphicsEngine &render, bool /* force_draw */)
+void MenuBar::DrawContent(GraphicsEngine &graphics_engine, bool /* force_draw */)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
     graphics_engine.PopClippingRectangle();
@@ -207,43 +210,23 @@ void MenuBar::AddMenu(const char *MenuLabel, MenuPage *menu, IOpenGLBaseTexture 
     }
 
     menubar_item->area->mouse_enter.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       MenuBar::EmitItemMouseEnter(args...);
-                   })... args) { MenuBar::EmitItemMouseEnter(args...); },
-                   menubar_item));
+        nux::Bind(nux::MemFun(this, &MenuBar::EmitItemMouseEnter), menubar_item));
     menubar_item->area->mouse_leave.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       MenuBar::EmitItemMouseLeave(args...);
-                   })... args) { MenuBar::EmitItemMouseLeave(args...); },
-                   menubar_item));
+        nux::Bind(nux::MemFun(this, &MenuBar::EmitItemMouseLeave), menubar_item));
     menubar_item->area->mouse_down.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       MenuBar::EmitItemMouseDown(args...);
-                   })... args) { MenuBar::EmitItemMouseDown(args...); },
-                   menubar_item));
+        nux::Bind(nux::MemFun(this, &MenuBar::EmitItemMouseDown), menubar_item));
     menubar_item->area->mouse_drag.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       MenuBar::RecvItemMouseDrag(args...);
-                   })... args) { MenuBar::RecvItemMouseDrag(args...); },
-                   menubar_item));
+        nux::Bind(nux::MemFun(this, &MenuBar::RecvItemMouseDrag), menubar_item));
     menubar_item->area->mouse_up.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       MenuBar::EmitItemMouseUp(args...);
-                   })... args) { MenuBar::EmitItemMouseUp(args...); },
-                   menubar_item));
+        nux::Bind(nux::MemFun(this, &MenuBar::EmitItemMouseUp), menubar_item));
 
     menubar_item->menu->SetParentMenu(0);
-    menubar_item->menu->sigActionTriggered.connect([this](auto const([this](auto const &...args) {
-        MenuBar::RecvSigActionTriggered(args...);
-    })... args) { MenuBar::RecvSigActionTriggered(args...); });
+    menubar_item->menu->sigActionTriggered.connect(
+        nux::MemFun(this, &MenuBar::RecvSigActionTriggered));
     menubar_item->menu->sigTerminateMenuCascade.connect(
-        [this](auto const([this](auto const &...args) {
-            MenuBar::RecvSigTerminateMenuCascade(args...);
-        })... args) { MenuBar::RecvSigTerminateMenuCascade(args...); });
+        nux::MemFun(this, &MenuBar::RecvSigTerminateMenuCascade));
     menubar_item->menu->sigMouseDownOutsideMenuCascade.connect(
-        [this](auto const([this](auto const &...args) {
-            MenuBar::RecvSigMouseDownOutsideMenuCascade(args...);
-        })... args) { MenuBar::RecvSigMouseDownOutsideMenuCascade(args...); });
+        nux::MemFun(this, &MenuBar::RecvSigMouseDownOutsideMenuCascade));
 
     m_hlayout->AddView(menubar_item->area, 0, eCenter);
     nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(m_hlayout);
@@ -350,7 +333,7 @@ void MenuBar::RecvItemMouseDrag(int /* x */, int /* y */, int /* dx */, int /* d
     //         it++)
     //         {
     //           BasicView *area = (*it)->area;
-    //           Rect geometry = area->GetGeometry();
+    //           Geometry geometry = area->GetGeometry();
     //
     //           if (geometry.IsPointInside(winx, winy))
     //           {
@@ -401,7 +384,7 @@ void MenuBar::RecvSigTerminateMenuCascade()
 
 void MenuBar::RecvSigMouseDownOutsideMenuCascade(MenuPage * /* menu */, int x, int y)
 {
-    Rect geometry;
+    Geometry geometry;
     std::list<MenuBarItem *>::iterator it;
     bool TerminateMenuCascade = 1;
 

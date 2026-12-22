@@ -22,10 +22,7 @@ struct RGBA {
         : r(_r), g(_g), b(_b), a(_a)
     {
     }
-    RGBA(const float &_r, const float &_g, const float &_b)
-        : r(_r), g(_g), b(_b), a(1.f)
-    {
-    }
+    RGBA(const float &_r, const float &_g, const float &_b) : r(_r), g(_g), b(_b), a(1.f) {}
     RGBA(const RGB &c);
 };
 struct HLS {
@@ -39,9 +36,9 @@ inline RGB::RGB(const RGBA &c) : r(c.r), g(c.g), b(c.b) {}
 
 inline RGB::RGB(const int &hex)
 {
-    r = (hex >> 16) & 0xFF;
-    g = (hex >> 8) & 0xFF;
-    b = hex & 0xFF;
+    r = static_cast<float>((hex >> 16) & 0xFF) / 255.0f;
+    g = static_cast<float>((hex >> 8) & 0xFF) / 255.0f;
+    b = static_cast<float>(hex & 0xFF) / 255.0f;
 }
 
 inline RGBA::RGBA(const RGB &c) : r(c.r), g(c.g), b(c.b), a(1.f) {}

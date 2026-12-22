@@ -4,8 +4,6 @@
 #define LAYOUT_H
 #include "Area.h"
 
-class Renderer2D;
-
 namespace nux
 {
 
@@ -72,10 +70,9 @@ class Layout : public Area
     bool SearchInAllSubNodes(Area *bo);
     bool SearchInFirstSubNodes(Area *bo);
 
-    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                             NuxEventType event_type) override;
+    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type) override;
 
-    virtual void ProcessDraw(Renderer2D& render, bool force_draw);
+    virtual void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw);
 
     bool IsQueuedForDraw();
 
@@ -95,16 +92,16 @@ class Layout : public Area
 
     virtual void ChildQueueDraw(Area *area);
 
-    nux::SimpleSignal<void(Layout *)> queue_draw;
-    nux::SimpleSignal<void(Area *)> child_queue_draw;
-    nux::SimpleSignal<void(Layout *(Area *))> ViewAdded;
-    nux::SimpleSignal<void(Layout *(Area *))> ViewRemoved;
+    nux::Signal<void(Layout *)> queue_draw;
+    nux::Signal<void(Area *)> child_queue_draw;
+    nux::Signal<void(Layout *, Area *)> ViewAdded;
+    nux::Signal<void(Layout *, Area *)> ViewRemoved;
 
     virtual void ResetQueueDraw();
 
     protected:
-    void BeginBackupTextureRendering(GraphicsEngine &render, bool force_draw);
-    void EndBackupTextureRendering(GraphicsEngine &render, bool force_draw);
+    void BeginBackupTextureRendering(GraphicsEngine &graphics_engine, bool force_draw);
+    void EndBackupTextureRendering(GraphicsEngine &graphics_engine, bool force_draw);
 
     void GeometryChangePending(bool position_about_to_change, bool size_about_to_change) override;
     void GeometryChanged(bool position_has_changed, bool size_has_changed) override;
@@ -151,15 +148,16 @@ class SpaceLayout : public Layout
     bool FindWidget(Area *) const override { return false; }
     [[nodiscard]] bool IsEmpty() const override { return true; }
 
-    void AddLayout(Layout *, unsigned int = 1, MinorDimensionPosition = MINOR_POSITION_START,
-                   MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
-                   LayoutPosition = NUX_LAYOUT_END) override
+    void AddLayout(Layout *, unsigned int = 1,
+                           MinorDimensionPosition = MINOR_POSITION_START,
+                           MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
+                           LayoutPosition = NUX_LAYOUT_END) override
     {
     }
 
     void AddView(Area *, unsigned int = 1, MinorDimensionPosition = MINOR_POSITION_START,
-                 MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
-                 LayoutPosition = NUX_LAYOUT_END) override {
+                         MinorDimensionSize = MINOR_SIZE_FULL, float = 100.0f,
+                         LayoutPosition = NUX_LAYOUT_END) override {
 
     };
 

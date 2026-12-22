@@ -1,11 +1,14 @@
 
 
 
+#include "LinearLayout.h"
+#include "View.h"
+#include "NuxCore/NuxCore.h"
+
 namespace nux
 {
-(LinearLayout);
 
-  LinearLayout::LinearLayout())
+  LinearLayout::LinearLayout()
   : Layout()
   {
   }
@@ -52,8 +55,8 @@ namespace nux
 
       layout->SetParentObject(this);
 
-      layout->child_queue_draw.connect([this](auto const([this](auto const&... args) { Layout::ChildQueueDraw(args...); })... args) { Layout::ChildQueueDraw(args...); });
-      layout->queue_draw.connect([this](auto const([this](auto const&... args) { Layout::ChildQueueDraw(args...); })... args) { Layout::ChildQueueDraw(args...); });
+      layout->child_queue_draw.connect(nux::MemFun(this, &Layout::ChildQueueDraw));
+      layout->queue_draw.connect(nux::MemFun(this, &Layout::ChildQueueDraw));
 
       if (index < 0)
           index = NUX_LAYOUT_BEGIN;
@@ -110,7 +113,7 @@ namespace nux
 
       if (bo->IsView())
           (static_cast<View *>(bo))
-              ->queue_draw.connect([this](auto const([this](auto const&... args) { Layout::ChildQueueDraw(args...); })... args) { Layout::ChildQueueDraw(args...); });
+              ->queue_draw.connect(nux::MemFun(this, &Layout::ChildQueueDraw));
 
 
 

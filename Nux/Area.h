@@ -3,12 +3,13 @@
 #ifndef BASEOBJECT_H
 #define BASEOBJECT_H
 
-#include "../NuxCore/Math/Matrix4.h"
-#include "../NuxCore/Rect.h"
-#include "../NuxCore/Size.h"
-#include "NuxCore/ModernSignals.h"
-#include "Graphics/Events.h"
+#include "Math/Matrix4.h"
+#include "NuxGraphics/Events.h"
+#include "Rect.h"
+#include "Size.h"
 #include <list>
+#include <memory>
+#include "NuxCore/ModernSignals.h"
 #include <string>
 
 namespace nux
@@ -69,10 +70,10 @@ class Area
     Area();
     virtual ~Area();
 
-    [[nodiscard]] int GetX() const;
-    [[nodiscard]] int GetY() const;
-    [[nodiscard]] int GetWidth() const;
-    [[nodiscard]] int GetHeight() const;
+    int GetX() const;
+    int GetY() const;
+    int GetWidth() const;
+    int GetHeight() const;
 
     void SetX(int x);
     void SetY(int y);
@@ -80,10 +81,10 @@ class Area
     void SetWidth(int w);
     void SetHeight(int h);
 
-    [[nodiscard]] int GetBaseX() const;
-    [[nodiscard]] int GetBaseY() const;
-    [[nodiscard]] int GetBaseWidth() const;
-    [[nodiscard]] int GetBaseHeight() const;
+    int GetBaseX() const;
+    int GetBaseY() const;
+    int GetBaseWidth() const;
+    int GetBaseHeight() const;
     void SetBaseX(int x);
     void SetBaseY(int y);
     void SetBaseXY(int x, int y);
@@ -102,27 +103,27 @@ class Area
     virtual void SetMinimumHeight(int h);
     virtual void SetMaximumHeight(int h);
 
-    [[nodiscard]] virtual int GetMinimumWidth() const;
-    [[nodiscard]] virtual int GetMaximumWidth() const;
-    [[nodiscard]] virtual int GetMinimumHeight() const;
-    [[nodiscard]] virtual int GetMaximumHeight() const;
+    virtual int GetMinimumWidth() const;
+    virtual int GetMaximumWidth() const;
+    virtual int GetMinimumHeight() const;
+    virtual int GetMaximumHeight() const;
 
     virtual void ApplyMinWidth();
     virtual void ApplyMinHeight();
     virtual void ApplyMaxWidth();
     virtual void ApplyMaxHeight();
 
-    [[nodiscard]] virtual Size GetMinimumSize() const;
-    [[nodiscard]] virtual Size GetMaximumSize() const;
+    virtual Size GetMinimumSize() const;
+    virtual Size GetMaximumSize() const;
 
-    [[nodiscard]] Rect const &GetGeometry() const;
+    Geometry const &GetGeometry() const;
 
     virtual void SetGeometry(int x, int y, int w, int h);
 
     void SetBaseString(std::string const &caption);
-    [[nodiscard]] std::string const &GetBaseString() const;
+    std::string const &GetBaseString() const;
 
-    virtual void SetGeometry(const Rect &geo);
+    virtual void SetGeometry(const Geometry &geo);
 
     Area *GetToplevel();
 
@@ -139,19 +140,19 @@ class Area
     bool TestMousePointerInclusionFilterMouseWheel(const Point2D<float> &mouse_position,
                                                    NuxEventType event);
 
-    [[nodiscard]] bool IsMousePointerInside() const;
+    bool IsMousePointerInside() const;
 
     virtual long ComputeContentSize();
     virtual void ComputeContentPosition(float offsetX, float offsetY);
 
-    [[nodiscard]] virtual bool IsArea() const;
-    [[nodiscard]] virtual bool IsInputArea() const;
-    [[nodiscard]] virtual bool IsView() const;
-    [[nodiscard]] virtual bool IsLayout() const;
-    [[nodiscard]] virtual bool IsSpaceLayout() const;
-    [[nodiscard]] virtual bool IsViewWindow() const;
+    virtual bool IsArea() const;
+    virtual bool IsInputArea() const;
+    virtual bool IsView() const;
+    virtual bool IsLayout() const;
+    virtual bool IsSpaceLayout() const;
+    virtual bool IsViewWindow() const;
 
-    [[nodiscard]] Area *GetParentObject() const;
+    Area *GetParentObject() const;
 
     void SetVisible(bool visible);
 
@@ -161,15 +162,15 @@ class Area
 
     void SetInputEventSensitivity(bool sensitive);
 
-    [[nodiscard]] bool IsSensitive() const;
+    bool IsSensitive() const;
 
-    [[nodiscard]] bool GetInputEventSensitivity() const;
+    bool GetInputEventSensitivity() const;
 
-    nux::SimpleSignal<void(Area *)> ChildFocusChanged;
+    nux::Signal<void(Area *)> ChildFocusChanged;
 
-    nux::SimpleSignal<void(Area *, bool, KeyNavDirection)> key_nav_focus_change;
+    nux::Signal<void(Area *, bool, KeyNavDirection)> key_nav_focus_change;
 
-    nux::SimpleSignal<void(Area *)> key_nav_focus_activate;
+    nux::Signal<void(Area *)> key_nav_focus_activate;
 
     virtual unsigned int GetScaleFactor();
 
@@ -188,40 +189,40 @@ class Area
 
     void Set2DMatrix(const Matrix4 &mat);
     void Set2DTranslation(float tx, float ty, float tz);
-    [[nodiscard]] Matrix4 Get2DMatrix() const;
+    Matrix4 Get2DMatrix() const;
 
-    [[nodiscard]] Matrix4 Get3DMatrix() const;
-    [[nodiscard]] bool Is3DArea() const;
+    Matrix4 Get3DMatrix() const;
+    bool Is3DArea() const;
 
-    [[nodiscard]] virtual Rect GetAbsoluteGeometry() const;
+    virtual Geometry GetAbsoluteGeometry() const;
 
-    [[nodiscard]] int GetAbsoluteX() const;
+    int GetAbsoluteX() const;
 
-    [[nodiscard]] int GetAbsoluteY() const;
+    int GetAbsoluteY() const;
 
-    [[nodiscard]] int GetAbsoluteWidth() const;
+    int GetAbsoluteWidth() const;
 
-    [[nodiscard]] int GetAbsoluteHeight() const;
+    int GetAbsoluteHeight() const;
 
-    [[nodiscard]] virtual Rect GetRootGeometry() const;
+    virtual Geometry GetRootGeometry() const;
 
-    [[nodiscard]] int GetRootX() const;
+    int GetRootX() const;
 
-    [[nodiscard]] int GetRootY() const;
+    int GetRootY() const;
 
-    [[nodiscard]] int GetRootWidth() const;
+    int GetRootWidth() const;
 
-    [[nodiscard]] int GetRootHeight() const;
+    int GetRootHeight() const;
 
-    nux::SimpleSignal<void(int, int, int, int)> OnResize;
-    nux::SimpleSignal<void(Area *, bool)> OnVisibleChanged;
-    nux::SimpleSignal<void(Area *, bool)> OnSensitiveChanged;
+    nux::Signal<void(int, int, int, int)> OnResize;
+    nux::Signal<void(Area *, bool)> OnVisibleChanged;
+    nux::Signal<void(Area *, bool)> OnSensitiveChanged;
 
-    nux::SimpleSignal<void(Area *, Rect &)> geometry_changed;
+    nux::Signal<void(Area *, Geometry &)> geometry_changed;
 
-    nux::SimpleSignal<void(Area *, int, int)> size_changed;
+    nux::Signal<void(Area *, int, int)> size_changed;
 
-    nux::SimpleSignal<void(Area *, int, int)> position_changed;
+    nux::Signal<void(Area *, int, int)> position_changed;
 
     virtual bool SetParentObject(Area *parent);
 
@@ -244,7 +245,7 @@ class Area
 
     virtual Area *KeyNavIteration(KeyNavDirection direction);
 
-    [[nodiscard]] bool HasKeyFocus() const;
+    bool HasKeyFocus() const;
 
     void SetReconfigureParentLayoutOnGeometryChange(bool reconfigure_parent_layout);
 
@@ -252,11 +253,11 @@ class Area
 
     void SetAcceptKeyboardEvent(bool accept_key_event);
 
-    [[nodiscard]] bool AcceptKeyboardEvent() const;
+    bool AcceptKeyboardEvent() const;
 
     void SetAcceptMouseWheelEvent(bool accept_mouse_wheel_event);
 
-    [[nodiscard]] bool AcceptMouseWheelEvent() const;
+    bool AcceptMouseWheelEvent() const;
 
     protected:
     virtual void GeometryChangePending(bool, bool) {}
@@ -265,9 +266,9 @@ class Area
 
     virtual void RequestBottomUpLayoutComputation(Area *bo_initiator);
 
-    void InnerGetAbsoluteGeometry(Rect &geometry);
+    void InnerGetAbsoluteGeometry(Geometry &geometry);
 
-    void InnerGetRootGeometry(Rect &geometry);
+    void InnerGetRootGeometry(Geometry &geometry);
 
     bool on_geometry_change_reconfigure_parent_layout_;
 
@@ -279,31 +280,31 @@ class Area
 
     Area *next_object_to_key_focus_area_;
 
-    Rect geometry_;
-
     public:
     virtual void SetRedirectRenderingToTexture(bool redirect);
 
-    [[nodiscard]] virtual bool RedirectRenderingToTexture() const;
+    virtual bool RedirectRenderingToTexture() const;
 
     void SetPresentRedirectedView(bool present_redirected_view);
 
-    [[nodiscard]] bool PresentRedirectedView() const;
-    [[nodiscard]] const std::list<Area *> &GetChildren() const;
+    bool PresentRedirectedView() const;
+    const std::list<Area *> &GetChildren() const;
     void AddChild(Area *child);
 
     protected:
-    bool redirect_rendering_to_texture_{false};
-    bool update_backup_texture_{false};
-    bool present_redirected_view_{false};
+    bool redirect_rendering_to_texture_;
+    bool update_backup_texture_;
+    bool present_redirected_view_;
 
     virtual void SetUpdateBackupTextureForChildRendering(bool update);
-    [[nodiscard]] virtual bool UpdateBackupTextureForChildRendering() const;
+    virtual bool UpdateBackupTextureForChildRendering() const;
 
     private:
-    void ReconfigureParentLayout(Area *child = nullptr);
+    void ReconfigureParentLayout(Area *child = 0);
     void CheckMinSize();
     void CheckMaxSize();
+
+    Geometry geometry_;
 
     Area *parent_area_;
 
@@ -317,10 +318,10 @@ class Area
     Size max_size_;
 
     unsigned int scale_factor_;
-    MinorDimensionPosition minor_axis_position_{};
-    MinorDimensionSize minor_axis_size_{};
-    float minor_axis_size_scale_{0};
-    bool layout_done_{false};
+    MinorDimensionPosition minor_axis_position_;
+    MinorDimensionSize minor_axis_size_;
+    float minor_axis_size_scale_;
+    bool layout_done_;
 
     Matrix4 _2d_xform;
 
@@ -335,6 +336,7 @@ class Area
 
     friend class Layout;
     friend class View;
+
 };
 }
 #endif

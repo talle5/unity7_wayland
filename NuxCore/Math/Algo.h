@@ -10,8 +10,7 @@
 namespace nux
 {
 
-inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> pt,
-                                const int onedge)
+inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int onedge)
 {
     nuxAssert(n > 3);
     if (n < 3)
@@ -19,16 +18,21 @@ inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> p
 
     int __count = 0;
 
+
     Point2D<float> p1, p2;
 
+
     p1 = polygon[0];
+
 
     for (int i = 1; i <= n; ++i) {
 
         if (pt == p1)
             return onedge;
 
+
         p2 = polygon[i % n];
+
 
         if (pt.y < nux::Min<float>(p1.y, p2.y) || pt.y > nux::Max<float>(p1.y, p2.y)) {
 
@@ -36,12 +40,14 @@ inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> p
             continue;
         }
 
+
         if (pt.y > nux::Min<float>(p1.y, p2.y) && pt.y < nux::Max<float>(p1.y, p2.y)) {
 
             if (pt.x <= nux::Max<float>(p1.x, p2.x)) {
 
                 if (p1.y == p2.y && pt.x >= nux::Min<float>(p1.x, p2.x))
                     return onedge;
+
 
                 if (p1.x == p2.x) {
 
@@ -52,12 +58,15 @@ inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> p
                         ++__count;
                 }
 
+
                 else {
 
                     double xinters = (pt.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x;
 
+
                     if (nux::Abs(pt.x - xinters) < dbl_epsilon)
                         return onedge;
+
 
                     if (pt.x < xinters)
                         ++__count;
@@ -69,7 +78,8 @@ inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> p
 
             if (pt.y == p2.y && pt.x <= p2.x) {
 
-                const Point2D<float> &p3 = polygon[(i + 1) % n];
+                const Point2 &p3 = polygon[(i + 1) % n];
+
 
                 if (pt.y >= nux::Min<float>(p1.y, p3.y) && pt.y <= nux::Max<float>(p1.y, p3.y)) {
                     ++__count;
@@ -79,8 +89,10 @@ inline int PointInside2DPolygon(Point2D<float> *polygon, int n, Point2D<float> p
             }
         }
 
+
         p1 = p2;
     }
+
 
     if (__count % 2 == 0)
         return (0);

@@ -2,7 +2,7 @@
 #ifndef MATRIX4_H
 #define MATRIX4_H
 
-#include "MathUtility.h"
+#include "Math/MathUtility.h"
 #include "Vector.h"
 
 namespace nux
@@ -579,9 +579,9 @@ template <typename T> class Matrix4x4
         m[3][3] = 1.0f;
     }
 
-    [[nodiscard]] T Trace() const { return m[0][0] + m[1][1] + m[2][2] + m[3][3]; }
+    T Trace() const { return m[0][0] + m[1][1] + m[2][2] + m[3][3]; }
 
-    [[nodiscard]] T Determinant() const
+    T Determinant() const
     {
         const T &m00 = m[0][0];
         const T &m01 = m[0][1];
@@ -709,7 +709,7 @@ template <typename T> class Matrix4x4
         *this = (T(1) / det) * Temp;
     }
 
-    [[nodiscard]] Matrix4x4 GetInverse() const
+    Matrix4x4 GetInverse() const
     {
         Matrix4x4 Temp = *this;
         Temp.Inverse();
@@ -802,9 +802,9 @@ template <typename T> class Matrix4x4
     void LookAt(const Vec3<T> &eye, const Vec3<T> &at, const Vec3<T> &up)
     {
 
-        Vec3<float> z_axis = at - eye;
-        Vec3<float> x_axis = z_axis.CrossProduct(up);
-        Vec3<float> y_axis = x_axis.CrossProduct(z_axis);
+        Vec3 z_axis = at - eye;
+        Vec3 x_axis = z_axis.CrossProduct(up);
+        Vec3 y_axis = x_axis.CrossProduct(z_axis);
 
         x_axis.Normalize();
         y_axis.Normalize();

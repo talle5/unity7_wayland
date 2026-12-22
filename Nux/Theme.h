@@ -3,9 +3,9 @@
 #ifndef UXTHEME_H
 #define UXTHEME_H
 
-#include "../NuxCore/Rect.h"
+#include "Rect.h"
 
-
+#include <glib.h>
 #include <list>
 #include <string>
 namespace nux
@@ -107,11 +107,11 @@ struct PainterImage {
     IOpenGLBaseTexture *texture;
     UXStyleImageRef style;
 
-    int border_left{};
-    int border_right{};
-    int border_top{};
-    int border_bottom{};
-    bool draw_borders_only{};
+    int border_left;
+    int border_right;
+    int border_top;
+    int border_bottom;
+    bool draw_borders_only;
     std::string filename;
 
     PainterImage() { texture = nullptr; }
@@ -129,6 +129,13 @@ class UXTheme
     Rect GetImageGeometry(UXStyleImageRef style);
 
     private:
+    static void ParseStartImage(GMarkupParseContext *context, const gchar *element_name,
+                                const gchar **attribute_names, const gchar **attribute_values,
+                                gpointer user_data, GError **error);
+
+    static void ParseEndImage(GMarkupParseContext *context, const gchar *element_name,
+                              gpointer user_data, GError **error);
+
     void LoadPainterImages();
     IOpenGLBaseTexture *Load2DTextureFile(const char *filename);
     IOpenGLBaseTexture *Load2DTextureFileGenerateAlpha(const char *filename, int red, int green,

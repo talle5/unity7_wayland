@@ -17,38 +17,38 @@ namespace nux
       m_EditLine->SetPrefix("");
 
 
-      m_SpinnerUpBtn->mouse_down.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvIncrement(args...); })... args) { SpinBox_Logic::RecvIncrement(args...); });
+      m_SpinnerUpBtn->mouse_down.connect(nux::MemFun(this, &SpinBox_Logic::RecvIncrement));
       m_SpinnerUpBtn->mouse_double_click.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvIncrement(args...); })... args) { SpinBox_Logic::RecvIncrement(args...); });
-      m_SpinnerUpBtn->mouse_up.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); })... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); });
-      m_SpinnerUpBtn->mouse_click.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); })... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); });
-      m_SpinnerUpBtn->mouse_enter.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseEnter(args...); })... args) { SpinBox_Logic::RecvMouseEnter(args...); });
-      m_SpinnerUpBtn->mouse_leave.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseLeave(args...); })... args) { SpinBox_Logic::RecvMouseLeave(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvIncrement));
+      m_SpinnerUpBtn->mouse_up.connect(nux::MemFun(this, &SpinBox_Logic::RecvSpinnerMouseUp));
+      m_SpinnerUpBtn->mouse_click.connect(nux::MemFun(this, &SpinBox_Logic::RecvSpinnerMouseUp));
+      m_SpinnerUpBtn->mouse_enter.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseEnter));
+      m_SpinnerUpBtn->mouse_leave.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseLeave));
 
-      m_SpinnerDownBtn->mouse_down.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvDecrement(args...); })... args) { SpinBox_Logic::RecvDecrement(args...); });
+      m_SpinnerDownBtn->mouse_down.connect(nux::MemFun(this, &SpinBox_Logic::RecvDecrement));
       m_SpinnerDownBtn->mouse_double_click.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvDecrement(args...); })... args) { SpinBox_Logic::RecvDecrement(args...); });
-      m_SpinnerDownBtn->mouse_up.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); })... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvDecrement));
+      m_SpinnerDownBtn->mouse_up.connect(nux::MemFun(this, &SpinBox_Logic::RecvSpinnerMouseUp));
       m_SpinnerDownBtn->mouse_click.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); })... args) { SpinBox_Logic::RecvSpinnerMouseUp(args...); });
-      m_SpinnerDownBtn->mouse_enter.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseEnter(args...); })... args) { SpinBox_Logic::RecvMouseEnter(args...); });
-      m_SpinnerDownBtn->mouse_leave.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseLeave(args...); })... args) { SpinBox_Logic::RecvMouseLeave(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvSpinnerMouseUp));
+      m_SpinnerDownBtn->mouse_enter.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseEnter));
+      m_SpinnerDownBtn->mouse_leave.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseLeave));
 
-      m_EditLine->sigValidateEntry.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvValidateEntry(args...); })... args) { SpinBox_Logic::RecvValidateEntry(args...); });
+      m_EditLine->sigValidateEntry.connect(nux::MemFun(this, &SpinBox_Logic::RecvValidateEntry));
       m_EditLine->sigStartKeyboardFocus.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvStartKeyboardFocus(args...); })... args) { SpinBox_Logic::RecvStartKeyboardFocus(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvStartKeyboardFocus));
       m_EditLine->sigEndKeyboardFocus.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvEndKeyboardFocus(args...); })... args) { SpinBox_Logic::RecvEndKeyboardFocus(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvEndKeyboardFocus));
       m_EditLine->sigEscapeKeyboardFocus.connect(
-          [this](auto const([this](auto const&... args) { SpinBox_Logic::RecvEscapeKeyboardFocus(args...); })... args) { SpinBox_Logic::RecvEscapeKeyboardFocus(args...); });
-      m_EditLine->sigEditChange.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvEditChange(args...); })... args) { SpinBox_Logic::RecvEditChange(args...); });
-      m_EditLine->mouse_enter.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseEnter(args...); })... args) { SpinBox_Logic::RecvMouseEnter(args...); });
-      m_EditLine->mouse_leave.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::RecvMouseLeave(args...); })... args) { SpinBox_Logic::RecvMouseLeave(args...); });
+          nux::MemFun(this, &SpinBox_Logic::RecvEscapeKeyboardFocus));
+      m_EditLine->sigEditChange.connect(nux::MemFun(this, &SpinBox_Logic::RecvEditChange));
+      m_EditLine->mouse_enter.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseEnter));
+      m_EditLine->mouse_leave.connect(nux::MemFun(this, &SpinBox_Logic::RecvMouseLeave));
 
       m_UpTimerCallback = new TimerFunctor;
-      m_UpTimerCallback->tick.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::TimerSpinUpBtn(args...); })... args) { SpinBox_Logic::TimerSpinUpBtn(args...); });
+      m_UpTimerCallback->tick.connect(nux::MemFun(this, &SpinBox_Logic::TimerSpinUpBtn));
       m_DownTimerCallback = new TimerFunctor;
-      m_DownTimerCallback->tick.connect([this](auto const([this](auto const&... args) { SpinBox_Logic::TimerSpinDownBtn(args...); })... args) { SpinBox_Logic::TimerSpinDownBtn(args...); });
+      m_DownTimerCallback->tick.connect(nux::MemFun(this, &SpinBox_Logic::TimerSpinDownBtn));
   }
 
   SpinBox_Logic::~SpinBox_Logic()

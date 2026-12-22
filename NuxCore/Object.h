@@ -6,18 +6,18 @@
 
 namespace nux
 {
-// class Object
-// {
-//     public:
-//     Object() {}
-//     virtual ~Object() {}
+class Object
+{
+    public:
+    Object()          = default;
+    virtual ~Object() = default;
 
 
-//     virtual const char *GetTypeName() const { return "Object"; }
+    virtual const char *GetTypeName() const { return "Object"; }
 
 
-//     const char * GetName() const { return "NuxObject"; }
-// };
+    const char * GetName() const { return "NuxObject"; }
+};
 
 template <typename Derived> class GlobalObject
 {
@@ -36,7 +36,7 @@ template <typename Derived> class GlobalObject
     protected:
     GlobalObject() { initialized() = true; }
 
-    ~GlobalObject() {}
+    ~GlobalObject() = default;
 
     private:
     static bool &initialized()

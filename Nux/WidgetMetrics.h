@@ -3,8 +3,7 @@
 #ifndef WIDGETMETRICS_H
 #define WIDGETMETRICS_H
 
-#include "../NuxCore/color/Color.h"
-         
+#include "color/Color.h"
 namespace nux
 {
 
@@ -22,15 +21,19 @@ extern const RGB COLOR_FOREGROUND_SECONDARY;
 
 extern const RGB COLOR_SELECTION_SECONDARY;
 
+
 extern const RGB COLOR_EDIT_BACKGROUNG;
 extern const RGB COLOR_STATIC_BACKGROUNG;
+
 
 extern const RGB COLOR_WIDGET_BACKGROUND;
 extern const RGB COLOR_WIDGET_MOUSEOVER;
 extern const RGB COLOR_WINDOW_BACKGROUND;
 
+
 extern const RGB COLOR_PRIMARY_LEFT;
 extern const RGB COLOR_PRIMARY_RIGHT;
+
 
 extern const RGB COLOR_SCROLLBAR_TRACK;
 extern const RGB COLOR_SCROLLBAR_SLIDER;

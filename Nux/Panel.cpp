@@ -22,7 +22,7 @@ Panel::~Panel()
 
 void Panel::Draw(GraphicsEngine & , bool ) {}
 
-void Panel::DrawContent(GraphicsEngine &render, bool force_draw)
+void Panel::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
@@ -30,18 +30,18 @@ void Panel::DrawContent(GraphicsEngine &render, bool force_draw)
 
     if (m_layout) {
         graphics_engine.PushClippingRectangle(m_layout->GetGeometry());
-        m_layout->ProcessDraw(render, force_draw);
+        m_layout->ProcessDraw(graphics_engine, force_draw);
         graphics_engine.PopClippingRectangle();
     }
 
     graphics_engine.PopClippingRectangle();
 
     if (m_vertical_scrollbar_enable) {
-        _vscrollbar->ProcessDraw(render, force_draw);
+        _vscrollbar->ProcessDraw(graphics_engine, force_draw);
     }
 
     if (m_horizontal_scrollbar_enable) {
-        _hscrollbar->ProcessDraw(render, force_draw);
+        _hscrollbar->ProcessDraw(graphics_engine, force_draw);
     }
 
     graphics_engine.PopClippingRectangle();

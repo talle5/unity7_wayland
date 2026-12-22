@@ -1,22 +1,26 @@
 
 
 #include "CheckBox.h"
-#include "../NuxCore/Rect.h"
-#include "../NuxCore/color/Color.h"
 #include "AbstractCheckedButton.h"
+#include "AbstractPaintLayer.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/color/Color.h"
+#include "GraphicsEngine.h"
+
 #include "Painter.h"
+#include "Rect.h"
 #include <string>
 
 namespace nux
 {
+(CheckBox);
 
 CheckBox::CheckBox(const std::string &str, bool state) : AbstractCheckedButton(str, state) {}
 
 CheckBox::~CheckBox() = default;
 
-void CheckBox::Draw(Renderer2D &render, bool)
+void CheckBox::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
     InteractState is;
@@ -33,15 +37,17 @@ void CheckBox::Draw(Renderer2D &render, bool)
 
     GetPainter().PushPaintLayerStack();
     {
-        GetPainter().PaintCheckBox(render, check_area_->GetGeometry(), is, RGB(0xff000000));
-        static_text_->ProcessDraw(render, true);
+        GetPainter().PaintCheckBox(graphics_engine, check_area_->GetGeometry(), is,
+                                   RGB(0xff000000));
+        static_text_->ProcessDraw(graphics_engine, true);
     }
     GetPainter().PopPaintLayerStack();
 
     graphics_engine.PopClippingRectangle();
 }
 
-void CheckBox::RecvClick(int, int, unsigned long, unsigned long)
+void CheckBox::RecvClick(int , int , unsigned long ,
+                         unsigned long )
 {
     active_ = !active_;
 

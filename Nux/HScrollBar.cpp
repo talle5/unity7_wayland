@@ -33,73 +33,47 @@ HScrollBar::HScrollBar()) : ScrollBar()
     _slider              = new BasicView();
     _slider->SetParentObject(this);
 
+
     SetMinimumSize(AREA_MIN_WIDTH, HSCROLLBAR_HEIGHT);
     SetMaximumSize(AREA_MAX_WIDTH, HSCROLLBAR_HEIGHT);
 
-    _scroll_right_button->mouse_down.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvStartScrollRight(args...);
-    })... args) { HScrollBar::RecvStartScrollRight(args...); });
-    _scroll_right_button->mouse_up.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvEndScrollRight(args...);
-    })... args) { HScrollBar::RecvEndScrollRight(args...); });
-    _scroll_left_button->mouse_down.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvStartScrollLeft(args...);
-    })... args) { HScrollBar::RecvStartScrollLeft(args...); });
-    _scroll_left_button->mouse_up.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvEndScrollLeft(args...);
-    })... args) { HScrollBar::RecvEndScrollLeft(args...); });
 
-    _slider->mouse_down.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::OnSliderMouseDown(args...);
-    })... args) { HScrollBar::OnSliderMouseDown(args...); });
-    _slider->mouse_up.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::OnSliderMouseUp(args...);
-    })... args) { HScrollBar::OnSliderMouseUp(args...); });
-    _slider->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::OnSliderMouseDrag(args...);
-    })... args) { HScrollBar::OnSliderMouseDrag(args...); });
+    _scroll_right_button->mouse_down.connect(
+        nux::MemFun(this, &HScrollBar::RecvStartScrollRight));
+    _scroll_right_button->mouse_up.connect(nux::MemFun(this, &HScrollBar::RecvEndScrollRight));
+    _scroll_left_button->mouse_down.connect(nux::MemFun(this, &HScrollBar::RecvStartScrollLeft));
+    _scroll_left_button->mouse_up.connect(nux::MemFun(this, &HScrollBar::RecvEndScrollLeft));
 
-    _track->mouse_down.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvTrackMouseDown(args...);
-    })... args) { HScrollBar::RecvTrackMouseDown(args...); });
-    _track->mouse_up.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvTrackMouseUp(args...);
-    })... args) { HScrollBar::RecvTrackMouseUp(args...); });
-    _track->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::RecvTrackMouseDrag(args...);
-    })... args) { HScrollBar::RecvTrackMouseDrag(args...); });
+    _slider->mouse_down.connect(nux::MemFun(this, &HScrollBar::OnSliderMouseDown));
+    _slider->mouse_up.connect(nux::MemFun(this, &HScrollBar::OnSliderMouseUp));
+    _slider->mouse_drag.connect(nux::MemFun(this, &HScrollBar::OnSliderMouseDrag));
+
+    _track->mouse_down.connect(nux::MemFun(this, &HScrollBar::RecvTrackMouseDown));
+    _track->mouse_up.connect(nux::MemFun(this, &HScrollBar::RecvTrackMouseUp));
+    _track->mouse_drag.connect(nux::MemFun(this, &HScrollBar::RecvTrackMouseDrag));
+
 
     _scroll_right_button->SetMinimumSize(HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT);
     _scroll_right_button->SetMaximumSize(HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT);
-    _scroll_right_button->SetGeometry(Rect(0, 0, HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT));
+    _scroll_right_button->SetGeometry(Geometry(0, 0, HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT));
     _scroll_left_button->SetMinimumSize(HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT);
     _scroll_left_button->SetMaximumSize(HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT);
-    _scroll_left_button->SetGeometry(Rect(0, 0, HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT));
+    _scroll_left_button->SetGeometry(Geometry(0, 0, HSCROLLBAR_WIDTH, HSCROLLBAR_HEIGHT));
 
     hlayout->AddView(_scroll_left_button, 0, eCenter, eFix);
     hlayout->AddView(_track, 1, eCenter, MINOR_SIZE_FULL);
     hlayout->AddView(_scroll_right_button, 0, eCenter, eFix);
 
     callback = new TimerFunctor;
-    callback->tick.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::HScrollBarHandler(args...);
-    })... args) { HScrollBar::HScrollBarHandler(args...); });
+    callback->tick.connect(nux::MemFun(this, &HScrollBar::HScrollBarHandler));
     left_callback = new TimerFunctor;
-    left_callback->tick.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::ScrollLeft(args...);
-    })... args) { HScrollBar::ScrollLeft(args...); });
+    left_callback->tick.connect(nux::MemFun(this, &HScrollBar::ScrollLeft));
     right_callback = new TimerFunctor;
-    right_callback->tick.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::ScrollRight(args...);
-    })... args) { HScrollBar::ScrollRight(args...); });
+    right_callback->tick.connect(nux::MemFun(this, &HScrollBar::ScrollRight));
     trackleft_callback = new TimerFunctor;
-    trackleft_callback->tick.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::TrackLeft(args...);
-    })... args) { HScrollBar::TrackLeft(args...); });
+    trackleft_callback->tick.connect(nux::MemFun(this, &HScrollBar::TrackLeft));
     trackright_callback = new TimerFunctor;
-    trackright_callback->tick.connect([this](auto const([this](auto const &...args) {
-        HScrollBar::TrackRight(args...);
-    })... args) { HScrollBar::TrackRight(args...); });
+    trackright_callback->tick.connect(nux::MemFun(this, &HScrollBar::TrackRight));
 
     SetLayout(hlayout);
     SetAcceptMouseWheelEvent(true);
@@ -141,7 +115,7 @@ void HScrollBar::HScrollBarHandler(void *v)
     }
 }
 
-void HScrollBar::ScrollRight(void *)
+void HScrollBar::ScrollRight(void * )
 {
     OnScrollRight.emit(m_ScrollUnit, 1);
 
@@ -151,7 +125,7 @@ void HScrollBar::ScrollRight(void *)
         m_RightTimerHandler = GetTimer().AddOneShotTimer(10, right_callback, this);
 }
 
-void HScrollBar::ScrollLeft(void *)
+void HScrollBar::ScrollLeft(void * )
 {
     OnScrollLeft.emit(m_ScrollUnit, 1);
 
@@ -161,7 +135,7 @@ void HScrollBar::ScrollLeft(void *)
         m_LeftTimerHandler = GetTimer().AddOneShotTimer(10, left_callback, this);
 }
 
-void HScrollBar::TrackLeft(void *)
+void HScrollBar::TrackLeft(void * )
 {
     if (m_TrackMouseCoord.x < _slider->GetBaseX() - _track->GetBaseX()) {
         OnScrollLeft.emit(container_width_, 1);
@@ -169,7 +143,7 @@ void HScrollBar::TrackLeft(void *)
     }
 }
 
-void HScrollBar::TrackRight(void *)
+void HScrollBar::TrackRight(void * )
 {
     if (m_TrackMouseCoord.x > _slider->GetBaseX() + _slider->GetBaseWidth() - _track->GetBaseX()) {
         OnScrollRight.emit(container_width_, 1);
@@ -177,19 +151,22 @@ void HScrollBar::TrackRight(void *)
     }
 }
 
-void HScrollBar::RecvStartScrollLeft(int, int, unsigned long, unsigned long)
+void HScrollBar::RecvStartScrollLeft(int , int , unsigned long ,
+                                     unsigned long )
 {
     if (!AtMinimum())
         ScrollLeft(this);
 }
 
-void HScrollBar::RecvStartScrollRight(int, int, unsigned long, unsigned long)
+void HScrollBar::RecvStartScrollRight(int , int , unsigned long ,
+                                      unsigned long )
 {
     if (!AtMaximum())
         ScrollRight(this);
 }
 
-void HScrollBar::RecvEndScrollRight(int, int, unsigned long, unsigned long)
+void HScrollBar::RecvEndScrollRight(int , int , unsigned long ,
+                                    unsigned long )
 {
     if (m_RightTimerHandler.IsValid())
         GetTimer().RemoveTimerHandler(m_RightTimerHandler);
@@ -197,7 +174,8 @@ void HScrollBar::RecvEndScrollRight(int, int, unsigned long, unsigned long)
     m_RightTimerHandler = 0;
 }
 
-void HScrollBar::RecvEndScrollLeft(int, int, unsigned long, unsigned long)
+void HScrollBar::RecvEndScrollLeft(int , int , unsigned long ,
+                                   unsigned long )
 {
     if (m_LeftTimerHandler.IsValid())
         GetTimer().RemoveTimerHandler(m_LeftTimerHandler);
@@ -205,7 +183,8 @@ void HScrollBar::RecvEndScrollLeft(int, int, unsigned long, unsigned long)
     m_LeftTimerHandler = 0;
 }
 
-void HScrollBar::RecvTrackMouseDown(int x, int y, unsigned long, unsigned long)
+void HScrollBar::RecvTrackMouseDown(int x, int y, unsigned long ,
+                                    unsigned long )
 {
     m_TrackMouseCoord = Point2D<float>(x, y);
 
@@ -216,10 +195,12 @@ void HScrollBar::RecvTrackMouseDown(int x, int y, unsigned long, unsigned long)
         TrackLeft(this);
     } else {
         TrackRight(this);
+
     }
 }
 
-void HScrollBar::RecvTrackMouseUp(int, int, unsigned long, unsigned long)
+void HScrollBar::RecvTrackMouseUp(int , int , unsigned long ,
+                                  unsigned long )
 {
     if (m_TrackLeftTimerHandler.IsValid())
         GetTimer().RemoveTimerHandler(m_TrackLeftTimerHandler);
@@ -231,7 +212,11 @@ void HScrollBar::RecvTrackMouseUp(int, int, unsigned long, unsigned long)
     m_TrackRightTimerHandler = 0;
 }
 
-void HScrollBar::RecvTrackMouseDrag(int, int, int, int, unsigned long, unsigned long) {}
+void HScrollBar::RecvTrackMouseDrag(int , int , int , int ,
+                                    unsigned long ,
+                                    unsigned long )
+{
+}
 
 Area *HScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type)
 {
@@ -254,26 +239,26 @@ Area *HScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void HScrollBar::Draw(Renderer2D &render, bool)
+void HScrollBar::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
-    GetPainter().PaintBackground(render, base);
+    Geometry base = GetGeometry();
+    GetPainter().PaintBackground(graphics_engine, base);
     base.OffsetPosition(HSCROLLBAR_WIDTH, 0);
     base.OffsetSize(-2 * HSCROLLBAR_WIDTH, 0);
-    GetPainter().PaintShape(render, base, RGB(COLOR_SCROLLBAR_TRACK), eHSCROLLBAR, false);
+    GetPainter().PaintShape(graphics_engine, base, RGB(COLOR_SCROLLBAR_TRACK), eHSCROLLBAR, false);
 
-    GetPainter().PaintShape(render, _scroll_left_button->GetGeometry(), RGB(0xFFFFFFFF),
+    GetPainter().PaintShape(graphics_engine, _scroll_left_button->GetGeometry(), RGB(0xFFFFFFFF),
                             eSCROLLBAR_TRIANGLE_LEFT);
-    GetPainter().PaintShape(render, _scroll_right_button->GetGeometry(), RGB(0xFFFFFFFF),
+    GetPainter().PaintShape(graphics_engine, _scroll_right_button->GetGeometry(), RGB(0xFFFFFFFF),
                             eSCROLLBAR_TRIANGLE_RIGHT);
 
     GetPainter().PaintShape(
-        render, _slider->GetGeometry(),
+        graphics_engine, _slider->GetGeometry(),
         RGB(0.2156 * m_color_factor, 0.2156 * m_color_factor, 0.2156 * m_color_factor, 1.0f),
         eHSCROLLBAR, true);
 };
 
-void HScrollBar::SetContainerSize(int, int, int w, int h)
+void HScrollBar::SetContainerSize(int , int , int w, int h)
 {
 
     container_width_  = w;
@@ -281,7 +266,7 @@ void HScrollBar::SetContainerSize(int, int, int w, int h)
     ComputeScrolling();
 }
 
-void HScrollBar::SetContentSize(int, int, int w, int h)
+void HScrollBar::SetContentSize(int , int , int w, int h)
 {
 
     content_width_  = w;
@@ -329,11 +314,25 @@ void HScrollBar::ComputeScrolling()
     _slider->SetBaseX(x);
 }
 
-void HScrollBar::SetValue(float) {}
 
-void HScrollBar::SetParameterName(const char *) {}
 
-void HScrollBar::OnSliderMouseDown(int x, int y, unsigned long, unsigned long)
+
+void HScrollBar::SetValue(float )
+{
+
+}
+
+void HScrollBar::SetParameterName(const char * )
+{
+
+}
+
+
+
+
+
+void HScrollBar::OnSliderMouseDown(int x, int y, unsigned long ,
+                                   unsigned long )
 {
     m_SliderDragPositionX = x;
     m_SliderDragPositionY = y;
@@ -343,14 +342,16 @@ void HScrollBar::OnSliderMouseDown(int x, int y, unsigned long, unsigned long)
     GetTimer().AddOneShotTimer(10, callback, this);
 }
 
-void HScrollBar::OnSliderMouseUp(int, int, unsigned long, unsigned long)
+void HScrollBar::OnSliderMouseUp(int , int , unsigned long ,
+                                 unsigned long )
 {
     b_MouseDownTimer = false;
     b_MouseUpTimer   = true;
     GetTimer().AddOneShotTimer(10, callback, this);
 }
 
-void HScrollBar::OnSliderMouseDrag(int x, int, int dx, int, unsigned long, unsigned long)
+void HScrollBar::OnSliderMouseDrag(int x, int , int dx, int ,
+                                   unsigned long , unsigned long )
 {
     if (_track->GetBaseWidth() - _slider->GetBaseWidth() > 0) {
         stepX = (float)(content_width_ - container_width_)

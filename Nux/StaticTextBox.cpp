@@ -1,10 +1,9 @@
 
 
 #include "StaticTextBox.h"
-#include "../NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 )
-#include "../Graphics/GraphicsEngine.h"
+#include "GraphicsEngine.h"
 
 #include "Rect.h"
 #include <string>
@@ -22,29 +21,33 @@ namespace nux
 
         SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
+
+
+
         SetText(Caption);
 
-        SetGeometry(Rect(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+        SetGeometry(Geometry(0, 0, 3 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+
 
         m_Background = 0;
     }
 
     StaticTextBox::~StaticTextBox() { delete m_Background; }
 
-    void StaticTextBox::Draw(GraphicsEngine & render, bool)
+    void StaticTextBox::Draw(GraphicsEngine & graphics_engine, bool )
     {
-        Rect base = GetGeometry();
+        Geometry base = GetGeometry();
         {
             graphics_engine.PushClippingRectangle(base);
 
             if (m_bDrawBackground) {
-                GetPainter().PushDrawLayer(render, base, m_Background);
-                GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(), m_Text,
+                GetPainter().PushDrawLayer(graphics_engine, base, m_Background);
+                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(), m_Text,
                                                  m_TextColor, m_WriteAlpha, m_TextAlignment);
                 GetPainter().PopBackground();
             } else {
 
-                GetPainter().PaintTextLineStatic(render, GetFont(), GetGeometry(), m_Text,
+                GetPainter().PaintTextLineStatic(graphics_engine, GetFont(), GetGeometry(), m_Text,
                                                  m_TextColor, m_WriteAlpha, m_TextAlignment);
             }
 
@@ -52,7 +55,9 @@ namespace nux
         }
     }
 
-    void StaticTextBox::DrawContent(GraphicsEngine &, bool) {}
+    void StaticTextBox::DrawContent(GraphicsEngine & , bool )
+    {
+    }
 
     void StaticTextBox::SetText(const char *Caption)
     {
@@ -83,7 +88,7 @@ namespace nux
         if (m_Text.size() == 0)
             return;
 
-        SetMinimumWidth(GetFont()->GetStringWidth(m_Text));
+        SetMinimumWidth( GetFont()->GetStringWidth(m_Text));
     }
 
     void StaticTextBox::SetFont(std::shared_ptr<FontTexture> Font)

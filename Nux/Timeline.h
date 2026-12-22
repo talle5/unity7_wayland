@@ -25,14 +25,106 @@ class Timeline
     unsigned long Duration;
     bool IsPlaying;
 
-    nux::SimpleSignal<void(unsigned long)> NewFrame;
-    nux::SimpleSignal<void()> Completed;
-    nux::SimpleSignal<void()> Started;
-    nux::SimpleSignal<void()> Paused;
+    nux::Signal<void(unsigned long)> NewFrame;
+    nux::Signal<void()> Completed;
+    nux::Signal<void()> Started;
+    nux::Signal<void()> Paused;
 
     protected:
     unsigned long _ElapsedTime;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
 

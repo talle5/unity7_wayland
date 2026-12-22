@@ -1,12 +1,13 @@
 
 
 #include "InputAreaProximity.h"
-#include "../NuxCore/Math/Point.h"
-#include "../NuxCore/Rect.h"
 #include "InputArea.h"
+#include "Math/Point.h"
 
 #include "NuxCore/Logger.h"
 #include "Rect.h"
+
+
 
 namespace nux
 {
@@ -14,7 +15,7 @@ namespace nux
 DECLARE_LOGGER(logger, "nux.inputarea_proximity");
 
 InputAreaProximity::InputAreaProximity(InputArea *area, unsigned int proximity)
-    : area_(area), proximity_(proximity)
+    : area_(area), proximity_(proximity) 
 {
     if (area)
         nux::GraphicsEngine::GetWindowCompositor().AddAreaInProximityList(this);
@@ -49,8 +50,8 @@ void InputAreaProximity::CheckMousePosition(Point2D<float> const &mouse)
     if (!area_.IsValid())
         return;
 
-    Rect const &geo      = area_->GetAbsoluteGeometry();
-    Rect const &expanded = geo.GetExpand(proximity_, proximity_);
+    Geometry const &geo      = area_->GetAbsoluteGeometry();
+    Geometry const &expanded = geo.GetExpand(proximity_, proximity_);
 
     if (!is_mouse_near_ && expanded.IsInside(mouse)) {
         is_mouse_near_ = true;

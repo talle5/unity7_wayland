@@ -1,15 +1,21 @@
+
+
 #ifndef INPUTAREA_H
 #define INPUTAREA_H
 
 #include "Area.h"
 
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
+#include "../NuxGraphics/Events.h"
+#include "GraphicsEngine.h"
+#include "ImageSurface.h"
 #include "NuxCore/color/Color.h"
 
 namespace nux
 {
+class WindowCompositor;
 class InputArea;
+
+using CoreArea = InputArea;
 
 class InputArea : public Area
 {
@@ -17,7 +23,7 @@ class InputArea : public Area
     InputArea();
     ~InputArea() override;
 
-    virtual void OnDraw(GraphicsEngine &render, bool force_draw);
+    virtual void OnDraw(GraphicsEngine &graphics_engine, bool force_draw);
 
     virtual void OverlayDrawing(GraphicsEngine &) {}
 
@@ -105,46 +111,41 @@ class InputArea : public Area
     void StartDragAsSource();
 
     public:
-    nux::SimpleSignal<void(int, int, int, int, unsigned long, unsigned long)> mouse_move;
+    nux::Signal<void(int, int, int, int, unsigned long, unsigned long)> mouse_move;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_down;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_down;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_up;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_up;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_enter;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_enter;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_leave;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_leave;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_click;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_click;
 
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)> mouse_double_click;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_double_click;
 
-    nux::SimpleSignal<void(int, int, int, int, unsigned long, unsigned long)> mouse_drag;
+    nux::Signal<void(int, int, int, int, unsigned long, unsigned long)> mouse_drag;
 
-    nux::SimpleSignal<void(int, int, int, unsigned long,
-                           unsigned long)>
+    nux::Signal<void(int, int, int, unsigned long, unsigned long /* key state */)>
         mouse_wheel; // send(current X, current Y, delta X, delta Y)
 
     //! Signal emitted when the InputArea loses ownership over a pressed mouse.
     /*!
       Any actions or changes caused by the previous mouse_down should be reverted.
      */
-    nux::SimpleSignal<void()> mouse_cancel;
+    nux::Signal<void()> mouse_cancel;
 
     //! Signal emitted when the InputArea receives a key release event.
-    nux::SimpleSignal<void(unsigned int(unsigned long(unsigned long)))> key_up;
+    nux::Signal<void(unsigned int, unsigned long, unsigned long)> key_up;
 
     //! Signal emitted when the area gets the keyboard focus. The is a result of a
     //! mouse down event or a call to ForceStartFocus.
-    nux::SimpleSignal<void()> begin_key_focus;
+    nux::Signal<void()> begin_key_focus;
     //! Signal emitted when the area looses the keyboard focus.
-    nux::SimpleSignal<void()> end_key_focus;
+    nux::Signal<void()> end_key_focus;
 
-    nux::SimpleSignal<void(unsigned long, /*event type*/
-                           unsigned long, /*event keysym*/
-                           unsigned long, /*event state*/
-                           const char *,  /*character*/
-                           unsigned short) /*key repeat count*/>
+    nux::Signal<void(unsigned long, /*event type*/ unsigned long, /*event keysym*/ unsigned long, /*event state*/ const char *, /*character*/ unsigned short /*key repeat count*/)>
         key_down;
 
     //! Signal emitted when a mouse down event occurs outside of this area
@@ -160,11 +161,11 @@ class InputArea : public Area
         @param ulong  Mouse button states.
         @param ulong  Keyboard modifiers states.
     */
-    nux::SimpleSignal<void(int, int, unsigned long, unsigned long)>
+    nux::Signal<void(int, int, unsigned long, unsigned long)>
         mouse_down_outside_pointer_grab_area;
 
-    nux::SimpleSignal<void(InputArea *)> start_keyboard_grab;
-    nux::SimpleSignal<void(InputArea *)> end_keyboard_grab;
+    nux::Signal<void(InputArea *)> start_keyboard_grab;
+    nux::Signal<void(InputArea *)> end_keyboard_grab;
 
     protected:
     virtual bool AcceptKeyNavFocus();
@@ -214,6 +215,7 @@ class InputArea : public Area
     private:
     bool is_tracking_child_mouse_events_{false};
 };
+
 } // namespace nux
 
 #endif // INPUTAREA_H

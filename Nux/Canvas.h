@@ -10,8 +10,8 @@ namespace nux
     class Canvas : public View
     {
     protected:
-        void Draw(GraphicsEngine& render, bool forceDraw);
-        void DrawContent(GraphicsEngine& render, bool forceDraw);
+        void Draw(GraphicsEngine& graphics_engine, bool forceDraw);
+        void DrawContent(GraphicsEngine& graphics_engine, bool forceDraw);
         virtual void Paint();
         void Invalidate();
 

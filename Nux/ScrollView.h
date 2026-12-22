@@ -1,7 +1,9 @@
 
 
+
 #ifndef SCROLLVIEW_H
 #define SCROLLVIEW_H
+
 
 #include "View.h"
 
@@ -10,6 +12,7 @@ namespace nux
 class HScrollBar;
 class VScrollBar;
 
+
 class ScrollView : public View
 {
 
@@ -17,15 +20,23 @@ class ScrollView : public View
     ScrollView();
     ~ScrollView() override;
 
+
     void EnableVerticalScrollBar(bool b);
     void EnableHorizontalScrollBar(bool b);
     bool SetLayout(Layout *layout) override;
+
+
+
 
     void OnSizeGrigMouseDown(int x, int y, unsigned long button_flags, unsigned long key_flags);
     void OnSizeGrigMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                              unsigned long key_flags);
     void EmitMouseDrag(int x, int y, int dx, int dy, unsigned long button_flags,
                        unsigned long key_flags);
+
+
+
+
 
     virtual void ScrollLeft(float stepx, int mousedx);
     virtual void ScrollRight(float stepx, int mousedx);
@@ -37,7 +48,10 @@ class ScrollView : public View
     virtual void ResetScrollToUp();
     virtual void ResetScrollToDown();
 
+
     int m_MouseWheelScrollSize;
+
+
 
     int m_ViewContentX;
 
@@ -47,6 +61,8 @@ class ScrollView : public View
 
     int m_ViewContentHeight;
 
+
+
     int m_ViewX;
 
     int m_ViewY;
@@ -55,10 +71,12 @@ class ScrollView : public View
 
     int m_ViewHeight;
 
-    Rect m_ViewGeometry;
-    Rect m_ContentGeometry;
+    Geometry m_ViewGeometry;
+    Geometry m_ContentGeometry;
 
-    nux::SimpleSignal<void(int(int))> scrolling;
+
+
+    nux::Signal<void(int, int)> scrolling;
 
     public:
     void SetViewContentLeftMargin(int margin) { m_ViewContentLeftMargin = margin; }
@@ -71,14 +89,17 @@ class ScrollView : public View
     [[nodiscard]] int GetViewContentBottomMargin() const { return m_ViewContentBottomMargin; }
 
     protected:
-    void Draw(Renderer2D &render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
-    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                             NuxEventType event_type) override;
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
+    virtual Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
+                                     NuxEventType event_type);
 
     void RecvMouseWheel(int x, int y, int wheel_delta, long button_flags, unsigned long key_flags);
 
+
+
     void SetVScrollBar(VScrollBar *newVScrollBar);
+
 
     std::shared_ptr<IOpenGLFrameBufferObject> m_FrameBufferObject;
 
@@ -88,6 +109,7 @@ class ScrollView : public View
     int m_TextureIndex;
     bool m_ReformatTexture;
 
+
     HScrollBar *_hscrollbar;
     VScrollBar *_vscrollbar;
     bool m_horizontal_scrollbar_enable;
@@ -96,7 +118,9 @@ class ScrollView : public View
     int m_top_border;
     int m_border;
 
+
     int _delta_x;
+
 
     int _delta_y;
 

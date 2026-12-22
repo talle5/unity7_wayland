@@ -22,12 +22,14 @@ SpinBox::SpinBox(int Value, int Step, int MinValue, int MaxValue,
     m_EditLine->SetText(std::to_string((long long)m_IntValidator.GetMinimum()));
 
     m_EditLine->SetMinimumSize(1.5 * DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT);
-    m_EditLine->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    m_EditLine->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     m_SpinnerUpBtn->SetMinimumSize(15, 10);
-    m_SpinnerUpBtn->SetGeometry(Rect(0, 0, 15, 10));
+    m_SpinnerUpBtn->SetGeometry(Geometry(0, 0, 15, 10));
     m_SpinnerDownBtn->SetMinimumSize(15, 10);
-    m_SpinnerDownBtn->SetGeometry(Rect(0, 0, 15, 10));
+    m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, 15, 10));
+
+
 
     SetMinimumSize(DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
 
@@ -48,51 +50,52 @@ void SpinBox::InitializeWidgets() {}
 
 void SpinBox::InitializeLayout() {}
 
-void SpinBox::Draw(Renderer2D &render, bool)
+void SpinBox::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
-    GetPainter().PaintBackground(render, base);
+    Geometry base = GetGeometry();
+    GetPainter().PaintBackground(graphics_engine, base);
 
     if (m_EditLine->IsMouseInside() || m_SpinnerUpBtn->IsMouseInside()
         || m_SpinnerDownBtn->IsMouseInside()) {
 
-        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerUpBtn->GetGeometry(),
                                       SPINBOX_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerTopRight, false);
-        GetPainter().PaintShapeCorner(render, m_SpinnerDownBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerDownBtn->GetGeometry(),
                                       SPINBOX_BUTTON_MOUSEOVER_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     } else {
-        GetPainter().PaintShapeCorner(render, m_SpinnerUpBtn->GetGeometry(), SPINBOX_BUTTON_COLOR,
-                                      eSHAPE_CORNER_ROUND4, eCornerTopRight, false);
-        GetPainter().PaintShapeCorner(render, m_SpinnerDownBtn->GetGeometry(),
+        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerUpBtn->GetGeometry(),
+                                      SPINBOX_BUTTON_COLOR, eSHAPE_CORNER_ROUND4, eCornerTopRight,
+                                      false);
+        GetPainter().PaintShapeCorner(graphics_engine, m_SpinnerDownBtn->GetGeometry(),
                                       SPINBOX_BUTTON_COLOR, eSHAPE_CORNER_ROUND4,
                                       eCornerBottomRight, false);
     }
 
     GeometryPositioning gp(eHACenter, eVACenter);
-    Rect GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
-                                            GetTheme().GetImageGeometry(eSPINER_UP), gp);
+    Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
+                                                GetTheme().GetImageGeometry(eSPINER_UP), gp);
 
     if (m_SpinnerUpBtn->IsMouseInside())
-        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
+        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
     else
-        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
+        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_UP);
 
     gp.SetAlignment(eHACenter, eVACenter);
     GeoPo = ComputeGeometryPositioning(m_SpinnerDownBtn->GetGeometry(),
                                        GetTheme().GetImageGeometry(eSPINER_DOWN), gp);
 
     if (m_SpinnerDownBtn->IsMouseInside())
-        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
+        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
     else
-        GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
+        GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eSPINER_DOWN);
 
     m_EditLine->
 }
 
-void SpinBox::DrawContent(GraphicsEngine &render, bool force_draw)
-{ m_EditLine->ProcessDraw(render, force_draw); }
+void SpinBox::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+{ m_EditLine->ProcessDraw(graphics_engine, force_draw); }
 
 void SpinBox::SetValue(int value)
 {
@@ -168,7 +171,24 @@ void SpinBox::ImplementValidateEntry()
         m_EditLine->SetText(std::to_string((long long)m_iValue));
         sigValueChanged.emit(this);
         sigValue.emit(m_iValue);
+
+
+
+
+
+
+
+
+
+
+
     }
+
+
+
+
+
+
 }
 
 }

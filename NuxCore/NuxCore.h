@@ -8,24 +8,32 @@
 #include <print>
 
 
-enum
-{
-    NUX_INVALID_INDEX = -1
+
+
+
+
+
+
+
+
+
+
+
+
+enum {
+NUX_INVALID_INDEX = -1
 };
 
 
 inline void nuxAssert(bool x) { assert(x); }
-
-inline void nuxAssertMsg(bool x, const char* msg)
+inline void nuxAssertMsg(bool x, const char *msg)
 {
-    if (!(x))
-    {
+    if (!(x)) {
         std::cerr << msg << std::endl;
         assert(x);
     }
 }
-
-inline void nuxDebugMsg(const char* fmt, ...)
+inline void nuxDebugMsg(const char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
@@ -33,8 +41,7 @@ inline void nuxDebugMsg(const char* fmt, ...)
     std::println("");
     va_end(args);
 }
-
-inline void nuxCriticalMsg(const char* fmt, ...)
+inline void nuxCriticalMsg(const char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
@@ -44,13 +51,8 @@ inline void nuxCriticalMsg(const char* fmt, ...)
 }
 
 
-inline void LogOutputDebugMessage(const char* Format, ...)
-{
-}
-
-inline void LogOutputSeverityMessage(int Severity, const char* Format, ...)
-{
-}
+inline void LogOutputDebugMessage(const char *Format, ...) {}
+inline void LogOutputSeverityMessage(int Severity, const char *Format, ...) {}
 
 
 enum NUX_STATUS { NUX_OK = 0, NUX_ERROR = 1, NUX_FILENOTFOUND = 2 };
@@ -58,14 +60,15 @@ enum NUX_STATUS { NUX_OK = 0, NUX_ERROR = 1, NUX_FILENOTFOUND = 2 };
 
 namespace nux
 {
-    class NonCopyable
-    {
+
+class NonCopyable
+{
     protected:
-        NonCopyable() = default;
-        ~NonCopyable() = default;
-        NonCopyable(const NonCopyable&) = delete;
-        void operator=(const NonCopyable&) = delete;
-    };
+    NonCopyable()                       = default;
+    ~NonCopyable()                      = default;
+    NonCopyable(const NonCopyable &)    = delete;
+    void operator=(const NonCopyable &) = delete;
+};
 }
 
 #endif

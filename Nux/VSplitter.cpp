@@ -2,6 +2,7 @@
 
 #include "VSplitter.h"
 
+#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -25,11 +26,14 @@ VSplitter::VSplitter()) : View()
     m_current_width  = 100;
     m_current_height = 100;
 
-    SetGeometry(Rect(m_current_x, m_current_y, m_current_width, m_current_height));
+
+    SetGeometry(Geometry(m_current_x, m_current_y, m_current_width, m_current_height));
 }
 
 VSplitter::~VSplitter()
 {
+
+
 
     std::vector<Area *>::iterator it0;
     for (it0 = m_InterfaceObject.begin(); it0 != m_InterfaceObject.end(); ++it0) {
@@ -46,19 +50,19 @@ VSplitter::~VSplitter()
     m_SplitConfig.clear();
 }
 
-void VSplitter::Draw(Renderer2D &render, bool)
+void VSplitter::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
     std::vector<Area *>::iterator it;
 
-    GetPainter().PaintBackground(render, base);
+    GetPainter().PaintBackground(graphics_engine, base);
     std::vector<MySplitter *>::iterator it_splitter;
 
     for (it_splitter = m_SplitterObject.begin(); it_splitter != m_SplitterObject.end();
          ++it_splitter) {
-        Rect geo = (*it_splitter)->GetGeometry();
-        Rect grip_geo;
+        Geometry geo = (*it_splitter)->GetGeometry();
+        Geometry grip_geo;
         int h = 20;
 
         if (geo.GetHeight() > h) {
@@ -73,19 +77,19 @@ void VSplitter::Draw(Renderer2D &render, bool)
             grip_geo.SetHeight(h);
         }
 
-        GetPainter().Draw2DLine(render, grip_geo.x + 1, grip_geo.y, grip_geo.x + 1,
+        GetPainter().Draw2DLine(graphics_engine, grip_geo.x + 1, grip_geo.y, grip_geo.x + 1,
                                 grip_geo.y + grip_geo.GetHeight(), RGB(0xFF111111));
-        GetPainter().Draw2DLine(render, grip_geo.x + 3, grip_geo.y, grip_geo.x + 3,
+        GetPainter().Draw2DLine(graphics_engine, grip_geo.x + 3, grip_geo.y, grip_geo.x + 3,
                                 grip_geo.y + grip_geo.GetHeight(), RGB(0xFF111111));
     }
 
     graphics_engine.PopClippingRectangle();
 }
 
-void VSplitter::DrawContent(GraphicsEngine &render, bool force_draw)
+void VSplitter::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
-    Rect base        = GetGeometry();
+    Geometry base    = GetGeometry();
     bool need_redraw = IsRedrawNeeded();
 
     std::vector<MySplitter *>::iterator it_splitter;
@@ -93,7 +97,7 @@ void VSplitter::DrawContent(GraphicsEngine &render, bool force_draw)
 
     for (it = m_InterfaceObject.begin(), it_splitter = m_SplitterObject.begin();
          it != m_InterfaceObject.end(); ++it, ++it_splitter) {
-        Rect sgeo = (*it_splitter)->GetGeometry();
+        Geometry sgeo = (*it_splitter)->GetGeometry();
         graphics_engine.PushClippingRectangle(
             Rect(base.x, base.y, sgeo.x - base.x, base.GetHeight()));
 
@@ -101,25 +105,25 @@ void VSplitter::DrawContent(GraphicsEngine &render, bool force_draw)
 
         if (force_draw || need_redraw) {
             if ((*it)->Type().IsDerivedFromType(View::StaticObjectType)) {
-                View *ic = static_cast<\1>(\2);
-                ic->ProcessDraw(render, true);
+          View *ic = static_cast<\1>(\2);
+          ic->ProcessDraw(graphics_engine, true);
             } else if ((*it)->Type().IsObjectType(HLayout::StaticObjectType)) {
-                HLayout *layout = static_cast<\1>(\2);
-                layout->ProcessDraw(render, true);
+          HLayout *layout = static_cast<\1>(\2);
+          layout->ProcessDraw(graphics_engine, true);
             } else if ((*it)->Type().IsObjectType(VLayout::StaticObjectType)) {
-                VLayout *layout = static_cast<\1>(\2);
-                layout->ProcessDraw(render, true);
+          VLayout *layout = static_cast<\1>(\2);
+          layout->ProcessDraw(graphics_engine, true);
             }
         } else {
             if ((*it)->Type().IsDerivedFromType(View::StaticObjectType)) {
-                View *ic = static_cast<\1>(\2);
-                ic->ProcessDraw(render, false);
+          View *ic = static_cast<\1>(\2);
+          ic->ProcessDraw(graphics_engine, false);
             } else if ((*it)->Type().IsObjectType(HLayout::StaticObjectType)) {
-                HLayout *layout = static_cast<\1>(\2);
-                layout->ProcessDraw(render, false);
+          HLayout *layout = static_cast<\1>(\2);
+          layout->ProcessDraw(graphics_engine, false);
             } else if ((*it)->Type().IsObjectType(VLayout::StaticObjectType)) {
-                VLayout *layout = static_cast<\1>(\2);
-                layout->ProcessDraw(render, false);
+          VLayout *layout = static_cast<\1>(\2);
+          layout->ProcessDraw(graphics_engine, false);
             }
         }
 
@@ -133,10 +137,10 @@ void VSplitter::OverlayDrawing(GraphicsEngine &graphics_engine)
 {
     unsigned int num_element = (unsigned int)m_SplitterObject.size();
 
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     if (m_focus_splitter_index >= 0) {
-        Rect geo = m_SplitterObject[m_focus_splitter_index]->GetGeometry();
+        Geometry geo = m_SplitterObject[m_focus_splitter_index]->GetGeometry();
         geo.OffsetPosition(mvt_dx, mvt_dy);
 
         if (m_focus_splitter_index == 0 && num_element > 1) {
@@ -167,7 +171,7 @@ void VSplitter::OverlayDrawing(GraphicsEngine &graphics_engine)
 
         graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         {
-            GetPainter().Paint2DQuadColor(render, geo, RGB(0xBB868686));
+            GetPainter().Paint2DQuadColor(graphics_engine, geo, RGB(0xBB868686));
         }
         graphics_engine.GetRenderStates().SetBlend(false);
     }
@@ -179,22 +183,14 @@ void VSplitter::AddWidget(Area *ic, float stretchfactor)
         MySplitter *splitter = new MySplitter;
         splitter->SetParentObject(this);
 
+
         unsigned int no = (unsigned int)m_InterfaceObject.size();
         splitter->mouse_down.connect(
-            sigc::bind([this](auto const([this](auto const &...args) {
-                           VSplitter::OnSplitterMouseDown(args...);
-                       })... args) { VSplitter::OnSplitterMouseDown(args...); },
-                       no));
+            nux::Bind(nux::MemFun(this, &VSplitter::OnSplitterMouseDown), no));
         splitter->mouse_up.connect(
-            sigc::bind([this](auto const([this](auto const &...args) {
-                           VSplitter::OnSplitterMouseUp(args...);
-                       })... args) { VSplitter::OnSplitterMouseUp(args...); },
-                       no));
+            nux::Bind(nux::MemFun(this, &VSplitter::OnSplitterMouseUp), no));
         splitter->mouse_drag.connect(
-            sigc::bind([this](auto const([this](auto const &...args) {
-                           VSplitter::OnSplitterMouseDrag(args...);
-                       })... args) { VSplitter::OnSplitterMouseDrag(args...); },
-                       no));
+            nux::Bind(nux::MemFun(this, &VSplitter::OnSplitterMouseDrag), no));
 
         ic->SetParentObject(this);
         m_InterfaceObject.push_back(ic);
@@ -240,7 +236,7 @@ long VSplitter::ComputeContentSize()
 
     if (m_current_height != h) {
         for (unsigned int i = 0; i < num_element; i++) {
-            Rect splitter_geo = m_SplitterObject[i]->GetGeometry();
+            Geometry splitter_geo = m_SplitterObject[i]->GetGeometry();
             splitter_geo.SetHeight(h);
             splitter_geo.SetY(y);
 
@@ -254,7 +250,9 @@ long VSplitter::ComputeContentSize()
         int new_spliter_end      = x;
 
         for (unsigned int i = 0; i < num_element; i++) {
-            Rect splitter_geo = m_SplitterObject[i]->GetGeometry();
+            Geometry splitter_geo = m_SplitterObject[i]->GetGeometry();
+
+
 
             int splitter_start = m_SplitterObject[i]->GetBaseX();
             float percent      = float(splitter_start - previous_spliter_end)
@@ -279,16 +277,23 @@ long VSplitter::ComputeContentSize()
     int accwidth = x;
 
     for (unsigned int i = 0; i < num_element; i++) {
-        Rect splitter_geo = m_SplitterObject[i]->GetGeometry();
+        Geometry splitter_geo = m_SplitterObject[i]->GetGeometry();
+
+
+
 
         if (m_InterfaceObject[i]->Type().IsDerivedFromType(View::StaticObjectType)) {
             View *ic = static_cast<\1>(\2);
-            ic->SetGeometry(Rect(accwidth, y, splitter_geo.x - accwidth, h));
+            ic->SetGeometry(Geometry(accwidth, y, splitter_geo.x - accwidth, h));
+
+
 
             nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(ic);
         } else if (m_InterfaceObject[i]->Type().IsDerivedFromType(Layout::StaticObjectType)) {
             Layout *layout = static_cast<\1>(\2);
-            layout->SetGeometry(Rect(accwidth, y, splitter_geo.x - accwidth, h));
+            layout->SetGeometry(Geometry(accwidth, y, splitter_geo.x - accwidth, h));
+
+
 
             nux::GraphicsEngine::GetWindowCompositor().ComputeElementLayout(layout);
         }
@@ -340,7 +345,7 @@ void VSplitter::ResetSplitConfig()
     for (unsigned int i = 0; i < (unsigned int)m_SplitConfig.size(); i++) {
         stretchfactor  = m_SplitConfig[i];
         x             += stretchfactor * max_size / max_stretch;
-        Rect geo(x, y, VSPLITTERWIDTH, h);
+        Geometry geo(x, y, VSPLITTERWIDTH, h);
         m_SplitterObject[i]->SetGeometry(geo);
     }
 
@@ -349,7 +354,8 @@ void VSplitter::ResetSplitConfig()
     m_initial_config = true;
 }
 
-void VSplitter::OnSplitterMouseDown(int x, int y, unsigned long, unsigned long, int header_pos)
+void VSplitter::OnSplitterMouseDown(int x, int y, unsigned long ,
+                                    unsigned long , int header_pos)
 {
     m_point = Point2D<float>(x, y);
 
@@ -357,18 +363,21 @@ void VSplitter::OnSplitterMouseDown(int x, int y, unsigned long, unsigned long, 
     nux::GraphicsEngine::GetWindowCompositor().SetWidgetDrawingOverlay(
         this, nux::GraphicsEngine::GetWindowCompositor().GetProcessingTopView());
 
+
     nux::GraphicsEngine::GetWindowCompositor().RequestRedraw();
 }
 
-void VSplitter::OnSplitterMouseUp(int, int, unsigned long, unsigned long, int header_pos)
+void VSplitter::OnSplitterMouseUp(int , int , unsigned long ,
+                                  unsigned long , int header_pos)
 {
     if (mvt_dx) {
-        Rect geo = m_SplitterObject[header_pos]->GetGeometry();
+        Geometry geo = m_SplitterObject[header_pos]->GetGeometry();
         geo.OffsetPosition(mvt_dx, 0);
 
         unsigned int num_element = (unsigned int)m_SplitterObject.size();
 
         if (header_pos < (int)num_element - 1) {
+
 
             if (m_SplitterObject[header_pos + 1]->GetGeometry().x - geo.x - VSPLITTERWIDTH
                 < VSTICK_SIZE)
@@ -383,16 +392,18 @@ void VSplitter::OnSplitterMouseUp(int, int, unsigned long, unsigned long, int he
     mvt_dx                 = 0;
     mvt_dy                 = 0;
 
+
     nux::GraphicsEngine::GetWindowCompositor().SetWidgetDrawingOverlay(
         0, nux::GraphicsEngine::GetWindowCompositor().GetProcessingTopView());
 
     nux::GraphicsEngine::GetWindowCompositor().RequestRedraw();
 }
 
-void VSplitter::OnSplitterMouseDrag(int x, int, int, int, unsigned long, unsigned long,
-                                    int header_pos)
+void VSplitter::OnSplitterMouseDrag(int x, int , int , int ,
+                                    unsigned long ,
+                                    unsigned long , int header_pos)
 {
-    Rect geo        = m_SplitterObject[header_pos]->GetGeometry();
+    Geometry geo    = m_SplitterObject[header_pos]->GetGeometry();
     int num_element = (int)m_SplitterObject.size();
 
     if (header_pos == num_element - 1) {
@@ -405,6 +416,7 @@ void VSplitter::OnSplitterMouseDrag(int x, int, int, int, unsigned long, unsigne
 
     if (m_ResizeOnSplitterRelease == false) {
 
+
         geo.OffsetPosition(mvt_dx, mvt_dy);
         m_SplitterObject[header_pos]->SetGeometry(geo);
         ResizeSplitter(header_pos);
@@ -412,6 +424,7 @@ void VSplitter::OnSplitterMouseDrag(int x, int, int, int, unsigned long, unsigne
         mvt_dx = 0;
         mvt_dy = 0;
     }
+
 
     nux::GraphicsEngine::GetWindowCompositor().RequestRedraw();
 }
@@ -456,6 +469,8 @@ void VSplitter::ResizeSplitter(int header_pos)
     ComputeContentSize();
 }
 
+
+
 void VSplitter::DoneRedraw()
 {
     std::vector<Area *>::iterator it;
@@ -463,8 +478,8 @@ void VSplitter::DoneRedraw()
     for (it = m_InterfaceObject.begin(); it != m_InterfaceObject.end(); ++it) {
 
         if ((*it)->Type().IsDerivedFromType(View::StaticObjectType)) {
-            View *ic = static_cast<\1>(\2);
-            ic->DoneRedraw();
+        View *ic = static_cast<\1>(\2);
+        ic->DoneRedraw();
         }
     }
 }

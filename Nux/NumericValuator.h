@@ -1,5 +1,6 @@
 
 
+
 #ifndef NUMERICVALUATOR_H
 #define NUMERICVALUATOR_H
 
@@ -8,17 +9,17 @@
 namespace nux
 {
 
-class HLayout;
-class EditTextBox;
+  class HLayout;
+  class EditTextBox;
 
-class NumericValuator : public SpinBox_Logic
-{
-    public:
+  class NumericValuator : public SpinBox_Logic
+  {
+  public:
     NumericValuator();
     ~NumericValuator() override;
 
-    void Draw(Renderer2D& render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
     void ImplementIncrementBtn() override;
     void ImplementDecrementBtn() override;
@@ -29,21 +30,21 @@ class NumericValuator : public SpinBox_Logic
     void SetStep(float f);
     float GetStep();
 
-    nux::SimpleSignal<void()> sigIncrement;
-    nux::SimpleSignal<void()> sigDecrement;
-    nux::SimpleSignal<void(float)> sigValueChanged;
+    nux::Signal<void()> sigIncrement;
+    nux::Signal<void()> sigDecrement;
+    nux::Signal<void(float)> sigValueChanged;
 
-    protected:
+  protected:
     void InitializeWidgets();
     void InitializeLayout();
 
-    private:
+  private:
     HLayout *hlayout;
 
     DoubleValidator m_DoubleValidator;
     float m_fValue;
     float m_Step{0.1f};
-};
+  };
 
 }
 

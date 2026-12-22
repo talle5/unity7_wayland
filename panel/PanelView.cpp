@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2010-2012 Canonical Ltd
  *
@@ -18,516 +17,165 @@
  *              Marco Trevisan (Treviño) <3v1n0@ubuntu.com>
  */
 
-#include <GLES2/gl2.h>
-
-#include <cstdint>
-#include <string>
-
-#include "../NuxCore/Math/Point.h"
-#include "../NuxCore/Rect.h"
-#include "../Graphics/GraphicsEngine.h"
-#include "PanelIndicatorEntryView.h"
-#include "PanelMenuView.h"
-#include "PanelTray.h"
-#include "unity-shared/PanelStyle.h"
-#include "unity-shared/RawPixel.h"
-#include "unity-shared/TextureCache.h"
-#include "unity-shared/UBusMessages.h"
-#include "unity-shared/UScreen.h"
-#include "unity-shared/UnitySettings.h"
-#include "unity-shared/WindowManager.h"
-
-#include "PanelIndicatorsView.h"
-
 #include "PanelView.h"
+
+#include "NuxGraphics/GraphicsEngine.h"
+
+#include <algorithm>
+#include <ctime>
+#include <iostream>
+#include <string>
 
 namespace unity::panel
 {
 namespace
 {
-const RawPixel TRIANGLE_THRESHOLD       = 5_em;
-const double SCRUB_VELOCITY_THRESHOLD   = 0.05;
-const RawPixel REFINE_GRADIENT_MIDPOINT = 959;
-}
 
-PanelView::PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &menus)
-    : parent_(parent), menus_(menus), remote_(menus_->Indicators()), is_dirty_(true),
-      opacity_maximized_toggle_(false), needs_geo_sync_(false), overlay_is_open_(false),
-      opacity_(1.0f), monitor_(0), stored_dash_width_(0), bg_effect_helper_(this)
+constexpr int kDefaultPanelHeight = 24;
+constexpr int kRefineGradientMidpoint = 959;
+
+std::string CurrentClockString()
 {
-    auto &wm = WindowManager::Default();
-    panel::Style::Instance().changed.connect([this](auto const([this](auto const &...args) {
-        PanelView::ForceUpdateBackground(args...);
-    })... args) { PanelView::ForceUpdateBackground(args...); });
-    Settings::Instance().dpi_changed.connect([this](auto const([this](auto const &...args) {
-        PanelView::Resize(args...);
-    })... args) { PanelView::Resize(args...); });
-    Settings::Instance().low_gfx.changed.connect(
-        sigc::hide([this](auto const([this](auto const &...args) {
-            PanelView::OnLowGfxChanged(args...);
-        })... args) { PanelView::OnLowGfxChanged(args...); }));
-
-    wm.average_color.changed.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnBackgroundUpdate(args...);
-    })... args) { PanelView::OnBackgroundUpdate(args...); });
-    wm.initiate_spread.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnSpreadInitiate(args...);
-    })... args) { PanelView::OnSpreadInitiate(args...); });
-    wm.terminate_spread.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnSpreadTerminate(args...);
-    })... args) { PanelView::OnSpreadTerminate(args...); });
-
-    bg_layer_.reset(new nux::ColorLayer(nux::RGBA(0xff595853), true));
-
-    nux::ROPConfig rop;
-    rop.Blend               = true;
-    nux::RGBA darken_colour = nux::RGBA(0.9f, 0.9f, 0.9f, 1.0f);
-
-    if (!Settings::Instance().low_gfx()) {
-        rop.SrcBlend = GL_ZERO;
-        rop.DstBlend = GL_SRC_COLOR;
-    }
-    // If we are in low gfx mode then change our darken_colour to our background colour.
-    else {
-        rop.SrcBlend  = GL_ONE;
-        rop.DstBlend  = GL_ONE_MINUS_SRC_ALPHA;
-        darken_colour = wm.average_color();
-    }
-
-    bg_darken_layer_.reset(new nux::ColorLayer(darken_colour, false, rop));
-
-    layout_ = new nux::HLayout("", NUX_TRACKER_LOCATION);
-    layout_->SetContentDistribution(nux::MAJOR_POSITION_START);
-
-    menu_view_ = new PanelMenuView(menus);
-    menu_view_->EnableDropdownMenu(true, remote_);
-    AddPanelView(menu_view_, 0);
-
-    SetCompositionLayout(layout_);
-
-    tray_ = new PanelTray(monitor_);
-    layout_->AddView(tray_, 0, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-    AddChild(tray_);
-
-    indicators_ = new PanelIndicatorsView();
-    indicators_->SetMonitor(monitor_);
-    AddPanelView(indicators_, 0);
-
-    for (auto const &object : remote_->GetIndicators())
-        OnObjectAdded(object);
-
-    remote_->on_object_added.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnObjectAdded(args...);
-    })... args) { PanelView::OnObjectAdded(args...); });
-    remote_->on_object_removed.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnObjectRemoved(args...);
-    })... args) { PanelView::OnObjectRemoved(args...); });
-    menus->key_activate_entry.connect([this](auto const([this](auto const &...args) {
-        PanelView::ActivateEntry(args...);
-    })... args) { PanelView::ActivateEntry(args...); });
-    menus->open_first.connect([this](auto const([this](auto const &...args) {
-        PanelView::ActivateFirstSensitive(args...);
-    })... args) { PanelView::ActivateFirstSensitive(args...); });
-    menus->RegisterTracker(GetPanelName(), [this](auto const([this](auto const &...args) {
-                               PanelView::OnMenuPointerMoved(args...);
-                           })... args) { PanelView::OnMenuPointerMoved(args...); });
-
-    ubus_manager_.RegisterInterest(UBUS_OVERLAY_HIDDEN,
-                                   [this](auto const([this](auto const &...args) {
-                                       PanelView::OnOverlayHidden(args...);
-                                   })... args) { PanelView::OnOverlayHidden(args...); });
-    ubus_manager_.RegisterInterest(UBUS_OVERLAY_SHOWN,
-                                   [this](auto const([this](auto const &...args) {
-                                       PanelView::OnOverlayShown(args...);
-                                   })... args) { PanelView::OnOverlayShown(args...); });
-    ubus_manager_.RegisterInterest(UBUS_DASH_SIZE_CHANGED, [this](GVariant *data) {
-        int width, height;
-        g_variant_get(data, "(ii)", &width, &height);
-        stored_dash_width_ = width;
-        QueueDraw();
-    });
-
-    LoadTextures();
-    TextureCache::GetDefault().themed_invalidated.connect(
-        [this](auto const([this](auto const &...args) {
-            PanelView::LoadTextures(args...);
-        })... args) { PanelView::LoadTextures(args...); });
+    std::time_t const now = std::time(nullptr);
+    std::tm tm_buf{};
+    localtime_r(&now, &tm_buf);
+    char buf[16]{};
+    std::strftime(buf, sizeof(buf), "%H:%M", &tm_buf);
+    return std::string(buf);
 }
 
-PanelView::~PanelView()
+} // namespace
+
+PanelView::PanelView(MockableBaseWindow *parent)
+    : parent_(parent)
 {
-    indicator::EntryLocationMap locations;
-    remote_->SyncGeometries(GetPanelName(), locations);
+    // Authentic Unity 7 Ambiance top-panel charcoal
+    bg_layer_ = std::make_unique<nux::ColorLayer>(nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
+    bg_darken_layer_ = std::make_unique<nux::ColorLayer>(nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f), false);
+
+    SetMinimumHeight(kDefaultPanelHeight);
+    SetMaximumHeight(kDefaultPanelHeight);
 }
 
-void PanelView::LoadTextures()
+PanelView::~PanelView() = default;
+
+void PanelView::LoadTextures(std::string const &resources_dir)
 {
-    // FIXME (gord)- replace with async loading
-    TextureCache &cache          = TextureCache::GetDefault();
-    panel_sheen_                 = cache.FindTexture("dash_sheen");
-    bg_refine_tex_               = cache.FindTexture("refine_gradient_panel");
-    bg_refine_single_column_tex_ = cache.FindTexture("refine_gradient_panel_single_column");
+    panel_sheen_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
+    panel_shadow_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/panel_shadow.png");
+    bg_refine_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/refine_gradient_panel.png");
+    bg_refine_single_column_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
+        resources_dir + "/refine_gradient_panel_single_column.png");
 
-    nux::ROPConfig rop;
-    rop.Blend    = true;
-    rop.SrcBlend = GL_ONE;
-    rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-
-    bg_refine_layer_.reset(new nux::TextureLayer(
-        bg_refine_tex_->GetDeviceTexture(), nux::TexCoordXForm(), nux::color::White, false, rop));
-
-    bg_refine_single_column_layer_.reset(
-        new nux::TextureLayer(bg_refine_single_column_tex_->GetDeviceTexture(),
-                              nux::TexCoordXForm(), nux::color::White, false, rop));
+    std::cout << "[Unity-PanelView] Textures loaded: "
+              << "dash_sheen=" << (panel_sheen_ ? "OK" : "FALHA")
+              << ", panel_shadow=" << (panel_shadow_ ? "OK" : "FALHA")
+              << ", refine_gradient_panel=" << (bg_refine_tex_ ? "OK" : "FALHA")
+              << ", refine_gradient_panel_single_column="
+              << (bg_refine_single_column_tex_ ? "OK" : "FALHA") << std::endl;
 }
 
-unsigned long PanelView::GetTrayXid() const
+void PanelView::ReleaseTextures()
 {
-    if (!tray_)
-        return 0;
-
-    return tray_->xid();
+    panel_sheen_.reset();
+    panel_shadow_.reset();
+    bg_refine_tex_.reset();
+    bg_refine_single_column_tex_.reset();
 }
 
-bool PanelView::IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const
-{ return indicators_->GetAbsoluteGeometry().IsInside(mouse_position); }
+void PanelView::SetMonitor(int monitor) { monitor_ = monitor; }
 
-void PanelView::OnBackgroundUpdate(nux::RGBA const &)
-{
-    if (InOverlayMode())
-        ForceUpdateBackground();
-}
+int PanelView::GetMonitor() const { return monitor_; }
 
-bool PanelView::InOverlayMode() const
-{ return overlay_is_open_ || WindowManager::Default().IsScaleActive(); }
+bool PanelView::IsActive() const { return is_active_; }
+
+void PanelView::SetActive(bool active) { is_active_ = active; }
+
+bool PanelView::InOverlayMode() const { return overlay_is_open_; }
 
 void PanelView::EnableOverlayMode(bool overlay_mode)
 {
-    if (overlay_mode) {
-        bg_effect_helper_.enabled = true;
-        indicators_->OverlayShown();
-        menu_view_->OverlayShown();
-        SetAcceptKeyNavFocusOnMouseDown(false);
-    } else {
-        if (opacity_ >= 1.0f)
-            bg_effect_helper_.enabled = false;
-
-        menu_view_->OverlayHidden();
-        indicators_->OverlayHidden();
-        SetAcceptKeyNavFocusOnMouseDown(true);
+    if (overlay_is_open_ == overlay_mode) {
+        return;
     }
 
+    overlay_is_open_ = overlay_mode;
+    ForceUpdateBackground();
+    overlay_mode_changed.emit(overlay_is_open_);
+}
+
+void PanelView::SetOverlayOpen(bool open, int dash_width)
+{
+    stored_dash_width_ = dash_width;
+    EnableOverlayMode(open);
+}
+
+void PanelView::SetOpacity(float opacity)
+{
+    float const clamped = std::clamp(opacity, 0.0001f, 1.0f);
+    if (opacity_ == clamped) {
+        return;
+    }
+
+    opacity_ = clamped;
     ForceUpdateBackground();
 }
 
-void PanelView::OnOverlayHidden(GVariant *data)
+float PanelView::GetOpacity() const { return opacity_; }
+
+bool PanelView::IsTransparent() const { return opacity_ < 1.0f || InOverlayMode(); }
+
+void PanelView::SetOpacityMaximizedToggle(bool enabled)
 {
-    unity::glib::String overlay_identity;
-    gboolean can_maximise  = FALSE;
-    gint32 overlay_monitor = 0;
-    int width, height;
-    g_variant_get(data, UBUS_OVERLAY_FORMAT_STRING, &overlay_identity, &can_maximise,
-                  &overlay_monitor, &width, &height);
-
-    if (monitor_ == overlay_monitor && overlay_identity.Str() == active_overlay_) {
-        overlay_is_open_ = false;
-        active_overlay_  = "";
-
-        if (!WindowManager::Default().IsScaleActive())
-            EnableOverlayMode(false);
-    }
-}
-
-void PanelView::OnOverlayShown(GVariant *data)
-{
-    unity::glib::String overlay_identity;
-    gboolean can_maximise  = FALSE;
-    gint32 overlay_monitor = 0;
-    int width, height;
-    g_variant_get(data, UBUS_OVERLAY_FORMAT_STRING, &overlay_identity, &can_maximise,
-                  &overlay_monitor, &width, &height);
-
-    if (monitor_ == overlay_monitor) {
-        overlay_is_open_   = true;
-        active_overlay_    = overlay_identity.Str();
-        stored_dash_width_ = width;
-        EnableOverlayMode(true);
-    }
-}
-
-void PanelView::OnSpreadInitiate()
-{
-    if (overlay_is_open_)
+    if (opacity_maximized_toggle_ == enabled) {
         return;
-
-    EnableOverlayMode(true);
-}
-
-void PanelView::OnSpreadTerminate()
-{
-    if (overlay_is_open_)
-        return;
-
-    EnableOverlayMode(false);
-}
-
-void PanelView::OnLowGfxChanged()
-{
-    if (!Settings::Instance().low_gfx()) {
-        nux::ROPConfig rop;
-
-        rop.Blend               = true;
-        rop.SrcBlend            = GL_ZERO;
-        rop.DstBlend            = GL_SRC_COLOR;
-        nux::RGBA darken_colour = nux::RGBA(0.9f, 0.9f, 0.9f, 1.0f);
-        bg_darken_layer_.reset(new nux::ColorLayer(darken_colour, false, rop));
     }
 
+    opacity_maximized_toggle_ = enabled;
     ForceUpdateBackground();
 }
 
-void PanelView::AddPanelView(PanelIndicatorsView *child, unsigned int stretchFactor)
+int PanelView::GetStoredDashWidth() const { return stored_dash_width_; }
+
+void PanelView::SetActiveTitle(std::string const &title)
 {
-    layout_->AddView(child, stretchFactor, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_FULL);
-    auto conn = child->on_indicator_updated.connect([this](auto const([this](auto const &...args) {
-        PanelView::OnIndicatorViewUpdated(args...);
-    })... args) { PanelView::OnIndicatorViewUpdated(args...); });
-    on_indicator_updated_connections_.Add(conn);
-    AddChild(child);
+    active_title_ = title.empty() ? "Unity Desktop" : title;
 }
+
+std::string const &PanelView::GetActiveTitle() const { return active_title_; }
 
 std::string PanelView::GetName() const { return "UnityPanel"; }
 
-void PanelView::AddProperties(debug::IntrospectionData &introspection)
+void PanelView::Resize(int width, int height)
 {
-    introspection.add("backend", "remote")
-        .add("monitor", monitor_)
-        .add("active", IsActive())
-        .add("in_overlay_mode", InOverlayMode())
-        .add(GetAbsoluteGeometry());
-}
+    int const safe_w = width > 0 ? width : 1;
+    int const safe_h = height > 0 ? height : kDefaultPanelHeight;
 
-void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool force_draw)
-{
-    nux::Rect const &geo          = GetGeometry();
-    nux::Rect const &geo_absolute = GetAbsoluteGeometry();
-    nux::Rect const &mgeo         = UScreen::GetDefault()->GetMonitorGeometry(monitor_);
-    nux::Rect isect               = mgeo.Intersect(geo_absolute);
+    SetMinimumSize(safe_w, safe_h);
+    SetMaximumSize(safe_w, safe_h);
+    SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
 
-    if (!isect.width || !isect.height)
-        return;
-
-    UpdateBackground();
-
-    bool overlay_mode = InOverlayMode();
-    GfxContext.PushClippingRectangle(isect);
-
-    if (IsTransparent()) {
-        if (BackgroundEffectHelper::blur_type != BLUR_NONE) {
-            bg_blur_texture_ = bg_effect_helper_.GetBlurRegion();
-        } else {
-            bg_blur_texture_ = bg_effect_helper_.GetRegion();
-        }
-
-        if (bg_blur_texture_.IsValid()) {
-            nux::TexCoordXForm texxform_blur_bg;
-            texxform_blur_bg.flip_v_coord = true;
-            texxform_blur_bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-            texxform_blur_bg.uoffset = geo.x / static_cast<float>(geo_absolute.width);
-            texxform_blur_bg.voffset = geo.y / static_cast<float>(geo_absolute.height);
-
-            nux::ROPConfig rop;
-            rop.Blend    = false;
-            rop.SrcBlend = GL_ONE;
-            rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-
-            GfxContext.PushClippingRectangle(isect);
-
-#ifndef NUX_OPENGLES_20
-            if (GfxContext.UsingGLSLCodePath())
-                gPainter.PushDrawCompositionLayer(GfxContext, geo, bg_blur_texture_,
-                                                  texxform_blur_bg, nux::color::White,
-                                                  WindowManager::Default().average_color(),
-                                                  nux::LAYER_BLEND_MODE_OVERLAY, true, rop);
-            else
-                gPainter.PushDrawTextureLayer(GfxContext, geo, bg_blur_texture_, texxform_blur_bg,
-                                              nux::color::White, true, rop);
-#else
-            gPainter.PushDrawCompositionLayer(GfxContext, geo, bg_blur_texture_, texxform_blur_bg,
-                                              nux::color::White,
-                                              WindowManager::Default().average_color(),
-                                              nux::LAYER_BLEND_MODE_OVERLAY, true, rop);
-#endif
-
-            GfxContext.PopClippingRectangle();
-        }
-
-        if (overlay_mode && !Settings::Instance().low_gfx()) {
-            nux::GetPainter().RenderSinglePaintLayer(GfxContext, geo, bg_darken_layer_.get());
-
-            GfxContext.GetRenderStates().SetBlend(true, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            nux::TexCoordXForm refine_texxform;
-
-            int refine_x_pos
-                = geo.x
-                  + (stored_dash_width_
-                     - REFINE_GRADIENT_MIDPOINT.CP(Settings::Instance().em(monitor_)));
-
-            if (Settings::Instance().launcher_position() == LauncherPosition::LEFT)
-                refine_x_pos += unity::Settings::Instance().LauncherSize(monitor_);
-            GfxContext.QRP_1Tex(refine_x_pos, geo.y, bg_refine_tex_->GetWidth(),
-                                bg_refine_tex_->GetHeight(), bg_refine_tex_->GetDeviceTexture(),
-                                refine_texxform, nux::color::White);
-
-            GfxContext.QRP_1Tex(refine_x_pos + bg_refine_tex_->GetWidth(), geo.y, geo.width,
-                                geo.height, bg_refine_single_column_tex_->GetDeviceTexture(),
-                                refine_texxform, nux::color::White);
-        }
+    if (parent_) {
+        parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
     }
-
-    if (!overlay_mode || !GfxContext.UsingGLSLCodePath())
-        nux::GetPainter().RenderSinglePaintLayer(GfxContext, geo, bg_layer_.get());
-
-    GfxContext.PopClippingRectangle();
-
-    if (needs_geo_sync_) {
-        SyncGeometries();
-        needs_geo_sync_ = false;
-    }
-}
-
-void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
-{
-    nux::Rect const &geo = GetGeometry();
-    bool overlay_mode    = InOverlayMode();
-    int bgs              = 1;
-
-    GfxContext.PushClippingRectangle(geo);
-
-    GfxContext.GetRenderStates().SetBlend(true);
-    GfxContext.GetRenderStates().SetPremultipliedBlend(nux::SRC_OVER);
-
-    if (bg_blur_texture_.IsValid() && IsTransparent()) {
-        nux::Rect const &geo_absolute = GetAbsoluteGeometry();
-        nux::TexCoordXForm texxform_blur_bg;
-        texxform_blur_bg.flip_v_coord = true;
-        texxform_blur_bg.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-        texxform_blur_bg.uoffset = geo.x / static_cast<float>(geo_absolute.width);
-        texxform_blur_bg.voffset = geo.y / static_cast<float>(geo_absolute.height);
-
-        nux::ROPConfig rop;
-        rop.Blend    = false;
-        rop.SrcBlend = GL_ONE;
-        rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-
-#ifndef NUX_OPENGLES_20
-        if (GfxContext.UsingGLSLCodePath())
-            gPainter.PushCompositionLayer(GfxContext, geo, bg_blur_texture_, texxform_blur_bg,
-                                          nux::color::White,
-                                          WindowManager::Default().average_color(),
-                                          nux::LAYER_BLEND_MODE_OVERLAY, true, rop);
-        else
-            gPainter.PushTextureLayer(GfxContext, geo, bg_blur_texture_, texxform_blur_bg,
-                                      nux::color::White, true, rop);
-
-#else
-        gPainter.PushCompositionLayer(GfxContext, geo, bg_blur_texture_, texxform_blur_bg,
-                                      nux::color::White, WindowManager::Default().average_color(),
-                                      nux::LAYER_BLEND_MODE_OVERLAY, true, rop);
-#endif
-        bgs++;
-
-        if (overlay_mode) {
-            if (Settings::Instance().low_gfx()) {
-                rop.Blend            = false;
-                auto const &bg_color = WindowManager::Default().average_color();
-                bg_darken_layer_.reset(new nux::ColorLayer(bg_color, false, rop));
-            }
-
-            nux::GetPainter().PushLayer(GfxContext, geo, bg_darken_layer_.get());
-            bgs++;
-
-            nux::Rect refine_geo = geo;
-
-            int refine_x_pos
-                = geo.x
-                  + (stored_dash_width_
-                     - REFINE_GRADIENT_MIDPOINT.CP(Settings::Instance().em(monitor_)));
-            if (Settings::Instance().launcher_position() == LauncherPosition::LEFT)
-                refine_x_pos += unity::Settings::Instance().LauncherSize(monitor_);
-
-            refine_geo.x     = refine_x_pos;
-            refine_geo.width = bg_refine_tex_->GetWidth();
-
-            if (!Settings::Instance().low_gfx()) {
-                nux::GetPainter().PushLayer(GfxContext, refine_geo, bg_refine_layer_.get());
-                bgs++;
-
-                refine_geo.x     += refine_geo.width;
-                refine_geo.width  = geo.width;
-                nux::GetPainter().PushLayer(GfxContext, refine_geo,
-                                            bg_refine_single_column_layer_.get());
-                bgs++;
-            }
-        }
-    }
-
-    if (!overlay_mode || !GfxContext.UsingGLSLCodePath())
-        gPainter.PushLayer(GfxContext, geo, bg_layer_.get());
-
-    if (overlay_mode && !Settings::Instance().low_gfx()) {
-        // apply the shine
-        nux::TexCoordXForm texxform;
-        texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-        texxform.SetWrap(nux::TEXWRAP_CLAMP, nux::TEXWRAP_CLAMP);
-
-        nux::ROPConfig rop;
-        rop.Blend    = true;
-        rop.SrcBlend = GL_DST_COLOR;
-        rop.DstBlend = GL_ONE;
-        nux::GetPainter().PushTextureLayer(GfxContext, geo, panel_sheen_->GetDeviceTexture(),
-                                           texxform, nux::color::White, false, rop);
-    }
-    layout_->ProcessDraw(GfxContext, force_draw);
-
-    gPainter.PopBackground(bgs);
-
-    GfxContext.GetRenderStates().SetBlend(false);
-    GfxContext.PopClippingRectangle();
 }
 
 void PanelView::UpdateBackground()
 {
-    if (!is_dirty_)
+    if (!is_dirty_) {
         return;
+    }
 
-    WindowManager &wm = WindowManager::Default();
-    is_dirty_         = false;
+    is_dirty_ = false;
 
-    nux::ROPConfig rop;
-    rop.Blend    = true;
-    rop.SrcBlend = GL_ONE;
-    rop.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-
-    if (overlay_is_open_ || wm.IsScaleActive()) {
-        bg_layer_.reset(new nux::ColorLayer(wm.average_color(), true, rop));
+    if (overlay_is_open_) {
+        // Aubergine-tinted translucent bar when Dash/overlay is active
+        bg_layer_ = std::make_unique<nux::ColorLayer>(
+            nux::RGBA(0.17f, 0.09f, 0.14f, std::min(opacity_, 0.85f)), true);
     } else {
-        double opacity = opacity_;
-
-        if (opacity_maximized_toggle_) {
-            unsigned long maximized_win = menu_view_->maximized_window();
-
-            if (wm.IsExpoActive() || (maximized_win != 0 && !wm.IsWindowObscured(maximized_win)))
-                opacity = 1.0f;
-        }
-
-        auto const &tex = panel::Style::Instance().GetBackground();
-        nux::TexCoordXForm texxform;
-        texxform.SetTexCoordType(nux::TexCoordXForm::OFFSET_COORD);
-        texxform.SetWrap(nux::TEXWRAP_REPEAT, nux::TEXWRAP_CLAMP);
-
-        bg_layer_.reset(new nux::TextureLayer(tex->GetDeviceTexture(), texxform,
-                                              nux::color::White * opacity, true, rop));
+        // Authentic Unity 7 Ambiance charcoal bar
+        bg_layer_ = std::make_unique<nux::ColorLayer>(
+            nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
     }
 }
 
@@ -535,226 +183,95 @@ void PanelView::ForceUpdateBackground()
 {
     is_dirty_ = true;
     UpdateBackground();
-
-    QueueRelayout();
-    QueueDraw();
 }
 
-void PanelView::PreLayoutManagement()
+void PanelView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 {
-    View::PreLayoutManagement();
-
-    int tray_width = 0;
-    if (tray_)
-        tray_width = tray_->GetBaseWidth();
-
-    int menu_width = GetMaximumWidth() - indicators_->GetBaseWidth() - tray_width;
-
-    menu_view_->SetMinimumWidth(menu_width);
-    menu_view_->SetMaximumWidth(menu_width);
-}
-
-//
-// Signals
-//
-void PanelView::OnObjectAdded(indicator::Indicator::Ptr const &proxy)
-{
-    // Appmenu is treated differently as it needs to expand
-    // We could do this in a more special way, but who has the time for special?
-    if (proxy->IsAppmenu()) {
-        menu_view_->AddIndicator(proxy);
-    } else {
-        indicators_->AddIndicator(proxy);
-    }
-
-    QueueRelayout();
-    QueueDraw();
-}
-
-void PanelView::OnObjectRemoved(indicator::Indicator::Ptr const &proxy)
-{
-    if (proxy->IsAppmenu()) {
-        menu_view_->RemoveIndicator(proxy);
-    } else {
-        indicators_->RemoveIndicator(proxy);
-    }
-
-    QueueRelayout();
-    QueueDraw();
-}
-
-void PanelView::OnIndicatorViewUpdated()
-{
-    needs_geo_sync_ = true;
-    QueueRelayout();
-    QueueDraw();
-}
-
-void PanelView::OnMenuPointerMoved(int x, int y, double speed)
-{
-    nux::Rect const &geo = GetAbsoluteGeometry();
-
-    if (geo.IsPointInside(x, y)) {
-        PanelIndicatorEntryView *view = nullptr;
-
-        if (menu_view_->HasMenus())
-            view = menu_view_->ActivateEntryAt(x, y);
-
-        if (!view)
-            indicators_->ActivateEntryAt(x, y);
-
-        menu_view_->SetMousePosition(x, y);
-    } else {
-        menu_view_->SetMousePosition(-1, -1);
-    }
-}
-
-bool PanelView::ActivateFirstSensitive()
-{
-    if (!IsActive())
-        return false;
-
-    if ((menu_view_->HasKeyActivableMenus() && menu_view_->ActivateIfSensitive())
-        || indicators_->ActivateIfSensitive()) {
-        // Since this only happens on keyboard events, we need to prevent that the
-        // pointer tracker would select another entry.
-        return true;
-    }
-
-    return false;
-}
-
-bool PanelView::ActivateEntry(std::string const &entry_id)
-{
-    if (!IsActive())
-        return false;
-
-    if ((menu_view_->HasKeyActivableMenus() && menu_view_->ActivateEntry(entry_id, 0))
-        || indicators_->ActivateEntry(entry_id, 0)) {
-        // Since this only happens on keyboard events, we need to prevent that the
-        // pointer tracker would select another entry.
-        return true;
-    }
-
-    return false;
-}
-
-//
-// Useful Public Methods
-//
-
-void PanelView::SetOpacity(float opacity)
-{
-    if (opacity_ == opacity)
+    nux::Geometry const &geo = GetGeometry();
+    if (geo.width <= 0 || geo.height <= 0) {
         return;
+    }
 
-    opacity_ = (opacity <= 0.0f ? 0.0001f : opacity); // Not to get a black menu area
-    bg_effect_helper_.enabled = IsTransparent();
+    UpdateBackground();
+    GfxContext.PushClippingRectangle(geo);
 
-    ForceUpdateBackground();
-}
+    if (bg_layer_) {
+        bg_layer_->SetGeometry(geo);
+        bg_layer_->Renderlayer(GfxContext);
+    }
 
-bool PanelView::IsTransparent() { return (opacity_ < 1.0f || InOverlayMode()); }
-
-void PanelView::SetOpacityMaximizedToggle(bool enabled)
-{
-    if (opacity_maximized_toggle_ != enabled) {
-        if (enabled) {
-            WindowManager &win_manager = WindowManager::Default();
-            auto update_bg_lambda      = [this](guint32) { ForceUpdateBackground(); };
-            auto conn                  = &maximized_opacity_toggle_connections_;
-
-            conn->Add(win_manager.window_minimized.connect(update_bg_lambda));
-            conn->Add(win_manager.window_unminimized.connect(update_bg_lambda));
-            conn->Add(win_manager.window_maximized.connect(update_bg_lambda));
-            conn->Add(win_manager.window_restored.connect(update_bg_lambda));
-            conn->Add(win_manager.window_mapped.connect(update_bg_lambda));
-            conn->Add(win_manager.window_unmapped.connect(update_bg_lambda));
-            conn->Add(
-                win_manager.initiate_expo.connect([this](auto const([this](auto const &...args) {
-                    PanelView::ForceUpdateBackground(args...);
-                })... args) { PanelView::ForceUpdateBackground(args...); }));
-            conn->Add(
-                win_manager.terminate_expo.connect([this](auto const([this](auto const &...args) {
-                    PanelView::ForceUpdateBackground(args...);
-                })... args) { PanelView::ForceUpdateBackground(args...); }));
-            conn->Add(win_manager.screen_viewport_switch_ended.connect(
-                [this](auto const([this](auto const &...args) {
-                    PanelView::ForceUpdateBackground(args...);
-                })... args) { PanelView::ForceUpdateBackground(args...); }));
-        } else {
-            maximized_opacity_toggle_connections_.Clear();
+    if (overlay_is_open_) {
+        if (bg_darken_layer_) {
+            bg_darken_layer_->SetGeometry(geo);
+            bg_darken_layer_->Renderlayer(GfxContext);
         }
 
-        opacity_maximized_toggle_ = enabled;
-        ForceUpdateBackground();
-    }
-}
+        if (bg_refine_tex_) {
+            int const refine_x = geo.x + (stored_dash_width_ - kRefineGradientMidpoint);
+            GfxContext.QRP_1Tex(refine_x, geo.y, bg_refine_tex_->GetWidth(),
+                                bg_refine_tex_->GetHeight(), bg_refine_tex_.get());
 
-std::string PanelView::GetPanelName() const
-{
-    return GetName() + std::to_string(reinterpret_cast<uintptr_t>(this)) + '_'
-           + std::to_string(monitor_);
-}
+            if (bg_refine_single_column_tex_) {
+                int const fill_x = refine_x + bg_refine_tex_->GetWidth();
+                GfxContext.QRP_1Tex(fill_x, geo.y, geo.width, geo.height,
+                                    bg_refine_single_column_tex_.get());
+            }
+        }
 
-void PanelView::SyncGeometries()
-{
-    indicator::EntryLocationMap locations;
-
-    if (menu_view_->HasMenus())
-        menu_view_->GetGeometryForSync(locations);
-
-    indicators_->GetGeometryForSync(locations);
-    remote_->SyncGeometries(GetPanelName(), locations);
-}
-
-void PanelView::SetMonitor(int monitor)
-{
-    auto mouse_tracker_cb = [this](auto const([this](auto const &...args) {
-        PanelView::OnMenuPointerMoved(args...);
-    })... args) { PanelView::OnMenuPointerMoved(args...); };
-    menus_->UnregisterTracker(GetPanelName(), mouse_tracker_cb);
-
-    monitor_ = monitor;
-    menu_view_->SetMonitor(monitor);
-    indicators_->SetMonitor(monitor);
-    menus_->RegisterTracker(GetPanelName(), mouse_tracker_cb);
-    Resize();
-
-    if (WindowManager::Default().IsScaleActive())
-        EnableOverlayMode(true);
-}
-
-void PanelView::Resize()
-{
-    int height              = Style::Instance().PanelHeight(monitor_);
-    auto const &monitor_geo = UScreen::GetDefault()->GetMonitorGeometry(monitor_);
-
-    SetMinMaxSize(monitor_geo.width, height);
-    parent_->SetGeometry({monitor_geo.x, monitor_geo.y, monitor_geo.width, height});
-
-    for (auto *child : layout_->GetChildren()) {
-        child->SetMinimumHeight(height);
-        child->SetMaximumHeight(height);
+        if (panel_sheen_) {
+            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, panel_sheen_.get(),
+                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.35f));
+        }
     }
 
-    QueueRelayout();
+    // Subtle top highlight + crisp 1px bottom hairline
+    GfxContext.QRP_Color(geo.x, geo.y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.08f));
+    GfxContext.QRP_Color(geo.x, geo.y + geo.height - 1, geo.width, 1,
+                         nux::RGBA(0.0f, 0.0f, 0.0f, 0.35f));
+
+    if (panel_shadow_ && geo.height > kDefaultPanelHeight) {
+        GfxContext.QRP_1Tex(geo.x, geo.y + kDefaultPanelHeight, geo.width,
+                            panel_shadow_->GetHeight(), panel_shadow_.get());
+    }
+
+    GfxContext.PopClippingRectangle();
 }
 
-int PanelView::GetMonitor() const { return monitor_; }
-
-bool PanelView::IsActive() const { return menu_view_->GetControlsActive(); }
-
-int PanelView::GetStoredDashWidth() const { return stored_dash_width_; }
-
-ui::EdgeBarrierSubscriber::Result
-PanelView::HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
-                              ui::BarrierEvent::Ptr event)
+void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 {
-    if (WindowManager::Default().IsAnyWindowMoving())
-        return ui::EdgeBarrierSubscriber::Result::IGNORED;
+    nux::Geometry const &geo = GetGeometry();
+    if (geo.width <= 0 || geo.height <= 0) {
+        return;
+    }
 
-    return ui::EdgeBarrierSubscriber::Result::NEEDS_RELEASE;
+    GfxContext.PushClippingRectangle(geo);
+
+    if (GfxContext.IsFontLoaded()) {
+        float const text_y = static_cast<float>(geo.y)
+            + (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
+
+        GfxContext.DrawText(active_title_, static_cast<float>(geo.x) + 12.0f, text_y,
+                            nux::RGBA(0.95f, 0.95f, 0.95f, 0.96f));
+
+        std::string const clock_str = CurrentClockString();
+        float const clock_w = GfxContext.MeasureTextWidth(clock_str);
+        float const clock_x = static_cast<float>(geo.x + geo.width) - clock_w - 14.0f;
+
+        GfxContext.DrawText(clock_str, clock_x, text_y,
+                            nux::RGBA(0.95f, 0.95f, 0.95f, 0.96f));
+
+        // Subtle Unity status indicator dots to the left of the clock
+        int dot_x = static_cast<int>(clock_x) - 20;
+        int const dot_y = geo.y + (geo.height - 6) / 2;
+        for (int i = 0; i < 3; ++i) {
+            GfxContext.QRP_RoundedRect(dot_x, dot_y, 6, 6, 3.0f,
+                                       nux::RGBA(0.88f, 0.88f, 0.88f, 0.65f));
+            dot_x -= 14;
+        }
+    }
+
+    nux::View::DrawContent(GfxContext, force_draw);
+    GfxContext.PopClippingRectangle();
 }
 
 } // namespace unity::panel

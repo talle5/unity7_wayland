@@ -3,10 +3,11 @@
 #ifndef UREAREA_H
 #define UREAREA_H
 
-#include "Graphics/GraphicsEngine.h"
+#include "NuxGraphics/GraphicsEngine.h"
 
 namespace nux
 {
+
 
 class TextureArea : public View
 {
@@ -15,27 +16,34 @@ class TextureArea : public View
     TextureArea();
     ~TextureArea() override;
 
+
     void SetTexture(IOpenGLBaseTexture *texture);
 
+
     void SetColor(const RGB &color);
+
 
     void SetPaintLayer(AbstractPaintLayer *layer);
 
     void LoadImageFile(const std::string &filename);
 
+
     [[nodiscard]] AbstractPaintLayer *GetPaintLayer() const;
+
+
 
     void Set2DRotation(float angle);
 
     [[nodiscard]] Matrix4 Get2DRotation() const;
 
-    nux::SimpleSignal<void(int(int))> sigMouseDown;
+    nux::Signal<void(int, int)> sigMouseDown;
 
-    nux::SimpleSignal<void(int(int))> sigMouseDrag;
+    nux::Signal<void(int, int)> sigMouseDrag;
+
 
     protected:
-    void Draw(Renderer2D& render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
     void RecvMouseDown(int x, int y, long button_flags, long key_flags);
     void RecvMouseUp(int x, int y, long button_flags, long key_flags);
@@ -49,6 +57,7 @@ class TextureArea : public View
     AbstractPaintLayer *paint_layer_;
 
     Matrix4 rotation_2d_;
+
 };
 
 using Image = TextureArea;

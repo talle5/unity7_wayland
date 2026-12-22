@@ -11,9 +11,11 @@ namespace nux
 template <typename T> class Matrix3x3
 {
     public:
+    Matrix3x3<T>();
+    ~Matrix3x3();
 
     Matrix3x3(const Matrix3x3<T> &);
-    Matrix3x3(T a00, T a01, T a02, T a10, T a11, T a12, T a20, T a21, T a22);
+    Matrix3x3<T>(T a00, T a01, T a02, T a10, T a11, T a12, T a20, T a21, T a22);
 
     Matrix3x3<T> &operator=(const Matrix3x3<T> &);
     bool operator==(const Matrix3x3<T> &);
@@ -49,6 +51,13 @@ template <typename T> class Matrix3x3
     static Matrix3x3<T> ZERO();
     T m[3][3];
 };
+
+
+template <typename T> Matrix3x3<T>::Matrix3x3() { Identity(); }
+
+
+template <typename T> Matrix3x3<T>::~Matrix3x3() = default;
+
 
 template <typename T> Matrix3x3<T>::Matrix3x3(const Matrix3x3<T> &M)
 {

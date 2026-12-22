@@ -1,15 +1,28 @@
 #include "View.h"
-#include "../NuxCore/Math/Point.h"
-#include "../NuxCore/Rect.h"
-#include "../Graphics/Events.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "Area.h"
+#include "Events.h"
+#include "GraphicsEngine.h"
+#include "InputArea.h"
 #include "Layout.h"
+#include "Math/Point.h"
+#include "NuxCore.h"
+#include "Rect.h"
 
 namespace nux
 {
-View::View() : m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) {}
 
-View::~View() { RemoveLayout(); }
+View::View()
+    : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) 
+{
+}
+
+View::~View()
+{
+    // Texturas de backup removidas. O GTK4 gere o cache de widgets.
+    RemoveLayout();
+}
 
 long View::ComputeContentSize()
 {
@@ -18,9 +31,11 @@ long View::ComputeContentSize()
         long ret = view_layout_->ComputeContentSize();
         PostLayoutManagement(ret);
         return ret; // Simplificado: repassa o resultado do layout
+    } else {
+        PreLayoutManagement();
+        return PostLayoutManagement(1
+                                    | 2); // 1 e 2 são as flags antigas para CompliantWidth/Height
     }
-    PreLayoutManagement();
-    return PostLayoutManagement(1 | 2); // 1 e 2 são as flags antigas para CompliantWidth/Height
 }
 
 void View::ComputeContentPosition(float offsetX, float offsetY)
@@ -54,7 +69,7 @@ void View::PostResizeGeometry() {}
 // =========================================================================
 // O CORAÇÃO DO DESENHO (Limpo das matrizes antigas e FBOs manuais)
 // =========================================================================
-void View::ProcessDraw(Renderer2D &render, bool force_draw)
+void View::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
 {
     full_view_draw_cmd_ = false;
 
@@ -64,10 +79,10 @@ void View::ProcessDraw(Renderer2D &render, bool force_draw)
         draw_cmd_queued_    = true;
         full_view_draw_cmd_ = true;
 
-        Draw(render, force_draw);
-        DrawContent(render, force_draw);
+        Draw(graphics_engine, force_draw);
+        DrawContent(graphics_engine, force_draw);
     } else if (update_backup_texture_) {
-        DrawContent(render, false);
+        DrawContent(graphics_engine, false);
     }
 
     if (view_layout_) {
@@ -79,6 +94,10 @@ void View::ProcessDraw(Renderer2D &render, bool force_draw)
     full_view_draw_cmd_    = false;
     update_backup_texture_ = false;
 }
+
+void View::Draw(GraphicsEngine &, bool) {}
+
+void View::DrawContent(GraphicsEngine &, bool) {}
 
 bool View::IsRedrawNeeded() { return draw_cmd_queued_; }
 
@@ -121,10 +140,8 @@ bool View::SetLayout(Layout *layout)
     view_layout_ = layout;
     LayoutAdded.emit(this, view_layout_);
 
-    view_layout_->queue_draw.connect(
-        [this](auto const &...args) { View::ChildViewQueuedDraw(args...); });
-    view_layout_->child_queue_draw.connect(
-        [this](auto const &...args) { View::ChildViewQueuedDraw(args...); });
+    view_layout_->queue_draw.connect(nux::MemFun(this, &View::ChildViewQueuedDraw));
+    view_layout_->child_queue_draw.connect(nux::MemFun(this, &View::ChildViewQueuedDraw));
     return true;
 }
 
@@ -164,9 +181,9 @@ bool View::SearchInFirstSubNodes(Area *bo)
     return false;
 }
 
-void View::SetGeometry(const Rect &geo)
+void View::SetGeometry(const Geometry &geo)
 {
-    Area::SetGeometry(geo.x, geo.y, geo.w, geo.h);
+    Area::SetGeometry(geo.x, geo.y, geo.width, geo.height);
     ComputeContentSize();
     PostResizeGeometry();
 }
@@ -242,4 +259,5 @@ Area *View::KeyNavIteration(KeyNavDirection direction)
 bool View::AcceptKeyNavFocus() { return true; }
 
 void View::NeedSoftRedraw() {}
+
 } // namespace nux

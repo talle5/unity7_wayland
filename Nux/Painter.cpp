@@ -20,23 +20,23 @@
  */
 
 #include "Painter.h"
-#include "../NuxCore/Rect.h"
 #include "AbstractPaintLayer.h"
 #include "Colors.h"
+#include <epoxy/gl_generated.h>
 )
 
-#include "../Graphics/GraphicsEngine.h"
+#include "GraphicsEngine.h"
 #include "IOpenGLTexture.h"
 
-#include "../NuxCore/NuxCore.h"
-#include "Graphics/GLTextureResourceManager.h"
+#include "NuxCore.h"
+#include "NuxGraphics/GLTextureResourceManager.h"
 #include "PaintLayer.h"
 #include "Rect.h"
 
 #include "Theme.h"
 #include "Utils.h"
 #include "WidgetMetrics.h"
-#include <GL/gl.h>
+#include <epoxy/gl.h>
 #include <memory>
 #include <string>
 
@@ -71,8 +71,8 @@ namespace nux
 
     GeometryPositioning::~GeometryPositioning() = default;
 
-    Rect ComputeGeometryPositioning(const Rect &container_geo, const Rect &content_geo,
-                                    GeometryPositioning gctx)
+    Geometry ComputeGeometryPositioning(const Geometry &container_geo, const Geometry &content_geo,
+                                        GeometryPositioning gctx)
     {
         int x_pos, y_pos;
         int w, h;
@@ -125,7 +125,7 @@ namespace nux
             y_pos = container_geo.y + gctx.m_vertical_margin;
         }
 
-        return {x_pos, y_pos, w, h};
+        return Geometry(x_pos, y_pos, w, h);
     }
 
     InteractState::InteractState()
@@ -151,7 +151,7 @@ namespace nux
     BasePainter::~BasePainter() { EmptyBackgroundStack(); }
 
     int BasePainter::PaintColorTextLineEdit(
-        GraphicsEngine & render, const Rect &g, std::string const &Str, RGB TextColor,
+        GraphicsEngine & graphics_engine, const Geometry &g, std::string const &Str, RGB TextColor,
         bool WriteAlphaChannel, RGB SelectedTextColor, RGB SelectedTextBackgroundColor,
         RGB TextBlinkColor, RGB CursorColor, bool ShowCursor, unsigned int CursorPosition,
         int offset, int selection_start, int selection_end) const
@@ -169,8 +169,8 @@ namespace nux
             offset, selection_start, selection_end);
     }
 
-    int BasePainter::PaintTextLineStatic(GraphicsEngine & render,
-                                         std::shared_ptr<FontTexture> Font, Rect const &g,
+    int BasePainter::PaintTextLineStatic(GraphicsEngine & graphics_engine,
+                                         std::shared_ptr<FontTexture> Font, Geometry const &g,
                                          std::string const &text_line, RGB const &color,
                                          bool WriteAlphaChannel, TextAlignment alignment) const
     {
@@ -185,7 +185,7 @@ namespace nux
                                                          WriteAlphaChannel, alignment);
     }
 
-    void BasePainter::Draw2DTexture(GraphicsEngine & render, IOpenGLBaseTexture * texture, int x,
+    void BasePainter::Draw2DTexture(GraphicsEngine & graphics_engine, IOpenGLBaseTexture * texture, int x,
                                     int y) const
     {
         float tex_w, tex_h;
@@ -197,8 +197,9 @@ namespace nux
                                  color::White);
     }
 
-    void BasePainter::Draw2DTextureAligned(GraphicsEngine & render, IOpenGLBaseTexture * texture,
-                                           const Rect &g, TextureAlignmentStyle tex_align) const
+    void BasePainter::Draw2DTextureAligned(GraphicsEngine & graphics_engine, IOpenGLBaseTexture * texture,
+                                           const Geometry &g, TextureAlignmentStyle tex_align)
+        const
     {
         int x_pos, y_pos;
         int tex_w, tex_h;
@@ -229,17 +230,19 @@ namespace nux
             y_pos = g.y + tex_align.vertical_margin;
         }
 
-        PaintTextureShape(render, Rect(x_pos, y_pos, tex_w, tex_h), texture, 0, 0, 0, 0, false);
+        PaintTextureShape(graphics_engine, Geometry(x_pos, y_pos, tex_w, tex_h), texture, 0, 0, 0,
+                          0, 0);
     }
 
     ///////////////////
     // Draw QUADS    //
     ///////////////////
 
-    void BasePainter::Paint2DQuadColor(GraphicsEngine & render, const Rect &g, const RGB &c0) const
+    void BasePainter::Paint2DQuadColor(GraphicsEngine & graphics_engine, const Geometry &g,
+                                       const RGB &c0) const
     { graphics_engine.QRP_Color(g.x, g.y, g.GetWidth(), g.GetHeight(), c0); }
 
-    void BasePainter::Paint2DQuadColor(GraphicsEngine & render, const Rect &g,
+    void BasePainter::Paint2DQuadColor(GraphicsEngine & graphics_engine, const Geometry &g,
                                        const RGB &c0_top_left, const RGB &c1_bottom_left,
                                        const RGB &c2_bottom_right, const RGB &c3_top_right) const
     {
@@ -247,61 +250,63 @@ namespace nux
                                   c1_bottom_left, c2_bottom_right, c3_top_right);
     }
 
-    void BasePainter::Paint2DQuadColor(GraphicsEngine & render, int x, int y, int width,
+    void BasePainter::Paint2DQuadColor(GraphicsEngine & graphics_engine, int x, int y, int width,
                                        int height, const RGB &c0) const
     { graphics_engine.QRP_Color(x, y, width, height, c0); }
 
-    void BasePainter::Paint2DQuadColor(
-        GraphicsEngine & render, int x, int y, int width, int height, const RGB &c0_top_left,
-        const RGB &c1_bottom_left, const RGB &c2_bottom_right, const RGB &c3_top_right) const
+    void BasePainter::Paint2DQuadColor(GraphicsEngine & graphics_engine, int x, int y, int width,
+                                       int height, const RGB &c0_top_left,
+                                       const RGB &c1_bottom_left, const RGB &c2_bottom_right,
+                                       const RGB &c3_top_right) const
     {
         graphics_engine.QRP_Color(x, y, width, height, c0_top_left, c1_bottom_left,
                                   c2_bottom_right, c3_top_right);
     }
 
-    void BasePainter::Paint2DQuadVGradient(GraphicsEngine & render, const Rect &g, RGB TopColor,
-                                           RGB BottomColor) const
-    { Paint2DQuadColor(render, g, TopColor, BottomColor, BottomColor, TopColor); }
+    void BasePainter::Paint2DQuadVGradient(GraphicsEngine & graphics_engine, const Geometry &g,
+                                           RGB TopColor, RGB BottomColor) const
+    { Paint2DQuadColor(graphics_engine, g, TopColor, BottomColor, BottomColor, TopColor); }
 
-    void BasePainter::Paint2DQuadHGradient(GraphicsEngine & render, const Rect &g, RGB LeftColor,
-                                           RGB RightColor) const
-    { Paint2DQuadColor(render, g, LeftColor, LeftColor, RightColor, LeftColor); }
+    void BasePainter::Paint2DQuadHGradient(GraphicsEngine & graphics_engine, const Geometry &g,
+                                           RGB LeftColor, RGB RightColor) const
+    { Paint2DQuadColor(graphics_engine, g, LeftColor, LeftColor, RightColor, LeftColor); }
 
     /////////////////////////////
     // Draw QUADS WIREFRAME    //
     /////////////////////////////
-    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & render, const Rect &g, RGB c0) const
+    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & graphics_engine, const Geometry &g,
+                                           RGB c0) const
     { graphics_engine.QRP_QuadWireframe(g.x, g.y, g.GetWidth(), g.GetHeight(), c0, c0, c0, c0); }
 
-    // void BasePainter::Paint2DQuadWireframe(GraphicsEngine& render, const
-    // Rect &g, RGB c0_left, RGB c1_right) const
+    // void BasePainter::Paint2DQuadWireframe(GraphicsEngine& graphics_engine, const
+    // Geometry &g, RGB c0_left, RGB c1_right) const
     // {
     //     graphics_engine.QRP_QuadWireframe(g.x, g.y, g.GetWidth(), g.GetHeight(),
     //     c0_left, c0_left, c1_right, c1_right);
     // }
 
-    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & render, const Rect &g, RGB c_top_left,
-                                           RGB c_bottom_left, RGB c_bottom_right, RGB c_top_right)
-        const
+    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & graphics_engine, const Geometry &g,
+                                           RGB c_top_left, RGB c_bottom_left, RGB c_bottom_right,
+                                           RGB c_top_right) const
     {
         graphics_engine.QRP_QuadWireframe(g.x, g.y, g.GetWidth(), g.GetHeight(), c_top_left,
                                           c_bottom_left, c_bottom_right, c_top_right);
     }
 
-    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & render, int x, int y, int width,
-                                           int height, RGB c0) const
+    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & graphics_engine, int x, int y,
+                                           int width, int height, RGB c0) const
     { graphics_engine.QRP_QuadWireframe(x, y, width, height, c0, c0, c0, c0); }
 
-    // void BasePainter::Paint2DQuadWireframe(GraphicsEngine& render, int
+    // void BasePainter::Paint2DQuadWireframe(GraphicsEngine& graphics_engine, int
     // x, int y, int width, int height, RGB c0_left, RGB c1_right) const
     // {
     //     graphics_engine.QRP_QuadWireframe(x, y, width, height, c0_left, c0_left,
     //     c1_right, c1_right);
     // }
 
-    void BasePainter::Paint2DQuadWireframe(GraphicsEngine & render, int x, int y, int width,
-                                           int height, RGB c_top_left, RGB c_bottom_left,
-                                           RGB c_bottom_right, RGB c_top_right) const
+    void BasePainter::Paint2DQuadWireframe(
+        GraphicsEngine & graphics_engine, int x, int y, int width, int height, RGB c_top_left,
+        RGB c_bottom_left, RGB c_bottom_right, RGB c_top_right) const
     {
         graphics_engine.QRP_QuadWireframe(x, y, width, height, c_top_left, c_bottom_left,
                                           c_bottom_right, c_top_right);
@@ -310,64 +315,65 @@ namespace nux
     //////////////////////
     // Draw TRIANGLES   //
     //////////////////////
-    void BasePainter::Draw2DTriangleColor(GraphicsEngine & render, int x0, int y0, int x1, int y1,
-                                          int x2, int y2, RGB c0)
+    void BasePainter::Draw2DTriangleColor(GraphicsEngine & graphics_engine, int x0, int y0, int x1,
+                                          int y1, int x2, int y2, RGB c0)
     { graphics_engine.QRP_Triangle(x0, y0, x1, y1, x2, y2, c0); }
 
-    void BasePainter::Draw2DTriangleColor(GraphicsEngine & render, int x0, int y0, int x1, int y1,
-                                          int x2, int y2, RGB c0, RGB c1, RGB c2)
+    void BasePainter::Draw2DTriangleColor(GraphicsEngine & graphics_engine, int x0, int y0, int x1,
+                                          int y1, int x2, int y2, RGB c0, RGB c1, RGB c2)
     { graphics_engine.QRP_Triangle(x0, y0, x1, y1, x2, y2, c0, c1, c2); }
 
     //////////////////////
     // DRAW LINES       //
     //////////////////////
-    void BasePainter::Draw2DLine(GraphicsEngine & render, int x0, int y0, int x1, int y1, RGB c0)
-        const
+    void BasePainter::Draw2DLine(GraphicsEngine & graphics_engine, int x0, int y0, int x1, int y1,
+                                 RGB c0) const
     { graphics_engine.QRP_Line(x0, y0, x1, y1, c0); }
-    void BasePainter::Draw2DLine(GraphicsEngine & render, int x0, int y0, int x1, int y1, RGB c0,
-                                 RGB c1) const
+    void BasePainter::Draw2DLine(GraphicsEngine & graphics_engine, int x0, int y0, int x1, int y1,
+                                 RGB c0, RGB c1) const
     { graphics_engine.QRP_Line(x0, y0, x1, y1, c0, c1); }
 
     ////////////////////
     // Themes         //
     ////////////////////
 
-    void BasePainter::PaintShape(GraphicsEngine & render, const Rect &geo, const RGB &c0,
-                                 UXStyleImageRef style, bool WriteAlpha) const
+    void BasePainter::PaintShape(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                 const RGB &c0, UXStyleImageRef style, bool WriteAlpha) const
     {
         ROPConfig ROP;
         ROP.Blend    = true;
         ROP.SrcBlend = GL_SRC_ALPHA;
         ROP.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-        PaintShapeCornerROP(render, geo, c0, style,
+        PaintShapeCornerROP(graphics_engine, geo, c0, style,
                             eCornerTopLeft | eCornerTopRight | eCornerBottomLeft
                                 | eCornerBottomRight,
                             WriteAlpha, ROP);
     }
 
-    void BasePainter::PaintShapeCorner(GraphicsEngine & render, const Rect &geo, const RGB &c0,
-                                       UXStyleImageRef style, long corners, bool WriteAlpha) const
+    void BasePainter::PaintShapeCorner(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                       const RGB &c0, UXStyleImageRef style, long corners,
+                                       bool WriteAlpha) const
     {
         ROPConfig ROP;
         ROP.Blend    = true;
         ROP.SrcBlend = GL_SRC_ALPHA;
         ROP.DstBlend = GL_ONE_MINUS_SRC_ALPHA;
-        PaintShapeCornerROP(render, geo, c0, style, corners, WriteAlpha, ROP);
+        PaintShapeCornerROP(graphics_engine, geo, c0, style, corners, WriteAlpha, ROP);
     }
 
-    void BasePainter::PaintShapeROP(GraphicsEngine & render, const Rect &geo, const RGB &c0,
-                                    UXStyleImageRef style, bool WriteAlpha, const ROPConfig &ROP)
-        const
+    void BasePainter::PaintShapeROP(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                    const RGB &c0, UXStyleImageRef style, bool WriteAlpha,
+                                    const ROPConfig &ROP) const
     {
-        PaintShapeCornerROP(render, geo, c0, style,
+        PaintShapeCornerROP(graphics_engine, geo, c0, style,
                             eCornerTopLeft | eCornerTopRight | eCornerBottomLeft
                                 | eCornerBottomRight,
                             WriteAlpha, ROP);
     }
 
-    void BasePainter::PaintShapeCornerROP(GraphicsEngine & render, const Rect &geo, const RGB &c0,
-                                          UXStyleImageRef style, long corners, bool WriteAlpha,
-                                          const ROPConfig &ROP) const
+    void BasePainter::PaintShapeCornerROP(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                          const RGB &c0, UXStyleImageRef style, long corners,
+                                          bool WriteAlpha, const ROPConfig &ROP) const
     {
         const PainterImage *pimage = GetTheme().GetImage(style);
 
@@ -523,7 +529,7 @@ namespace nux
                                                    current_dest_blend_factor);
     }
 
-    void BasePainter::PaintTextureShape(GraphicsEngine & render, const Rect &geo,
+    void BasePainter::PaintTextureShape(GraphicsEngine & graphics_engine, const Geometry &geo,
                                         UXStyleImageRef style) const
     {
         const PainterImage *pimage = GetTheme().GetImage(style);
@@ -539,14 +545,14 @@ namespace nux
         int border_bottom      = pimage->border_bottom;
         bool draw_borders_only = pimage->draw_borders_only;
 
-        PaintTextureShape(render, geo, texture, border_left, border_right, border_top,
+        PaintTextureShape(graphics_engine, geo, texture, border_left, border_right, border_top,
                           border_bottom, draw_borders_only);
     }
 
-    void BasePainter::PaintTextureShape(GraphicsEngine & render, const Rect &geo,
-                                        IOpenGLBaseTexture *texture, int border_left,
-                                        int border_right, int border_top, int border_bottom,
-                                        bool draw_borders_only, bool premultiply) const
+    void BasePainter::PaintTextureShape(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                        IOpenGLBaseTexture *texture, int border_left, int border_right,
+                                        int border_top, int border_bottom, bool draw_borders_only,
+                                        bool premultiply) const
     {
         int tex_w = texture->GetWidth();
         int tex_h = texture->GetHeight();
@@ -648,21 +654,21 @@ namespace nux
         graphics_engine.GetRenderStates().SetBlend(false);
     }
 
-    void BasePainter::PaintHorizontalGradientQuad(GraphicsEngine & render, const Rect &geo,
-                                                  int array_size, float *percentage_array,
-                                                  RGB *color_array)
+    void BasePainter::PaintHorizontalGradientQuad(GraphicsEngine & graphics_engine,
+                                                  const Geometry &geo, int array_size,
+                                                  float *percentage_array, RGB *color_array)
     {
         for (int i = 0; i < array_size - 1; i++) {
             float p0 = percentage_array[i] / 100.0f;
             float p1 = percentage_array[i + 1] / 100.0f;
 
-            Paint2DQuadColor(render, geo.x, geo.y + geo.GetHeight() * p0, geo.GetWidth(),
+            Paint2DQuadColor(graphics_engine, geo.x, geo.y + geo.GetHeight() * p0, geo.GetWidth(),
                              geo.GetHeight() * p1 - geo.GetHeight() * p0, color_array[i],
                              color_array[i], color_array[i + 1], color_array[i + 1]);
         }
     }
 
-    void BasePainter::PaintCheckBox(GraphicsEngine & render, const Rect &geo,
+    void BasePainter::PaintCheckBox(GraphicsEngine & graphics_engine, const Geometry &geo,
                                     const InteractState &interaction_state,
                                     RGB /* check_mark_color */, RGB /* check_box_color */)
     {
@@ -677,39 +683,39 @@ namespace nux
             return;
 
         IOpenGLBaseTexture *texture = pimage->texture;
-        Rect content_geo(0, 0, texture->GetWidth(), texture->GetHeight());
+        Geometry content_geo(0, 0, texture->GetWidth(), texture->GetHeight());
         content_geo = ComputeGeometryPositioning(geo, content_geo, pctx);
 
         graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         if (interaction_state.is_focus && interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_FOCUS_ON)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_FOCUS_ON)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_focus && !interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_FOCUS_OFF)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_FOCUS_OFF)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_prelight && interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_PRELIGHT_ON)->texture,
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_PRELIGHT_ON)->texture,
                           content_geo.x, content_geo.y);
         } else if (interaction_state.is_prelight && !interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_PRELIGHT_OFF)->texture,
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_PRELIGHT_OFF)->texture,
                           content_geo.x, content_geo.y);
         } else if (interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_NORMAL_ON)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_NORMAL_ON)->texture,
+                          content_geo.x, content_geo.y);
         } else {
-            Draw2DTexture(render, GetTheme().GetImage(eCHECKBOX_NORMAL_OFF)->texture,
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eCHECKBOX_NORMAL_OFF)->texture,
                           content_geo.x, content_geo.y);
         }
 
         graphics_engine.GetRenderStates().SetBlend(false);
     }
 
-    void BasePainter::PaintRadioButton(GraphicsEngine & render, const Rect &geo,
+    void BasePainter::PaintRadioButton(GraphicsEngine & graphics_engine, const Geometry &geo,
                                        const InteractState &interaction_state,
                                        RGB /* check_mark_color */, RGB /* check_box_color */)
     {
-        PaintBackground(render, geo);
+        PaintBackground(graphics_engine, geo);
         GeometryPositioning pctx(eHACenter, eVACenter);
         pctx.m_stretch_horizontal = false;
         pctx.m_stretch_vertical   = false;
@@ -721,35 +727,36 @@ namespace nux
 
         IOpenGLBaseTexture *texture = pimage->texture;
 
-        Rect content_geo(0, 0, texture->GetWidth(), texture->GetHeight());
+        Geometry content_geo(0, 0, texture->GetWidth(), texture->GetHeight());
         content_geo = ComputeGeometryPositioning(geo, content_geo, pctx);
 
         graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         if (interaction_state.is_focus && interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_FOCUS_ON)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_FOCUS_ON)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_focus && !interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_FOCUS_OFF)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_FOCUS_OFF)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_prelight && interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_PRELIGHT_ON)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_PRELIGHT_ON)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_prelight && !interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_PRELIGHT_OFF)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_PRELIGHT_OFF)->texture,
+                          content_geo.x, content_geo.y);
         } else if (interaction_state.is_on) {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_NORMAL_ON)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_NORMAL_ON)->texture,
+                          content_geo.x, content_geo.y);
         } else {
-            Draw2DTexture(render, GetTheme().GetImage(eRADIO_NORMAL_OFF)->texture, content_geo.x,
-                          content_geo.y);
+            Draw2DTexture(graphics_engine, GetTheme().GetImage(eRADIO_NORMAL_OFF)->texture,
+                          content_geo.x, content_geo.y);
         }
 
         graphics_engine.GetRenderStates().SetBlend(false);
     }
 
-    void BasePainter::PaintActivePaintLayerStack(GraphicsEngine & render, const Rect &geo)
+    void BasePainter::PaintActivePaintLayerStack(GraphicsEngine & graphics_engine,
+                                                 const Geometry &geo)
     {
         if (active_paint_layer_stack_.empty()) {
             return;
@@ -766,17 +773,17 @@ namespace nux
         for (rev_it = active_paint_layer_stack_.rbegin();
              rev_it != active_paint_layer_stack_.rend(); rev_it++) {
             AbstractPaintLayer *layer = (*rev_it);
-            Rect layer_geo            = layer->GetGeometry();
+            Geometry layer_geo        = layer->GetGeometry();
 
             graphics_engine.PushClippingRectangle(geo);
             graphics_engine.SetModelViewMatrix(layer->GetModelViewMatrix());
 
             if (clear_background) {
-                Paint2DQuadColor(render, layer_geo, RGB(0x0));
+                Paint2DQuadColor(graphics_engine, layer_geo, RGB(0x0));
                 clear_background = false;
             }
 
-            RenderSinglePaintLayer(render, layer_geo, layer);
+            RenderSinglePaintLayer(graphics_engine, layer_geo, layer);
 
             // restore the model view matrix stack and the clipping rectangle stack.
             graphics_engine.ApplyModelViewMatrix();
@@ -784,10 +791,10 @@ namespace nux
         }
     }
 
-    void BasePainter::PaintBackground(GraphicsEngine & render, const Rect &geo)
-    { PaintActivePaintLayerStack(render, geo); }
+    void BasePainter::PaintBackground(GraphicsEngine & graphics_engine, const Geometry &geo)
+    { PaintActivePaintLayerStack(graphics_engine, geo); }
 
-    void BasePainter::PaintAllLayerStack(GraphicsEngine & render, const Rect &geo)
+    void BasePainter::PaintAllLayerStack(GraphicsEngine & graphics_engine, const Geometry &geo)
     {
         std::list<std::list<AbstractPaintLayer *> >::const_iterator stack_it;
         std::list<AbstractPaintLayer *>::const_reverse_iterator rev_layer_it;
@@ -799,25 +806,25 @@ namespace nux
             std::list<AbstractPaintLayer *> stack = (*stack_it);
             for (rev_layer_it = stack.rbegin(); rev_layer_it != stack.rend(); rev_layer_it++) {
                 AbstractPaintLayer *layer = (*rev_layer_it);
-                Rect layer_geo            = layer->GetGeometry();
+                Geometry layer_geo        = layer->GetGeometry();
 
                 graphics_engine.PushClippingRectangle(geo);
                 if (clear_background) {
-                    Paint2DQuadColor(render, layer_geo, RGB(0x0));
+                    Paint2DQuadColor(graphics_engine, layer_geo, RGB(0x0));
                     clear_background = false;
                 }
 
-                RenderSinglePaintLayer(render, layer_geo, layer);
+                RenderSinglePaintLayer(graphics_engine, layer_geo, layer);
                 graphics_engine.PopClippingRectangle();
             }
         }
     }
 
-    void BasePainter::RenderSinglePaintLayer(GraphicsEngine & render, Rect /* geo */,
+    void BasePainter::RenderSinglePaintLayer(GraphicsEngine & graphics_engine, Geometry /* geo */,
                                              AbstractPaintLayer * paint_layer)
     { paint_layer->Renderlayer(graphics_engine); }
 
-    void BasePainter::PushLayer(GraphicsEngine & /* graphics_engine */, const Rect &geo,
+    void BasePainter::PushLayer(GraphicsEngine & /* graphics_engine */, const Geometry &geo,
                                 AbstractPaintLayer *layer)
     {
         AbstractPaintLayer *l = layer->Clone();
@@ -826,14 +833,14 @@ namespace nux
         active_paint_layer_stack_.push_front(l);
     }
 
-    void BasePainter::PushDrawLayer(GraphicsEngine & render, const Rect &geo,
+    void BasePainter::PushDrawLayer(GraphicsEngine & graphics_engine, const Geometry &geo,
                                     AbstractPaintLayer *layer)
     {
-        PushLayer(render, geo, layer);
-        PaintBackground(render, geo);
+        PushLayer(graphics_engine, geo, layer);
+        PaintBackground(graphics_engine, geo);
     }
 
-    void BasePainter::PushColorLayer(GraphicsEngine & /* graphics_engine */, const Rect &geo,
+    void BasePainter::PushColorLayer(GraphicsEngine & /* graphics_engine */, const Geometry &geo,
                                      RGB color, bool WriteAlpha, const ROPConfig &ROP)
     {
         auto *cl = new ColorLayer(color, WriteAlpha, ROP);
@@ -842,14 +849,14 @@ namespace nux
         active_paint_layer_stack_.push_front(cl);
     }
 
-    void BasePainter::PushDrawColorLayer(GraphicsEngine & render, const Rect &geo, RGB color,
-                                         bool WriteAlpha, const ROPConfig &ROP)
+    void BasePainter::PushDrawColorLayer(GraphicsEngine & graphics_engine, const Geometry &geo,
+                                         RGB color, bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushColorLayer(render, geo, color, WriteAlpha, ROP);
-        PaintBackground(render, geo);
+        PushColorLayer(graphics_engine, geo, color, WriteAlpha, ROP);
+        PaintBackground(graphics_engine, geo);
     }
 
-    void BasePainter::PushShapeLayer(GraphicsEngine & /* graphics_engine */, Rect geo,
+    void BasePainter::PushShapeLayer(GraphicsEngine & /* graphics_engine */, Geometry geo,
                                      UXStyleImageRef imageStyle, const RGB &color,
                                      unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
     {
@@ -860,15 +867,15 @@ namespace nux
     }
 
     void BasePainter::PushDrawShapeLayer(
-        GraphicsEngine & render, Rect geo, UXStyleImageRef imageStyle, const RGB &color,
-        unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
+        GraphicsEngine & graphics_engine, Geometry geo, UXStyleImageRef imageStyle,
+        const RGB &color, unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushShapeLayer(render, geo, imageStyle, color, Corners, WriteAlpha, ROP);
-        PaintBackground(render, geo);
+        PushShapeLayer(graphics_engine, geo, imageStyle, color, Corners, WriteAlpha, ROP);
+        PaintBackground(graphics_engine, geo);
     }
 
     void BasePainter::PushSliceScaledTextureLayer(
-        GraphicsEngine & /* graphics_engine */, Rect geo, UXStyleImageRef imageStyle,
+        GraphicsEngine & /* graphics_engine */, Geometry geo, UXStyleImageRef imageStyle,
         const RGB &color, unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
     {
         SliceScaledTextureLayer *sl
@@ -879,14 +886,15 @@ namespace nux
     }
 
     void BasePainter::PushDrawSliceScaledTextureLayer(
-        GraphicsEngine & render, Rect geo, UXStyleImageRef imageStyle, const RGB &color,
-        unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
+        GraphicsEngine & graphics_engine, Geometry geo, UXStyleImageRef imageStyle,
+        const RGB &color, unsigned long Corners, bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushSliceScaledTextureLayer(render, geo, imageStyle, color, Corners, WriteAlpha, ROP);
-        PaintBackground(render, geo);
+        PushSliceScaledTextureLayer(graphics_engine, geo, imageStyle, color, Corners, WriteAlpha,
+                                    ROP);
+        PaintBackground(graphics_engine, geo);
     }
 
-    void BasePainter::PushTextureLayer(GraphicsEngine & /* graphics_engine */, Rect geo,
+    void BasePainter::PushTextureLayer(GraphicsEngine & /* graphics_engine */, Geometry geo,
                                        std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
                                        TexCoordXForm texxform, const RGB &color, bool WriteAlpha,
                                        const ROPConfig &ROP)
@@ -898,27 +906,28 @@ namespace nux
     }
 
     void BasePainter::PushCompositionLayer(
-        GraphicsEngine & /* graphics_engine */, Rect geo,
+        GraphicsEngine & /* graphics_engine */, Geometry geo,
         std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
         std::shared_ptr<IOpenGLBaseTexture> texture1, TexCoordXForm texxform1, const RGB &color1,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl = new CompositionLayer(texture0, texxform0, color0, texture1, texxform1, color1,
-                                        layer_blend_mode, WriteAlpha, ROP);
+        auto *cl
+            = new CompositionLayer(texture0, texxform0, color0, texture1, texxform1, color1,
+                                   layer_blend_mode, WriteAlpha, ROP);
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
 
         active_paint_layer_stack_.push_front(cl);
     }
 
-    void BasePainter::PushCompositionLayer(GraphicsEngine & /* graphics_engine */, Rect geo,
+    void BasePainter::PushCompositionLayer(GraphicsEngine & /* graphics_engine */, Geometry geo,
                                            std::shared_ptr<IOpenGLBaseTexture> texture0,
                                            TexCoordXForm texxform0, const RGB &color0,
                                            const RGB &blend_color, LayerBlendMode layer_blend_mode,
                                            bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl = new CompositionLayer(texture0, texxform0, color0, blend_color, layer_blend_mode,
-                                        WriteAlpha, ROP);
+        auto *cl = new CompositionLayer(texture0, texxform0, color0, blend_color,
+                                                    layer_blend_mode, WriteAlpha, ROP);
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
 
@@ -926,12 +935,12 @@ namespace nux
     }
 
     void BasePainter::PushCompositionLayer(
-        GraphicsEngine & /* graphics_engine */, Rect geo, const RGB &base_color,
+        GraphicsEngine & /* graphics_engine */, Geometry geo, const RGB &base_color,
         std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        auto *cl = new CompositionLayer(base_color, texture0, texxform0, color0, layer_blend_mode,
-                                        WriteAlpha, ROP);
+        auto *cl = new CompositionLayer(base_color, texture0, texxform0, color0,
+                                                    layer_blend_mode, WriteAlpha, ROP);
 
         cl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         cl->SetGeometry(geo);
@@ -940,64 +949,67 @@ namespace nux
     }
 
     void BasePainter::PushDrawCompositionLayer(
-        GraphicsEngine & render, Rect geo, std::shared_ptr<IOpenGLBaseTexture> texture0,
-        TexCoordXForm texxform0, const RGB &color0, const RGB &blend_color,
+        GraphicsEngine & graphics_engine, Geometry geo,
+        std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
+        const RGB &blend_color, LayerBlendMode layer_blend_mode, bool WriteAlpha,
+        const ROPConfig &ROP)
+    {
+        PushCompositionLayer(graphics_engine, geo, texture0, texxform0, color0, blend_color,
+                             layer_blend_mode, WriteAlpha, ROP);
+        PaintBackground(graphics_engine, geo);
+    }
+
+    void BasePainter::PushDrawCompositionLayer(
+        GraphicsEngine & graphics_engine, Geometry geo,
+        std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
+        std::shared_ptr<IOpenGLBaseTexture> texture1, TexCoordXForm texxform1, const RGB &color1,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushCompositionLayer(render, geo, texture0, texxform0, color0, blend_color,
-                             layer_blend_mode, WriteAlpha, ROP);
-        PaintBackground(render, geo);
+        PushCompositionLayer(graphics_engine, geo, texture0, texxform0, color0, texture1,
+                             texxform1, color1, layer_blend_mode, WriteAlpha, ROP);
+        PaintBackground(graphics_engine, geo);
     }
 
     void BasePainter::PushDrawCompositionLayer(
-        GraphicsEngine & render, Rect geo, std::shared_ptr<IOpenGLBaseTexture> texture0,
-        TexCoordXForm texxform0, const RGB &color0, std::shared_ptr<IOpenGLBaseTexture> texture1,
-        TexCoordXForm texxform1, const RGB &color1, LayerBlendMode layer_blend_mode,
-        bool WriteAlpha, const ROPConfig &ROP)
-    {
-        PushCompositionLayer(render, geo, texture0, texxform0, color0, texture1, texxform1, color1,
-                             layer_blend_mode, WriteAlpha, ROP);
-        PaintBackground(render, geo);
-    }
-
-    void BasePainter::PushDrawCompositionLayer(
-        GraphicsEngine & render, Rect geo, const RGB &base_color,
+        GraphicsEngine & graphics_engine, Geometry geo, const RGB &base_color,
         std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0, const RGB &color0,
         LayerBlendMode layer_blend_mode, bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushCompositionLayer(render, geo, base_color, texture0, texxform0, color0,
+        PushCompositionLayer(graphics_engine, geo, base_color, texture0, texxform0, color0,
                              layer_blend_mode, WriteAlpha, ROP);
     }
 
     void BasePainter::PushColorizeTextureLayer(
-        GraphicsEngine & /* graphics_engine */, Rect geo,
+        GraphicsEngine & /* graphics_engine */, Geometry geo,
         std::shared_ptr<IOpenGLBaseTexture> DeviceTexture, TexCoordXForm texxform,
         const RGB &color, bool WriteAlpha, const ROPConfig &ROP, const RGB &blend_color,
         LayerBlendMode layer_blend_mode)
     {
-        auto *tl = new TextureLayer(DeviceTexture, texxform, color, WriteAlpha, ROP, blend_color,
-                                    layer_blend_mode);
+        auto *tl = new TextureLayer(DeviceTexture, texxform, color, WriteAlpha, ROP,
+                                            blend_color, layer_blend_mode);
         tl->SetModelViewMatrix(window_thread_->GetGraphicsEngine().GetModelViewMatrix());
         tl->SetGeometry(geo);
         active_paint_layer_stack_.push_front(tl);
     }
 
-    void BasePainter::PushDrawTextureLayer(
-        GraphicsEngine & render, Rect geo, std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
-        TexCoordXForm texxform, const RGB &color, bool WriteAlpha, const ROPConfig &ROP)
+    void BasePainter::PushDrawTextureLayer(GraphicsEngine & graphics_engine, Geometry geo,
+                                           std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
+                                           TexCoordXForm texxform, const RGB &color,
+                                           bool WriteAlpha, const ROPConfig &ROP)
     {
-        PushTextureLayer(render, geo, DeviceTexture, texxform, color, WriteAlpha, ROP);
-        PaintBackground(render, geo);
+        PushTextureLayer(graphics_engine, geo, DeviceTexture, texxform, color, WriteAlpha, ROP);
+        PaintBackground(graphics_engine, geo);
     }
 
     void BasePainter::PushDrawColorizeTextureLayer(
-        GraphicsEngine & render, Rect geo, std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
-        TexCoordXForm texxform, const RGB &color, bool WriteAlpha, const ROPConfig &ROP,
-        const RGB &blend_color, LayerBlendMode layer_blend_mode)
+        GraphicsEngine & graphics_engine, Geometry geo,
+        std::shared_ptr<IOpenGLBaseTexture> DeviceTexture, TexCoordXForm texxform,
+        const RGB &color, bool WriteAlpha, const ROPConfig &ROP, const RGB &blend_color,
+        LayerBlendMode layer_blend_mode)
     {
-        PushColorizeTextureLayer(render, geo, DeviceTexture, texxform, color, WriteAlpha, ROP,
-                                 blend_color, layer_blend_mode);
-        PaintBackground(render, geo);
+        PushColorizeTextureLayer(graphics_engine, geo, DeviceTexture, texxform, color, WriteAlpha,
+                                 ROP, blend_color, layer_blend_mode);
+        PaintBackground(graphics_engine, geo);
     }
 
     void BasePainter::PopBackground(int level) { PopPaintLayer(level); }

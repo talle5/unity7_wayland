@@ -1,14 +1,11 @@
 
 
 #include "NumericValuator.h"
-#include "../NuxCore/Rect.h"
-#include "../NuxCore/color/Color.h"
-#include "../Graphics/GraphicsEngine.h"
 #include "AbstractPaintLayer.h"
 #include "EditTextBox.h"
+#include "GraphicsEngine.h"
 #include "HLayout.h"
 
-#include "Layout.h"
 #include "Painter.h"
 #include "Rect.h"
 #include "Theme.h"
@@ -20,7 +17,7 @@ namespace nux
 const int BTN_WIDTH  = 14;
 const int BTN_HEIGHT = 14;
 
-NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0)
+NumericValuator::NumericValuator() : m_DoubleValidator(0.0, 100.0) 
 {
     InitializeLayout();
     InitializeWidgets();
@@ -34,12 +31,12 @@ void NumericValuator::InitializeWidgets()
     m_EditLine->SetText(std::to_string((long double)m_DoubleValidator.GetMinimum()));
 
     m_EditLine->SetMinimumSize(2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT);
-    m_EditLine->SetGeometry(Rect(0, 0, 2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
+    m_EditLine->SetGeometry(Geometry(0, 0, 2 * DEFAULT_WIDGET_WIDTH, PRACTICAL_WIDGET_HEIGHT));
 
     m_SpinnerDownBtn->SetMinimumSize(BTN_WIDTH, BTN_HEIGHT);
-    m_SpinnerDownBtn->SetGeometry(Rect(0, 0, BTN_WIDTH, BTN_HEIGHT));
+    m_SpinnerDownBtn->SetGeometry(Geometry(0, 0, BTN_WIDTH, BTN_HEIGHT));
     m_SpinnerUpBtn->SetMinimumSize(BTN_WIDTH, BTN_HEIGHT);
-    m_SpinnerUpBtn->SetGeometry(Rect(0, 0, BTN_WIDTH, BTN_HEIGHT));
+    m_SpinnerUpBtn->SetGeometry(Geometry(0, 0, BTN_WIDTH, BTN_HEIGHT));
 
     hlayout->AddView(m_SpinnerDownBtn, 0);
     hlayout->AddView(m_EditLine, 1);
@@ -51,22 +48,22 @@ void NumericValuator::InitializeWidgets()
 
 void NumericValuator::InitializeLayout() { hlayout = new HLayout(); }
 
-void NumericValuator::Draw(Renderer2D &render, bool)
+void NumericValuator::Draw(GraphicsEngine &graphics_engine, bool )
 {
     GeometryPositioning gp(eHALeft, eVACenter);
-    Rect GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
-                                            GetTheme().GetImageGeometry(eTRIANGLE_RIGHT), gp);
-    GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_RIGHT);
+    Geometry GeoPo = ComputeGeometryPositioning(m_SpinnerUpBtn->GetGeometry(),
+                                                GetTheme().GetImageGeometry(eTRIANGLE_RIGHT), gp);
+    GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_RIGHT);
 
     GeoPo = ComputeGeometryPositioning(m_SpinnerDownBtn->GetGeometry(),
                                        GetTheme().GetImageGeometry(eTRIANGLE_LEFT), gp);
-    GetPainter().PaintShape(render, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_LEFT);
+    GetPainter().PaintShape(graphics_engine, GeoPo, RGB(0xFFFFFFFF), eTRIANGLE_LEFT);
 
     m_EditLine->
 }
 
-void NumericValuator::DrawContent(GraphicsEngine &render, bool force_draw)
-{ m_EditLine->ProcessDraw(render, force_draw); }
+void NumericValuator::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+{ m_EditLine->ProcessDraw(graphics_engine, force_draw); }
 
 void NumericValuator::SetValue(float value)
 {
@@ -126,6 +123,10 @@ void NumericValuator::ImplementValidateEntry()
             m_EditLine->SetText(std::to_string((long double)m_fValue));
         }
     }
+
+
+
+
 }
 
 }

@@ -3,31 +3,35 @@
 #ifndef NUXCORE_ASYNC_FILE_WRITER_H
 #define NUXCORE_ASYNC_FILE_WRITER_H
 
-#include "NuxCore/ModernSignals.h"
 #include <string>
+#include "ModernSignals.h"
 
 namespace nux
 {
 
+
 class AsyncFileWriter
 {
-    public:
-    AsyncFileWriter(std::string const &filename);
+public:
+  AsyncFileWriter(std::string const& filename);
 
-    ~AsyncFileWriter();
 
-    void Write(std::string const &data);
+  ~AsyncFileWriter();
 
-    void Close();
 
-    [[nodiscard]] bool IsClosing() const;
+  void Write(std::string const& data);
 
-    nux::SimpleSignal<void()> opened;
-    nux::SimpleSignal<void()> closed;
 
-    private:
-    class Impl;
-    Impl *pimpl;
+  void Close();
+
+  [[nodiscard]] bool IsClosing() const;
+
+  nux::Signal<void()> opened;
+  nux::Signal<void()> closed;
+
+private:
+  class Impl;
+  Impl* pimpl;
 };
 
 }

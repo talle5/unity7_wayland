@@ -1,27 +1,24 @@
 #include "Area.h"
-#include "../NuxCore/Math/Matrix4.h"
-#include "../NuxCore/Math/Point.h"
-#include "../NuxCore/Math/Vector.h"
-#include "../NuxCore/NuxCore.h"
-#include "../Graphics/Events.h"
+
+#include "/home/talles/Documentos/code/c++/nux/NuxCore/Math/Point.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "BaseWindow.h"
+#include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
+#include "NuxCore.h"
 #include "WidgetMetrics.h"
 #include <string>
 
 namespace nux
 {
-// const int DEFAULT_WIDGET_WIDTH  = 100;
-// const int DEFAULT_WIDGET_HEIGHT = 100;
-// const int AREA_MIN_WIDTH        = 1;
-// const int AREA_MIN_HEIGHT       = 1;
-// const int AREA_MAX_WIDTH        = 9999;
-// const int AREA_MAX_HEIGHT       = 9999;
 
 Area::Area()
-    : geometry_(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT),
-      min_size_(AREA_MIN_WIDTH, AREA_MIN_HEIGHT), max_size_(AREA_MAX_WIDTH, AREA_MAX_HEIGHT)
+    : redirect_rendering_to_texture_(false), update_backup_texture_(false),
+      present_redirected_view_(false),
+      geometry_(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT),
+      min_size_(AREA_MIN_WIDTH, AREA_MIN_HEIGHT), max_size_(AREA_MAX_WIDTH, AREA_MAX_HEIGHT),
+      minor_axis_position_(), minor_axis_size_(), minor_axis_size_scale_(0), layout_done_(false)
 
 {
     visible_      = true;
@@ -70,12 +67,12 @@ void Area::CheckMinSize()
         max_size_.height = min_size_.height;
     }
 
-    if (geometry_.w < min_size_.width) {
-        geometry_.w = min_size_.width;
+    if (geometry_.width < min_size_.width) {
+        geometry_.width = min_size_.width;
     }
 
-    if (geometry_.h < min_size_.height) {
-        geometry_.h = min_size_.height;
+    if (geometry_.height < min_size_.height) {
+        geometry_.height = min_size_.height;
     }
 }
 
@@ -96,12 +93,12 @@ void Area::CheckMaxSize()
         min_size_.height = max_size_.height;
     }
 
-    if (geometry_.w > max_size_.width) {
-        geometry_.w = max_size_.width;
+    if (geometry_.width > max_size_.width) {
+        geometry_.width = max_size_.width;
     }
 
-    if (geometry_.h > max_size_.height) {
-        geometry_.h = max_size_.height;
+    if (geometry_.height > max_size_.height) {
+        geometry_.height = max_size_.height;
     }
 }
 
@@ -137,28 +134,28 @@ void Area::SetMinMaxSize(int w, int h)
 
 void Area::ApplyMinWidth()
 {
-    geometry_.w = min_size_.width;
+    geometry_.width = min_size_.width;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMinHeight()
 {
-    geometry_.h = min_size_.height;
+    geometry_.height = min_size_.height;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMaxWidth()
 {
-    geometry_.w = max_size_.width;
+    geometry_.width = max_size_.width;
 
     ReconfigureParentLayout();
 }
 
 void Area::ApplyMaxHeight()
 {
-    geometry_.h = max_size_.height;
+    geometry_.height = max_size_.height;
 
     ReconfigureParentLayout();
 }
@@ -214,7 +211,7 @@ void Area::SetScaleFactor(unsigned int sf) { scale_factor_ = sf; }
 bool Area::SetParentObject(Area *parent)
 {
     if (parent == nullptr) {
-        nuxAssertMsg(false, "[Area::SetParentObject] Invalid parent obejct.");
+        nuxAssertMsg(0, "[Area::SetParentObject] Invalid parent obejct.");
         return false;
     }
 
@@ -254,11 +251,11 @@ int Area::GetY() const { return geometry_.y; }
 
 int Area::GetBaseY() const { return GetY(); }
 
-int Area::GetWidth() const { return geometry_.w; }
+int Area::GetWidth() const { return geometry_.width; }
 
 int Area::GetBaseWidth() const { return GetWidth(); }
 
-int Area::GetHeight() const { return geometry_.h; }
+int Area::GetHeight() const { return geometry_.height; }
 
 int Area::GetBaseHeight() const { return GetHeight(); }
 
@@ -273,7 +270,7 @@ void Area::SetGeometry(int x, int y, int w, int h)
     if (geometry_.x != x || geometry_.y != y)
         detected_position_change = true;
 
-    if (geometry_.w != w || geometry_.h != h)
+    if (geometry_.width != w || geometry_.height != h)
         detected_size_change = true;
 
     if (!detected_position_change && !detected_size_change)
@@ -293,19 +290,19 @@ void Area::SetGeometry(int x, int y, int w, int h)
         size_changed.emit(this, w, h);
 }
 
-void Area::SetGeometry(const Rect &geo) { SetGeometry(geo.x, geo.y, geo.w, geo.h); }
+void Area::SetGeometry(const Geometry &geo) { SetGeometry(geo.x, geo.y, geo.width, geo.height); }
 
-Rect const &Area::GetGeometry() const { return geometry_; }
+Geometry const &Area::GetGeometry() const { return geometry_; }
 
-void Area::SetX(int x) { SetGeometry(x, geometry_.y, geometry_.w, geometry_.h); }
+void Area::SetX(int x) { SetGeometry(x, geometry_.y, geometry_.width, geometry_.height); }
 
-void Area::SetY(int y) { SetGeometry(geometry_.x, y, geometry_.w, geometry_.h); }
+void Area::SetY(int y) { SetGeometry(geometry_.x, y, geometry_.width, geometry_.height); }
 
 void Area::SetBaseX(int x) { SetX(x); }
 
 void Area::SetBaseY(int y) { SetY(y); }
 
-void Area::SetXY(int x, int y) { SetGeometry(x, y, geometry_.w, geometry_.h); }
+void Area::SetXY(int x, int y) { SetGeometry(x, y, geometry_.width, geometry_.height); }
 
 void Area::SetBaseXY(int x, int y) { SetXY(x, y); }
 
@@ -313,11 +310,11 @@ void Area::SetSize(int w, int h) { SetGeometry(geometry_.x, geometry_.y, w, h); 
 
 void Area::SetBaseSize(int w, int h) { SetSize(w, h); }
 
-void Area::SetWidth(int w) { SetGeometry(geometry_.x, geometry_.y, w, geometry_.h); }
+void Area::SetWidth(int w) { SetGeometry(geometry_.x, geometry_.y, w, geometry_.height); }
 
 void Area::SetBaseWidth(int w) { SetWidth(w); }
 
-void Area::SetHeight(int h) { SetGeometry(geometry_.x, geometry_.y, geometry_.w, h); }
+void Area::SetHeight(int h) { SetGeometry(geometry_.x, geometry_.y, geometry_.width, h); }
 
 void Area::SetBaseHeight(int h) { SetHeight(h); }
 
@@ -332,9 +329,8 @@ bool Area::ReconfigureParentLayoutOnGeometryChange()
 { return on_geometry_change_reconfigure_parent_layout_; }
 
 void Area::ReconfigureParentLayout(Area *area)
-// { nux::GraphicsEngine::GetInstance().ComputeLayoutNow(this); }
-{
-}
+{ nux::GraphicsEngine::GetPtr().ComputeLayoutNow(this); }
+
 void Area::RequestBottomUpLayoutComputation(Area *bo_initiator)
 {
     if (parent_area_ && parent_area_->IsLayout()) {
@@ -406,7 +402,7 @@ Matrix4 Area::Get3DMatrix() const { return _3d_xform; }
 
 bool Area::Is3DArea() const { return _3d_area; }
 
-static void MatrixXFormGeometry(const Matrix4 &matrix, Rect &geo)
+static void MatrixXFormGeometry(const Matrix4 &matrix, Geometry &geo)
 {
     Vec4<float> in(geo.x, geo.y, 0, 1);
     Vec4<float> out = matrix * in;
@@ -419,7 +415,7 @@ bool Area::IsLayout() const { return dynamic_cast<const Layout *>(this) != nullp
 bool Area::IsViewWindow() const { return dynamic_cast<const BaseWindow *>(this) != nullptr; }
 bool Area::IsSpaceLayout() const { return false; } // Ignoramos o SpaceLayout legado
 
-void Area::InnerGetAbsoluteGeometry(Rect &geo)
+void Area::InnerGetAbsoluteGeometry(Geometry &geo)
 {
     // Removida a verificação do window_thread_
     if (dynamic_cast<const BaseWindow *>(this) != nullptr) {
@@ -432,9 +428,9 @@ void Area::InnerGetAbsoluteGeometry(Rect &geo)
     }
 }
 
-Rect Area::GetAbsoluteGeometry() const
+Geometry Area::GetAbsoluteGeometry() const
 {
-    nux::Rect geo = geometry_;
+    nux::Geometry geo = geometry_;
     MatrixXFormGeometry(_2d_xform, geo);
 
     Area *parent = GetParentObject();
@@ -448,11 +444,11 @@ int Area::GetAbsoluteX() const { return GetAbsoluteGeometry().x; }
 
 int Area::GetAbsoluteY() const { return GetAbsoluteGeometry().y; }
 
-int Area::GetAbsoluteWidth() const { return GetAbsoluteGeometry().w; }
+int Area::GetAbsoluteWidth() const { return GetAbsoluteGeometry().width; }
 
-int Area::GetAbsoluteHeight() const { return GetAbsoluteGeometry().h; }
+int Area::GetAbsoluteHeight() const { return GetAbsoluteGeometry().height; }
 
-void Area::InnerGetRootGeometry(Rect &geometry)
+void Area::InnerGetRootGeometry(Geometry &geometry)
 {
 
     MatrixXFormGeometry(_2d_xform, geometry);
@@ -462,9 +458,9 @@ void Area::InnerGetRootGeometry(Rect &geometry)
         parent->InnerGetRootGeometry(geometry);
 }
 
-Rect Area::GetRootGeometry() const
+Geometry Area::GetRootGeometry() const
 {
-    nux::Rect geo = geometry_;
+    nux::Geometry geo = geometry_;
     MatrixXFormGeometry(_2d_xform, geo);
 
     Area *parent = GetParentObject();
@@ -478,9 +474,9 @@ int Area::GetRootX() const { return GetRootGeometry().x; }
 
 int Area::GetRootY() const { return GetRootGeometry().y; }
 
-int Area::GetRootWidth() const { return GetRootGeometry().w; }
+int Area::GetRootWidth() const { return GetRootGeometry().width; }
 
-int Area::GetRootHeight() const { return GetRootGeometry().h; }
+int Area::GetRootHeight() const { return GetRootGeometry().height; }
 
 Area *Area::GetToplevel() { return GetRootParent(); }
 
@@ -637,12 +633,11 @@ bool Area::HasKeyFocus() const { return has_key_focus_; }
 
 bool Area::IsMousePointerInside() const
 {
-    Rect geo = GetAbsoluteGeometry();
+    Geometry geo = GetAbsoluteGeometry();
     // Agora pegamos a posição que o GTK informou ao nosso motor unificado
-    // Point2D<float> position = nux::GraphicsEngine::GetInstance().GetMousePosition();
-    //
-    // return geo.IsInside(position);
-    return true;
+    Point2D<float> position = nux::GraphicsEngine::GetPtr().GetMousePosition();
+
+    return geo.IsInside(position);
 }
 
 bool Area::RedirectRenderingToTexture() const { return redirect_rendering_to_texture_; }
@@ -659,13 +654,8 @@ void Area::SetPresentRedirectedView(bool present_redirected_view)
 
 bool Area::PresentRedirectedView() const { return present_redirected_view_; }
 
-const std::list<Area *> &Area::GetChildren() const { return _children_list; }
+const std::list<Area*>& Area::GetChildren() const { return _children_list; }
 
-void Area::AddChild(Area *child)
-{
-    if (child)
-        _children_list.push_back(child);
-    child->parent_area_ = this;
-}
+void Area::AddChild(Area* child) { if(child) _children_list.push_back(child); child->parent_area_ = this; }
 
 }

@@ -1,14 +1,14 @@
 #include "InputArea.h"
-#include "../NuxCore/Math/Point.h"
-#include "../Graphics/Events.h"
-#include "../Graphics/GraphicsEngine.h"
 #include "Area.h"
-
+#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
+#include "GraphicsEngine.h"
+#include <glib.h>
 
 namespace nux
 {
 
-InputArea::InputArea() : area_color_(1, 1, 1)
+InputArea::InputArea()
+    : area_color_(1, 1, 1) 
 {
     Area::SetGeometry(0, 0, 1, 1);
 
@@ -29,7 +29,8 @@ InputArea::~InputArea()
 
 void InputArea::OnDraw(GraphicsEngine &, bool) {}
 
-bool InputArea::HasKeyboardFocus() { return true; }
+bool InputArea::HasKeyboardFocus()
+{ return nux::GraphicsEngine::GetPtr().keyboard_focus_ == this; }
 
 bool InputArea::IsMouseInside() { return mouse_in_; }
 
@@ -100,7 +101,7 @@ void InputArea::UnGrabKeyboard() {}
 bool InputArea::OwnsPointerGrab() { return false; }
 bool InputArea::OwnsKeyboardGrab() { return false; }
 bool InputArea::IsMouseOwner() { return false; }
-void InputArea::ProcessDndMove(int, int, std::list<char *>) {}
+void InputArea::ProcessDndMove(int, int, std::list<char*>) {}
 void InputArea::ProcessDndDrop(int, int) {}
 void InputArea::ProcessDndEnter() {}
 void InputArea::ProcessDndLeave() {}
@@ -110,9 +111,7 @@ void InputArea::EmitMouseMoveSignal(int, int, int, int, unsigned long, unsigned 
 void InputArea::EmitMouseWheelSignal(int, int, int, unsigned long, unsigned long) {}
 void InputArea::EmitKeyDownSignal(unsigned int, unsigned long, unsigned long) {}
 void InputArea::EmitKeyUpSignal(unsigned int, unsigned long, unsigned long) {}
-void InputArea::EmitKeyEventSignal(unsigned long, unsigned int, unsigned long, const char *, int)
-{
-}
+void InputArea::EmitKeyEventSignal(unsigned long, unsigned int, unsigned long, const char*, int) {}
 void InputArea::EmitMouseDragSignal(int, int, int, int, unsigned long, unsigned long) {}
 void InputArea::EmitMouseEnterSignal(int, int, unsigned long, unsigned long) {}
 void InputArea::EmitMouseLeaveSignal(int, int, unsigned long, unsigned long) {}

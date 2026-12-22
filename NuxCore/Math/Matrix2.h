@@ -11,9 +11,10 @@ namespace nux
 template <typename T> class Matrix2x2
 {
     public:
-    Matrix2x2();
+    Matrix2x2<T>();
+    ~Matrix2x2<T>();
 
-    Matrix2x2(const Matrix2x2 &);
+    Matrix2x2<T>(const Matrix2x2<T> &);
     Matrix2x2<T> &operator=(const Matrix2x2<T> &);
     bool operator==(const Matrix2x2<T> &);
     Matrix2x2<T> operator*(const Matrix2x2<T> &) const;
@@ -62,6 +63,10 @@ template <typename T> void Matrix2x2<T>::Inverse()
     T det = Determinant();
 
     if (det == T(0)) {
+
+#ifdef NUX_DEBUG
+        NUX_HARDWARE_BREAK;
+#endif
         return;
     }
 
@@ -80,6 +85,10 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::GetInverse() const
     Temp.Inverse();
     return Temp;
 }
+
+
+template <typename T> Matrix2x2<T>::~Matrix2x2() = default;
+
 
 template <typename T> Matrix2x2<T>::Matrix2x2(const Matrix2x2<T> &M)
 {

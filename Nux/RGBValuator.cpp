@@ -2,14 +2,14 @@
 
 #include "RGBValuator.h"
 
-#include "../NuxCore/Rect.h"
-#include "/home/talles/Documentos/code/c++/nux/Graphics/Events.h"
 #include "Area.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 
+#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
-#include <ios>
-#include <sstream>
 #include <string>
+#include <sstream>
+#include <ios>
 
 namespace nux
 {
@@ -105,113 +105,86 @@ void RGBValuator::InitializeWidgets()
     m_DoubleRegExp.SetMaximum(1.0);
     m_DoubleRegExp.SetMinimum(0);
 
-    red_valuator_->mouse_down.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDown_Red(args...);
-    })... args) { RGBValuator::OnReceiveMouseDown_Red(args...); });
-    green_valuator_->mouse_down.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDown_Green(args...);
-    })... args) { RGBValuator::OnReceiveMouseDown_Green(args...); });
-    blue_valuator_->mouse_down.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDown_Blue(args...);
-    })... args) { RGBValuator::OnReceiveMouseDown_Blue(args...); });
-    alpha_valuator_->mouse_down.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDown_Alpha(args...);
-    })... args) { RGBValuator::OnReceiveMouseDown_Alpha(args...); });
-    red_valuator_->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDrag_Red(args...);
-    })... args) { RGBValuator::OnReceiveMouseDrag_Red(args...); });
-    green_valuator_->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDrag_Green(args...);
-    })... args) { RGBValuator::OnReceiveMouseDrag_Green(args...); });
-    blue_valuator_->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDrag_Blue(args...);
-    })... args) { RGBValuator::OnReceiveMouseDrag_Blue(args...); });
-    alpha_valuator_->mouse_drag.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseDrag_Alpha(args...);
-    })... args) { RGBValuator::OnReceiveMouseDrag_Alpha(args...); });
-    m_ColorModel->click.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnChangeColorModel(args...);
-    })... args) { RGBValuator::OnChangeColorModel(args...); });
-    m_ColorFormat->click.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnChangeColorFormat(args...);
-    })... args) { RGBValuator::OnChangeColorFormat(args...); });
+
+    red_valuator_->mouse_down.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseDown_Red));
+    green_valuator_->mouse_down.connect(
+        nux::MemFun(this, &RGBValuator::OnReceiveMouseDown_Green));
+    blue_valuator_->mouse_down.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseDown_Blue));
+    alpha_valuator_->mouse_down.connect(
+        nux::MemFun(this, &RGBValuator::OnReceiveMouseDown_Alpha));
+    red_valuator_->mouse_drag.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseDrag_Red));
+    green_valuator_->mouse_drag.connect(
+        nux::MemFun(this, &RGBValuator::OnReceiveMouseDrag_Green));
+    blue_valuator_->mouse_drag.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseDrag_Blue));
+    alpha_valuator_->mouse_drag.connect(
+        nux::MemFun(this, &RGBValuator::OnReceiveMouseDrag_Alpha));
+    m_ColorModel->click.connect(nux::MemFun(this, &RGBValuator::OnChangeColorModel));
+    m_ColorFormat->click.connect(nux::MemFun(this, &RGBValuator::OnChangeColorFormat));
 
     m_ColorModel->SetFont(GetSysBoldFont());
     m_ColorFormat->SetFont(GetSysBoldFont());
 
-    red_valuator_->mouse_up.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseUp_Red(args...);
-    })... args) { RGBValuator::OnReceiveMouseUp_Red(args...); });
-    green_valuator_->mouse_up.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseUp_Green(args...);
-    })... args) { RGBValuator::OnReceiveMouseUp_Green(args...); });
-    blue_valuator_->mouse_up.connect([this](auto const([this](auto const &...args) {
-        RGBValuator::OnReceiveMouseUp_Blue(args...);
-    })... args) { RGBValuator::OnReceiveMouseUp_Blue(args...); });
+    red_valuator_->mouse_up.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseUp_Red));
+    green_valuator_->mouse_up.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseUp_Green));
+    blue_valuator_->mouse_up.connect(nux::MemFun(this, &RGBValuator::OnReceiveMouseUp_Blue));
 
     red_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       RGBValuator::OnComponentInput(args...);
-                   })... args) { RGBValuator::OnComponentInput(args...); },
-                   0));
+        nux::Bind(nux::MemFun(this, &RGBValuator::OnComponentInput), 0));
     green_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       RGBValuator::OnComponentInput(args...);
-                   })... args) { RGBValuator::OnComponentInput(args...); },
-                   1));
+        nux::Bind(nux::MemFun(this, &RGBValuator::OnComponentInput), 1));
     blue_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       RGBValuator::OnComponentInput(args...);
-                   })... args) { RGBValuator::OnComponentInput(args...); },
-                   2));
+        nux::Bind(nux::MemFun(this, &RGBValuator::OnComponentInput), 2));
     alpha_caption_->sigValidateKeyboardEntry.connect(
-        sigc::bind([this](auto const([this](auto const &...args) {
-                       RGBValuator::OnComponentInput(args...);
-                   })... args) { RGBValuator::OnComponentInput(args...); },
-                   3));
+        nux::Bind(nux::MemFun(this, &RGBValuator::OnComponentInput), 3));
 
-    red_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+
+
+    red_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     red_caption_->SetMaximumHeight(15);
 
-    green_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    green_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     green_caption_->SetMaximumHeight(15);
 
-    blue_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    blue_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     blue_caption_->SetMaximumHeight(15);
 
-    alpha_caption_->SetGeometry(Rect(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
+    alpha_caption_->SetGeometry(Geometry(0, 0, 42, DEFAULT_WIDGET_HEIGHT));
     alpha_caption_->SetMaximumHeight(15);
 
     m_ComponentLabel0->SetMinimumSize(10, DEFAULT_WIDGET_HEIGHT);
     m_ComponentLabel0->SetMaximumHeight(15);
 
+
     m_ComponentLabel1->SetMinimumSize(10, DEFAULT_WIDGET_HEIGHT);
     m_ComponentLabel1->SetMaximumHeight(15);
+
 
     m_ComponentLabel2->SetMinimumSize(10, DEFAULT_WIDGET_HEIGHT);
     m_ComponentLabel2->SetMaximumHeight(15);
 
+
     m_ComponentAlpha->SetMinimumSize(10, DEFAULT_WIDGET_HEIGHT);
     m_ComponentAlpha->SetMaximumHeight(15);
 
+
     red_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     red_valuator_->SetMaximumHeight(15);
-    red_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    red_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     green_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     green_valuator_->SetMaximumHeight(15);
-    green_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    green_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     blue_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     blue_valuator_->SetMaximumHeight(15);
-    blue_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    blue_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     alpha_valuator_->SetMinimumSize(3 * DEFAULT_WIDGET_WIDTH, 15);
     alpha_valuator_->SetMaximumHeight(15);
-    alpha_valuator_->SetGeometry(Rect(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
+    alpha_valuator_->SetGeometry(Geometry(0, 0, DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT));
 
     color_square_->SetMinimumSize(32, 32);
-    color_square_->SetGeometry(Rect(0, 0, 32, 32));
+    color_square_->SetGeometry(Geometry(0, 0, 32, 32));
     m_ColorModel->SetMinimumSize(20, 16);
     m_ColorModel->SetLayoutPadding(0, 0, 0, 0);
     m_ColorFormat->SetMinimumSize(20, 16);
@@ -236,6 +209,7 @@ void RGBValuator::InitializeWidgets()
     alphalayout->AddView(alpha_caption_, 0);
     alphalayout->AddView(alpha_valuator_, 1);
     alphalayout->SetSpaceBetweenChildren(4);
+
 
     colormodel_layout->AddView(color_square_, 0, eCenter, eFix);
     colormodel_layout->AddView(m_ColorModel, 0, eCenter, MINOR_SIZE_FULL);
@@ -263,7 +237,7 @@ void RGBValuator::InitializeWidgets()
     NTextureData image;
     MakeCheckBoardImage(image.GetSurface(0), 64, 64, RGB(0xff000000), RGB(0xff323232), 4, 4);
     IOpenGLBaseTexture *CheckboardPattern
-        = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
+        = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
     CheckboardPattern->Update(&image);
 
     TexCoordXForm texxform;
@@ -297,13 +271,14 @@ void RGBValuator::DrawRedMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = red_valuator_->GetBaseX() + percent * red_valuator_->GetBaseWidth();
     marker_position_y = red_valuator_->GetBaseY() + red_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(render, marker_position_x - 5, marker_position_y,
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
                                      marker_position_x, marker_position_y - 5,
                                      marker_position_x + 5, marker_position_y, RGB(0xFF000000));
 
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
-        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+                                     marker_position_x, marker_position_y - 4,
+                                     marker_position_x + 4, marker_position_y,
+                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -328,13 +303,15 @@ void RGBValuator::DrawGreenMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = green_valuator_->GetBaseX() + percent * green_valuator_->GetBaseWidth();
     marker_position_y = green_valuator_->GetBaseY() + green_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
-        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+                                     marker_position_x, marker_position_y - 5,
+                                     marker_position_x + 5, marker_position_y,
+                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
-        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+                                     marker_position_x, marker_position_y - 4,
+                                     marker_position_x + 4, marker_position_y,
+                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -359,13 +336,15 @@ void RGBValuator::DrawBlueMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = blue_valuator_->GetBaseX() + percent * blue_valuator_->GetBaseWidth();
     marker_position_y = blue_valuator_->GetBaseY() + blue_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
-        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+                                     marker_position_x, marker_position_y - 5,
+                                     marker_position_x + 5, marker_position_y,
+                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
-        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+                                     marker_position_x, marker_position_y - 4,
+                                     marker_position_x + 4, marker_position_y,
+                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
@@ -379,23 +358,25 @@ void RGBValuator::DrawAlphaMarker(GraphicsEngine &graphics_engine)
 
     marker_position_x = alpha_valuator_->GetBaseX() + alpha_ * alpha_valuator_->GetBaseWidth();
     marker_position_y = alpha_valuator_->GetBaseY() + alpha_valuator_->GetBaseHeight();
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 5, marker_position_y, marker_position_x, marker_position_y - 5,
-        marker_position_x + 5, marker_position_y, RGB(0.0f, 0.0f, 0.0f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 5, marker_position_y,
+                                     marker_position_x, marker_position_y - 5,
+                                     marker_position_x + 5, marker_position_y,
+                                     RGB(0.0f, 0.0f, 0.0f, 1.0f));
 
-    GetPainter().Draw2DTriangleColor(
-        render, marker_position_x - 4, marker_position_y, marker_position_x, marker_position_y - 4,
-        marker_position_x + 4, marker_position_y, RGB(0.7f, 0.7f, 0.7f, 1.0f));
+    GetPainter().Draw2DTriangleColor(graphics_engine, marker_position_x - 4, marker_position_y,
+                                     marker_position_x, marker_position_y - 4,
+                                     marker_position_x + 4, marker_position_y,
+                                     RGB(0.7f, 0.7f, 0.7f, 1.0f));
 
     graphics_engine.PopClippingRectangle();
 }
 
-void RGBValuator::Draw(Renderer2D &render, bool)
+void RGBValuator::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     graphics_engine.PushClippingRectangle(base);
-    GetPainter().PushDrawShapeLayer(render, vlayout->GetGeometry(), eSHAPE_CORNER_ROUND4,
+    GetPainter().PushDrawShapeLayer(graphics_engine, vlayout->GetGeometry(), eSHAPE_CORNER_ROUND4,
                                     RGB(0xFF000000), eAllCorners, true);
 
     if (m_color_model == color::RGB) {
@@ -406,13 +387,17 @@ void RGBValuator::Draw(Renderer2D &render, bool)
         DrawHLS(graphics_engine);
     }
 
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel0->GetGeometry(),
+    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+                                     m_ComponentLabel0->GetGeometry(),
                                      m_ComponentLabel0->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel1->GetGeometry(),
+    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+                                     m_ComponentLabel1->GetGeometry(),
                                      m_ComponentLabel1->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentLabel2->GetGeometry(),
+    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+                                     m_ComponentLabel2->GetGeometry(),
                                      m_ComponentLabel2->GetBaseString(), RGB(0xFFFFFFFF));
-    GetPainter().PaintTextLineStatic(render, GetSysBoldFont(), m_ComponentAlpha->GetGeometry(),
+    GetPainter().PaintTextLineStatic(graphics_engine, GetSysBoldFont(),
+                                     m_ComponentAlpha->GetGeometry(),
                                      m_ComponentAlpha->GetBaseString(), RGB(0xFFFFFFFF));
 
     DrawRedMarker(graphics_engine);
@@ -424,19 +409,21 @@ void RGBValuator::Draw(Renderer2D &render, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void RGBValuator::DrawContent(GraphicsEngine &render, bool force_draw)
+void RGBValuator::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
     graphics_engine.PushClippingRectangle(base);
 
-    red_caption_->ProcessDraw(render, force_draw);
-    green_caption_->ProcessDraw(render, force_draw);
-    blue_caption_->ProcessDraw(render, force_draw);
-    alpha_caption_->ProcessDraw(render, force_draw);
+    red_caption_->ProcessDraw(graphics_engine, force_draw);
+    green_caption_->ProcessDraw(graphics_engine, force_draw);
+    blue_caption_->ProcessDraw(graphics_engine, force_draw);
+    alpha_caption_->ProcessDraw(graphics_engine, force_draw);
 
-    m_ColorModel->ProcessDraw(render, force_draw);
+    m_ColorModel->ProcessDraw(graphics_engine,
+                              force_draw);
 
-    m_ColorFormat->ProcessDraw(render, force_draw);
+    m_ColorFormat->ProcessDraw(graphics_engine,
+                               force_draw);
 
     graphics_engine.PopClippingRectangle();
 }
@@ -444,70 +431,76 @@ void RGBValuator::DrawContent(GraphicsEngine &render, bool force_draw)
 void RGBValuator::DrawRGB(GraphicsEngine &graphics_engine)
 {
 
-    Rect P = red_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, rgb_.g, rgb_.b), RGB(0.0f, rgb_.g, rgb_.b),
-                                  RGB(1.0f, rgb_.g, rgb_.b), RGB(1.0f, rgb_.g, rgb_.b));
+    Geometry P = red_valuator_->GetGeometry();
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, rgb_.g, rgb_.b),
+                                  RGB(0.0f, rgb_.g, rgb_.b), RGB(1.0f, rgb_.g, rgb_.b),
+                                  RGB(1.0f, rgb_.g, rgb_.b));
+
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, 0.0f, rgb_.b), RGB(rgb_.r, 0.0f, rgb_.b),
-                                  RGB(rgb_.r, 1.0f, rgb_.b), RGB(rgb_.r, 1.0f, rgb_.b));
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, 0.0f, rgb_.b),
+                                  RGB(rgb_.r, 0.0f, rgb_.b), RGB(rgb_.r, 1.0f, rgb_.b),
+                                  RGB(rgb_.r, 1.0f, rgb_.b));
+
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, 0.0f), RGB(rgb_.r, rgb_.g, 0.0f),
-                                  RGB(rgb_.r, rgb_.g, 1.0f), RGB(rgb_.r, rgb_.g, 1.0f));
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, rgb_.g, 0.0f),
+                                  RGB(rgb_.r, rgb_.g, 0.0f), RGB(rgb_.r, rgb_.g, 1.0f),
+                                  RGB(rgb_.r, rgb_.g, 1.0f));
+
 
     P = alpha_valuator_->GetGeometry();
     m_CheckboardLayer->SetGeometry(P);
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb_.r, rgb_.g, rgb_.b, 1.0f),
                                   RGB(rgb_.r, rgb_.g, rgb_.b, 1.0f));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb_.r, rgb_.g, rgb_.b),
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb_.r, rgb_.g, rgb_.b),
                                   RGB(rgb_.r, rgb_.g, rgb_.b), RGB(rgb_.r, rgb_.g, rgb_.b),
                                   RGB(rgb_.r, rgb_.g, rgb_.b));
 
-    m_ColorModel->ProcessDraw(render, true);
-    m_ColorFormat->ProcessDraw(render, true);
+    m_ColorModel->ProcessDraw(graphics_engine, true);
+    m_ColorFormat->ProcessDraw(graphics_engine, true);
 }
 
 void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
 {
 
-    Rect P   = red_valuator_->GetGeometry();
-    float s  = 0;
-    float v  = 1;
-    float fw = P.GetWidth() / 6;
+    Geometry P = red_valuator_->GetGeometry();
+    float s    = 0;
+    float v    = 1;
+    float fw   = P.GetWidth() / 6;
 
-    Rect p = Rect(P.x, P.y, fw, P.GetHeight());
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, s * v, s * v),
+    Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, s * v, s * v),
                                   RGB(1.0f * v, s * v, s * v), RGB(1.0f * v, 1.0f * v, s * v),
                                   RGB(1.0f * v, 1.0f * v, s * v));
     p.SetX(P.x + fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, 1.0f * v, s * v),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, 1.0f * v, s * v),
                                   RGB(1.0f * v, 1.0f * v, s * v), RGB(s * v, 1.0f * v, s * v),
                                   RGB(s * v, 1.0f * v, s * v));
 
     p.SetX(P.x + 2 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, 1.0f * v, s * v),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, 1.0f * v, s * v),
                                   RGB(s * v, 1.0f * v, s * v), RGB(s * v, 1.0f * v, 1.0f * v),
                                   RGB(s * v, 1.0f * v, 1.0f * v));
     p.SetX(P.x + 3 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, 1.0f * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, 1.0f * v, 1.0f * v),
                                   RGB(s * v, 1.0f * v, 1.0f * v), RGB(s * v, s * v, 1.0f * v),
                                   RGB(s * v, s * v, 1.0f * v));
 
     p.SetX(P.x + 4 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * v, s * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * v, s * v, 1.0f * v),
                                   RGB(s * v, s * v, 1.0f * v), RGB(1.0f * v, s * v, 1.0f * v),
                                   RGB(1.0f * v, s * v, 1.0f * v));
     p.SetX(P.x + 5 * fw);
     p.SetWidth(P.GetWidth() - 5 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * v, s * v, 1.0f * v),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * v, s * v, 1.0f * v),
                                   RGB(1.0f * v, s * v, 1.0f * v), RGB(1.0f * v, s * v, s * v),
                                   RGB(1.0f * v, s * v, s * v));
 
@@ -523,64 +516,67 @@ void RGBValuator::DrawHSV(GraphicsEngine &graphics_engine)
     RGB value_color(RGB(rgb) * v);
 
     P = green_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, value_gray, value_gray, value_color, value_color);
+    GetPainter().Paint2DQuadColor(graphics_engine, P, value_gray, value_gray, value_color,
+                                  value_color);
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, 1));
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, color::Black, color::Black, RGB(rgb), RGB(rgb));
+    GetPainter().Paint2DQuadColor(graphics_engine, P, color::Black, color::Black, RGB(rgb),
+                                  RGB(rgb));
 
     rgb = color::RedGreenBlue(color::HueSaturationValue(hue, hsv_.saturation, hsv_.value));
+
 
     P = alpha_valuator_->GetGeometry();
     m_CheckboardLayer->SetGeometry(P);
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb), RGB(rgb));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb));
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb));
 
-    m_ColorModel->ProcessDraw(render, true);
-    m_ColorFormat->ProcessDraw(render, true);
+    m_ColorModel->ProcessDraw(graphics_engine, true);
+    m_ColorFormat->ProcessDraw(graphics_engine, true);
 }
 
 void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
 {
 
-    Rect P   = red_valuator_->GetGeometry();
-    float s  = 0;
-    float l  = 1;
-    float fw = P.GetWidth() / 6;
+    Geometry P = red_valuator_->GetGeometry();
+    float s    = 0;
+    float l    = 1;
+    float fw   = P.GetWidth() / 6;
 
-    Rect p = Rect(P.x, P.y, fw, P.GetHeight());
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, s * l, s * l),
+    Geometry p = Geometry(P.x, P.y, fw, P.GetHeight());
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, s * l, s * l),
                                   RGB(1.0f * l, s * l, s * l), RGB(1.0f * l, 1.0f * l, s * l),
                                   RGB(1.0f * l, 1.0f * l, s * l));
     p.SetX(P.x + fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, 1.0f * l, s * l),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, 1.0f * l, s * l),
                                   RGB(1.0f * l, 1.0f * l, s * l), RGB(s * l, 1.0f * l, s * l),
                                   RGB(s * l, 1.0f * l, s * l));
 
     p.SetX(P.x + 2 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, 1.0f * l, s * l),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, 1.0f * l, s * l),
                                   RGB(s * l, 1.0f * l, s * l), RGB(s * l, 1.0f * l, 1.0f * l),
                                   RGB(s * l, 1.0f * l, 1.0f * l));
     p.SetX(P.x + 3 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, 1.0f * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, 1.0f * l, 1.0f * l),
                                   RGB(s * l, 1.0f * l, 1.0f * l), RGB(s * l, s * l, 1.0f * l),
                                   RGB(s * l, s * l, 1.0f * l));
 
     p.SetX(P.x + 4 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(s * l, s * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(s * l, s * l, 1.0f * l),
                                   RGB(s * l, s * l, 1.0f * l), RGB(1.0f * l, s * l, 1.0f * l),
                                   RGB(1.0f * l, s * l, 1.0f * l));
     p.SetX(P.x + 5 * fw);
     p.SetWidth(P.GetWidth() - 5 * fw);
-    GetPainter().Paint2DQuadColor(render, p, RGB(1.0f * l, s * l, 1.0f * l),
+    GetPainter().Paint2DQuadColor(graphics_engine, p, RGB(1.0f * l, s * l, 1.0f * l),
                                   RGB(1.0f * l, s * l, 1.0f * l), RGB(1.0f * l, s * l, s * l),
                                   RGB(1.0f * l, s * l, s * l));
 
@@ -594,24 +590,30 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     else
         Hue = hls_.hue;
 
+
+
     color::RedGreenBlue rgb(color::HueSaturationValue(Hue, 1, 1));
 
     float r = rgb.r;
     float g = rgb.g;
     float b = rgb.b;
 
+
     P  = green_valuator_->GetGeometry();
     fw = P.GetWidth() / 2;
-    p  = Rect(P.x, P.y, fw, P.GetHeight());
+    p  = Geometry(P.x, P.y, fw, P.GetHeight());
     GetPainter().Paint2DQuadColor(
-        render, p, RGB(0.0f, 0.0f, 0.0f), RGB(0.0f, 0.0f, 0.0f),
+        graphics_engine, p, RGB(0.0f, 0.0f, 0.0f), RGB(0.0f, 0.0f, 0.0f),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s));
     p.SetX(P.x + fw);
     GetPainter().Paint2DQuadColor(
-        render, p, RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
+        graphics_engine, p,
+        RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(r * (1 - s) + 0.5f * s, g * (1 - s) + 0.5f * s, b * (1 - s) + 0.5f * s),
         RGB(1.0f, 1.0f, 1.0f), RGB(1.0f, 1.0f, 1.0f));
+
+
 
     float cr, cg, cb;
 
@@ -628,25 +630,28 @@ void RGBValuator::DrawHLS(GraphicsEngine &graphics_engine)
     }
 
     P = blue_valuator_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(l, l, l), RGB(l, l, l), RGB(cr, cg, cb),
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(l, l, l), RGB(l, l, l), RGB(cr, cg, cb),
                                   RGB(cr, cg, cb));
 
+
+
     rgb = color::RedGreenBlue(hls_);
+
 
     P = alpha_valuator_->GetGeometry();
     m_CheckboardLayer->SetGeometry(P);
     m_CheckboardLayer->Renderlayer(graphics_engine);
 
     graphics_engine.GetRenderStates().SetBlend(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    GetPainter().Paint2DQuadColor(render, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(0.0f, 0.0f, 0.0f, 0.0f),
                                   RGB(0.0f, 0.0f, 0.0f, 0.0f), RGB(rgb), RGB(rgb));
     graphics_engine.GetRenderStates().SetBlend(false);
 
     P = color_square_->GetGeometry();
-    GetPainter().Paint2DQuadColor(render, P, RGB(rgb));
+    GetPainter().Paint2DQuadColor(graphics_engine, P, RGB(rgb));
 
-    m_ColorModel->ProcessDraw(render, true);
-    m_ColorFormat->ProcessDraw(render, true);
+    m_ColorModel->ProcessDraw(graphics_engine, true);
+    m_ColorFormat->ProcessDraw(graphics_engine, true);
 }
 
 void RGBValuator::SetRGBA(RGB const &color) { SetRGBA(color.r, color.g, color.b, color.alpha); }
@@ -704,6 +709,10 @@ void RGBValuator::SetRGB(float r, float g, float b)
         blue_caption_->SetText(as_float(rgb_.b));
     }
 
+
+
+
+
     if (RedEditSelected)
         red_caption_->m_KeyboardHandler.SelectAllText();
 
@@ -742,6 +751,7 @@ void RGBValuator::SetHSV(float h, float s, float v)
 
     if (hsv_.hue >= 1.0f) {
         hsv_.hue = 1.0f;
+
     }
 
     if (RedEditSelected)
@@ -783,6 +793,7 @@ void RGBValuator::SetHLS(float h, float l, float s)
 
     if (hls_.hue >= 1.0f) {
         hls_.hue = 1.0f;
+
     }
 
     if (RedEditSelected)
@@ -813,7 +824,8 @@ void RGBValuator::SetAlpha(float alpha)
     sigColorChanged.emit(rgb_.r, rgb_.g, rgb_.b, alpha_);
 }
 
-void RGBValuator::OnReceiveMouseDown_Red(int x, int, unsigned long, unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDown_Red(int x, int , unsigned long ,
+                                         unsigned long key_flags)
 {
     if (m_color_model == color::RGB) {
         if (x < 0)
@@ -857,7 +869,8 @@ void RGBValuator::OnReceiveMouseDown_Red(int x, int, unsigned long, unsigned lon
     }
 }
 
-void RGBValuator::OnReceiveMouseDown_Green(int x, int, unsigned long, unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDown_Green(int x, int , unsigned long ,
+                                           unsigned long key_flags)
 {
     if (m_color_model == color::RGB) {
         if (x < 0)
@@ -901,7 +914,8 @@ void RGBValuator::OnReceiveMouseDown_Green(int x, int, unsigned long, unsigned l
     }
 }
 
-void RGBValuator::OnReceiveMouseDown_Blue(int x, int, unsigned long, unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDown_Blue(int x, int , unsigned long ,
+                                          unsigned long key_flags)
 {
     if (m_color_model == color::RGB) {
         if (x < 0)
@@ -945,7 +959,8 @@ void RGBValuator::OnReceiveMouseDown_Blue(int x, int, unsigned long, unsigned lo
     }
 }
 
-void RGBValuator::OnReceiveMouseDown_Alpha(int x, int, unsigned long, unsigned long)
+void RGBValuator::OnReceiveMouseDown_Alpha(int x, int , unsigned long ,
+                                           unsigned long )
 {
     if (x < 0)
         alpha_ = 0.0f;
@@ -957,32 +972,39 @@ void RGBValuator::OnReceiveMouseDown_Alpha(int x, int, unsigned long, unsigned l
     SetAlpha(alpha_);
 }
 
-void RGBValuator::OnReceiveMouseDrag_Red(int x, int y, int, int, unsigned long button_flags,
-                                         unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDrag_Red(int x, int y, int , int ,
+                                         unsigned long button_flags, unsigned long key_flags)
 { OnReceiveMouseDown_Red(x, y, button_flags, key_flags); }
 
-void RGBValuator::OnReceiveMouseDrag_Green(int x, int y, int, int, unsigned long button_flags,
-                                           unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDrag_Green(int x, int y, int , int ,
+                                           unsigned long button_flags, unsigned long key_flags)
 { OnReceiveMouseDown_Green(x, y, button_flags, key_flags); }
 
-void RGBValuator::OnReceiveMouseDrag_Blue(int x, int y, int, int, unsigned long button_flags,
-                                          unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDrag_Blue(int x, int y, int , int ,
+                                          unsigned long button_flags, unsigned long key_flags)
 { OnReceiveMouseDown_Blue(x, y, button_flags, key_flags); }
 
-void RGBValuator::OnReceiveMouseDrag_Alpha(int x, int y, int, int, unsigned long button_flags,
-                                           unsigned long key_flags)
+void RGBValuator::OnReceiveMouseDrag_Alpha(int x, int y, int , int ,
+                                           unsigned long button_flags, unsigned long key_flags)
 { OnReceiveMouseDown_Alpha(x, y, button_flags, key_flags); }
 
-void RGBValuator::OnReceiveMouseUp_Red(int, int, unsigned long, unsigned long)
+void RGBValuator::OnReceiveMouseUp_Red(int , int , unsigned long ,
+                                       unsigned long )
 {
     if (m_color_model == color::HSV) {
         if (hsv_.hue >= 1.0f) {
             hsv_.hue = 1.0f;
+
         }
 
-        if (hsv_.saturation <= 0.0f) {}
+        if (hsv_.saturation <= 0.0f) {
 
-        if (hsv_.value <= 0.0f) {}
+        }
+
+        if (hsv_.value <= 0.0f) {
+
+
+        }
 
         SetHSV(hsv_.hue, hsv_.saturation, hsv_.value);
     }
@@ -990,26 +1012,40 @@ void RGBValuator::OnReceiveMouseUp_Red(int, int, unsigned long, unsigned long)
     if (m_color_model == color::HLS) {
         if (hls_.hue >= 1.0f) {
             hls_.hue = 1.0f;
+
         }
 
-        if (hls_.saturation <= 0.0f) {}
+        if (hls_.saturation <= 0.0f) {
 
-        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {}
+        }
+
+        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {
+
+
+        }
 
         SetHLS(hls_.hue, hls_.lightness, hls_.saturation);
     }
 }
 
-void RGBValuator::OnReceiveMouseUp_Green(int, int, unsigned long, unsigned long)
+void RGBValuator::OnReceiveMouseUp_Green(int , int ,
+                                         unsigned long ,
+                                         unsigned long )
 {
     if (m_color_model == color::HSV) {
         if (hsv_.hue >= 1.0f) {
             hsv_.hue = 1.0f;
+
         }
 
-        if (hsv_.saturation <= 0.0f) {}
+        if (hsv_.saturation <= 0.0f) {
 
-        if (hsv_.value <= 0.0f) {}
+        }
+
+        if (hsv_.value <= 0.0f) {
+
+
+        }
 
         SetHSV(hsv_.hue, hsv_.saturation, hsv_.value);
     }
@@ -1017,26 +1053,39 @@ void RGBValuator::OnReceiveMouseUp_Green(int, int, unsigned long, unsigned long)
     if (m_color_model == color::HLS) {
         if (hls_.hue >= 1.0f) {
             hls_.hue = 1.0f;
+
         }
 
-        if (hls_.saturation <= 0.0f) {}
+        if (hls_.saturation <= 0.0f) {
 
-        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {}
+        }
+
+        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {
+
+
+        }
 
         SetHLS(hls_.hue, hls_.lightness, hls_.saturation);
     }
 }
 
-void RGBValuator::OnReceiveMouseUp_Blue(int, int, unsigned long, unsigned long)
+void RGBValuator::OnReceiveMouseUp_Blue(int , int , unsigned long ,
+                                        unsigned long )
 {
     if (m_color_model == color::HSV) {
         if (hsv_.hue >= 1.0f) {
             hsv_.hue = 1.0f;
+
         }
 
-        if (hsv_.saturation <= 0.0f) {}
+        if (hsv_.saturation <= 0.0f) {
 
-        if (hsv_.value <= 0.0f) {}
+        }
+
+        if (hsv_.value <= 0.0f) {
+
+
+        }
 
         SetHSV(hsv_.hue, hsv_.saturation, hsv_.value);
     }
@@ -1044,19 +1093,29 @@ void RGBValuator::OnReceiveMouseUp_Blue(int, int, unsigned long, unsigned long)
     if (m_color_model == color::HLS) {
         if (hls_.hue >= 1.0f) {
             hls_.hue = 1.0f;
+
         }
 
-        if (hls_.saturation <= 0.0f) {}
+        if (hls_.saturation <= 0.0f) {
 
-        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {}
+        }
+
+        if (hls_.lightness <= 0.0f || hls_.lightness >= 1.0f) {
+
+
+        }
 
         SetHLS(hls_.hue, hls_.lightness, hls_.saturation);
     }
 }
 
-void RGBValuator::RecvMouseDownColorModel(int, int, unsigned long, unsigned long) {}
+void RGBValuator::RecvMouseDownColorModel(int , int ,
+                                          unsigned long ,
+                                          unsigned long )
+{
+}
 
-void RGBValuator::OnChangeColorModel(AbstractButton *)
+void RGBValuator::OnChangeColorModel(AbstractButton * )
 {
     if (m_color_model == color::RGB) {
         SetColorModel(color::HLS);
@@ -1078,7 +1137,7 @@ void RGBValuator::OnChangeColorModel(AbstractButton *)
     }
 }
 
-void RGBValuator::OnChangeColorFormat(AbstractButton *)
+void RGBValuator::OnChangeColorFormat(AbstractButton * )
 {
     if (m_color_format == color::float) {
         SetColorFormat(color::int);
@@ -1089,7 +1148,8 @@ void RGBValuator::OnChangeColorFormat(AbstractButton *)
     }
 }
 
-void RGBValuator::OnComponentInput(EditTextBox *, const std::string &s, int componentIndex)
+void RGBValuator::OnComponentInput(EditTextBox * , const std::string &s,
+                                   int componentIndex)
 {
     float f = 0;
 

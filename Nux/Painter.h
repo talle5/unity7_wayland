@@ -7,7 +7,7 @@
 #include <string>
 
 #include "InputArea.h"
-#include "Graphics/GraphicsEngine.h"
+#include "NuxGraphics/GraphicsEngine.h"
 #include "PaintLayer.h"
 #include "Theme.h"
 #include "Utils.h"
@@ -45,8 +45,8 @@ class GeometryPositioning
     int m_vertical_margin;
 };
 
-Rect ComputeGeometryPositioning(const Rect &container_geo, const Rect &content_geo,
-                                GeometryPositioning gctx);
+Geometry ComputeGeometryPositioning(const Geometry &container_geo, const Geometry &content_geo,
+                                    GeometryPositioning gctx);
 
 class InteractState
 {
@@ -94,12 +94,12 @@ class BasePainter
     virtual ~BasePainter();
     int intTest;
 
-    virtual void Draw2DTexture(GraphicsEngine &render, IOpenGLBaseTexture *Texture, int x,
+    virtual void Draw2DTexture(GraphicsEngine &graphics_engine, IOpenGLBaseTexture *Texture, int x,
                                int y) const;
-    virtual void Draw2DTextureAligned(GraphicsEngine &render, IOpenGLBaseTexture *Texture,
-                                      const Rect &g, TextureAlignmentStyle tex_align) const;
+    virtual void Draw2DTextureAligned(GraphicsEngine &graphics_engine, IOpenGLBaseTexture *Texture,
+                                      const Geometry &g, TextureAlignmentStyle tex_align) const;
 
-    virtual int PaintColorTextLineEdit(GraphicsEngine &render, const Rect &g,
+    virtual int PaintColorTextLineEdit(GraphicsEngine &graphics_engine, const Geometry &g,
                                        std::string const &Str, RGB TextColor,
                                        bool WriteAlphaChannel, RGB SelectedTextColor,
                                        RGB SelectedTextBackgroundColor, RGB TextBlinkColor,
@@ -107,123 +107,128 @@ class BasePainter
                                        unsigned int CursorPosition, int offset = 0,
                                        int selection_start = 0, int selection_end = 0) const;
 
-    virtual int PaintTextLineStatic(GraphicsEngine &render, std::shared_ptr<FontTexture> Font,
-                                    Rect const &g, std::string const &text_line,
+    virtual int PaintTextLineStatic(GraphicsEngine &graphics_engine,
+                                    std::shared_ptr<FontTexture> Font, Geometry const &g,
+                                    std::string const &text_line,
                                     RGBA const &color       = {0.0f, 0.0f, 0.0f, 1.0f},
                                     bool WriteAlphaChannel  = true,
                                     TextAlignment alignment = eAlignTextLeft) const;
 
-    void Paint2DQuadColor(GraphicsEngine &render, const Rect &g, const RGB &c0) const;
-    void Paint2DQuadColor(GraphicsEngine &render, const Rect &g, const RGB &c0_top_left,
-                          const RGB &c1_bottom_left, const RGB &c2_bottom_right,
-                          const RGB &c3_top_right) const;
-
-    void Paint2DQuadColor(GraphicsEngine &render, int x, int y, int width, int height,
-                          const RGB &c0) const;
-    void Paint2DQuadColor(GraphicsEngine &render, int x, int y, int width, int height,
+    void Paint2DQuadColor(GraphicsEngine &graphics_engine, const Geometry &g, const RGB &c0) const;
+    void Paint2DQuadColor(GraphicsEngine &graphics_engine, const Geometry &g,
                           const RGB &c0_top_left, const RGB &c1_bottom_left,
                           const RGB &c2_bottom_right, const RGB &c3_top_right) const;
 
-    void Paint2DQuadVGradient(GraphicsEngine &render, const Rect &g, RGB TopColor,
+    void Paint2DQuadColor(GraphicsEngine &graphics_engine, int x, int y, int width, int height,
+                          const RGB &c0) const;
+    void Paint2DQuadColor(GraphicsEngine &graphics_engine, int x, int y, int width, int height,
+                          const RGB &c0_top_left, const RGB &c1_bottom_left,
+                          const RGB &c2_bottom_right, const RGB &c3_top_right) const;
+
+    void Paint2DQuadVGradient(GraphicsEngine &graphics_engine, const Geometry &g, RGB TopColor,
                               RGB BottomColor) const;
 
-    void Paint2DQuadHGradient(GraphicsEngine &render, const Rect &g, RGB LeftColor,
+    void Paint2DQuadHGradient(GraphicsEngine &graphics_engine, const Geometry &g, RGB LeftColor,
                               RGB RightColor) const;
 
-    void Paint2DQuadWireframe(GraphicsEngine &render, const Rect &g, RGB c0) const;
-    void Paint2DQuadWireframe(GraphicsEngine &render, const Rect &g, RGB c_top_left,
+    void Paint2DQuadWireframe(GraphicsEngine &graphics_engine, const Geometry &g, RGB c0) const;
+    void Paint2DQuadWireframe(GraphicsEngine &graphics_engine, const Geometry &g, RGB c_top_left,
                               RGB c_bottom_left, RGB c_bottom_right, RGB c_top_right) const;
 
-    void Paint2DQuadWireframe(GraphicsEngine &render, int x, int y, int width, int height,
+    void Paint2DQuadWireframe(GraphicsEngine &graphics_engine, int x, int y, int width, int height,
                               RGB c0) const;
-    void Paint2DQuadWireframe(GraphicsEngine &render, int x, int y, int width, int height,
+    void Paint2DQuadWireframe(GraphicsEngine &graphics_engine, int x, int y, int width, int height,
                               RGB c_top_left, RGB c_bottom_left, RGB c_bottom_right,
                               RGB c_top_right) const;
 
-    void Draw2DTriangleColor(GraphicsEngine &render, int x0, int y0, int x1, int y1, int x2,
-                             int y2, RGB c0);
-    void Draw2DTriangleColor(GraphicsEngine &render, int x0, int y0, int x1, int y1, int x2,
-                             int y2, RGB c0, RGB c1, RGB c2);
+    void Draw2DTriangleColor(GraphicsEngine &graphics_engine, int x0, int y0, int x1, int y1,
+                             int x2, int y2, RGB c0);
+    void Draw2DTriangleColor(GraphicsEngine &graphics_engine, int x0, int y0, int x1, int y1,
+                             int x2, int y2, RGB c0, RGB c1, RGB c2);
 
-    void Draw2DLine(GraphicsEngine &render, int x0, int y0, int x1, int y1, RGB c0) const;
-    void Draw2DLine(GraphicsEngine &render, int x0, int y0, int x1, int y1, RGB c0, RGB c1) const;
+    void Draw2DLine(GraphicsEngine &graphics_engine, int x0, int y0, int x1, int y1, RGB c0) const;
+    void Draw2DLine(GraphicsEngine &graphics_engine, int x0, int y0, int x1, int y1, RGB c0,
+                    RGB c1) const;
 
-    void PaintShape(GraphicsEngine &render, const Rect &geo, const RGB &c0, UXStyleImageRef style,
-                    bool WriteAlpha = true) const;
-    void PaintShapeCorner(GraphicsEngine &render, const Rect &geo, const RGB &c0,
+    void PaintShape(GraphicsEngine &graphics_engine, const Geometry &geo, const RGB &c0,
+                    UXStyleImageRef style, bool WriteAlpha = true) const;
+    void PaintShapeCorner(GraphicsEngine &graphics_engine, const Geometry &geo, const RGB &c0,
                           UXStyleImageRef style, long corners, bool WriteAlpha = true) const;
-    void PaintShapeROP(GraphicsEngine &render, const Rect &geo, const RGB &c0,
+    void PaintShapeROP(GraphicsEngine &graphics_engine, const Geometry &geo, const RGB &c0,
                        UXStyleImageRef style, bool WriteAlpha = true,
                        const ROPConfig &ROP = ROPConfig::Default) const;
-    void PaintShapeCornerROP(GraphicsEngine &render, const Rect &geo, const RGB &c0,
+    void PaintShapeCornerROP(GraphicsEngine &graphics_engine, const Geometry &geo, const RGB &c0,
                              UXStyleImageRef style, long corners, bool WriteAlpha = true,
                              const ROPConfig &ROP = ROPConfig::Default) const;
 
-    void PaintTextureShape(GraphicsEngine &render, const Rect &geo, UXStyleImageRef style) const;
-    void PaintTextureShape(GraphicsEngine &render, const Rect &geo, IOpenGLBaseTexture *Texture,
-                           int border_left, int border_right, int border_top, int border_bottom,
-                           bool draw_borders_only, bool premultiply = true) const;
+    void PaintTextureShape(GraphicsEngine &graphics_engine, const Geometry &geo,
+                           UXStyleImageRef style) const;
+    void PaintTextureShape(GraphicsEngine &graphics_engine, const Geometry &geo,
+                           IOpenGLBaseTexture *Texture, int border_left, int border_right,
+                           int border_top, int border_bottom, bool draw_borders_only,
+                           bool premultiply = true) const;
 
-    void PaintCheckBox(GraphicsEngine &render, const Rect &geo,
+    void PaintCheckBox(GraphicsEngine &graphics_engine, const Geometry &geo,
                        const InteractState &interaction_state, RGB check_mark_color = RGB{0x0},
                        RGB check_box_color = RGB{0x0});
 
-    void PaintRadioButton(GraphicsEngine &render, const Rect &geo,
+    void PaintRadioButton(GraphicsEngine &graphics_engine, const Geometry &geo,
                           const InteractState &interaction_state, RGB check_mark_color = RGB{0x0},
                           RGB check_box_color = RGB{0x0});
 
-    void PaintHorizontalGradientQuad(GraphicsEngine &render, const Rect &geo, int num_color,
-                                     float *percentage_array, RGB *color_array);
+    void PaintHorizontalGradientQuad(GraphicsEngine &graphics_engine, const Geometry &geo,
+                                     int num_color, float *percentage_array, RGB *color_array);
 
     public:
-    void PushColorLayer(GraphicsEngine &render, const Rect &geo, RGB color,
+    void PushColorLayer(GraphicsEngine &graphics_engine, const Geometry &geo, RGB color,
                         bool WriteAlpha = false, const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushShapeLayer(GraphicsEngine &render, Rect geo, UXStyleImageRef imageStyle,
+    void PushShapeLayer(GraphicsEngine &graphics_engine, Geometry geo, UXStyleImageRef imageStyle,
                         const RGB &color, unsigned long Corners = eAllCorners,
                         bool WriteAlpha = false, const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushSliceScaledTextureLayer(GraphicsEngine &render, Rect geo, UXStyleImageRef imageStyle,
-                                     const RGB &color, unsigned long Corners = eAllCorners,
-                                     bool WriteAlpha      = false,
+    void PushSliceScaledTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
+                                     UXStyleImageRef imageStyle, const RGB &color,
+                                     unsigned long Corners = eAllCorners, bool WriteAlpha = false,
                                      const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushTextureLayer(GraphicsEngine &render, Rect geo,
+    void PushTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
                           std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
                           TexCoordXForm texxform, const RGB &color, bool WriteAlpha = false,
                           const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushColorizeTextureLayer(GraphicsEngine &render, Rect geo,
+    void PushColorizeTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
                                   std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
                                   TexCoordXForm texxform, const RGB &color, bool WriteAlpha,
                                   const ROPConfig &ROP, const RGB &blend_color,
                                   LayerBlendMode layer_blend_mode);
 
-    void PushDrawColorLayer(GraphicsEngine &render, const Rect &geo, RGB color,
+    void PushDrawColorLayer(GraphicsEngine &graphics_engine, const Geometry &geo, RGB color,
                             bool WriteAlpha = false, const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushDrawShapeLayer(GraphicsEngine &render, Rect geo, UXStyleImageRef imageStyle,
-                            const RGB &color, unsigned long Corners = eAllCorners,
-                            bool WriteAlpha = false, const ROPConfig &ROP = ROPConfig::Default);
+    void PushDrawShapeLayer(GraphicsEngine &graphics_engine, Geometry geo,
+                            UXStyleImageRef imageStyle, const RGB &color,
+                            unsigned long Corners = eAllCorners, bool WriteAlpha = false,
+                            const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushDrawSliceScaledTextureLayer(GraphicsEngine &render, Rect geo,
+    void PushDrawSliceScaledTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
                                          UXStyleImageRef imageStyle, const RGB &color,
                                          unsigned long Corners = eAllCorners,
                                          bool WriteAlpha       = false,
                                          const ROPConfig &ROP  = ROPConfig::Default);
 
-    void PushDrawTextureLayer(GraphicsEngine &render, Rect geo,
+    void PushDrawTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
                               std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
                               TexCoordXForm texxform, const RGB &color, bool WriteAlpha = false,
                               const ROPConfig &ROP = ROPConfig::Default);
 
-    void PushDrawColorizeTextureLayer(GraphicsEngine &render, Rect geo,
+    void PushDrawColorizeTextureLayer(GraphicsEngine &graphics_engine, Geometry geo,
                                       std::shared_ptr<IOpenGLBaseTexture> DeviceTexture,
                                       TexCoordXForm texxform, const RGB &color, bool WriteAlpha,
                                       const ROPConfig &ROP, const RGB &blend_color,
                                       LayerBlendMode layer_blend_mode);
 
-    void PushCompositionLayer(GraphicsEngine &render, Rect geo,
+    void PushCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo,
                               std::shared_ptr<IOpenGLBaseTexture> texture0,
                               TexCoordXForm texxform0, const RGB &color0,
                               std::shared_ptr<IOpenGLBaseTexture> texture1,
@@ -231,7 +236,7 @@ class BasePainter
                               LayerBlendMode layer_blend_mode, bool WriteAlpha,
                               const ROPConfig &ROP);
 
-    void PushDrawCompositionLayer(GraphicsEngine &render, Rect geo,
+    void PushDrawCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo,
                                   std::shared_ptr<IOpenGLBaseTexture> texture0,
                                   TexCoordXForm texxform0, const RGB &color0,
                                   std::shared_ptr<IOpenGLBaseTexture> texture1,
@@ -239,34 +244,38 @@ class BasePainter
                                   LayerBlendMode layer_blend_mode, bool WriteAlpha,
                                   const ROPConfig &ROP);
 
-    void PushCompositionLayer(GraphicsEngine &render, Rect geo,
+    void PushCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo,
                               std::shared_ptr<IOpenGLBaseTexture> texture0,
                               TexCoordXForm texxform0, const RGB &color0, const RGB &blend_color,
                               LayerBlendMode layer_blend_mode, bool WriteAlpha,
                               const ROPConfig &ROP);
 
-    void PushDrawCompositionLayer(GraphicsEngine &render, Rect geo,
+    void PushDrawCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo,
                                   std::shared_ptr<IOpenGLBaseTexture> texture0,
                                   TexCoordXForm texxform0, const RGB &color0,
                                   const RGB &blend_color, LayerBlendMode layer_blend_mode,
                                   bool WriteAlpha, const ROPConfig &ROP);
 
-    void PushCompositionLayer(GraphicsEngine &render, Rect geo, const RGB &base_color,
+    void PushCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo, const RGB &base_color,
                               std::shared_ptr<IOpenGLBaseTexture> texture0,
                               TexCoordXForm texxform0, const RGB &color0,
                               LayerBlendMode layer_blend_mode, bool WriteAlpha,
                               const ROPConfig &ROP);
 
-    void PushDrawCompositionLayer(GraphicsEngine &render, Rect geo, const RGB &base_color,
+    void PushDrawCompositionLayer(GraphicsEngine &graphics_engine, Geometry geo,
+                                  const RGB &base_color,
                                   std::shared_ptr<IOpenGLBaseTexture> texture0,
                                   TexCoordXForm texxform0, const RGB &color0,
                                   LayerBlendMode layer_blend_mode, bool WriteAlpha,
                                   const ROPConfig &ROP);
 
-    void PushLayer(GraphicsEngine &render, const Rect &geo, AbstractPaintLayer *layer);
-    void PushDrawLayer(GraphicsEngine &render, const Rect &geo, AbstractPaintLayer *layer);
+    void PushLayer(GraphicsEngine &graphics_engine, const Geometry &geo,
+                   AbstractPaintLayer *layer);
+    void PushDrawLayer(GraphicsEngine &graphics_engine, const Geometry &geo,
+                       AbstractPaintLayer *layer);
 
-    void RenderSinglePaintLayer(GraphicsEngine &render, Rect geo, AbstractPaintLayer *paint_layer);
+    void RenderSinglePaintLayer(GraphicsEngine &graphics_engine, Geometry geo,
+                                AbstractPaintLayer *paint_layer);
 
     void PopBackground(int level = 1);
 
@@ -276,11 +285,11 @@ class BasePainter
 
     void EmptyActivePaintLayerStack();
 
-    void PaintBackground(GraphicsEngine &render, const Rect &geo);
+    void PaintBackground(GraphicsEngine &graphics_engine, const Geometry &geo);
 
-    void PaintActivePaintLayerStack(GraphicsEngine &render, const Rect &geo);
+    void PaintActivePaintLayerStack(GraphicsEngine &graphics_engine, const Geometry &geo);
 
-    void PaintAllLayerStack(GraphicsEngine &render, const Rect &geo);
+    void PaintAllLayerStack(GraphicsEngine &graphics_engine, const Geometry &geo);
 
     void PushBackgroundStack();
 
@@ -301,14 +310,15 @@ class BasePainter
 class PushBackgroundScope
 {
     public:
-    PushBackgroundScope(BasePainter &painter, GraphicsEngine &render, const Rect &geo,
+    PushBackgroundScope(BasePainter &painter, GraphicsEngine &graphics_engine, const Geometry &geo,
                         UXStyleImageRef image_style, bool PushAndDraw = false)
         : m_painter(painter)
     {
         if (PushAndDraw)
-            m_painter.PushDrawShapeLayer(render, geo, image_style, color::White, eAllCorners);
+            m_painter.PushDrawShapeLayer(graphics_engine, geo, image_style, color::White,
+                                         eAllCorners);
         else
-            m_painter.PushShapeLayer(render, geo, image_style, color::White, eAllCorners);
+            m_painter.PushShapeLayer(graphics_engine, geo, image_style, color::White, eAllCorners);
     }
 
     ~PushBackgroundScope() = default;
@@ -320,18 +330,18 @@ class PushBackgroundScope
 class PushShapeBackgroundScope
 {
     public:
-    PushShapeBackgroundScope(BasePainter &painter, GraphicsEngine &render, const Rect &geo,
-                             UXStyleImageRef image_style, const RGB &color,
+    PushShapeBackgroundScope(BasePainter &painter, GraphicsEngine &graphics_engine,
+                             const Geometry &geo, UXStyleImageRef image_style, const RGB &color,
                              bool PushAndDraw = false, bool WriteAlpha = false,
                              const ROPConfig &ROP = ROPConfig::Default)
         : m_painter(painter)
     {
         if (PushAndDraw)
-            m_painter.PushDrawShapeLayer(render, geo, image_style, color, eAllCorners, WriteAlpha,
-                                         ROP);
+            m_painter.PushDrawShapeLayer(graphics_engine, geo, image_style, color, eAllCorners,
+                                         WriteAlpha, ROP);
         else
-            m_painter.PushShapeLayer(render, geo, image_style, color, eAllCorners, WriteAlpha,
-                                     ROP);
+            m_painter.PushShapeLayer(graphics_engine, geo, image_style, color, eAllCorners,
+                                     WriteAlpha, ROP);
     }
     ~PushShapeBackgroundScope() { m_painter.PopBackground(); }
 
@@ -342,17 +352,19 @@ class PushShapeBackgroundScope
 class PushShapeCornerBackgroundScope
 {
     public:
-    PushShapeCornerBackgroundScope(BasePainter &painter, GraphicsEngine &render, const Rect &geo,
-                                   UXStyleImageRef image_style, const RGB &color, long corners,
-                                   bool PushAndDraw = false, bool WriteAlpha = false,
+    PushShapeCornerBackgroundScope(BasePainter &painter, GraphicsEngine &graphics_engine,
+                                   const Geometry &geo, UXStyleImageRef image_style,
+                                   const RGB &color, long corners, bool PushAndDraw = false,
+                                   bool WriteAlpha      = false,
                                    const ROPConfig &ROP = ROPConfig::Default)
         : m_painter(painter)
     {
         if (PushAndDraw)
-            m_painter.PushDrawShapeLayer(render, geo, image_style, color, corners, WriteAlpha,
-                                         ROP);
+            m_painter.PushDrawShapeLayer(graphics_engine, geo, image_style, color, corners,
+                                         WriteAlpha, ROP);
         else
-            m_painter.PushShapeLayer(render, geo, image_style, color, corners, WriteAlpha, ROP);
+            m_painter.PushShapeLayer(graphics_engine, geo, image_style, color, corners, WriteAlpha,
+                                     ROP);
     }
     ~PushShapeCornerBackgroundScope() { m_painter.PopBackground(); }
 
@@ -363,15 +375,15 @@ class PushShapeCornerBackgroundScope
 class PushColorBackgroundScope
 {
     public:
-    PushColorBackgroundScope(BasePainter &painter, GraphicsEngine &render, const Rect &geo,
-                             const RGB &color, bool PushAndDraw = false, bool WriteAlpha = false,
-                             const ROPConfig &ROP = ROPConfig::Default)
+    PushColorBackgroundScope(BasePainter &painter, GraphicsEngine &graphics_engine,
+                             const Geometry &geo, const RGB &color, bool PushAndDraw = false,
+                             bool WriteAlpha = false, const ROPConfig &ROP = ROPConfig::Default)
         : m_painter(painter)
     {
         if (PushAndDraw)
-            m_painter.PushDrawColorLayer(render, geo, color, WriteAlpha, ROP);
+            m_painter.PushDrawColorLayer(graphics_engine, geo, color, WriteAlpha, ROP);
         else
-            m_painter.PushColorLayer(render, geo, color, WriteAlpha, ROP);
+            m_painter.PushColorLayer(graphics_engine, geo, color, WriteAlpha, ROP);
     }
 
     ~PushColorBackgroundScope() { m_painter.PopBackground(); }

@@ -4,7 +4,7 @@
 #define COLORPREVIEW_H
 
 #include "NuxCore/color/Color.h"
-#include "Graphics/GLDeviceObjects.h"
+#include "NuxGraphics/GLDeviceObjects.h"
 #include "TimerProc.h"
 
 namespace nux
@@ -19,12 +19,12 @@ class ColorDialogProxy;
 class ColorPreview : public View
 {
     public:
-    ColorPreview(RGB const &c = nux::color::Transparent);
+    ColorPreview(RGB const &c = nux::color::Transparent, );
     ~ColorPreview();
-    virtual void Draw(Renderer2D& render, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
+    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
 
-    nux::SimpleSignal<void(ColorEditor *)> sigColorChanged;
+    nux::Signal<void(ColorEditor *)> sigColorChanged;
 
     void SetColor(RGB const &rgb);
     [[nodiscard]] RGB const &GetRGBColor() const;

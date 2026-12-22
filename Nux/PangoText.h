@@ -43,8 +43,8 @@ class PangoText : public View
     void SetText(std::string text);
     void SetTextColor(RGB textColor);
 
-    nux::SimpleSignal<void(PangoText *)> sigTextChanged;
-    nux::SimpleSignal<void(PangoText *)> sigTextColorChanged;
+    nux::Signal<void(PangoText *)> sigTextChanged;
+    nux::Signal<void(PangoText *)> sigTextColorChanged;
 
     protected:
     void PreLayoutManagement();

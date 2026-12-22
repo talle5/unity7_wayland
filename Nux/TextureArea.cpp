@@ -1,6 +1,7 @@
 
 
 #include "TextureArea.h"
+#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
 
 namespace nux
@@ -9,12 +10,12 @@ namespace nux
 
 TextureArea::TextureArea()) : View()
 {
-    mouse_down.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseDown(args...); })... args) { TextureArea::RecvMouseDown(args...); });
-    mouse_up.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseUp(args...); })... args) { TextureArea::RecvMouseUp(args...); });
-    mouse_enter.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseEnter(args...); })... args) { TextureArea::RecvMouseEnter(args...); });
-    mouse_leave.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseLeave(args...); })... args) { TextureArea::RecvMouseLeave(args...); });
-    mouse_click.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseClick(args...); })... args) { TextureArea::RecvMouseClick(args...); });
-    mouse_drag.connect([this](auto const([this](auto const&... args) { TextureArea::RecvMouseDrag(args...); })... args) { TextureArea::RecvMouseDrag(args...); });
+    mouse_down.connect(nux::MemFun(this, &TextureArea::RecvMouseDown));
+    mouse_up.connect(nux::MemFun(this, &TextureArea::RecvMouseUp));
+    mouse_enter.connect(nux::MemFun(this, &TextureArea::RecvMouseEnter));
+    mouse_leave.connect(nux::MemFun(this, &TextureArea::RecvMouseLeave));
+    mouse_click.connect(nux::MemFun(this, &TextureArea::RecvMouseClick));
+    mouse_drag.connect(nux::MemFun(this, &TextureArea::RecvMouseDrag));
 
     paint_layer_ = new ColorLayer(nux::color::Black);
     rotation_2d_.Identity();
@@ -26,7 +27,7 @@ TextureArea::~TextureArea()
         delete paint_layer_;
 }
 
-void TextureArea::Draw(Renderer2D& render, bool )
+void TextureArea::Draw(GraphicsEngine &graphics_engine, bool )
 {
 
     graphics_engine.PushModelViewMatrix(Matrix4::TRANSLATE(-GetBaseX() - GetBaseWidth() / 2,
@@ -41,7 +42,7 @@ void TextureArea::Draw(Renderer2D& render, bool )
 
     if (paint_layer_) {
         paint_layer_->SetGeometry(GetGeometry());
-        GetPainter().RenderSinglePaintLayer(render, GetGeometry(), paint_layer_);
+        GetPainter().RenderSinglePaintLayer(graphics_engine, GetGeometry(), paint_layer_);
     }
 
     graphics_engine.PopModelViewMatrix();

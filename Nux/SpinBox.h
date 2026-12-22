@@ -6,46 +6,45 @@
 #include "IntegerValidator.h"
 #include "SpinBox_Logic.h"
 
-namespace nux
-{
+namespace nux {
 
-class SpinBox : public SpinBox_Logic
-{
-    public:
-    SpinBox(int Value = 0, int Step = 1, int MinValue = 0, int MaxValue = 100);
-    ~SpinBox() override;
+class SpinBox : public SpinBox_Logic {
+public:
+  SpinBox(int Value = 0, int Step = 1, int MinValue = 0, int MaxValue = 100,
+          );
+  ~SpinBox() override;
 
-    void Draw(Renderer2D& render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
+  void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+  void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
-    void ImplementIncrementBtn() override;
-    void ImplementDecrementBtn() override;
-    void ImplementValidateEntry() override;
+  void ImplementIncrementBtn() override;
+  void ImplementDecrementBtn() override;
+  void ImplementValidateEntry() override;
 
-    void SetValue(int value);
-    [[nodiscard]] int GetValue() const;
-    void SetStep(int i);
-    [[nodiscard]] int GetStep() const;
-    [[nodiscard]] int GetMinValue() const;
-    [[nodiscard]] int GetMaxValue() const;
-    void SetRange(int MinValue, int Maxvalue);
+  void SetValue(int value);
+  [[nodiscard]] int GetValue() const;
+  void SetStep(int i);
+  [[nodiscard]] int GetStep() const;
+  [[nodiscard]] int GetMinValue() const;
+  [[nodiscard]] int GetMaxValue() const;
+  void SetRange(int MinValue, int Maxvalue);
 
-    nux::SimpleSignal<void(SpinBox *)> sigIncrement;
-    nux::SimpleSignal<void(SpinBox *)> sigDecrement;
-    nux::SimpleSignal<void(SpinBox *)> sigValueChanged;
-    nux::SimpleSignal<void(int)> sigValue;
+  nux::Signal<void(SpinBox *)> sigIncrement;
+  nux::Signal<void(SpinBox *)> sigDecrement;
+  nux::Signal<void(SpinBox *)> sigValueChanged;
+  nux::Signal<void(int)> sigValue;
 
-    protected:
-    void InitializeWidgets();
-    void InitializeLayout();
+protected:
+  void InitializeWidgets();
+  void InitializeLayout();
 
-    private:
-    HLayout *hlayout;
-    VLayout *vlayout;
+private:
+  HLayout *hlayout;
+  VLayout *vlayout;
 
-    IntegerValidator m_IntValidator;
-    int m_iValue;
-    int m_Step;
+  IntegerValidator m_IntValidator;
+  int m_iValue;
+  int m_Step;
 };
 
 }

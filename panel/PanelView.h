@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2010 Canonical Ltd
  *
@@ -20,118 +19,84 @@
 #ifndef PANEL_VIEW_H
 #define PANEL_VIEW_H
 
-#include <gdk/gdkx.h>
-
-#include "PanelIndicatorsView.h"
-#include "PanelMenuView.h"
-#include "PanelTray.h"
-#include "launcher/EdgeBarrierController.h"
-#include "unity-shared/BackgroundEffectHelper.h"
-
-#include "unity-shared/MenuManager.h"
+#include "Nux/PaintLayer.h"
+#include "Nux/View.h"
+#include "NuxCore/ModernSignals.h"
+#include "NuxGraphics/IOpenGLTexture.h"
 #include "unity-shared/MockableBaseWindow.h"
-#include "unity-shared/UBusWrapper.h"
 
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace unity::panel
 {
 
-class PanelView :
-                  public ui::EdgeBarrierSubscriber,
-                  public Gtk::Box
+class PanelView : public nux::View
 {
-    public:
-    PanelView(MockableBaseWindow *parent, menu::Manager::Ptr const &);
-    ~PanelView();
+public:
+    explicit PanelView(MockableBaseWindow *parent = nullptr);
+    ~PanelView() override;
 
-    [[nodiscard]] MockableBaseWindow *GetParent() const { return parent_; };
+    [[nodiscard]] MockableBaseWindow *GetParent() const { return parent_; }
 
     void SetMonitor(int monitor);
     [[nodiscard]] int GetMonitor() const;
 
     [[nodiscard]] bool IsActive() const;
+    void SetActive(bool active);
+
     [[nodiscard]] bool InOverlayMode() const;
+    void EnableOverlayMode(bool overlay_mode);
+    void SetOverlayOpen(bool open, int dash_width = 0);
 
     void SetOpacity(float opacity);
+    [[nodiscard]] float GetOpacity() const;
+    [[nodiscard]] bool IsTransparent() const;
     void SetOpacityMaximizedToggle(bool enabled);
 
-    [[nodiscard]] unsigned long GetTrayXid() const;
     [[nodiscard]] int GetStoredDashWidth() const;
 
-    [[nodiscard]] bool IsMouseInsideIndicator(nux::Point2D<float> const &mouse_position) const;
+    void SetActiveTitle(std::string const &title);
+    [[nodiscard]] std::string const &GetActiveTitle() const;
 
-    ui::EdgeBarrierSubscriber::Result
-    HandleBarrierEvent(ui::PointerBarrierWrapper::Ptr const &owner,
-                       ui::BarrierEvent::Ptr event) override;
+    void LoadTextures(std::string const &resources_dir);
+    void ReleaseTextures();
 
-    protected:
-    void PreLayoutManagement();
+    void Resize(int width, int height);
 
-    // Introspectable methods
     [[nodiscard]] std::string GetName() const;
-    void AddProperties(debug::IntrospectionData &);
 
-    void OnObjectAdded(indicator::Indicator::Ptr const &proxy);
-    void OnObjectRemoved(indicator::Indicator::Ptr const &proxy);
-    void OnIndicatorViewUpdated();
+    nux::Signal<void(bool)> overlay_mode_changed;
 
-    private:
-    [[nodiscard]] std::string GetPanelName() const;
-    void OnBackgroundUpdate(nux::RGBA const &);
-    void OnOverlayShown(GVariant *data);
-    void OnOverlayHidden(GVariant *data);
-    void OnSpreadInitiate();
-    void OnSpreadTerminate();
-    void OnLowGfxChanged();
-    void OnMenuPointerMoved(int x, int y, double speed);
-    void OnActiveEntryEvent(XEvent const &);
-    void EnableOverlayMode(bool);
-    void LoadTextures();
+protected:
+    void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-    bool ActivateFirstSensitive();
-    bool ActivateEntry(std::string const &entry_id);
-    void Resize();
-    bool IsTransparent();
+private:
     void UpdateBackground();
     void ForceUpdateBackground();
-    void SyncGeometries();
-    void AddPanelView(PanelIndicatorsView *child, unsigned int stretchFactor);
 
-    MockableBaseWindow *parent_;
-    menu::Manager::Ptr menus_;
-    indicator::Indicators::Ptr remote_;
-    XOrientation orientation_;
+    MockableBaseWindow *parent_ = nullptr;
 
-    // No ownership is taken for these views, that is done by the AddChild method.
-    PanelMenuView *menu_view_;
-    PanelTray *tray_;
-    PanelIndicatorsView *indicators_;
-    PaintLayerPtr bg_layer_;
-    PaintLayerPtr bg_darken_layer_;
-    std::shared_ptr<BaseTexture> panel_sheen_;
+    std::unique_ptr<nux::ColorLayer> bg_layer_;
+    std::unique_ptr<nux::ColorLayer> bg_darken_layer_;
 
-    std::shared_ptr<BaseTexture> bg_refine_tex_;
-    std::unique_ptr<nux::AbstractPaintLayer> bg_refine_layer_;
-    std::shared_ptr<BaseTexture> bg_refine_single_column_tex_;
-    std::unique_ptr<nux::AbstractPaintLayer> bg_refine_single_column_layer_;
+    std::shared_ptr<nux::IOpenGLTexture2D> panel_sheen_;
+    std::shared_ptr<nux::IOpenGLTexture2D> panel_shadow_;
+    std::shared_ptr<nux::IOpenGLTexture2D> bg_refine_tex_;
+    std::shared_ptr<nux::IOpenGLTexture2D> bg_refine_single_column_tex_;
 
-    bool is_dirty_;
-    bool opacity_maximized_toggle_;
-    bool needs_geo_sync_;
-    bool overlay_is_open_;
-    float opacity_;
-    int monitor_;
-    int stored_dash_width_;
-    std::string active_overlay_;
-
-    connection::Manager on_indicator_updated_connections_;
-    connection::Manager maximized_opacity_toggle_connections_;
-    BackgroundEffectHelper bg_effect_helper_;
-    std::shared_ptr<nux::IOpenGLBaseTexture> bg_blur_texture_;
-    UBusManager ubus_manager_;
+    bool is_dirty_ = true;
+    bool is_active_ = true;
+    bool opacity_maximized_toggle_ = false;
+    bool overlay_is_open_ = false;
+    float opacity_ = 0.94f;
+    int monitor_ = 0;
+    int stored_dash_width_ = 0;
+    std::string active_title_ = "Unity Desktop";
 };
 
 } // namespace unity::panel
-
 
 #endif // PANEL_VIEW_H

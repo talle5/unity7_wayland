@@ -3,7 +3,7 @@
 #ifndef INPUTMETHODIBUS_H
 #define INPUTMETHODIBUS_H
 
-#include "../Nux/TextEntry.h"
+#include <Nux/TextEntry.h>
 #include <ibus.h>
 
 namespace nux {

@@ -31,7 +31,7 @@ namespace unity::launcher
           , auto_hide_animation(FADE_AND_SLIDE)
           , backlight_mode(BACKLIGHT_NORMAL)
           , reveal_trigger(RevealTrigger::EDGE)
-          , background_color(nux::RGBA(95, 18, 45))
+          , background_color(nux::RGBA(95.0f / 255.0f, 18.0f / 255.0f, 45.0f / 255.0f, 1.0f))
           , background_alpha(0.6667)
           , icon_size(48)
           , tile_size(54)
@@ -47,7 +47,7 @@ namespace unity::launcher
           , scroll_inactive_icons(false)
           , minimize_window_on_click(false)
     {
-        auto changed_cb = [this](auto&&...){};
+        auto changed_cb = [this](auto&&...) { option_changed.emit(); };
         auto_hide_animation.changed.connect(changed_cb);
         background_alpha.changed.connect(changed_cb);
         background_color.changed.connect(changed_cb);

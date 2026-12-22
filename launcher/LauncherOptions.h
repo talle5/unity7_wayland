@@ -22,6 +22,7 @@
 #define LAUNCHEROPTIONS_H
 
 #include "NuxCore/ModernSignals.h"
+#include "NuxCore/Property.h"
 #include "NuxCore/color/Color.h"
 
 #include <memory>

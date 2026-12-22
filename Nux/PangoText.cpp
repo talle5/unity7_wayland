@@ -1,9 +1,10 @@
-#include "../NuxCore/Rect.h"
 #include "Area.h"
+
+
+
 #include "cairo/cairo.h"
 #include "pango/pango.h"
 #include "pango/pangocairo.h"
-#include <cstring>
 #include <string>
 
 #include "PangoText.h"
@@ -56,6 +57,7 @@ void PangoText::PreLayoutManagement()
 long PangoText::PostLayoutManagement(long layoutResult)
 {
 
+
     long result = 0;
 
     int w = GetBaseWidth();
@@ -84,7 +86,7 @@ bool PangoText::GetSizeMatchText() const { return _size_match_text; }
 
 void PangoText::Draw(GraphicsEngine &gfxContext, bool forceDraw)
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
     gfxContext.PushClippingRectangle(base);
 
@@ -135,6 +137,7 @@ void PangoText::GetTextExtents(const char *font, int &width, int &height)
     PangoRectangle logRect     = {0, 0, 0, 0};
     int dpi                    = 96;
 
+
     if (!font)
         return;
 
@@ -161,6 +164,7 @@ void PangoText::GetTextExtents(const char *font, int &width, int &height)
     pangoCtx = pango_layout_get_context(layout);
     pango_cairo_context_set_font_options(pangoCtx, font_options);
 
+
     pango_cairo_context_set_resolution(pangoCtx, dpi);
 
     pango_layout_context_changed(layout);
@@ -168,6 +172,7 @@ void PangoText::GetTextExtents(const char *font, int &width, int &height)
 
     width  = logRect.width / PANGO_SCALE;
     height = logRect.height / PANGO_SCALE;
+
 
     pango_font_description_free(desc);
     g_object_unref(layout);
@@ -220,6 +225,7 @@ void PangoText::DrawText(void *cairo_context, int width, int height, RGB color)
     cairo_move_to(cr, 0.0f, 0.0f);
     pango_cairo_show_layout(cr, layout);
 
+
     pango_font_description_free(desc);
     g_object_unref(layout);
 }
@@ -227,6 +233,7 @@ void PangoText::DrawText(void *cairo_context, int width, int height, RGB color)
 void PangoText::UpdateTextLayout()
 {
     pango_layout_set_text(_pango_layout, _text.c_str(), -1);
+
 
     if (_glyph_text)
         delete (_glyph_text);
@@ -239,17 +246,58 @@ void PangoText::UpdateTextLayout()
     PangoLayoutIter *pIter = pango_layout_get_iter(_pango_layout);
     do {
 
+
+
+
+
+
+
+
+
+
+
         PangoLayoutLine *pLine = pango_layout_iter_get_line(pIter);
         int plOffset           = pLine->start_index;
         PangoRectangle ink_r;
         PangoRectangle log_r;
 
         pango_layout_iter_get_line_extents(pIter, &ink_r, &log_r);
-        double plY   = (1.0 / ((double)PANGO_SCALE)) * ((double)log_r.y);
+        double plY   = (1.0 / ((double)PANGO_SCALE))
+                       * ((double)log_r.y);
         double plX   = (1.0 / ((double)PANGO_SCALE)) * ((double)log_r.x);
         GSList *curR = pLine->runs;
 
+
         while (curR) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             PangoLayoutRun *pRun = (PangoLayoutRun *)curR->data;
             int prOffset         = pRun->item->offset;
@@ -259,8 +307,9 @@ void PangoText::UpdateTextLayout()
                 int o_g_l = _glyph_length;
                 for (int i = 0; i < pRun->glyphs->num_glyphs; i++) {
 
+
                     if (_glyph_length >= max_g) {
-                        max_g      = 2 * _glyph_length + 1;
+                        max_g             = 2 * _glyph_length + 1;
                         auto *temp = new pango_glyph[max_g + 1];
                         if (_glyph_length == 0) {
                             _glyph_text = temp;
@@ -271,10 +320,12 @@ void PangoText::UpdateTextLayout()
                         }
                     }
 
+
                     _glyph_text[_glyph_length].font = pRun->item->analysis.font;
                     _glyph_text[_glyph_length].gl   = pRun->glyphs->glyphs[i].glyph;
                     _glyph_text[_glyph_length].uni_st
                         = plOffset + prOffset + pRun->glyphs->log_clusters[i];
+
 
                     if (pRun->item->analysis.level == 1) {
 
@@ -282,8 +333,10 @@ void PangoText::UpdateTextLayout()
                             _glyph_text[_glyph_length + 1].uni_en
                                 = _glyph_text[_glyph_length].uni_st;
                         }
-                        _glyph_text[_glyph_length].uni_dir     = 1;
-                        _glyph_text[_glyph_length + 1].uni_dir = 1;
+                        _glyph_text[_glyph_length].uni_dir = 1;
+                        _glyph_text[_glyph_length + 1].uni_dir
+                            = 1;
+
 
                     } else {
 
@@ -295,6 +348,7 @@ void PangoText::UpdateTextLayout()
                         _glyph_text[_glyph_length + 1].uni_dir = 0;
                     }
 
+
                     _glyph_text[_glyph_length].x
                         = plX + pango_to_ink * ((double)pRun->glyphs->glyphs[i].geometry.x_offset);
                     _glyph_text[_glyph_length].y
@@ -302,10 +356,13 @@ void PangoText::UpdateTextLayout()
 
                     plX += pango_to_ink * ((double)pRun->glyphs->glyphs[i].geometry.width);
 
+
                     _glyph_text[_glyph_length + 1].x = plX;
                     _glyph_text[_glyph_length + 1].y = plY;
                     _glyph_length++;
                 }
+
+
 
                 if (pRun->item->analysis.level == 1) {
 
@@ -318,6 +375,8 @@ void PangoText::UpdateTextLayout()
                 }
 
                 _glyph_text[_glyph_length].gl = 0;
+
+
 
                 _glyph_text[_glyph_length].uni_st = _glyph_text[_glyph_length].uni_en
                     = plOffset + prOffset + pRun->item->length;

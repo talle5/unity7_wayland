@@ -3,8 +3,8 @@
 #ifndef ABSTRACTPAINTLAYER_H
 #define ABSTRACTPAINTLAYER_H
 
-#include "../NuxCore/Math/Matrix4.h"
-#include "../NuxCore/Rect.h"
+#include "Math/Matrix4.h"
+#include "Rect.h"
 namespace nux
 {
 class GraphicsEngine;
@@ -29,16 +29,16 @@ class AbstractPaintLayer
 
     virtual void Renderlayer(GraphicsEngine &graphics_engine) = 0;
 
-    void SetGeometry(const Rect &geo) { geometry_ = geo; }
+    void SetGeometry(const Geometry &geo) { geometry_ = geo; }
 
-    [[nodiscard]] Rect const &GetGeometry() const { return geometry_; }
+    Geometry const &GetGeometry() const { return geometry_; }
 
     void SetModelViewMatrix(const Matrix4 &mat) { model_view_matrix_ = mat; }
 
     Matrix4 GetModelViewMatrix() { return model_view_matrix_; }
 
     protected:
-    Rect geometry_;
+    Geometry geometry_;
     Matrix4 model_view_matrix_;
 };
 

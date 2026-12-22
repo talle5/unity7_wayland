@@ -1,14 +1,12 @@
 
 
 #include "ColorPreview.h"
-#include "../NuxCore/Rect.h"
 #include "Area.h"
 #include "ColorEditor.h"
 
-#include "../Graphics/GraphicsEngine.h"
+#include "GraphicsEngine.h"
 #include "HLayout.h"
 
-#include "Layout.h"
 #include "Rect.h"
 #include "StaticTextBox.h"
 #include "Theme.h"
@@ -40,10 +38,7 @@ ColorPreview::ColorPreview(RGB const &c) : View(), m_Color(c)
       << ", B:" << (int)(m_Color.b * 255) << " ]";
     m_ColorValue->SetText(s.str());
 
-    m_ColorArea->mouse_click.connect([this](auto const&...args) {
-        ColorPreview::RecvClick(args...);
-    })... args)
-    { ColorPreview::RecvClick(args...); });
+    m_ColorArea->mouse_click.connect(nux::MemFun(this, &ColorPreview::RecvClick));
 
     m_hlayout->AddView(m_ColorArea, 0);
     m_hlayout->AddView(m_ColorValue, 1);
@@ -51,10 +46,7 @@ ColorPreview::ColorPreview(RGB const &c) : View(), m_Color(c)
     SetCompositionLayout(m_hlayout);
 
     m_ChangeDetectionTimer = new TimerFunctor();
-    m_ChangeDetectionTimer->tick.connect([this](auto const&...args) {
-        ColorPreview::RecvTimer(args...);
-    })... args)
-    { ColorPreview::RecvTimer(args...); });
+    m_ChangeDetectionTimer->tick.connect(nux::MemFun(this, &ColorPreview::RecvTimer));
     m_ChangeTimerHandler = 0;
 }
 
@@ -68,21 +60,23 @@ ColorPreview::~ColorPreview()
     delete m_DialogThreadProxy;
 }
 
-void ColorPreview::Draw(Renderer2D &render, bool)
+void ColorPreview::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
-    GetPainter().PaintBackground(render, base);
-    GetPainter().PaintShape(render, m_ColorArea->GetGeometry(), m_Color, eSHAPE_CORNER_ROUND4,
-                            false);
+    GetPainter().PaintBackground(graphics_engine, base);
+    GetPainter().PaintShape(graphics_engine, m_ColorArea->GetGeometry(), m_Color,
+                            eSHAPE_CORNER_ROUND4, false);
+
 
     m_ColorValue->
 }
 
-void ColorPreview::DrawContent(GraphicsEngine &render, bool force_draw)
-{ m_ColorValue->ProcessDraw(render, force_draw); }
+void ColorPreview::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
+{ m_ColorValue->ProcessDraw(graphics_engine, force_draw); }
 
-void ColorPreview::RecvClick(int, int, unsigned long, unsigned long)
+void ColorPreview::RecvClick(int , int , unsigned long ,
+                             unsigned long )
 {
     m_DialogThreadProxy->SetColor(m_Color);
     m_DialogThreadProxy->Start();
@@ -90,7 +84,7 @@ void ColorPreview::RecvClick(int, int, unsigned long, unsigned long)
     m_ChangeTimerHandler = GetTimer().AddOneShotTimer(33, m_ChangeDetectionTimer, this);
 }
 
-void ColorPreview::RecvTimer(void *)
+void ColorPreview::RecvTimer(void * )
 {
     if (m_DialogThreadProxy->m_bDialogChange && m_DialogThreadProxy->m_bDialogRunning) {
         m_DialogThreadProxy->m_bDialogChange = false;

@@ -4,8 +4,8 @@
 #define COLOREDITOR_H
 
 #include "DoubleValidator.h"
-#include "Graphics/GLDeviceObjects.h"
-#include "Graphics/GLSh_DrawFunction.h"
+#include "NuxGraphics/GLDeviceObjects.h"
+#include "NuxGraphics/GLSh_DrawFunction.h"
 #include "TimerProc.h"
 
 namespace nux
@@ -97,26 +97,34 @@ class ColorEditor : public View
     void RecvCheckColorModel0(AbstractButton *button, color::Model color_mode,
                               color::Channel channel);
 
-    nux::SimpleSignal<void(ColorEditor *)> sigChange;
+    nux::Signal<void(ColorEditor *)> sigChange;
 
     protected:
-    virtual void Draw(Renderer2D& render, bool force_draw);
-    virtual void DrawContent(GraphicsEngine &render, bool force_draw);
+    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw);
+    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
     virtual void PreLayoutManagement();
     virtual bool AcceptKeyNavFocus();
 
     private:
+
+
     virtual void SetMinimumHeight(int h) {};
+
+
 
     virtual void SetMaximumHeight(int h) {};
 
+
+
     virtual void SetMinimumWidth(int w) {};
+
+
 
     virtual void SetMaximumWidth(int w) {};
 
     void DrawBaseChannelMarker(GraphicsEngine &graphics_engine);
-    void DrawRGB(GraphicsEngine &render, bool force_draw);
-    void DrawHSV(GraphicsEngine &render, bool force_draw);
+    void DrawRGB(GraphicsEngine &graphics_engine, bool force_draw);
+    void DrawHSV(GraphicsEngine &graphics_engine, bool force_draw);
 
     color::Channel color_channel_;
     color::Model m_ColorModel;

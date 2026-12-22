@@ -6,7 +6,6 @@
 #include "Area.h"
 #include "InputArea.h"
 #include "NuxCore/color/Color.h"
-#include "Graphics/Renderer2D.h"
 
 namespace nux
 {
@@ -31,7 +30,7 @@ class View : public InputArea
 
     [[nodiscard]] bool IsViewEnabled() const;
 
-    virtual void ProcessDraw(Renderer2D &render, bool force_draw);
+    virtual void ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw);
 
     virtual void NeedSoftRedraw();
     virtual bool IsRedrawNeeded();
@@ -42,7 +41,7 @@ class View : public InputArea
     bool SearchInAllSubNodes(Area *bo);
     bool SearchInFirstSubNodes(Area *bo);
 
-    void SetGeometry(const Rect &geo) override;
+    virtual void SetGeometry(const Geometry &geo);
 
     virtual bool CanBreakLayout() { return false; }
 
@@ -53,29 +52,29 @@ class View : public InputArea
 
     virtual bool SetLayout(Layout *layout);
 
-    nux::SimpleSignal<void(View *, Layout *)> LayoutAdded;
-    nux::SimpleSignal<void(View *, Layout *)> LayoutRemoved;
+    nux::Signal<void(View *, Layout *)> LayoutAdded;
+    nux::Signal<void(View *, Layout *)> LayoutRemoved;
 
-    nux::SimpleSignal<void(View *)> queue_draw;
-    nux::SimpleSignal<void(Area *)> child_queue_draw;
+    nux::Signal<void(View *)> queue_draw;
+    nux::Signal<void(Area *)> child_queue_draw;
 
     Area *KeyNavIteration(KeyNavDirection direction) override;
     bool AcceptKeyNavFocus() override;
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                             NuxEventType event_type) override;
+                                     NuxEventType event_type) override;
 
     Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                           unsigned long special_keys_state) override;
+                                   unsigned long special_keys_state) override;
 
     protected:
     virtual void ChildViewQueuedDraw(Area *area);
 
     void OnChildFocusChanged(Area *child);
-    // sigc::connection _on_focus_changed_handler;
+    nux::Connection _on_focus_changed_handler;
 
-    virtual void Draw(Renderer2D &render, bool force_draw) = 0;
-    virtual void DrawContent(Renderer2D &render, bool force_draw) {}
+    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw) = 0;
+    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw);
     virtual void PreLayoutManagement();
     virtual long PostLayoutManagement(long LayoutResult);
     virtual void PreResizeGeometry();
@@ -103,9 +102,10 @@ class View : public InputArea
     bool draw_cmd_queued_{false};
     bool child_draw_cmd_queued_{false};
 
-    bool full_view_draw_cmd_{false};
+    bool full_view_draw_cmd_;
 
     private:
+
     friend class Layout;
     friend class Area;
     friend class LayeredLayout;

@@ -1,8 +1,13 @@
+
+
+
 #include "AnimationController.h"
-#include "../NuxCore/NuxCore.h"
 #include "Animation.h"
+#include "NuxCore.h"
+
 #include <algorithm>
-#include <sigc++/functors/mem_fun.h>
+#include <set>
+#include "ModernSignals.h"
 
 namespace na = nux::animation;
 namespace
@@ -36,8 +41,8 @@ struct na::AnimationController::Impl {
     void Add(Animation *anim)
     {
 
-        auto end = animations_.end();
-        auto i   = std::find(animations_.begin(), end, anim);
+        Animations::iterator end = animations_.end();
+        Animations::iterator i   = std::find(animations_.begin(), end, anim);
         if (i == end) {
             animations_.push_back(anim);
         }
@@ -94,17 +99,16 @@ struct na::AnimationController::Impl {
     using AnimationActions = std::vector<std::pair<Animation *, bool> >;
     AnimationActions pending_;
     bool ticking_{};
-    std::set<Animation *> do_not_tick_;
+
+    using DoNotTickActions = std::set<Animation *>;
+    DoNotTickActions do_not_tick_;
 };
 
 na::AnimationController::AnimationController(na::TickSource &tick_source) : pimpl(new Impl)
-{
-    tick_source.tick.connect([this](auto const&...args) {
-        na::AnimationController::OnTick(args...);
-    });
-}
+{ tick_source.tick.connect(nux::MemFun(this, &na::AnimationController::OnTick)); }
 
 na::AnimationController::~AnimationController() { delete pimpl; }
+
 
 void na::AnimationController::OnTick(long long tick) { pimpl->Tick(tick); }
 

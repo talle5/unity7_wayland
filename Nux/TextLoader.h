@@ -4,7 +4,7 @@
 #ifndef NUX_LOADER_H
 #define NUX_LOADER_H
 
-
+#include <Nux/Nux.h>
 
 namespace nux
 {

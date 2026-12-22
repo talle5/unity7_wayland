@@ -1,22 +1,35 @@
-#pragma once
-#include <functional>
+/*
+ * Copyright (C) 2010-2012 Canonical Ltd
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef LAUNCHERICON_H
+#define LAUNCHERICON_H
+
+#include "NuxCore/Math/Point.h"
+#include "NuxCore/ModernSignals.h"
+#include "NuxCore/Property.h"
+#include "NuxCore/Rect.h"
+#include "NuxCore/color/Color.h"
+#include "NuxGraphics/GraphicsEngine.h"
+#include "NuxGraphics/IOpenGLTexture.h"
+
+#include <algorithm>
+#include <iostream>
 #include <memory>
-
-class Renderer2D;
-
-namespace nux
-{
-class BaseTexture;
-
-namespace animation
-{
-class Animation
-{
-    public:
-    enum class State { Running, Stopped };
-};
-}
-}
+#include <string>
+#include <utility>
 
 namespace unity::launcher
 {
@@ -40,27 +53,161 @@ enum class IconType {
 class LauncherIcon
 {
 public:
-    // Dados físicos no ecrã
-    float m_x = 0.0f;
-    float m_y = 0.0f;
-    float m_size = 48.0f;
+    using Ptr = std::shared_ptr<LauncherIcon>;
 
-    // Estados do motor
-    bool m_hovered = false;
-    unsigned int m_textureId = 0; // O ID do OpenGL para o ficheiro PNG
-    std::string m_tooltipText;
+    enum class Position {
+        BEGIN,
+        FLOATING,
+        END
+    };
 
-// public:
+    LauncherIcon(IconType type = IconType::APPLICATION,
+                 std::string tooltip = "",
+                 std::string short_label = "",
+                 nux::RGBA bg_color = nux::RGBA(0.24f, 0.20f, 0.26f, 0.92f),
+                 Position pos = Position::FLOATING,
+                 int sort_priority = 0)
+        : icon_type_(type),
+          sort_priority_(sort_priority),
+          short_label_(std::move(short_label)),
+          bg_color_(bg_color)
+    {
+        position = pos;
+        tooltip_text = std::move(tooltip);
+    }
+
     virtual ~LauncherIcon() = default;
 
-    // Setters simples
-    virtual void SetPosition(float x, float y) { m_x = x; m_y = y; }
-    virtual void SetSize(float size) { m_size = size; }
-    virtual void SetHovered(bool hovered) { m_hovered = hovered; }
-    virtual void SetTexture(unsigned int tex) { m_textureId = tex; }
+    nux::Property<Position> position{Position::FLOATING};
+    nux::Property<bool> removed{false};
+    nux::Property<bool> visible{true};
+    nux::Property<bool> running{false};
+    nux::Property<bool> active{false};
+    nux::Property<std::string> tooltip_text{std::string()};
 
-    // A única função virtual pura que realmente importa:
-    virtual void Draw(Renderer2D& renderer) = 0;
+    [[nodiscard]] IconType GetIconType() const { return icon_type_; }
+    void SetIconType(IconType type) { icon_type_ = type; }
+
+    [[nodiscard]] int SortPriority() const { return sort_priority_; }
+    void SetSortPriority(int priority) { sort_priority_ = priority; }
+
+    [[nodiscard]] bool IsVisible() const { return visible(); }
+    void SetVisible(bool v) { visible = v; }
+
+    [[nodiscard]] bool IsRunning() const { return running(); }
+    void SetRunning(bool r) { running = r; }
+
+    [[nodiscard]] bool IsActive() const { return active(); }
+    void SetActive(bool a) { active = a; }
+
+    [[nodiscard]] bool IsHovered() const { return hovered_; }
+    void SetHovered(bool h) { hovered_ = h; }
+
+    void SetGeometry(nux::Geometry const &geo)
+    {
+        geometry_ = geo;
+        center_ = nux::Point2D<float>(
+            static_cast<float>(geo.x) + static_cast<float>(geo.width) * 0.5f,
+            static_cast<float>(geo.y) + static_cast<float>(geo.height) * 0.5f);
+    }
+
+    [[nodiscard]] nux::Geometry const &GetGeometry() const { return geometry_; }
+
+    void SetCenter(nux::Point2D<float> const &c) { center_ = c; }
+    [[nodiscard]] nux::Point2D<float> const &Center() const { return center_; }
+    void SaveCenter() { saved_center_ = center_; }
+
+    void SetBackgroundColor(nux::RGBA const &c) { bg_color_ = c; }
+    [[nodiscard]] nux::RGBA const &BackgroundColor() const { return bg_color_; }
+
+    void SetShortLabel(std::string const &lbl) { short_label_ = lbl; }
+    [[nodiscard]] std::string const &ShortLabel() const { return short_label_; }
+
+    void SetIconTexture(std::shared_ptr<nux::IOpenGLTexture2D> tex)
+    {
+        icon_tex_ = std::move(tex);
+    }
+
+    [[nodiscard]] std::shared_ptr<nux::IOpenGLTexture2D> const &IconTexture() const
+    {
+        return icon_tex_;
+    }
+
+    virtual void Activate()
+    {
+        std::cout << "[Unity-Launcher] Activate icon: " << tooltip_text() << std::endl;
+        activate_signal.emit();
+    }
+
+    virtual void Draw(nux::GraphicsEngine &GfxContext, nux::IOpenGLTexture2D *glow_tex)
+    {
+        auto const &geo = geometry_;
+        if (geo.width <= 0 || geo.height <= 0) {
+            return;
+        }
+
+        bool const is_bfb = (icon_type_ == IconType::HOME);
+
+        if ((hovered_ || active()) && glow_tex) {
+            GfxContext.QRP_1Tex(geo.x - 5, geo.y - 5, geo.width + 10, geo.height + 10,
+                                glow_tex, nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.65f : 0.35f));
+        }
+
+        float const boost = hovered_ ? 0.10f : 0.0f;
+        nux::RGBA const fill(
+            std::min(1.0f, bg_color_.r + boost),
+            std::min(1.0f, bg_color_.g + boost),
+            std::min(1.0f, bg_color_.b + boost),
+            hovered_ ? 0.98f : bg_color_.a);
+
+        nux::RGBA const border = hovered_
+            ? nux::RGBA(1.0f, 1.0f, 1.0f, 0.55f)
+            : nux::RGBA(1.0f, 1.0f, 1.0f, is_bfb ? 0.32f : 0.16f);
+
+        GfxContext.QRP_BorderRect(geo.x, geo.y, geo.width, geo.height,
+                                  is_bfb ? 12.0f : 10.0f, hovered_ ? 1.5f : 1.0f,
+                                  fill, border);
+
+        if (icon_tex_) {
+            int const pad = is_bfb ? 6 : 8;
+            GfxContext.QRP_1Tex(geo.x + pad, geo.y + pad,
+                                geo.width - pad * 2, geo.height - pad * 2,
+                                icon_tex_.get());
+        } else if (is_bfb) {
+            GfxContext.QRP_BorderRect(geo.x + 12, geo.y + 12, geo.width - 24, geo.height - 24,
+                                      static_cast<float>(geo.width - 24) * 0.5f, 3.0f,
+                                      nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f),
+                                      nux::RGBA(1.0f, 1.0f, 1.0f, 0.92f));
+        } else if (GfxContext.IsFontLoaded() && !short_label_.empty()) {
+            float const tw = GfxContext.MeasureTextWidth(short_label_);
+            float const tx = static_cast<float>(geo.x)
+                + (static_cast<float>(geo.width) - tw) * 0.5f;
+            float const ty = static_cast<float>(geo.y)
+                + (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
+            GfxContext.DrawText(short_label_, tx, ty, nux::RGBA(0.95f, 0.95f, 0.95f, 0.92f));
+        }
+
+        if (running()) {
+            // Authentic Unity 7 left-edge orange pip
+            GfxContext.QRP_RoundedRect(1, geo.y + (geo.height / 2) - 4, 4, 8, 2.0f,
+                                       nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f));
+        }
+    }
+
+    nux::Signal<void()> activate_signal;
+
+private:
+    IconType icon_type_ = IconType::APPLICATION;
+    int sort_priority_ = 0;
+    bool hovered_ = false;
+    std::string short_label_;
+    nux::RGBA bg_color_;
+    nux::Geometry geometry_;
+    nux::Point2D<float> center_{};
+    nux::Point2D<float> saved_center_{};
+    std::shared_ptr<nux::IOpenGLTexture2D> icon_tex_;
 };
 
 } // namespace unity::launcher
+
+#endif // LAUNCHERICON_H

@@ -1,6 +1,10 @@
 #ifndef ENTRY_H
 #define ENTRY_H
 
+
+
+
+
 #include "cairo/cairo.h"
 #include "pango/pango.h"
 #include "pango/pangocairo.h"
@@ -15,7 +19,9 @@ class CairoFont
     public:
     enum Style { STYLE_NORMAL, STYLE_ITALIC };
 
+
     enum Weight { WEIGHT_NORMAL, WEIGHT_BOLD };
+
 
     CairoFont(const std::string &family,
 
@@ -45,9 +51,9 @@ class TextEntry : public View
     TextEntry(const char *text;
     ~TextEntry() override;
 
-    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type) override;
-    void Draw(Renderer2D& render, bool force_draw) override;
-    void DrawContent(GraphicsEngine &render, bool force_draw) override;
+    Area *FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type);
+    void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
+    void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
     void PreLayoutManagement() override;
     long PostLayoutManagement(long layoutResult) override;
@@ -87,9 +93,9 @@ class TextEntry : public View
 
 
 
-    nux::SimpleSignal<void(TextEntry *)> text_changed;
-    nux::SimpleSignal<void()> activated;
-    nux::SimpleSignal<void(int)> cursor_moved;
+    nux::Signal<void(TextEntry *)> text_changed;
+    nux::Signal<void()> activated;
+    nux::Signal<void(int)> cursor_moved;
 
     void SetText(const char *text);
     [[nodiscard]] std::string const &GetText() const;
@@ -102,7 +108,7 @@ class TextEntry : public View
     [[nodiscard]] RGB const &GetCompletionColor() const;
 
     void SetTextColor(const RGB &color);
-    [[nodiscard]] RGB GetTextColor() const override;
+    [[nodiscard]] RGB GetTextColor() const;
     void SetFontFamily(const char *font);
     void SetFontSize(double font_size);
     void SetFontOptions(const cairo_font_options_t *options);

@@ -90,6 +90,9 @@ int Canvas::GetLastWidth() { return _last_width; }
 
 int Canvas::GetLastHeight() { return _last_height; }
 
+
+
+
 void Canvas::Paint()
 {
     cairo_t *cr = GetCairoContext();
@@ -99,17 +102,18 @@ void Canvas::Paint()
 
     cairo_scale(cr, 1.0, 1.0);
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
-    cairo_rectangle(cr, 0.0f, 0.0f, static_cast<double>(GetLastWidth()),
-                    static_cast<double>(GetLastHeight()));
+    cairo_rectangle(cr, 0.0f, 0.0f, static_cast<double>(GetLastWidth()), static_cast<double>(GetLastHeight()));
     cairo_set_source_rgba(cr, 1.0f, 0.0f, 0.0f, 1.0f);
     cairo_fill_preserve(cr);
     cairo_set_source_rgba(cr, 1.0f, 1.0f, 1.0f, 1.0f);
     cairo_stroke(cr);
+
 }
 
-void Canvas::Draw(Renderer2D &render, bool)
+void Canvas::Draw(GraphicsEngine &graphics_engine, bool )
 {
-    Rect geom = GetGeometry();
+    Geometry geom = GetGeometry();
+
 
     if (_invalid || _last_width != geom.width || _last_height != geom.height) {
         _last_width  = geom.width;
@@ -119,14 +123,15 @@ void Canvas::Draw(Renderer2D &render, bool)
         NBitmapData *bitmap = GetBitmap();
         if (_texture)
             _texture->_texture
-                = nux::GraphicsEngine::GetInstance().GetGpuDevice()->CreateSystemCapableTexture();
+                = nux::GraphicsEngine::GetPtr().GetGpuDevice()->CreateSystemCapableTexture();
         _texture->Update(bitmap);
         delete bitmap;
     }
 
+
     graphics_engine.PushClippingRectangle(geom);
 
-    (*nux::GraphicsEngine::GetInstance().GetGraphicsEngine()).GetRenderStates().SetBlend(false);
+    (*nux::GraphicsEngine::GetPtr().GetGraphicsEngine()).GetRenderStates().SetBlend(false);
 
     TexCoordXForm texxform;
     texxform.SetWrap(TEXWRAP_CLAMP, TEXWRAP_CLAMP);
@@ -138,7 +143,7 @@ void Canvas::Draw(Renderer2D &render, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void Canvas::DrawContent(GraphicsEngine &, bool) {}
+void Canvas::DrawContent(GraphicsEngine & , bool ) {}
 
 void Canvas::Invalidate() { _invalid = true; }
 

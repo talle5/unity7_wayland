@@ -1,8 +1,9 @@
 
 
+
 #include "ScrollView.h"
-#include "../Graphics/Events.h"
-#include "/home/talles/Documentos/code/c++/nux/Graphics/Events.h"
+#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
+#include "Events.h"
 
 namespace nux
 {
@@ -25,6 +26,8 @@ ScrollView::ScrollView())
     _hscrollbar = new HScrollBar();
     _vscrollbar = new VScrollBar();
 
+
+
     _hscrollbar->SetParentObject(this);
     _vscrollbar->SetParentObject(this);
 
@@ -32,55 +35,29 @@ ScrollView::ScrollView())
     _vscrollbar->SetReconfigureParentLayoutOnGeometryChange(false);
 
     SetMinimumSize(30, 30);
-    SetGeometry(Rect(0, 0, 400, 200));
+    SetGeometry(Geometry(0, 0, 400, 200));
 
-    _hscrollbar->OnScrollLeft.connect([this](auto const&...args) {
-        ScrollView::ScrollLeft(args...);
-    })... args)
-    { ScrollView::ScrollLeft(args...); });
-    _hscrollbar->OnScrollRight.connect([this](auto const&...args) {
-        ScrollView::ScrollRight(args...);
-    })... args)
-    { ScrollView::ScrollRight(args...); });
-    _vscrollbar->OnScrollUp.connect([this](auto const&...args) {
-        ScrollView::ScrollUp(args...);
-    })... args)
-    { ScrollView::ScrollUp(args...); });
-    _vscrollbar->OnScrollDown.connect([this](auto const&...args) {
-        ScrollView::ScrollDown(args...);
-    })... args)
-    { ScrollView::ScrollDown(args...); });
+    _hscrollbar->OnScrollLeft.connect(nux::MemFun(this, &ScrollView::ScrollLeft));
+    _hscrollbar->OnScrollRight.connect(nux::MemFun(this, &ScrollView::ScrollRight));
+    _vscrollbar->OnScrollUp.connect(nux::MemFun(this, &ScrollView::ScrollUp));
+    _vscrollbar->OnScrollDown.connect(nux::MemFun(this, &ScrollView::ScrollDown));
 
-    mouse_wheel.connect([this](auto const&...args) {
-        ScrollView::RecvMouseWheel(args...);
-    })... args)
-    { ScrollView::RecvMouseWheel(args...); });
-    _vscrollbar->mouse_wheel.connect([this](auto const&...args) {
-        ScrollView::RecvMouseWheel(args...);
-    })... args)
-    { ScrollView::RecvMouseWheel(args...); });
+    mouse_wheel.connect(nux::MemFun(this, &ScrollView::RecvMouseWheel));
+    _vscrollbar->mouse_wheel.connect(nux::MemFun(this, &ScrollView::RecvMouseWheel));
 
     FormatContent();
 
     SetAcceptMouseWheelEvent(true);
 }
 
+
 void ScrollView::SetVScrollBar(VScrollBar *newVScrollBar)
 {
     if (_vscrollbar) {
 
-        _vscrollbar->OnScrollUp.connect([this](auto const&...args) {
-            ScrollView::ScrollUp(args...);
-        })... args)
-        { ScrollView::ScrollUp(args...); });
-        _vscrollbar->OnScrollDown.connect([this](auto const&...args) {
-            ScrollView::ScrollDown(args...);
-        })... args)
-        { ScrollView::ScrollDown(args...); });
-        _vscrollbar->mouse_wheel.connect([this](auto const&...args) {
-            ScrollView::RecvMouseWheel(args...);
-        })... args)
-        { ScrollView::RecvMouseWheel(args...); });
+        _vscrollbar->OnScrollUp.connect(nux::MemFun(this, &ScrollView::ScrollUp));
+        _vscrollbar->OnScrollDown.connect(nux::MemFun(this, &ScrollView::ScrollDown));
+        _vscrollbar->mouse_wheel.connect(nux::MemFun(this, &ScrollView::RecvMouseWheel));
 
         _vscrollbar->
     }
@@ -90,26 +67,24 @@ void ScrollView::SetVScrollBar(VScrollBar *newVScrollBar)
     _vscrollbar->SetParentObject(this);
     _vscrollbar->SetReconfigureParentLayoutOnGeometryChange(false);
 
-    _vscrollbar->OnScrollUp.connect([this](auto const&...args) {
-        ScrollView::ScrollUp(args...);
-    })... args)
-    { ScrollView::ScrollUp(args...); });
-    _vscrollbar->OnScrollDown.connect([this](auto const&...args) {
-        ScrollView::ScrollDown(args...);
-    })... args)
-    { ScrollView::ScrollDown(args...); });
-    _vscrollbar->mouse_wheel.connect([this](auto const&...args) {
-        ScrollView::RecvMouseWheel(args...);
-    })... args)
-    { ScrollView::RecvMouseWheel(args...); });
+
+    _vscrollbar->OnScrollUp.connect(nux::MemFun(this, &ScrollView::ScrollUp));
+    _vscrollbar->OnScrollDown.connect(nux::MemFun(this, &ScrollView::ScrollDown));
+    _vscrollbar->mouse_wheel.connect(nux::MemFun(this, &ScrollView::RecvMouseWheel));
 }
 
 ScrollView::~ScrollView(){
+
 
     _hscrollbar->_vscrollbar->}
 
 Area *ScrollView::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type)
 {
+
+
+
+
+
 
     bool mouse_inside = TestMousePointerInclusionFilterMouseWheel(mouse_position, event_type);
 
@@ -120,17 +95,24 @@ Area *ScrollView::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
 
     Area *found_area;
 
+
+
+
+
     if (m_vertical_scrollbar_enable) {
         found_area = _vscrollbar->FindAreaUnderMouse(mouse_position, event_type);
         if ((found_area) != nullptr)
             return found_area;
     }
 
+
     if (m_horizontal_scrollbar_enable) {
         found_area = _hscrollbar->FindAreaUnderMouse(mouse_position, event_type);
         if ((found_area) != nullptr)
             return found_area;
     }
+
+
 
     return View::FindAreaUnderMouse(mouse_position, event_type);
 }
@@ -146,13 +128,13 @@ bool ScrollView::SetLayout(Layout *layout)
     return true;
 }
 
-void ScrollView::Draw(Renderer2D &render, bool)
+void ScrollView::Draw(GraphicsEngine &graphics_engine, bool )
 {
     graphics_engine.PushClippingRectangle(GetGeometry());
 
-    Rect base = GetGeometry();
+    Geometry base = GetGeometry();
 
-    GetPainter().PaintBackground(render, base);
+    GetPainter().PaintBackground(graphics_engine, base);
 
     if (m_vertical_scrollbar_enable) {
         _vscrollbar->
@@ -165,7 +147,7 @@ void ScrollView::Draw(Renderer2D &render, bool)
     graphics_engine.PopClippingRectangle();
 }
 
-void ScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
+void ScrollView::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
     if (IsFullRedraw())
         GetPainter().PushBackgroundStack();
@@ -175,16 +157,16 @@ void ScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
     graphics_engine.PushClippingRectangle(Rect(m_ViewX, m_ViewY, m_ViewWidth, m_ViewHeight));
 
     if (view_layout_)
-        view_layout_->ProcessDraw(render, force_draw);
+        view_layout_->ProcessDraw(graphics_engine, force_draw);
 
     graphics_engine.PopClippingRectangle();
 
     if (m_vertical_scrollbar_enable) {
-        _vscrollbar->ProcessDraw(render, force_draw);
+        _vscrollbar->ProcessDraw(graphics_engine, force_draw);
     }
 
     if (m_horizontal_scrollbar_enable) {
-        _hscrollbar->ProcessDraw(render, force_draw);
+        _hscrollbar->ProcessDraw(graphics_engine, force_draw);
     }
 
     graphics_engine.PopClippingRectangle();
@@ -192,6 +174,9 @@ void ScrollView::DrawContent(GraphicsEngine &render, bool force_draw)
     if (IsFullRedraw())
         GetPainter().PopBackgroundStack();
 }
+
+
+
 
 void ScrollView::EnableVerticalScrollBar(bool b)
 {
@@ -211,9 +196,12 @@ void ScrollView::EnableHorizontalScrollBar(bool b)
     ComputeContentSize();
 }
 
+
+
+
 void ScrollView::FormatContent()
 {
-    Rect geo;
+    Geometry geo;
     geo = GetGeometry();
 
     ComputeContentSize();
@@ -222,7 +210,8 @@ void ScrollView::FormatContent()
 void ScrollView::PreLayoutManagement()
 {
 
-    Rect geo            = GetGeometry();
+
+    Geometry geo        = GetGeometry();
     int ScrollBarWidth  = _vscrollbar->GetBaseWidth();
     int ScrollBarHeight = _hscrollbar->GetBaseHeight();
 
@@ -247,11 +236,15 @@ void ScrollView::PreLayoutManagement()
 
     if (m_ViewX + _delta_x + m_ViewContentWidth < m_ViewX + m_ViewWidth) {
 
+
+
         _delta_x = -(m_ViewContentWidth > m_ViewWidth ? m_ViewContentWidth - m_ViewWidth : 0);
         nuxAssert(_delta_x <= 0);
     }
 
     if (m_ViewY + _delta_y + m_ViewContentHeight < m_ViewY + m_ViewHeight) {
+
+
 
         _delta_y = -(m_ViewContentHeight > m_ViewHeight ? m_ViewContentHeight - m_ViewHeight : 0);
         nuxAssert(_delta_y <= 0);
@@ -259,12 +252,15 @@ void ScrollView::PreLayoutManagement()
 
     if (view_layout_) {
 
+
+
         if (view_layout_->GetScaleFactor() != 0) {
             view_layout_->SetGeometry(m_ViewX, m_ViewY, m_ViewWidth, m_ViewHeight);
         }
 
         view_layout_->Set2DTranslation(_delta_x, _delta_y, 0);
     }
+
 
     if (m_horizontal_scrollbar_enable) {
         if (m_vertical_scrollbar_enable == false) {
@@ -278,11 +274,13 @@ void ScrollView::PreLayoutManagement()
         _hscrollbar->ComputeContentSize();
     } else {
 
+
         _hscrollbar->SetBaseWidth(GetBaseWidth() - ScrollBarWidth - 2 * m_border);
         _hscrollbar->SetBaseX(geo.x + m_border);
         _hscrollbar->SetBaseY(geo.y + geo.GetHeight() - _hscrollbar->GetBaseHeight() - m_border);
         _hscrollbar->ComputeContentSize();
     }
+
 
     if (m_vertical_scrollbar_enable) {
         if (m_horizontal_scrollbar_enable == false) {
@@ -361,17 +359,30 @@ long ScrollView::PostLayoutManagement(long LayoutResult)
         _vscrollbar->SetContentOffset(0, 0);
     }
 
+
+
+
     if (view_layout_)
         view_layout_->ComputeContentPosition(0, 0);
+
+
 
     return (eCompliantHeight | eCompliantWidth);
 }
 
-void ScrollView::ComputeContentPosition(float, float)
+
+
+
+
+
+
+
+
+void ScrollView::ComputeContentPosition(float , float )
 {
-    Rect geo = GetGeometry();
-    int w    = 0;
-    int h    = 0;
+    Geometry geo = GetGeometry();
+    int w        = 0;
+    int h        = 0;
 
     w = _vscrollbar->GetBaseWidth();
     h = _hscrollbar->GetBaseHeight();
@@ -397,6 +408,7 @@ void ScrollView::ComputeContentPosition(float, float)
         view_layout_->SetBaseY(m_ViewY);
     }
 
+
     if (m_horizontal_scrollbar_enable) {
         if (m_vertical_scrollbar_enable == false)
             _hscrollbar->SetBaseWidth(GetBaseWidth() - 2 * m_border);
@@ -407,6 +419,7 @@ void ScrollView::ComputeContentPosition(float, float)
         _hscrollbar->SetBaseY(geo.y + geo.GetHeight() - _hscrollbar->GetBaseHeight() - m_border);
         _hscrollbar->ComputeContentSize();
     }
+
 
     if (m_vertical_scrollbar_enable) {
         if (m_horizontal_scrollbar_enable == false)
@@ -569,8 +582,10 @@ void ScrollView::ResetScrollToDown()
     _vscrollbar->
 }
 
-void ScrollView::RecvMouseWheel(int, int, int wheel_delta, long, unsigned long)
+void ScrollView::RecvMouseWheel(int , int , int wheel_delta, long ,
+                                unsigned long )
 {
+
 
     if (abs(wheel_delta) == NUX_MOUSEWHEEL_DELTA) {
 

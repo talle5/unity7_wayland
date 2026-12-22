@@ -1,11 +1,12 @@
 #include "BaseWindow.h"
 #include "../NuxCore/Math/Point.h"
-#include "../NuxCore/NuxCore.h"
-#include "../Graphics/Events.h"
 #include "AbstractPaintLayer.h"
 #include "Area.h"
+#include "Events.h"
+#include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
+#include "NuxCore.h"
 #include "PaintLayer.h"
 #include "View.h"
 
@@ -13,7 +14,7 @@ namespace nux
 {
 
 BaseWindow::BaseWindow(const char *WindowName)
-    : _paint_layer(new ColorLayer(RGB(0xFF707070)))
+    : View(), _paint_layer(new ColorLayer(RGB(0xFF707070)))
 {
     premultiply                      = true;
     _name                            = WindowName;
@@ -33,7 +34,7 @@ BaseWindow::BaseWindow(const char *WindowName)
 
     SetAcceptKeyNavFocusOnMouseDown(false);
     Area::SetMinimumSize(1, 1);
-    BaseWindow::SetGeometry(Rect(100, 100, 320, 200));
+    BaseWindow::SetGeometry(Geometry(100, 100, 320, 200));
 }
 
 BaseWindow::~BaseWindow() = default;
@@ -57,18 +58,20 @@ Area *BaseWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void BaseWindow::Draw(Renderer2D &render, bool force_draw)
+void BaseWindow::Draw(GraphicsEngine &graphics_engine, bool force_draw)
 {
-    Rect base = GetGeometry();
-    // O pintor antigo foi removido. Futuramente desenharemos o fundo aqui, se necessário.
-    DrawContent(render, force_draw);
+    Geometry base = GetGeometry();
+    if (_paint_layer) {
+        _paint_layer->SetGeometry(Geometry(0, 0, base.width, base.height));
+        _paint_layer->Renderlayer(graphics_engine);
+    }
 }
 
-void BaseWindow::DrawContent(Renderer2D &render, bool force_draw)
+void BaseWindow::DrawContent(GraphicsEngine &graphics_engine, bool force_draw)
 {
     if (m_layout) {
         // Apenas dizemos aos elementos dentro da janela para se desenharem
-        m_layout->ProcessDraw(render, force_draw);
+        m_layout->ProcessDraw(graphics_engine, force_draw);
     }
 }
 
@@ -85,10 +88,11 @@ bool BaseWindow::SetLayout(Layout *layout)
     if (View::SetLayout(layout) == false)
         return false;
 
-    m_layout        = layout;
-    Rect geo        = GetGeometry();
-    Rect layout_geo = Rect(geo.x + m_Border, geo.y + m_TopBorder, geo.GetWidth() - 2 * m_Border,
-                           geo.GetHeight() - m_Border - m_TopBorder);
+    m_layout     = layout;
+    Geometry geo = GetGeometry();
+    Geometry layout_geo
+        = Geometry(geo.x + m_Border, geo.y + m_TopBorder, geo.GetWidth() - 2 * m_Border,
+                   geo.GetHeight() - m_Border - m_TopBorder);
     m_layout->SetGeometry(layout_geo);
 
     ComputeContentSize();
@@ -98,16 +102,16 @@ bool BaseWindow::SetLayout(Layout *layout)
 
 void BaseWindow::PreLayoutManagement()
 {
-    Rect geo = GetGeometry();
+    Geometry geo = GetGeometry();
     if (m_configure_notify_callback) {
-        (*m_configure_notify_callback)(geo.w, geo.h, geo,
+        (*m_configure_notify_callback)(geo.width, geo.height, geo,
                                        m_configure_notify_callback_data);
     }
 }
 
 void BaseWindow::NotifyConfigurationChange(int width, int height)
 {
-    Rect geo = GetGeometry();
+    Geometry geo = GetGeometry();
     if (m_configure_notify_callback) {
         (*m_configure_notify_callback)(width, height, geo, m_configure_notify_callback_data);
     }
@@ -116,11 +120,11 @@ void BaseWindow::NotifyConfigurationChange(int width, int height)
 long BaseWindow::PostLayoutManagement(long)
 {
     if (IsSizeMatchContent() && m_layout) {
-        Rect layout_geometry = m_layout->GetGeometry();
+        Geometry layout_geometry = m_layout->GetGeometry();
 
-        Rect WindowGeometry
-            = Rect(GetGeometry().x, GetGeometry().y, layout_geometry.GetWidth() + 2 * m_Border,
-                   layout_geometry.GetHeight() + m_Border + m_TopBorder);
+        Geometry WindowGeometry
+            = Geometry(GetGeometry().x, GetGeometry().y, layout_geometry.GetWidth() + 2 * m_Border,
+                       layout_geometry.GetHeight() + m_Border + m_TopBorder);
 
         Area::SetGeometry(WindowGeometry);
     }
@@ -149,7 +153,13 @@ void BaseWindow::SetInputFocus() {}
 
 unsigned int BaseWindow::GetInputWindowId() { return 0; }
 
-void BaseWindow::SetGeometry(const Rect &geo) { Area::SetGeometry(geo); }
+void BaseWindow::SetGeometry(const Geometry &geo)
+{
+    Area::SetGeometry(geo);
+    if (m_layout) {
+        m_layout->SetGeometry(Geometry(0, 0, geo.width, geo.height));
+    }
+}
 
 void BaseWindow::LayoutWindowElements() {}
 
@@ -217,7 +227,7 @@ void BaseWindow::SetOpacity(float opacity)
 
     _opacity = opacity;
 
-    _opacity = _opacity > 1 ? 1 : _opacity < 0 ? 0 : _opacity;
+    _opacity = CLAMP(_opacity, 0.0f, 1.0f);
 }
 
 float BaseWindow::GetOpacity() { return _opacity; }
@@ -244,7 +254,7 @@ void BaseWindow::MarkPresentedInEmbeddedMode()
     _last_presented_geometry_in_embedded_mode = GetAbsoluteGeometry();
 }
 
-nux::Rect const &BaseWindow::LastPresentedGeometryInEmbeddedMode() const
+nux::Geometry const &BaseWindow::LastPresentedGeometryInEmbeddedMode() const
 { return _last_presented_geometry_in_embedded_mode; }
 
 bool BaseWindow::AllowPresentationInEmbeddedMode() const { return _present_in_embedded_mode; }
