@@ -10,6 +10,8 @@
 #include "launcher/LauncherModel.h"
 #include "launcher/LauncherOptions.h"
 #include "panel/PanelView.h"
+#include "switcher/SwitcherController.h"
+#include "switcher/SwitcherView.h"
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/WallpaperView.h"
 
@@ -162,7 +164,7 @@ nux::RGBA ColorForAppKey(std::string const &key)
     return kPalette[h % (sizeof(kPalette) / sizeof(kPalette[0]))];
 }
 
-enum class SurfaceKind { WALLPAPER, PANEL, LAUNCHER, DASH };
+enum class SurfaceKind { WALLPAPER, PANEL, LAUNCHER, DASH, SWITCHER };
 
 struct ShellClientState;
 
@@ -182,6 +184,7 @@ struct NuxLayerSurface {
     unity::panel::PanelView *panel_view      = nullptr;
     unity::launcher::Launcher *launcher_view = nullptr;
     unity::dash::DashView *dash_view         = nullptr;
+    unity::switcher::SwitcherView *switcher_view = nullptr;
     nux::GraphicsEngine engine;
 
     int logical_width    = 1;
@@ -207,6 +210,8 @@ struct NuxLayerSurface {
         launcher_view = nullptr;
         delete dash_view;
         dash_view = nullptr;
+        delete switcher_view;
+        switcher_view = nullptr;
     }
 };
 
@@ -243,6 +248,7 @@ struct ShellClientState {
     std::unique_ptr<NuxLayerSurface> panel;
     std::unique_ptr<NuxLayerSurface> launcher;
     std::unique_ptr<NuxLayerSurface> dash;
+    std::unique_ptr<NuxLayerSurface> switcher;
 
     NuxLayerSurface *pointer_focus  = nullptr;
     NuxLayerSurface *keyboard_focus = nullptr;
@@ -254,6 +260,7 @@ struct ShellClientState {
     std::unordered_map<std::string, unity::launcher::LauncherIcon::Ptr> dynamic_icons;
 
     bool dash_visible                                 = false;
+    unity::switcher::SwitcherController switcher_controller;
     unity::wm::UnityWindowManagerBridge *bridge       = nullptr;
     unity::compositor::UnityBlurBridge *blur_bridge   = nullptr;
 
@@ -270,6 +277,8 @@ struct ShellClientState {
             return launcher.get();
         if (dash && dash->wl_surface == wl_surf)
             return dash.get();
+        if (switcher && switcher->wl_surface == wl_surf)
+            return switcher.get();
         return nullptr;
     }
 };
@@ -303,6 +312,7 @@ void UpdateBlurRegions(ShellClientState *state)
     }
 
     if (state->dash_visible && state->dash && state->dash->mapped && state->dash->configured) {
+        constexpr int kDashShadowMargin = 10;
         state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
             .tag           = "UnityDash",
             .match_x       = kLauncherWidth,
@@ -311,10 +321,11 @@ void UpdateBlurRegions(ShellClientState *state)
             .match_h       = state->dash->logical_height,
             .blur_x        = kLauncherWidth,
             .blur_y        = kTopPanelHeight,
-            .blur_w        = state->dash->logical_width,
-            .blur_h        = state->dash->logical_height,
-            .overlay_alpha = 0.76f,
-            .active        = true,
+            .blur_w             = std::max(0, state->dash->logical_width - kDashShadowMargin),
+            .blur_h             = std::max(0, state->dash->logical_height - kDashShadowMargin),
+            .overlay_alpha      = 0.22f,
+            .round_bottom_right = 14.5f,
+            .active             = true,
         });
     } else {
         state->blur_bridge->ClearRegion("UnityDash");
@@ -336,6 +347,30 @@ void UpdateBlurRegions(ShellClientState *state)
         });
     } else {
         state->blur_bridge->ClearRegion("UnityTopPanel");
+    }
+
+    if (state->switcher_controller.Visible() && state->switcher && state->switcher->mapped
+        && state->switcher->configured && state->switcher->switcher_view) {
+        auto const bg = state->switcher->switcher_view->GetBackgroundGeometry();
+        if (bg.width > 0 && bg.height > 0) {
+            state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
+                .tag           = "UnitySwitcher",
+                .match_x       = 0,
+                .match_y       = 0,
+                .match_w       = state->switcher->logical_width,
+                .match_h       = state->switcher->logical_height,
+                .blur_x        = bg.x,
+                .blur_y        = bg.y,
+                .blur_w        = bg.width,
+                .blur_h        = bg.height,
+                .overlay_alpha = 0.78f,
+                .active        = true,
+            });
+        } else {
+            state->blur_bridge->ClearRegion("UnitySwitcher");
+        }
+    } else {
+        state->blur_bridge->ClearRegion("UnitySwitcher");
     }
 }
 
@@ -425,6 +460,8 @@ void OnLayerSurfaceClosed(void *data, struct zwlr_layer_surface_v1 * /*layer_sur
 
     if (surf->kind == SurfaceKind::DASH) {
         SetDashVisible(surf->client, false);
+    } else if (surf->kind == SurfaceKind::SWITCHER) {
+        surf->client->switcher_controller.Hide(false);
     } else {
         UnmapLayerSurface(surf);
     }
@@ -503,6 +540,11 @@ void OnPointerEnter(void *data, struct wl_pointer *, uint32_t /*serial*/,
                                             static_cast<float>(state->pointer_y))) {
         surf->needs_redraw = true;
     }
+    if (surf->switcher_view
+        && surf->switcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
 }
 
 void OnPointerLeave(void *data, struct wl_pointer *, uint32_t /*serial*/,
@@ -518,6 +560,9 @@ void OnPointerLeave(void *data, struct wl_pointer *, uint32_t /*serial*/,
             surf->needs_redraw = true;
         }
         if (surf->dash_view && surf->dash_view->HandleMouseLeave()) {
+            surf->needs_redraw = true;
+        }
+        if (surf->switcher_view && surf->switcher_view->HandleMouseLeave()) {
             surf->needs_redraw = true;
         }
     }
@@ -553,6 +598,11 @@ void OnPointerMotion(void *data, struct wl_pointer *, uint32_t /*time*/, wl_fixe
     if (surf->dash_view
         && surf->dash_view->HandleMouseMove(static_cast<float>(state->pointer_x),
                                             static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
+    if (surf->switcher_view
+        && surf->switcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                static_cast<float>(state->pointer_y))) {
         surf->needs_redraw = true;
     }
 }
@@ -596,6 +646,11 @@ void OnPointerButton(void *data, struct wl_pointer *, uint32_t /*serial*/, uint3
                                              static_cast<float>(state->pointer_y))) {
         surf->needs_redraw = true;
     }
+    if (surf->switcher_view
+        && surf->switcher_view->HandleMouseClick(static_cast<float>(state->pointer_x),
+                                                 static_cast<float>(state->pointer_y))) {
+        surf->needs_redraw = true;
+    }
 }
 
 void OnPointerAxis(void *data, struct wl_pointer *, uint32_t /*time*/, uint32_t axis,
@@ -603,12 +658,15 @@ void OnPointerAxis(void *data, struct wl_pointer *, uint32_t /*time*/, uint32_t 
 {
     auto *state = static_cast<ShellClientState *>(data);
     auto *surf  = state->pointer_focus;
-    if (!surf || axis != WL_POINTER_AXIS_VERTICAL_SCROLL || !surf->dash_view) {
+    if (!surf || axis != WL_POINTER_AXIS_VERTICAL_SCROLL) {
         return;
     }
 
     double const dy = wl_fixed_to_double(value) / 15.0;
-    if (surf->dash_view->HandleScroll(dy)) {
+    if (surf->dash_view && surf->dash_view->HandleScroll(dy)) {
+        surf->needs_redraw = true;
+    }
+    if (surf->switcher_view && surf->switcher_view->HandleScroll(dy)) {
         surf->needs_redraw = true;
     }
 }
@@ -949,7 +1007,7 @@ void MapLayerSurface(NuxLayerSurface *surf)
         surf->requested_height = 0;
         exclusive_zone         = kLauncherWidth;
         kb_mode                = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
-    } else {
+    } else if (surf->kind == SurfaceKind::DASH) {
         int const dash_w
             = std::min(kDashDefaultWidth, std::max(320, state->output_width - kLauncherWidth));
         int const dash_h
@@ -964,6 +1022,16 @@ void MapLayerSurface(NuxLayerSurface *surf)
         margin_top             = kTopPanelHeight;
         margin_left            = kLauncherWidth;
         kb_mode                = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_EXCLUSIVE;
+    } else {
+        layer  = ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY;
+        anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM
+                 | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+        surf->requested_width  = 0;
+        surf->requested_height = 0;
+        surf->logical_width    = state->output_width;
+        surf->logical_height   = state->output_height;
+        exclusive_zone         = -1;
+        kb_mode                = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
     }
 
     surf->layer_surface = zwlr_layer_shell_v1_get_layer_surface(
@@ -1112,6 +1180,9 @@ void EnsureGLResources(NuxLayerSurface *surf)
     if (surf->dash_view) {
         surf->dash_view->LoadTextures(UNITY_RESOURCES_DIR);
     }
+    if (surf->switcher_view) {
+        surf->switcher_view->LoadTextures(UNITY_RESOURCES_DIR);
+    }
 
     surf->gl_resources_loaded = true;
 }
@@ -1154,6 +1225,9 @@ void RenderSurface(NuxLayerSurface *surf)
     }
     if (surf->dash_view) {
         surf->dash_view->Resize(surf->logical_width, surf->logical_height);
+    }
+    if (surf->switcher_view) {
+        surf->switcher_view->Resize(surf->logical_width, surf->logical_height);
     }
 
     if (surf->nux_window) {
@@ -1363,6 +1437,24 @@ void NuxShellHost::ToggleDash()
     SignalWakeup();
 }
 
+void NuxShellHost::SwitcherStep(bool forward)
+{
+    switcher_step_pending_.store(forward ? 1 : -1);
+    SignalWakeup();
+}
+
+void NuxShellHost::SwitcherCommit()
+{
+    switcher_commit_pending_.store(true);
+    SignalWakeup();
+}
+
+void NuxShellHost::SwitcherCancel()
+{
+    switcher_cancel_pending_.store(true);
+    SignalWakeup();
+}
+
 void NuxShellHost::NotifyDesktopStateChanged()
 {
     desktop_state_dirty_.store(true);
@@ -1406,6 +1498,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
               << "x" << state.output_height << "@" << state.output_scale << "x)" << std::endl;
 
     auto cleanup_wayland = [&]() {
+        UnmapLayerSurface(state.switcher.get());
         UnmapLayerSurface(state.dash.get());
         UnmapLayerSurface(state.launcher.get());
         UnmapLayerSurface(state.panel.get());
@@ -1589,6 +1682,49 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     state.dash->logical_height
         = std::min(kDashDefaultHeight, std::max(240, state.output_height - kTopPanelHeight));
 
+    // 4. Real Unity switcher::SwitcherView + SwitcherController
+    auto switcher_win = std::make_unique<unity::MockableBaseWindow>("UnitySwitcher");
+    switcher_win->SetBackgroundLayer(&transparent_bg);
+    auto *switcher_layout = new nux::Layout();
+    switcher_win->SetLayout(switcher_layout);
+    auto *switcher_view = new unity::switcher::SwitcherView(switcher_win.get());
+    switcher_layout->AddView(switcher_view);
+    switcher_win->ShowWindow(true);
+
+    state.switcher                 = std::make_unique<NuxLayerSurface>();
+    state.switcher->client         = &state;
+    state.switcher->name           = "UnitySwitcher";
+    state.switcher->kind           = SurfaceKind::SWITCHER;
+    state.switcher->nux_window     = std::move(switcher_win);
+    state.switcher->switcher_view  = switcher_view;
+    state.switcher->logical_width  = state.output_width;
+    state.switcher->logical_height = state.output_height;
+
+    state.switcher_controller.AttachView(switcher_view);
+    state.switcher_controller.show_changed.connect([&state](bool visible) {
+        if (visible) {
+            if (state.dash_visible) {
+                SetDashVisible(&state, false);
+            }
+            MapLayerSurface(state.switcher.get());
+        } else {
+            UnmapLayerSurface(state.switcher.get());
+        }
+        UpdateBlurRegions(&state);
+    });
+    state.switcher_controller.redraw_requested.connect([&state]() {
+        if (state.switcher) {
+            state.switcher->needs_redraw = true;
+            UpdateBlurRegions(&state);
+        }
+    });
+    state.switcher_controller.activate_requested.connect(
+        [&state](std::vector<uint64_t> const &ids) {
+            if (state.bridge && !ids.empty()) {
+                state.bridge->ActivateOrToggleAppWindows(ids);
+            }
+        });
+
     panel_view->close_clicked.connect([&state, panel_view]() {
         if (state.dash_visible) {
             SetDashVisible(&state, false);
@@ -1653,6 +1789,32 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
         if (toggle_dash_pending_.exchange(false)) {
             SetDashVisible(&state, !state.dash_visible);
         }
+        if (int const step = switcher_step_pending_.exchange(0); step != 0) {
+            bool const forward = (step > 0);
+            if (state.switcher_controller.Visible()) {
+                if (forward) {
+                    state.switcher_controller.Next();
+                } else {
+                    state.switcher_controller.Prev();
+                }
+            } else if (state.launcher_model) {
+                unity::switcher::SwitcherModel::Applications running_apps;
+                for (auto const &icon : *state.launcher_model) {
+                    if (icon && icon->IsRunning() && !icon->GetWindowIds().empty()) {
+                        running_apps.push_back(icon);
+                    }
+                }
+                if (!running_apps.empty()) {
+                    state.switcher_controller.Show(forward, std::move(running_apps));
+                }
+            }
+        }
+        if (switcher_commit_pending_.exchange(false)) {
+            state.switcher_controller.Hide(true);
+        }
+        if (switcher_cancel_pending_.exchange(false)) {
+            state.switcher_controller.Hide(false);
+        }
         if (desktop_state_dirty_.exchange(false)) {
             SyncDesktopState(&state);
         }
@@ -1661,6 +1823,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
         RenderSurface(state.panel.get());
         RenderSurface(state.launcher.get());
         RenderSurface(state.dash.get());
+        RenderSurface(state.switcher.get());
 
         while (wl_display_prepare_read(display) != 0) {
             wl_display_dispatch_pending(display);
@@ -1713,6 +1876,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
         live = state.launcher.get();
     else if (state.dash && state.dash->egl_surface != EGL_NO_SURFACE)
         live = state.dash.get();
+    else if (state.switcher && state.switcher->egl_surface != EGL_NO_SURFACE)
+        live = state.switcher.get();
 
     if (live
         && eglMakeCurrent(state.egl_display, live->egl_surface, live->egl_surface,
@@ -1725,6 +1890,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
             state.launcher->launcher_view->ReleaseTextures();
         if (state.dash && state.dash->dash_view)
             state.dash->dash_view->ReleaseTextures();
+        if (state.switcher && state.switcher->switcher_view)
+            state.switcher->switcher_view->ReleaseTextures();
         auto &tm = nux::TextureManager::Instance();
         std::cout << "[Unity-TexMgr] Stats: textures=" << tm.GetTextureCount()
                   << ", atlas_items=" << tm.GetAtlasItemCount()
@@ -1740,6 +1907,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
             state.launcher->engine.ShutdownGL();
         if (state.dash)
             state.dash->engine.ShutdownGL();
+        if (state.switcher)
+            state.switcher->engine.ShutdownGL();
         eglMakeCurrent(state.egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     }
 

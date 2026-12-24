@@ -634,7 +634,6 @@ bool Area::HasKeyFocus() const { return has_key_focus_; }
 bool Area::IsMousePointerInside() const
 {
     Geometry geo = GetAbsoluteGeometry();
-    // Agora pegamos a posição que o GTK informou ao nosso motor unificado
     Point2D<float> position = nux::GraphicsEngine::GetPtr().GetMousePosition();
 
     return geo.IsInside(position);

@@ -78,7 +78,6 @@ set(NUX_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/LinearLayout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/PaintLayer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/WidgetMetrics.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/Utils.cpp
 )
 
 add_library(nux-core SHARED ${NUX_CORE_SOURCES})
@@ -142,6 +141,9 @@ add_executable(unity_shell
     launcher/LauncherModel.cpp
     launcher/Launcher.cpp
     dash/DashView.cpp
+    switcher/SwitcherModel.cpp
+    switcher/SwitcherView.cpp
+    switcher/SwitcherController.cpp
     ${XDG_SHELL_CODE}
     ${LAYER_SHELL_CODE}
     ${XDG_SHELL_HEADER}
@@ -157,6 +159,7 @@ target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/launcher
     ${CMAKE_CURRENT_SOURCE_DIR}/panel
     ${CMAKE_CURRENT_SOURCE_DIR}/dash
+    ${CMAKE_CURRENT_SOURCE_DIR}/switcher
     ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
     ${MIRAL_INCLUDE_DIRS}
     ${MIRPLATFORM_INCLUDE_DIRS}

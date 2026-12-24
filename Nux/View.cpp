@@ -17,7 +17,6 @@ View::View() : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) {}
 
 View::~View()
 {
-    // Texturas de backup removidas. O GTK4 gere o cache de widgets.
     RemoveLayout();
 }
 

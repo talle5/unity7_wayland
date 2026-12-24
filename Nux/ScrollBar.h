@@ -28,8 +28,25 @@ class ScrollView;
 class ScrollBar : public View // public ValuatorAbstraction
 {
     public:
-    ScrollBar();
-    ~ScrollBar();
+    ScrollBar::ScrollBar() : View()
+    {
+        m_visible              = 1;
+        m_ScrollUnit           = 5;
+        visibility_percentage_ = 0.0f;
+    }
+
+    ScrollBar::~ScrollBar() {}
+
+    void ScrollBar::SetScrollUnit(int unit)
+    {
+        nuxAssert(unit > 0);
+        m_ScrollUnit = unit;
+
+        if (m_ScrollUnit <= 0)
+            m_ScrollUnit = 5;
+    }
+
+    int ScrollBar::GetScrollUnit() const { return m_ScrollUnit; }
 
     private:
     virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw)        = 0;
@@ -41,12 +58,8 @@ class ScrollBar : public View // public ValuatorAbstraction
     void set_visible() { m_visible = 1; }
     void resize(int x, int y, int w, int h) { SetGeometry(Geometry(x, y, w, h)); }
 
-    void SetScrollUnit(int unit);
-    [[nodiscard]] int GetScrollUnit() const;
-
     protected:
-    virtual bool AcceptKeyNavFocus();
-
+    virtual bool ScrollBar::AcceptKeyNavFocus() { return false; }
     int m_ScrollUnit;
     int m_visible;
     float visibility_percentage_;

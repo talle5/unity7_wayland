@@ -92,13 +92,8 @@ class LauncherIcon
     virtual ~LauncherIcon() = default;
 
     [[nodiscard]] Position GetPosition() const { return position_; }
-    void SetPosition(Position pos) { position_ = pos; }
-
-    [[nodiscard]] bool IsRemoved() const { return removed_; }
-    void SetRemoved(bool r) { removed_ = r; }
 
     [[nodiscard]] IconType GetIconType() const { return icon_type_; }
-    void SetIconType(IconType type) { icon_type_ = type; }
 
     [[nodiscard]] int SortPriority() const { return sort_priority_; }
     void SetSortPriority(int priority) { sort_priority_ = priority; }
@@ -112,8 +107,11 @@ class LauncherIcon
     [[nodiscard]] bool IsActive() const { return active_; }
     void SetActive(bool a) { active_ = a; }
 
-    [[nodiscard]] std::string const &GetTooltipText() const { return tooltip_text_; }
     void SetTooltipText(std::string const &text) { tooltip_text_ = text; }
+    [[nodiscard]] std::string const &GetTooltipText() const { return tooltip_text_; }
+
+    [[nodiscard]] std::string const &GetShortLabel() const { return short_label_; }
+    [[nodiscard]] nux::RGBA const &GetBgColor() const { return bg_color_; }
 
     [[nodiscard]] bool IsHovered() const { return hovered_; }
     void SetHovered(bool h) { hovered_ = h; }
@@ -127,16 +125,6 @@ class LauncherIcon
     }
 
     [[nodiscard]] nux::Geometry const &GetGeometry() const { return geometry_; }
-
-    void SetCenter(nux::Point2D<float> const &c) { center_ = c; }
-    [[nodiscard]] nux::Point2D<float> const &Center() const { return center_; }
-    void SaveCenter() { saved_center_ = center_; }
-
-    void SetBackgroundColor(nux::RGBA const &c) { bg_color_ = c; }
-    [[nodiscard]] nux::RGBA const &BackgroundColor() const { return bg_color_; }
-
-    void SetShortLabel(std::string const &lbl) { short_label_ = lbl; }
-    [[nodiscard]] std::string const &ShortLabel() const { return short_label_; }
 
     void SetIconPath(std::string const &path)
     {
@@ -161,7 +149,6 @@ class LauncherIcon
     void SetTextureAttempted(bool attempted) { texture_attempted_ = attempted; }
 
     void SetAppId(std::string const &app_id) { app_id_ = app_id; }
-    [[nodiscard]] std::string const &GetAppId() const { return app_id_; }
 
     void SetExecCommand(std::string const &exec_cmd) { exec_cmd_ = exec_cmd; }
     [[nodiscard]] std::string const &GetExecCommand() const { return exec_cmd_; }
@@ -269,7 +256,6 @@ class LauncherIcon
     IconType icon_type_ = IconType::APPLICATION;
     int sort_priority_  = 0;
     Position position_  = Position::FLOATING;
-    bool removed_       = false;
     bool visible_       = true;
     bool running_       = false;
     bool active_        = false;
@@ -285,7 +271,6 @@ class LauncherIcon
     nux::RGBA bg_color_;
     nux::Geometry geometry_;
     nux::Point2D<float> center_{};
-    nux::Point2D<float> saved_center_{};
     nux::TextureId icon_tex_ = nux::kInvalidTextureId;
 };
 

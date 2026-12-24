@@ -82,16 +82,6 @@ class PanelView : public nux::View
         bg_refine_single_column_tex_ = nux::kInvalidTextureId;
     }
 
-    void SetMonitor(int monitor) { monitor_ = monitor; }
-
-    int GetMonitor() const { return monitor_; }
-
-    bool IsActive() const { return is_active_; }
-
-    void SetActive(bool active) { is_active_ = active; }
-
-    bool InOverlayMode() const { return overlay_is_open_; }
-
     void EnableOverlayMode(bool overlay_mode)
     {
         if (overlay_is_open_ == overlay_mode) {
@@ -109,36 +99,6 @@ class PanelView : public nux::View
         stored_dash_width_ = dash_width;
         EnableOverlayMode(open);
     }
-
-    void SetOpacity(float opacity)
-    {
-        float const clamped = std::clamp(opacity, 0.0001f, 1.0f);
-        if (opacity_ == clamped) {
-            return;
-        }
-
-        opacity_ = clamped;
-        ForceUpdateBackground();
-    }
-
-    float GetOpacity() const { return opacity_; }
-
-    bool IsTransparent() const { return opacity_ < 1.0f || InOverlayMode(); }
-
-    void SetOpacityMaximizedToggle(bool enabled)
-    {
-        if (opacity_maximized_toggle_ == enabled) {
-            return;
-        }
-
-        opacity_maximized_toggle_ = enabled;
-        ForceUpdateBackground();
-    }
-
-    int GetStoredDashWidth() const { return stored_dash_width_; }
-
-    void SetActiveTitle(std::string const &title)
-    { active_title_ = title.empty() ? "Unity Desktop" : title; }
 
     std::string const &GetActiveTitle() const { return active_title_; }
 
@@ -226,8 +186,9 @@ class PanelView : public nux::View
         GfxContext.PushClippingRectangle(geo);
 
         if (overlay_is_open_) {
-            // Translucent aubergine vertical gradient when Dash/overlay is active
-            float const ov_alpha = std::min(opacity_, 0.85f);
+            // Clean translucent aubergine bar when Dash/overlay is active
+            // (no stretched refine_gradient/dash_sheen textures)
+            float const ov_alpha = std::min(opacity_, 0.80f);
             GfxContext.QRP_ColorGradientV(bar_geo.x, bar_geo.y, bar_geo.width, bar_geo.height,
                                           nux::RGBA(0.20f, 0.08f, 0.16f, ov_alpha),
                                           nux::RGBA(0.11f, 0.04f, 0.09f, ov_alpha));
@@ -235,24 +196,6 @@ class PanelView : public nux::View
             if (bg_darken_layer_) {
                 bg_darken_layer_->SetGeometry(bar_geo);
                 bg_darken_layer_->Renderlayer(GfxContext);
-            }
-
-            if (auto const *ref = nux::TextureManager::Instance().Get(bg_refine_tex_)) {
-                int const refine_x = bar_geo.x + (stored_dash_width_ - kRefineGradientMidpoint);
-                GfxContext.QRP_1Tex(refine_x, bar_geo.y, ref->width,
-                                    std::min(bar_h, static_cast<int>(ref->height)),
-                                    bg_refine_tex_);
-
-                if (bg_refine_single_column_tex_) {
-                    int const fill_x = refine_x + ref->width;
-                    GfxContext.QRP_1Tex(fill_x, bar_geo.y, bar_geo.width, bar_h,
-                                        bg_refine_single_column_tex_);
-                }
-            }
-
-            if (panel_sheen_) {
-                GfxContext.QRP_1Tex(bar_geo.x, bar_geo.y, bar_geo.width, bar_h, panel_sheen_,
-                                    nux::RGBA(1.0f, 1.0f, 1.0f, 0.35f));
             }
         } else {
             // Authentic Unity 7 Ambiance metallic vertical gradient (#59574F -> #3C3B37)
@@ -382,11 +325,8 @@ class PanelView : public nux::View
     nux::TextureId bg_refine_single_column_tex_ = nux::kInvalidTextureId;
 
     bool is_dirty_                   = true;
-    bool is_active_                  = true;
-    bool opacity_maximized_toggle_   = false;
     bool overlay_is_open_            = false;
     float opacity_                   = 0.94f;
-    int monitor_                     = 0;
     int stored_dash_width_           = 0;
     uint64_t active_window_id_       = 0;
     bool active_window_maximized_    = false;

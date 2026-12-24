@@ -1,5 +1,4 @@
 #include "InputArea.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "Area.h"
 #include "GraphicsEngine.h"
 
@@ -20,10 +19,7 @@ InputArea::InputArea() : area_color_(1, 1, 1)
     _keyboard_receiver_ignore_mouse_down_outside = false;
 }
 
-InputArea::~InputArea()
-{
-    // GTK4 liberta os recursos nativos de input.
-}
+InputArea::~InputArea() = default;
 
 void InputArea::OnDraw(GraphicsEngine &, bool) {}
 
@@ -89,9 +85,6 @@ bool InputArea::ChildMouseEvent(const Event &event) { return false; }
 void InputArea::SetKeyboardReceiverIgnoreMouseDownOutside(bool ignore_mouse_down_outside)
 { _keyboard_receiver_ignore_mouse_down_outside = ignore_mouse_down_outside; }
 
-// ========================================================
-// GRABS: O GTK4 GERE O INPUT, DEIXAMOS VAZIO PARA COMPILAR
-// ========================================================
 void InputArea::GrabPointer() {}
 void InputArea::UnGrabPointer() {}
 void InputArea::GrabKeyboard() {}

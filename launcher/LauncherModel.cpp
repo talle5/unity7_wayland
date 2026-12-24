@@ -20,26 +20,21 @@
 #include "LauncherModel.h"
 
 #include <algorithm>
-#include <cstddef>
-#include <string>
-
-#include "LauncherIcon.h"
 
 namespace unity::launcher
 {
-LauncherModel::LauncherModel() = default;
-
-std::string LauncherModel::GetName() const { return "LauncherModel"; }
 
 bool LauncherModel::IconShouldShelf(std::shared_ptr<LauncherIcon> const &icon) const
-{ return icon->GetPosition() == LauncherIcon::Position::END; }
+{
+    return icon->GetPosition() == LauncherIcon::Position::END;
+}
 
 bool LauncherModel::CompareIcons(std::shared_ptr<LauncherIcon> const &first,
                                  std::shared_ptr<LauncherIcon> const &second)
 {
     if (first->GetPosition() < second->GetPosition())
         return true;
-    else if (first->GetPosition() > second->GetPosition())
+    if (first->GetPosition() > second->GetPosition())
         return false;
 
     return first->SortPriority() < second->SortPriority();
@@ -53,12 +48,8 @@ void LauncherModel::PopulatePart(iterator begin, iterator end)
         auto const &icon = *it;
         _inner.push_back(icon);
 
-        if (prev_icon) {
-            // Ensuring that the current icon has higher priority than previous one
-            if (icon->SortPriority() < prev_icon->SortPriority()) {
-                int new_priority = prev_icon->SortPriority() + 1;
-                icon->SetSortPriority(new_priority);
-            }
+        if (prev_icon && icon->SortPriority() < prev_icon->SortPriority()) {
+            icon->SetSortPriority(prev_icon->SortPriority() + 1);
         }
 
         prev_icon = icon;
@@ -70,7 +61,7 @@ bool LauncherModel::Populate()
     Base copy = _inner;
     _inner.clear();
     PopulatePart(main_begin(), main_end());
-    PopulatePart(shelf_begin(), shelf_end());
+    PopulatePart(_inner_shelf.begin(), _inner_shelf.end());
 
     return copy.size() == _inner.size() && !std::equal(begin(), end(), copy.begin());
 }
@@ -86,7 +77,6 @@ void LauncherModel::AddIcon(std::shared_ptr<LauncherIcon> const &icon)
         _inner_main.push_back(icon);
 
     Sort();
-
     icon_added.emit(icon);
 }
 
@@ -95,7 +85,7 @@ void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
     std::erase(_inner_shelf, icon);
     std::erase(_inner_main, icon);
 
-    size_t size = _inner.size();
+    std::size_t const size = _inner.size();
     std::erase(_inner, icon);
 
     if (size != _inner.size()) {
@@ -103,296 +93,23 @@ void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
     }
 }
 
-void LauncherModel::OnIconRemove(std::shared_ptr<LauncherIcon> const &icon)
-{ icon->SetRemoved(true); }
-
-void LauncherModel::Save() { saved.emit(); }
-
 void LauncherModel::Sort()
 {
     std::stable_sort(_inner_shelf.begin(), _inner_shelf.end(), &LauncherModel::CompareIcons);
     std::stable_sort(_inner_main.begin(), _inner_main.end(), &LauncherModel::CompareIcons);
 
-    if (Populate())
+    if (Populate()) {
         order_changed.emit();
-}
-
-bool LauncherModel::IconHasSister(std::shared_ptr<LauncherIcon> const &icon) const
-{
-    if (!icon)
-        return false;
-
-    auto const &container = IconShouldShelf(icon) ? _inner_shelf : _inner_main;
-
-    for (auto const &icon_it : container) {
-        if (icon_it != icon && icon_it->GetIconType() == icon->GetIconType())
-            return true;
-    }
-
-    return false;
-}
-
-void LauncherModel::ReorderAfter(std::shared_ptr<LauncherIcon> const &icon,
-                                 std::shared_ptr<LauncherIcon> const &other)
-{
-    if (icon == other || !icon || !other)
-        return;
-
-    if (icon->GetPosition() != other->GetPosition())
-        return;
-
-    icon->SetSortPriority(other->SortPriority() + 1);
-
-    for (auto it = std::next(std::find(begin(), end(), other)); it != end(); ++it) {
-        auto const &icon_it = *it;
-
-        if (icon_it == icon)
-            continue;
-
-        // Increasing the priority of the icons next to the other one
-        int new_priority = icon_it->SortPriority() + 2;
-        icon_it->SetSortPriority(new_priority);
-    }
-
-    Sort();
-}
-
-void LauncherModel::ReorderBefore(std::shared_ptr<LauncherIcon> const &icon,
-                                  std::shared_ptr<LauncherIcon> const &other, bool animate)
-{
-    if (icon == other || !icon || !other)
-        return;
-
-    if (icon->GetPosition() != other->GetPosition())
-        return;
-
-    bool found_target = false;
-    bool center       = false;
-
-    for (auto const &icon_it : _inner) {
-        if (icon_it == icon) {
-            center = !center;
-            continue;
-        }
-
-        int old_priority = icon_it->SortPriority();
-        int new_priority = old_priority + (found_target ? 1 : -1);
-
-        // We need to reduce the priority of all the icons previous to 'other'
-        if (icon_it != other && !found_target && other->SortPriority() == old_priority)
-            new_priority -= 1;
-
-        icon_it->SetSortPriority(new_priority);
-
-        if (icon_it == other) {
-            if (animate && center)
-                icon_it->SaveCenter();
-
-            center        = !center;
-            new_priority += -1;
-            icon->SetSortPriority(new_priority);
-
-            if (animate && center)
-                icon_it->SaveCenter();
-
-            found_target = true;
-        } else {
-            if (animate && center)
-                icon_it->SaveCenter();
-        }
-    }
-
-    Sort();
-}
-
-void LauncherModel::ReorderSmart(std::shared_ptr<LauncherIcon> const &icon,
-                                 std::shared_ptr<LauncherIcon> const &other, bool animate)
-{
-    if (icon == other || !icon || !other)
-        return;
-
-    if (icon->GetPosition() != other->GetPosition())
-        return;
-
-    bool found_icon   = false;
-    bool found_target = false;
-    bool center       = false;
-
-    for (auto const &icon_it : _inner) {
-        if (icon_it == icon) {
-            found_icon = true;
-            center     = !center;
-            continue;
-        }
-
-        int old_priority = icon_it->SortPriority();
-        int new_priority = old_priority + (found_target ? 1 : -1);
-
-        // We need to reduce the priority of all the icons previous to 'other'
-        if (icon_it != other && !found_target && other->SortPriority() == old_priority)
-            new_priority -= 1;
-
-        icon_it->SetSortPriority(new_priority);
-
-        if (icon_it == other) {
-            if (animate && center)
-                icon_it->SaveCenter();
-
-            center        = !center;
-            new_priority += found_icon ? 1 : -1;
-            icon->SetSortPriority(new_priority);
-
-            if (animate && center)
-                icon_it->SaveCenter();
-
-            found_target = true;
-        } else {
-            if (animate && center)
-                icon_it->SaveCenter();
-        }
-    }
-
-    Sort();
-}
-
-int LauncherModel::Size() const { return static_cast<int>(_inner.size()); }
-
-std::shared_ptr<LauncherIcon> const &LauncherModel::Selection() const
-{ return _inner[selection_]; }
-
-int LauncherModel::SelectionIndex() const { return selection_; }
-
-void LauncherModel::SetSelection(int selection)
-{
-    int new_selection = std::min<int>(Size() - 1, std::max<int>(0, selection));
-
-    if (new_selection == selection_)
-        return;
-
-    selection_ = new_selection;
-    selection_changed.emit(Selection());
-}
-
-void LauncherModel::SelectNext()
-{
-    if (_inner.empty())
-        return;
-
-    int temp = selection_;
-
-    temp++;
-    while (temp != selection_) {
-        if (temp >= Size())
-            temp = 0;
-
-        if (_inner[temp]->IsVisible()) {
-            selection_ = temp;
-            selection_changed.emit(Selection());
-            break;
-        }
-        temp++;
     }
 }
-
-void LauncherModel::SelectPrevious()
-{
-    if (_inner.empty())
-        return;
-
-    int temp = selection_;
-
-    temp--;
-    while (temp != selection_) {
-        if (temp < 0)
-            temp = Size() - 1;
-
-        if (_inner[temp]->IsVisible()) {
-            selection_ = temp;
-            selection_changed.emit(Selection());
-            break;
-        }
-        temp--;
-    }
-}
-
-std::shared_ptr<LauncherIcon>
-LauncherModel::GetClosestIcon(std::shared_ptr<LauncherIcon> const &icon, bool &is_before) const
-{
-    std::shared_ptr<LauncherIcon> prev, next;
-    bool found_target = false;
-
-    for (auto const &current : _inner) {
-        if (current->GetPosition() != icon->GetPosition())
-            continue;
-
-        if (!found_target) {
-            if (current == icon) {
-                found_target = true;
-
-                if (prev)
-                    break;
-            } else {
-                prev = current;
-            }
-        } else {
-            next = current;
-            break;
-        }
-    }
-
-    is_before = (prev != nullptr);
-    return prev ? prev : next;
-}
-
-int LauncherModel::IconIndex(std::shared_ptr<LauncherIcon> const &target) const
-{
-    int pos    = 0;
-    bool found = false;
-
-    for (auto const &icon : _inner) {
-        if (icon == target) {
-            found = true;
-            break;
-        }
-
-        ++pos;
-    }
-
-    return found ? pos : -1;
-}
-
-/* iterators */
 
 LauncherModel::iterator LauncherModel::begin() { return _inner.begin(); }
-
 LauncherModel::iterator LauncherModel::end() { return _inner.end(); }
 
-LauncherModel::iterator LauncherModel::at(int index)
-{
-    if (index < 0 || static_cast<size_t>(index) >= _inner.size())
-        return _inner.end();
-
-    return std::next(_inner.begin(), index);
-}
-
-LauncherModel::reverse_iterator LauncherModel::rbegin() { return _inner.rbegin(); }
-
-LauncherModel::reverse_iterator LauncherModel::rend() { return _inner.rend(); }
-
 LauncherModel::iterator LauncherModel::main_begin() { return _inner_main.begin(); }
-
 LauncherModel::iterator LauncherModel::main_end() { return _inner_main.end(); }
 
-LauncherModel::reverse_iterator LauncherModel::main_rbegin() { return _inner_main.rbegin(); }
-
-LauncherModel::reverse_iterator LauncherModel::main_rend() { return _inner_main.rend(); }
-
-LauncherModel::iterator LauncherModel::shelf_begin() { return _inner_shelf.begin(); }
-
-LauncherModel::iterator LauncherModel::shelf_end() { return _inner_shelf.end(); }
-
 LauncherModel::reverse_iterator LauncherModel::shelf_rbegin() { return _inner_shelf.rbegin(); }
-
 LauncherModel::reverse_iterator LauncherModel::shelf_rend() { return _inner_shelf.rend(); }
 
 } // namespace unity::launcher

@@ -72,9 +72,6 @@ class DashView : public nux::View
     bool HandleScroll(double delta_y);
     bool HandleKeyPress(uint32_t keyval, uint32_t unicode_char);
 
-    [[nodiscard]] std::string const &GetSearchQuery() const;
-    [[nodiscard]] std::string GetName() const;
-
     nux::Signal<void()> request_hide;
     nux::Signal<void(std::string const &)> app_launched;
 

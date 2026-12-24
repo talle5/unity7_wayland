@@ -507,10 +507,6 @@ void DashView::Resize(int width, int height)
     }
 }
 
-std::string const &DashView::GetSearchQuery() const { return search_query_; }
-
-std::string DashView::GetName() const { return "DashView"; }
-
 std::string DashView::TruncateText(nux::GraphicsEngine &gfx_context, std::string const &text,
                                    float max_width) const
 {
@@ -561,51 +557,65 @@ void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
 
     gfx_context.PushClippingRectangle(geo);
 
-    // Classic Unity 7 translucent aubergine vertical gradient (lets compositor blur shine through)
-    gfx_context.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
-                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.74f),
-                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.82f));
+    // In official Unity 7 dash_*_border_tile.png (50px wide/tall):
+    //   0..9  : transparent inner overlap
+    //   10    : crisp 1px inner white border
+    //   11..38: 28px translucent frosted glass frame (blurred backdrop shows through!)
+    //   39    : crisp 1px outer white border
+    //   40..49: 10px soft outer drop shadow
+    constexpr int kDashContentInset = 40;
+    int const content_w = std::max(0, geo.width - kDashContentInset);
+    int const content_h = std::max(0, geo.height - kDashContentInset);
+
+    // Classic Unity 7 translucent aubergine vertical gradient (stops at inner edge of glass frame)
+    gfx_context.QRP_ColorGradientV(geo.x, geo.y, content_w, content_h,
+                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.78f),
+                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.84f));
 
     // Subtle frosted grain
     if (noise_tex_) {
-        gfx_context.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
+        gfx_context.QRP_1TexTiled(geo.x, geo.y, content_w, content_h, noise_tex_,
                                   nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
     }
 
     // Iconic diagonal Unity sheen
     auto &tm = nux::TextureManager::Instance();
     if (auto const *sh = tm.Get(sheen_tex_)) {
-        int const sheen_h = std::min(geo.height, static_cast<int>(sh->height));
-        gfx_context.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_,
+        int const sheen_h = std::min(content_h, static_cast<int>(sh->height));
+        gfx_context.QRP_1Tex(geo.x, geo.y, content_w, sheen_h, sheen_tex_,
                              nux::RGBA(1.0f, 1.0f, 1.0f, 0.22f));
     }
 
-    // Subtle inner white highlight + outer Unity border tiles
-    gfx_context.QRP_Color(geo.x, geo.y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
-    gfx_context.QRP_Color(geo.x + geo.width - 1, geo.y, 1, geo.height,
-                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
-    gfx_context.QRP_Color(geo.x, geo.y + geo.height - 1, geo.width, 1,
-                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
+    // Subtle top inner highlight (right/bottom inner & outer borders come from the official PNGs)
+    gfx_context.QRP_Color(geo.x, geo.y, content_w, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
 
     auto const *corner = tm.Get(bottom_right_corner_tex_);
+    nux::RGBA const frame_tint(1.0f, 0.90f, 0.82f, 0.95f);
     if (auto const *rb = tm.Get(right_border_tex_)) {
         int const bw = rb->width;
         int const bh = corner ? corner->height : 0;
         gfx_context.QRP_1TexTiled(geo.x + geo.width - bw, geo.y, bw, std::max(0, geo.height - bh),
-                                  right_border_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+                                  right_border_tex_, frame_tint);
     }
     if (auto const *bb = tm.Get(bottom_border_tex_)) {
         int const bh = bb->height;
         int const bw = corner ? corner->width : 0;
         gfx_context.QRP_1TexTiled(geo.x, geo.y + geo.height - bh, std::max(0, geo.width - bw), bh,
-                                  bottom_border_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+                                  bottom_border_tex_, frame_tint);
     }
     if (corner) {
         int const cw = corner->width;
         int const ch = corner->height;
         gfx_context.QRP_1Tex(geo.x + geo.width - cw, geo.y + geo.height - ch, cw, ch,
-                             bottom_right_corner_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.80f));
+                             bottom_right_corner_tex_, frame_tint);
     }
+
+    // Continuous warm Ubuntu orange 1px outer accent curving seamlessly around the 14px corner
+    nux::RGBA const orange_edge(0.91f, 0.33f, 0.13f, 0.50f);
+    int const outer_w = std::max(0, geo.width - 10);
+    int const outer_h = std::max(0, geo.height - 10);
+    gfx_context.QRP_BorderRect(geo.x - 16, geo.y - 16, outer_w + 16, outer_h + 16, 14.0f, 1.0f,
+                               nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f), orange_edge);
 
     gfx_context.PopClippingRectangle();
 }
@@ -623,10 +633,14 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
     nux::RGBA const text_muted(0.82f, 0.76f, 0.80f, 0.65f);
     nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
 
+    constexpr int kDashContentInset = 40;
+    int const content_w             = std::max(0, geo.width - kDashContentInset);
+    int const content_h             = std::max(0, geo.height - kDashContentInset);
+
     // 1. Classic Unity Search Bar
     int const sb_x = geo.x + kPadX;
     int const sb_y = geo.y + kSearchBarY;
-    int const sb_w = std::max(120, geo.width - kPadX * 2);
+    int const sb_w = std::max(120, content_w - kPadX * 2);
 
     gfx_context.QRP_BorderRect(sb_x, sb_y, sb_w, kSearchBarH, 4.0f, 1.0f,
                                nux::RGBA(0.0f, 0.0f, 0.0f, 0.28f),
@@ -669,7 +683,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
     // 3. 6-column Application Grid (clipped between header and bottom lens bar)
     int const grid_y = geo.y + kGridTopY;
-    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    int const grid_h = std::max(0, content_h - kLensBarH - kGridTopY);
     nux::Geometry const grid_clip(sb_x, grid_y, sb_w, grid_h);
     gfx_context.PushClippingRectangle(grid_clip);
 
@@ -749,14 +763,14 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
     gfx_context.PopClippingRectangle();
 
-    // 4. Bottom Lens/Scope Navigation Bar
-    int const lens_bar_y = geo.y + geo.height - kLensBarH;
-    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, kLensBarH,
+    // 4. Bottom Lens/Scope Navigation Bar (inset to match rounded Dash border)
+    int const lens_bar_y = geo.y + content_h - kLensBarH;
+    gfx_context.QRP_Color(geo.x, lens_bar_y, content_w, kLensBarH,
                           nux::RGBA(0.0f, 0.0f, 0.0f, 0.30f));
-    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+    gfx_context.QRP_Color(geo.x, lens_bar_y, content_w, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
 
     int const total_lens_w = kLensCount * kLensBtnW;
-    int const lens_start_x = geo.x + (geo.width - total_lens_w) / 2;
+    int const lens_start_x = geo.x + (content_w - total_lens_w) / 2;
 
     for (int i = 0; i < kLensCount; ++i) {
         int const bx         = lens_start_x + i * kLensBtnW;
@@ -788,10 +802,13 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
 bool DashView::HandleMouseMove(float x, float y)
 {
-    auto const &geo = GetGeometry();
-    int const sb_x  = geo.x + kPadX;
-    int const sb_y  = geo.y + kSearchBarY;
-    int const sb_w  = std::max(120, geo.width - kPadX * 2);
+    auto const &geo                 = GetGeometry();
+    constexpr int kDashContentInset = 40;
+    int const content_w             = std::max(0, geo.width - kDashContentInset);
+    int const content_h             = std::max(0, geo.height - kDashContentInset);
+    int const sb_x                  = geo.x + kPadX;
+    int const sb_y                  = geo.y + kSearchBarY;
+    int const sb_w                  = std::max(120, content_w - kPadX * 2);
 
     bool const prev_close = close_hovered_;
     int const prev_idx    = hovered_index_;
@@ -802,10 +819,10 @@ bool DashView::HandleMouseMove(float x, float y)
                      && y <= static_cast<float>(sb_y + kSearchBarH);
 
     hovered_lens_        = -1;
-    int const lens_bar_y = geo.y + geo.height - kLensBarH;
-    if (y >= static_cast<float>(lens_bar_y) && y <= static_cast<float>(geo.y + geo.height)) {
+    int const lens_bar_y = geo.y + content_h - kLensBarH;
+    if (y >= static_cast<float>(lens_bar_y) && y <= static_cast<float>(geo.y + content_h)) {
         int const total_lens_w = kLensCount * kLensBtnW;
-        int const lens_start_x = geo.x + (geo.width - total_lens_w) / 2;
+        int const lens_start_x = geo.x + (content_w - total_lens_w) / 2;
         if (x >= static_cast<float>(lens_start_x)
             && x < static_cast<float>(lens_start_x + total_lens_w)) {
             hovered_lens_ = static_cast<int>((x - static_cast<float>(lens_start_x)) / kLensBtnW);
@@ -814,7 +831,7 @@ bool DashView::HandleMouseMove(float x, float y)
 
     hovered_index_   = -1;
     int const grid_y = geo.y + kGridTopY;
-    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    int const grid_h = std::max(0, content_h - kLensBarH - kGridTopY);
     if (x >= static_cast<float>(sb_x) && x < static_cast<float>(sb_x + sb_w)
         && y >= static_cast<float>(grid_y) && y < static_cast<float>(grid_y + grid_h)) {
         int const cell_w = std::max(64, sb_w / kColumns);
@@ -869,8 +886,10 @@ bool DashView::HandleMouseClick(float x, float y)
 
 bool DashView::HandleScroll(double delta_y)
 {
-    auto const &geo  = GetGeometry();
-    int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
+    auto const &geo                 = GetGeometry();
+    constexpr int kDashContentInset = 40;
+    int const content_h             = std::max(0, geo.height - kDashContentInset);
+    int const grid_h                = std::max(0, content_h - kLensBarH - kGridTopY);
     int const rows   = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
     float const max_scroll = std::max(0.0f, static_cast<float>(rows * kRowH - grid_h));
 

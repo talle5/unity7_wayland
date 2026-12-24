@@ -283,10 +283,12 @@ uniform vec4 u_blur_uv;
 uniform vec4 u_shell_uv;
 varying vec2 v_blur_uv;
 varying vec2 v_shell_uv;
+varying vec2 v_local;
 void main()
 {
     v_blur_uv = mix(u_blur_uv.xy, u_blur_uv.zw, a_pos);
     v_shell_uv = mix(u_shell_uv.xy, u_shell_uv.zw, a_pos);
+    v_local = a_pos;
     gl_Position = vec4(a_pos * 2.0 - 1.0, 0.0, 1.0);
 }
 )";
@@ -296,15 +298,30 @@ precision mediump float;
 uniform sampler2D u_blur_tex;
 uniform sampler2D u_shell_tex;
 uniform float u_alpha;
+uniform vec2 u_rect_size;
+uniform float u_round_br;
 varying vec2 v_blur_uv;
 varying vec2 v_shell_uv;
+varying vec2 v_local;
 void main()
 {
+    float corner_alpha = 1.0;
+    if (u_round_br > 0.0) {
+        vec2 px = v_local * u_rect_size;
+        vec2 c = vec2(u_rect_size.x - u_round_br, u_round_br);
+        if (px.x > c.x && px.y < c.y) {
+            float d = length(px - c);
+            corner_alpha = clamp(u_round_br + 0.5 - d, 0.0, 1.0);
+            if (corner_alpha <= 0.001) {
+                discard;
+            }
+        }
+    }
     vec3 blurred = texture2D(u_blur_tex, v_blur_uv).rgb;
     vec3 shell_pm = texture2D(u_shell_tex, v_shell_uv).rgb;
     float lum = dot(shell_pm, vec3(0.299, 0.587, 0.114));
     float eff_alpha = clamp(u_alpha + lum * 0.85, 0.0, 1.0);
-    gl_FragColor = vec4(blurred * (1.0 - eff_alpha) + shell_pm, 1.0);
+    gl_FragColor = vec4(blurred * (1.0 - eff_alpha) + shell_pm, corner_alpha);
 }
 )";
 
@@ -324,6 +341,8 @@ void main()
     comp_u_blur_tex_  = glGetUniformLocation(comp_prog_, "u_blur_tex");
     comp_u_shell_tex_ = glGetUniformLocation(comp_prog_, "u_shell_tex");
     comp_u_alpha_     = glGetUniformLocation(comp_prog_, "u_alpha");
+    comp_u_rect_size_ = glGetUniformLocation(comp_prog_, "u_rect_size");
+    comp_u_round_br_  = glGetUniformLocation(comp_prog_, "u_round_br");
 
     static constexpr GLfloat kQuad[] = {
         0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
@@ -549,6 +568,14 @@ void UnityBlurRenderer::CompositeBlurredRegion(BlurRegion const &region, int out
     glUniform4f(comp_u_blur_uv_, u0, v0, u1, v1);
     glUniform4f(comp_u_shell_uv_, su0, sv0, su1, sv1);
     glUniform1f(comp_u_alpha_, region.overlay_alpha);
+    glUniform2f(comp_u_rect_size_, static_cast<float>(bw), static_cast<float>(bh));
+    glUniform1f(comp_u_round_br_, region.round_bottom_right);
+
+    bool const need_blend = (region.round_bottom_right > 0.0f);
+    if (need_blend) {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, ping_tex_);
@@ -559,6 +586,10 @@ void UnityBlurRenderer::CompositeBlurredRegion(BlurRegion const &region, int out
     glUniform1i(comp_u_shell_tex_, 1);
 
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    if (need_blend) {
+        glDisable(GL_BLEND);
+    }
 
     // Unbind texture unit 1 so Mir's renderer only sees clean state
     glActiveTexture(GL_TEXTURE1);
@@ -747,6 +778,14 @@ auto UnityBlurRenderer::render(mir::graphics::RenderableList const &renderables)
                 glUniform4f(comp_u_blur_uv_, u0, v0, u1, v1);
                 glUniform4f(comp_u_shell_uv_, su0, sv0, su1, sv1);
                 glUniform1f(comp_u_alpha_, region.overlay_alpha);
+                glUniform2f(comp_u_rect_size_, static_cast<float>(bw), static_cast<float>(bh));
+                glUniform1f(comp_u_round_br_, region.round_bottom_right);
+
+                bool const need_blend = (region.round_bottom_right > 0.0f);
+                if (need_blend) {
+                    glEnable(GL_BLEND);
+                    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                }
 
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, ping_tex_);
@@ -757,6 +796,10 @@ auto UnityBlurRenderer::render(mir::graphics::RenderableList const &renderables)
                 glUniform1i(comp_u_shell_tex_, 1);
 
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+                if (need_blend) {
+                    glDisable(GL_BLEND);
+                }
 
                 glActiveTexture(GL_TEXTURE1);
                 glBindTexture(GL_TEXTURE_2D, 0);

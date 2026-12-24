@@ -29,6 +29,7 @@ struct BlurRegion
     int blur_w = 0;
     int blur_h = 0;
     float overlay_alpha = 0.72f;
+    float round_bottom_right = 0.0f;
     bool active = true;
 };
 
@@ -97,6 +98,8 @@ private:
     mutable GLint comp_u_blur_tex_ = -1;
     mutable GLint comp_u_shell_tex_ = -1;
     mutable GLint comp_u_alpha_ = -1;
+    mutable GLint comp_u_rect_size_ = -1;
+    mutable GLint comp_u_round_br_ = -1;
 
     mutable GLuint quad_vbo_ = 0;
     mutable GLuint capture_tex_ = 0;

@@ -188,13 +188,11 @@ void BaseWindow::ShowWindow(bool b, bool modal)
     if (m_layout) {
         m_layout->SetGeometry(GetGeometry());
     }
-    // GTK4 tratará da visibilidade real da janela.
 }
 
 void BaseWindow::StopModal()
 {
     _is_modal = false;
-    // O motor unificado não precisa de gerir modais manualmente.
 }
 
 bool BaseWindow::IsVisible() const { return _is_visible; }
@@ -239,8 +237,6 @@ bool BaseWindow::AcceptKeyNavFocus() { return accept_key_nav_focus_; }
 
 void BaseWindow::PresentInEmbeddedModeOnThisFrame(bool force)
 {
-    // No GTK4 não precisamos de adicionar a "listas de apresentação".
-    // Apenas dizemos que a janela precisa de ser redesenhada.
     if (!IsVisible())
         return;
 

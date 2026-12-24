@@ -28,6 +28,9 @@ class NuxShellHost
     void RunOnDisplay(struct wl_display *display);
     void Stop();
     void ToggleDash();
+    void SwitcherStep(bool forward);
+    void SwitcherCommit();
+    void SwitcherCancel();
     void NotifyDesktopStateChanged();
 
     private:
@@ -37,6 +40,9 @@ class NuxShellHost
     std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge_;
     std::atomic<bool> stop_requested_{false};
     std::atomic<bool> toggle_dash_pending_{false};
+    std::atomic<int> switcher_step_pending_{0}; // +1 next, -1 prev
+    std::atomic<bool> switcher_commit_pending_{false};
+    std::atomic<bool> switcher_cancel_pending_{false};
     std::atomic<bool> desktop_state_dirty_{false};
     std::atomic<int> wakeup_fd_{-1};
 };

@@ -46,10 +46,8 @@ public:
     [[nodiscard]] bool IsVisible() const { return visible_; }
 
     void SetOverlayMode(bool overlay);
-    [[nodiscard]] bool IsOverlayMode() const { return overlay_mode_; }
 
     void SetMaximized(bool maximized);
-    [[nodiscard]] bool IsMaximized() const { return maximized_; }
 
     [[nodiscard]] int GetContentWidth() const;
 

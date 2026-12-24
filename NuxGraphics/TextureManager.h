@@ -1,7 +1,6 @@
 #pragma once
 
 #include <epoxy/gl.h>
-
 #include <cstdint>
 #include <functional>
 #include <string>
