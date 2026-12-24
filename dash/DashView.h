@@ -21,7 +21,7 @@
 
 #include "Nux/View.h"
 #include "NuxCore/ModernSignals.h"
-#include "NuxGraphics/IOpenGLTexture.h"
+#include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 
 #include <cstdint>
@@ -42,8 +42,8 @@ struct DashAppEntry {
     std::string icon_name;
     std::string icon_path;
     std::string categories;
-    bool loaded_texture = false;
-    std::shared_ptr<nux::IOpenGLTexture2D> icon_tex;
+    bool loaded_texture     = false;
+    nux::TextureId icon_tex = nux::kInvalidTextureId;
 };
 
 class DashView : public nux::View
@@ -103,15 +103,15 @@ class DashView : public nux::View
     float scroll_y_       = 0.0f;
 
     // Official Unity 7 Dash textures
-    std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> noise_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> right_border_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> bottom_border_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> bottom_right_corner_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> glow_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> search_magnify_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> search_close_tex_;
-    std::vector<std::shared_ptr<nux::IOpenGLTexture2D> > lens_textures_;
+    nux::TextureId sheen_tex_               = nux::kInvalidTextureId;
+    nux::TextureId noise_tex_               = nux::kInvalidTextureId;
+    nux::TextureId right_border_tex_        = nux::kInvalidTextureId;
+    nux::TextureId bottom_border_tex_       = nux::kInvalidTextureId;
+    nux::TextureId bottom_right_corner_tex_ = nux::kInvalidTextureId;
+    nux::TextureId glow_tex_                = nux::kInvalidTextureId;
+    nux::TextureId search_magnify_tex_      = nux::kInvalidTextureId;
+    nux::TextureId search_close_tex_        = nux::kInvalidTextureId;
+    std::vector<nux::TextureId> lens_textures_;
 };
 
 } // namespace unity::dash

@@ -1,13 +1,16 @@
 #include "NuxShellHost.h"
+#include "UnityBlurRenderer.h"
 #include "UnityWindowManager.h"
 
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include <string>
 
 #include <miral/add_init_callback.h>
 #include <miral/append_keyboard_event_filter.h>
+#include <miral/custom_renderer.h>
 #include <miral/internal_client.h>
 #include <miral/runner.h>
 #include <miral/set_window_management_policy.h>
@@ -48,7 +51,16 @@ int main(int argc, char const *argv[])
 
     miral::MirRunner runner(argc, argv);
     unity::wm::UnityWindowManagerBridge wm_bridge;
-    NuxShellHost shell_host(wm_bridge);
+    auto blur_bridge = std::make_shared<unity::compositor::UnityBlurBridge>();
+    NuxShellHost shell_host(wm_bridge, blur_bridge);
+
+    miral::CustomRenderer blur_renderer(
+        [blur_bridge](std::unique_ptr<mir::graphics::gl::OutputSurface> output,
+                      std::shared_ptr<mir::graphics::GLRenderingProvider> gl_provider)
+            -> std::unique_ptr<mir::renderer::Renderer> {
+            return std::make_unique<unity::compositor::UnityBlurRenderer>(
+                std::move(gl_provider), std::move(output), blur_bridge);
+        });
 
     wm_bridge.SetStateChangedCallback([&shell_host] { shell_host.NotifyDesktopStateChanged(); });
 
@@ -93,7 +105,7 @@ int main(int argc, char const *argv[])
         });
 
     int const exit_code = runner.run_with(
-        {wayland_extensions, super_tap_filter,
+        {wayland_extensions, super_tap_filter, blur_renderer,
          miral::set_window_management_policy<unity::wm::UnityWindowManager>(wm_bridge),
          unity_internal_client, miral::AddInitCallback([&runner] {
              std::cout << "===============================================" << std::endl;

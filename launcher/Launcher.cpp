@@ -18,9 +18,7 @@
  */
 
 #include "Launcher.h"
-
 #include "NuxGraphics/GraphicsEngine.h"
-
 #include <algorithm>
 #include <iostream>
 #include <string>
@@ -73,29 +71,21 @@ std::string Launcher::GetName() const { return "Launcher"; }
 
 void Launcher::LoadTextures(std::string const &resources_dir)
 {
-    // Official Unity 7 SVG layers rasterized via lunasvg
-    theme_.shadow = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_shadow_62.svg", 62, 62);
-    theme_.back = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_back_54.svg",
-                                                      54, 54);
-    theme_.edge = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_edge_54.svg",
-                                                      54, 54);
-    theme_.shine = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_shine_54.svg", 54, 54);
-    theme_.arrow_ltr = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_arrow_ltr_19.svg", 19, 19);
-    theme_.pip_ltr
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_pip_ltr_19.svg", 19, 19);
+    auto &tm = nux::TextureManager::Instance();
+
+    // Official Unity 7 SVG layers rasterized via lunasvg (packed into shared atlas)
+    theme_.shadow    = tm.Load(resources_dir + "/launcher_icon_shadow_62.svg", 62, 62);
+    theme_.back      = tm.Load(resources_dir + "/launcher_icon_back_54.svg", 54, 54);
+    theme_.edge      = tm.Load(resources_dir + "/launcher_icon_edge_54.svg", 54, 54);
+    theme_.shine     = tm.Load(resources_dir + "/launcher_icon_shine_54.svg", 54, 54);
+    theme_.arrow_ltr = tm.Load(resources_dir + "/launcher_arrow_ltr_19.svg", 19, 19);
+    theme_.pip_ltr   = tm.Load(resources_dir + "/launcher_pip_ltr_19.svg", 19, 19);
 
     // Official Unity 7 PNG textures
-    theme_.glow
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_glow_62.png");
-    bfb_tex_   = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_bfb.png");
-    sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
-    noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
-    if (noise_tex_) {
-        noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
-    }
+    theme_.glow = tm.Load(resources_dir + "/launcher_icon_glow_62.png");
+    bfb_tex_    = tm.Load(resources_dir + "/launcher_bfb.png");
+    sheen_tex_  = tm.Load(resources_dir + "/dash_sheen.png");
+    noise_tex_  = tm.Load(resources_dir + "/dash_noise.png", 0, 0, true);
 
     std::cout << "[Unity-Launcher] Unity 7 theme textures loaded ("
               << "shadow=" << (theme_.shadow ? "OK" : "FALHA")
@@ -117,14 +107,14 @@ void Launcher::ReleaseTextures()
     if (model_) {
         for (auto const &icon : *model_) {
             if (icon) {
-                icon->SetIconTexture(nullptr);
+                icon->SetIconTexture(nux::kInvalidTextureId);
             }
         }
     }
     theme_.Reset();
-    bfb_tex_.reset();
-    sheen_tex_.reset();
-    noise_tex_.reset();
+    bfb_tex_   = nux::kInvalidTextureId;
+    sheen_tex_ = nux::kInvalidTextureId;
+    noise_tex_ = nux::kInvalidTextureId;
 }
 
 void Launcher::ApplyIconTextures()
@@ -133,6 +123,7 @@ void Launcher::ApplyIconTextures()
         return;
     }
 
+    auto &tm            = nux::TextureManager::Instance();
     int app_icons_ok    = 0;
     int app_icons_total = 0;
 
@@ -144,7 +135,7 @@ void Launcher::ApplyIconTextures()
             icon->SetIconTexture(bfb_tex_);
         } else if (!icon->GetIconPath().empty()) {
             ++app_icons_total;
-            auto tex = nux::IOpenGLTexture2D::LoadFromFile(icon->GetIconPath(), 48, 48);
+            nux::TextureId const tex = tm.Load(icon->GetIconPath(), 48, 48);
             if (tex) {
                 ++app_icons_ok;
             }
@@ -238,23 +229,23 @@ void Launcher::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
     GfxContext.PushClippingRectangle(geo);
 
     float const base_alpha = options_ ? options_->background_alpha() : 0.6667f;
-    float const alpha      = std::clamp(base_alpha + 0.14f, 0.55f, 0.92f);
+    float const alpha      = std::clamp(base_alpha, 0.45f, 0.78f);
 
-    // Classic Unity 7 translucent aubergine vertical gradient
+    // Classic Unity 7 translucent aubergine vertical gradient (lets compositor blur shine through)
     nux::RGBA const top_bg(0.20f, 0.06f, 0.15f, alpha);
-    nux::RGBA const bot_bg(0.10f, 0.03f, 0.08f, std::min(1.0f, alpha + 0.08f));
+    nux::RGBA const bot_bg(0.10f, 0.03f, 0.08f, std::min(1.0f, alpha + 0.06f));
     GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height, top_bg, bot_bg);
 
     // Subtle frosted noise grain
     if (noise_tex_) {
-        GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_.get(),
+        GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
     }
 
     // Classic diagonal sheen across the upper Launcher bar
-    if (sheen_tex_) {
-        int const sheen_h = std::min(geo.height, sheen_tex_->GetHeight());
-        GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_.get(),
+    if (auto const *sh = nux::TextureManager::Instance().Get(sheen_tex_)) {
+        int const sheen_h = std::min(geo.height, static_cast<int>(sh->height));
+        GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_,
                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
     }
 
@@ -285,7 +276,7 @@ void Launcher::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
                     && !icon->TextureAttempted() && !icon->GetIconPath().empty()) {
                     icon->SetTextureAttempted(true);
                     icon->SetIconTexture(
-                        nux::IOpenGLTexture2D::LoadFromFile(icon->GetIconPath(), 48, 48));
+                        nux::TextureManager::Instance().Load(icon->GetIconPath(), 48, 48));
                 }
                 icon->Draw(GfxContext, theme_);
             }

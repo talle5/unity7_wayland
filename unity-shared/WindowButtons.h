@@ -22,10 +22,9 @@
 
 #include "Nux/View.h"
 #include "NuxCore/ModernSignals.h"
-#include "NuxGraphics/IOpenGLTexture.h"
+#include "NuxGraphics/TextureManager.h"
 
 #include <array>
-#include <memory>
 #include <string>
 
 namespace unity
@@ -33,7 +32,7 @@ namespace unity
 
 class WindowButtons : public nux::View
 {
-    public:
+public:
     WindowButtons();
     ~WindowButtons() override;
 
@@ -64,32 +63,32 @@ class WindowButtons : public nux::View
     nux::Signal<void()> minimize_clicked;
     nux::Signal<void()> maximize_toggle_clicked;
 
-    protected:
+protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-    private:
+private:
     enum ButtonIndex { BTN_CLOSE = 0, BTN_MINIMIZE = 1, BTN_MAXIMIZE = 2, BTN_COUNT = 3 };
 
     struct ButtonStateTextures {
-        std::shared_ptr<nux::IOpenGLTexture2D> normal;
-        std::shared_ptr<nux::IOpenGLTexture2D> prelight;
-        std::shared_ptr<nux::IOpenGLTexture2D> pressed;
-        std::shared_ptr<nux::IOpenGLTexture2D> disabled;
+        nux::TextureId normal   = nux::kInvalidTextureId;
+        nux::TextureId prelight = nux::kInvalidTextureId;
+        nux::TextureId pressed  = nux::kInvalidTextureId;
+        nux::TextureId disabled = nux::kInvalidTextureId;
 
         void Reset()
         {
-            normal.reset();
-            prelight.reset();
-            pressed.reset();
-            disabled.reset();
+            normal   = nux::kInvalidTextureId;
+            prelight = nux::kInvalidTextureId;
+            pressed  = nux::kInvalidTextureId;
+            disabled = nux::kInvalidTextureId;
         }
     };
 
     [[nodiscard]] bool IsButtonEnabled(int index) const;
     [[nodiscard]] int HitTest(float x, float y) const;
     [[nodiscard]] bool IsInsideStrip(float x, float y) const;
-    [[nodiscard]] nux::IOpenGLTexture2D *TextureForButton(int index) const;
+    [[nodiscard]] nux::TextureId TextureForButton(int index) const;
 
     std::array<ButtonStateTextures, 4> tex_sets_; // close, minimize, maximize, unmaximize
 

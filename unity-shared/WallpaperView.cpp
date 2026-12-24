@@ -15,21 +15,16 @@ WallpaperView::~WallpaperView() { ReleaseTextures(); }
 
 void WallpaperView::LoadTextures(std::string const &resources_dir)
 {
+    auto &tm = nux::TextureManager::Instance();
     if (char const *env_wp = std::getenv("UNITY_WALLPAPER"); env_wp && *env_wp) {
-        wallpaper_tex_ = nux::IOpenGLTexture2D::LoadFromFile(env_wp);
+        wallpaper_tex_ = tm.Load(env_wp);
         std::cout << "[Unity-Wallpaper] Custom wallpaper \"" << env_wp
                   << "\": " << (wallpaper_tex_ ? "OK" : "FALHA") << std::endl;
     }
 
-    sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
-    noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
-    if (noise_tex_) {
-        noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
-    }
-    pattern_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/pattern_overlay.png");
-    if (pattern_tex_) {
-        pattern_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
-    }
+    sheen_tex_   = tm.Load(resources_dir + "/dash_sheen.png");
+    noise_tex_   = tm.Load(resources_dir + "/dash_noise.png", 0, 0, true);
+    pattern_tex_ = tm.Load(resources_dir + "/pattern_overlay.png", 0, 0, true);
 
     std::cout << "[Unity-Wallpaper] Textures loaded ("
               << "sheen=" << (sheen_tex_ ? "OK" : "FALHA")
@@ -39,10 +34,10 @@ void WallpaperView::LoadTextures(std::string const &resources_dir)
 
 void WallpaperView::ReleaseTextures()
 {
-    wallpaper_tex_.reset();
-    sheen_tex_.reset();
-    noise_tex_.reset();
-    pattern_tex_.reset();
+    wallpaper_tex_ = nux::kInvalidTextureId;
+    sheen_tex_     = nux::kInvalidTextureId;
+    noise_tex_     = nux::kInvalidTextureId;
+    pattern_tex_   = nux::kInvalidTextureId;
 }
 
 void WallpaperView::Resize(int width, int height)
@@ -68,9 +63,9 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 
     GfxContext.PushClippingRectangle(geo);
 
-    if (wallpaper_tex_) {
-        float const tw    = static_cast<float>(std::max(1, wallpaper_tex_->GetWidth()));
-        float const th    = static_cast<float>(std::max(1, wallpaper_tex_->GetHeight()));
+    if (auto const *wp = nux::TextureManager::Instance().Get(wallpaper_tex_)) {
+        float const tw    = static_cast<float>(std::max<uint16_t>(1, wp->width));
+        float const th    = static_cast<float>(std::max<uint16_t>(1, wp->height));
         float const gw    = static_cast<float>(geo.width);
         float const gh    = static_cast<float>(geo.height);
         float const scale = std::max(gw / tw, gh / th);
@@ -78,7 +73,7 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
         int const draw_h  = static_cast<int>(th * scale + 0.5f);
         int const draw_x  = geo.x + (geo.width - draw_w) / 2;
         int const draw_y  = geo.y + (geo.height - draw_h) / 2;
-        GfxContext.QRP_1Tex(draw_x, draw_y, draw_w, draw_h, wallpaper_tex_.get());
+        GfxContext.QRP_1Tex(draw_x, draw_y, draw_w, draw_h, wallpaper_tex_);
     } else {
         // Authentic nostalgic Ubuntu Unity 7 aubergine-to-warm-orange backdrop
         GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
@@ -98,23 +93,24 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
                                    nux::RGBA(0.550f, 0.125f, 0.360f, 0.18f));
 
         // Lower-center subtle warm band
-        GfxContext.QRP_ColorGradientV(
-            geo.x, geo.y + (geo.height * 2) / 5, geo.width, (geo.height * 3) / 5,
-            nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f), nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
+        GfxContext.QRP_ColorGradientV(geo.x, geo.y + (geo.height * 2) / 5, geo.width,
+                                      (geo.height * 3) / 5,
+                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f),
+                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
 
         // Diagonal Unity sheen
         if (sheen_tex_) {
-            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, sheen_tex_.get(),
+            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, sheen_tex_,
                                 nux::RGBA(1.0f, 1.0f, 1.0f, 0.24f));
         }
 
         // Subtle tiled micro-pattern & grain to prevent flat banding
         if (pattern_tex_) {
-            GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, pattern_tex_.get(),
+            GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, pattern_tex_,
                                      nux::RGBA(1.0f, 1.0f, 1.0f, 0.05f));
         }
         if (noise_tex_) {
-            GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_.get(),
+            GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
                                      nux::RGBA(1.0f, 1.0f, 1.0f, 0.06f));
         }
     }
@@ -123,6 +119,8 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 }
 
 void WallpaperView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
-{ nux::View::DrawContent(GfxContext, force_draw); }
+{
+    nux::View::DrawContent(GfxContext, force_draw);
+}
 
 } // namespace unity

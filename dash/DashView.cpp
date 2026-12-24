@@ -230,23 +230,17 @@ DashView::~DashView() { ReleaseTextures(); }
 
 void DashView::LoadTextures(std::string const &resources_dir)
 {
-    sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
-    noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
-    if (noise_tex_) {
-        noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
-    }
-    right_border_tex_
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_right_border_tile.png");
-    bottom_border_tex_
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_bottom_border_tile.png");
-    bottom_right_corner_tex_
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_bottom_right_corner.png");
-    glow_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_glow_62.png");
+    auto &tm = nux::TextureManager::Instance();
 
-    search_magnify_tex_
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/search_magnify.svg", 24, 24);
-    search_close_tex_
-        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/search_close.svg", 20, 20);
+    sheen_tex_               = tm.Load(resources_dir + "/dash_sheen.png");
+    noise_tex_               = tm.Load(resources_dir + "/dash_noise.png", 0, 0, true);
+    right_border_tex_        = tm.Load(resources_dir + "/dash_right_border_tile.png", 0, 0, true);
+    bottom_border_tex_       = tm.Load(resources_dir + "/dash_bottom_border_tile.png", 0, 0, true);
+    bottom_right_corner_tex_ = tm.Load(resources_dir + "/dash_bottom_right_corner.png");
+    glow_tex_                = tm.Load(resources_dir + "/launcher_icon_glow_62.png");
+
+    search_magnify_tex_ = tm.Load(resources_dir + "/search_magnify.svg", 24, 24);
+    search_close_tex_   = tm.Load(resources_dir + "/search_close.svg", 20, 20);
 
     static std::array<char const *, kLensCount> const kLensFiles = {
         "/lens-nav-home.svg",  "/lens-nav-app.svg",   "/lens-nav-file.svg",
@@ -256,11 +250,11 @@ void DashView::LoadTextures(std::string const &resources_dir)
     lens_textures_.clear();
     int lens_ok = 0;
     for (char const *file : kLensFiles) {
-        auto tex = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + file, 24, 24);
+        nux::TextureId const tex = tm.Load(resources_dir + file, 24, 24);
         if (tex) {
             ++lens_ok;
         }
-        lens_textures_.push_back(std::move(tex));
+        lens_textures_.push_back(tex);
     }
 
     std::cout << "[Unity-DashView] Unity 7 Dash textures loaded ("
@@ -278,18 +272,18 @@ void DashView::LoadTextures(std::string const &resources_dir)
 void DashView::ReleaseTextures()
 {
     for (auto &entry : all_apps_) {
-        entry.icon_tex.reset();
+        entry.icon_tex       = nux::kInvalidTextureId;
         entry.loaded_texture = false;
     }
 
-    sheen_tex_.reset();
-    noise_tex_.reset();
-    right_border_tex_.reset();
-    bottom_border_tex_.reset();
-    bottom_right_corner_tex_.reset();
-    glow_tex_.reset();
-    search_magnify_tex_.reset();
-    search_close_tex_.reset();
+    sheen_tex_               = nux::kInvalidTextureId;
+    noise_tex_               = nux::kInvalidTextureId;
+    right_border_tex_        = nux::kInvalidTextureId;
+    bottom_border_tex_       = nux::kInvalidTextureId;
+    bottom_right_corner_tex_ = nux::kInvalidTextureId;
+    glow_tex_                = nux::kInvalidTextureId;
+    search_magnify_tex_      = nux::kInvalidTextureId;
+    search_close_tex_        = nux::kInvalidTextureId;
     lens_textures_.clear();
 }
 
@@ -567,21 +561,22 @@ void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
 
     gfx_context.PushClippingRectangle(geo);
 
-    // Classic Unity 7 translucent aubergine vertical gradient
+    // Classic Unity 7 translucent aubergine vertical gradient (lets compositor blur shine through)
     gfx_context.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
-                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.91f),
-                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.95f));
+                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.74f),
+                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.82f));
 
     // Subtle frosted grain
     if (noise_tex_) {
-        gfx_context.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_.get(),
+        gfx_context.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
                                   nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
     }
 
     // Iconic diagonal Unity sheen
-    if (sheen_tex_) {
-        int const sheen_h = std::min(geo.height, sheen_tex_->GetHeight());
-        gfx_context.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_.get(),
+    auto &tm = nux::TextureManager::Instance();
+    if (auto const *sh = tm.Get(sheen_tex_)) {
+        int const sheen_h = std::min(geo.height, static_cast<int>(sh->height));
+        gfx_context.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_,
                              nux::RGBA(1.0f, 1.0f, 1.0f, 0.22f));
     }
 
@@ -592,23 +587,24 @@ void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
     gfx_context.QRP_Color(geo.x, geo.y + geo.height - 1, geo.width, 1,
                           nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
 
-    if (right_border_tex_) {
-        int const bw = right_border_tex_->GetWidth();
-        int const bh = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetHeight() : 0;
+    auto const *corner = tm.Get(bottom_right_corner_tex_);
+    if (auto const *rb = tm.Get(right_border_tex_)) {
+        int const bw = rb->width;
+        int const bh = corner ? corner->height : 0;
         gfx_context.QRP_1TexTiled(geo.x + geo.width - bw, geo.y, bw, std::max(0, geo.height - bh),
-                                  right_border_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+                                  right_border_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
     }
-    if (bottom_border_tex_) {
-        int const bh = bottom_border_tex_->GetHeight();
-        int const bw = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetWidth() : 0;
+    if (auto const *bb = tm.Get(bottom_border_tex_)) {
+        int const bh = bb->height;
+        int const bw = corner ? corner->width : 0;
         gfx_context.QRP_1TexTiled(geo.x, geo.y + geo.height - bh, std::max(0, geo.width - bw), bh,
-                                  bottom_border_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+                                  bottom_border_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
     }
-    if (bottom_right_corner_tex_) {
-        int const cw = bottom_right_corner_tex_->GetWidth();
-        int const ch = bottom_right_corner_tex_->GetHeight();
+    if (corner) {
+        int const cw = corner->width;
+        int const ch = corner->height;
         gfx_context.QRP_1Tex(geo.x + geo.width - cw, geo.y + geo.height - ch, cw, ch,
-                             bottom_right_corner_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.80f));
+                             bottom_right_corner_tex_, nux::RGBA(1.0f, 1.0f, 1.0f, 0.80f));
     }
 
     gfx_context.PopClippingRectangle();
@@ -637,8 +633,8 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.34f));
 
     if (search_magnify_tex_) {
-        gfx_context.QRP_1Tex(sb_x + 12, sb_y + (kSearchBarH - 22) / 2, 22, 22,
-                             search_magnify_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.88f));
+        gfx_context.QRP_1Tex(sb_x + 12, sb_y + (kSearchBarH - 22) / 2, 22, 22, search_magnify_tex_,
+                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.88f));
     }
 
     if (gfx_context.IsFontLoaded()) {
@@ -655,7 +651,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
     if (!search_query_.empty() && search_close_tex_) {
         gfx_context.QRP_1Tex(sb_x + sb_w - 32, sb_y + (kSearchBarH - 20) / 2, 20, 20,
-                             search_close_tex_.get(),
+                             search_close_tex_,
                              nux::RGBA(1.0f, 1.0f, 1.0f, close_hovered_ ? 1.0f : 0.72f));
     }
 
@@ -695,7 +691,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
         if (is_selected || is_hovered) {
             if (glow_tex_) {
-                gfx_context.QRP_1Tex(cx + (cell_w - 68) / 2, cy + 2, 68, 68, glow_tex_.get(),
+                gfx_context.QRP_1Tex(cx + (cell_w - 68) / 2, cy + 2, 68, 68, glow_tex_,
                                      nux::RGBA(1.0f, 1.0f, 1.0f, is_hovered ? 0.55f : 0.35f));
             }
             gfx_context.QRP_BorderRect(cx + 4, cy + 2, cell_w - 8, kRowH - 8, 6.0f, 1.0f,
@@ -708,14 +704,14 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
             entry.loaded_texture = true;
             if (!entry.icon_path.empty()) {
                 entry.icon_tex
-                    = nux::IOpenGLTexture2D::LoadFromFile(entry.icon_path, kIconSize, kIconSize);
+                    = nux::TextureManager::Instance().Load(entry.icon_path, kIconSize, kIconSize);
             }
         }
 
         int const ix = cx + (cell_w - kIconSize) / 2;
         int const iy = cy + 12;
         if (entry.icon_tex) {
-            gfx_context.QRP_1Tex(ix, iy, kIconSize, kIconSize, entry.icon_tex.get());
+            gfx_context.QRP_1Tex(ix, iy, kIconSize, kIconSize, entry.icon_tex);
         } else {
             gfx_context.QRP_BorderRect(ix, iy, kIconSize, kIconSize, 8.0f, 1.0f,
                                        TileTintForName(entry.name),
@@ -776,7 +772,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
         if (i < static_cast<int>(lens_textures_.size()) && lens_textures_[i]) {
             gfx_context.QRP_1Tex(
                 bx + (kLensBtnW - 24) / 2, lens_bar_y + (kLensBarH - 24) / 2, 24, 24,
-                lens_textures_[i].get(),
+                lens_textures_[i],
                 nux::RGBA(1.0f, 1.0f, 1.0f, is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
         }
 

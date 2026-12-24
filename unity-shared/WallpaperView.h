@@ -2,10 +2,9 @@
 #define UNITY_WALLPAPER_VIEW_H
 
 #include "Nux/View.h"
-#include "NuxGraphics/IOpenGLTexture.h"
+#include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 
-#include <memory>
 #include <string>
 
 namespace unity
@@ -13,7 +12,7 @@ namespace unity
 
 class WallpaperView : public nux::View
 {
-    public:
+public:
     explicit WallpaperView(MockableBaseWindow *parent = nullptr);
     ~WallpaperView() override;
 
@@ -26,16 +25,16 @@ class WallpaperView : public nux::View
     void Resize(int width, int height);
     [[nodiscard]] std::string GetName() const { return "UnityWallpaper"; }
 
-    protected:
+protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-    private:
+private:
     MockableBaseWindow *parent_ = nullptr;
-    std::shared_ptr<nux::IOpenGLTexture2D> wallpaper_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> noise_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> pattern_tex_;
+    nux::TextureId wallpaper_tex_ = nux::kInvalidTextureId;
+    nux::TextureId sheen_tex_     = nux::kInvalidTextureId;
+    nux::TextureId noise_tex_     = nux::kInvalidTextureId;
+    nux::TextureId pattern_tex_   = nux::kInvalidTextureId;
 };
 
 } // namespace unity

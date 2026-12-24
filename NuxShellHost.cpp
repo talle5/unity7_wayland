@@ -3,6 +3,7 @@
 #include "Nux/Layout.h"
 #include "Nux/PaintLayer.h"
 #include "NuxGraphics/GraphicsEngine.h"
+#include "UnityBlurRenderer.h"
 #include "UnityWindowManager.h"
 #include "dash/DashView.h"
 #include "launcher/Launcher.h"
@@ -252,8 +253,9 @@ struct ShellClientState {
     std::vector<PinnedFavoriteSpec> pinned_favorites;
     std::unordered_map<std::string, unity::launcher::LauncherIcon::Ptr> dynamic_icons;
 
-    bool dash_visible                           = false;
-    unity::wm::UnityWindowManagerBridge *bridge = nullptr;
+    bool dash_visible                                 = false;
+    unity::wm::UnityWindowManagerBridge *bridge       = nullptr;
+    unity::compositor::UnityBlurBridge *blur_bridge   = nullptr;
 
     NuxLayerSurface *FindSurface(struct wl_surface *wl_surf) const
     {
@@ -275,6 +277,67 @@ struct ShellClientState {
 void UnmapLayerSurface(NuxLayerSurface *surf);
 void MapLayerSurface(NuxLayerSurface *surf);
 void SetDashVisible(ShellClientState *state, bool visible);
+
+void UpdateBlurRegions(ShellClientState *state)
+{
+    if (!state || !state->blur_bridge) {
+        return;
+    }
+
+    if (state->launcher && state->launcher->mapped && state->launcher->configured) {
+        state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
+            .tag           = "UnityLauncher",
+            .match_x       = 0,
+            .match_y       = kTopPanelHeight,
+            .match_w       = state->launcher->logical_width,
+            .match_h       = state->launcher->logical_height,
+            .blur_x        = 0,
+            .blur_y        = kTopPanelHeight,
+            .blur_w        = state->launcher->logical_width,
+            .blur_h        = state->launcher->logical_height,
+            .overlay_alpha = 0.67f,
+            .active        = true,
+        });
+    } else {
+        state->blur_bridge->ClearRegion("UnityLauncher");
+    }
+
+    if (state->dash_visible && state->dash && state->dash->mapped && state->dash->configured) {
+        state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
+            .tag           = "UnityDash",
+            .match_x       = kLauncherWidth,
+            .match_y       = kTopPanelHeight,
+            .match_w       = state->dash->logical_width,
+            .match_h       = state->dash->logical_height,
+            .blur_x        = kLauncherWidth,
+            .blur_y        = kTopPanelHeight,
+            .blur_w        = state->dash->logical_width,
+            .blur_h        = state->dash->logical_height,
+            .overlay_alpha = 0.76f,
+            .active        = true,
+        });
+    } else {
+        state->blur_bridge->ClearRegion("UnityDash");
+    }
+
+    if (state->dash_visible && state->panel && state->panel->mapped && state->panel->configured) {
+        state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
+            .tag           = "UnityTopPanel",
+            .match_x       = 0,
+            .match_y       = 0,
+            .match_w       = state->panel->logical_width,
+            .match_h       = state->panel->logical_height,
+            .blur_x        = 0,
+            .blur_y        = 0,
+            .blur_w        = state->panel->logical_width,
+            .blur_h        = kTopPanelHeight,
+            .overlay_alpha = 0.85f,
+            .active        = true,
+        });
+    } else {
+        state->blur_bridge->ClearRegion("UnityTopPanel");
+    }
+}
 
 // ============================================================================
 // Frame callback
@@ -350,6 +413,7 @@ void OnLayerSurfaceConfigure(void *data, struct zwlr_layer_surface_v1 *layer_sur
 
     surf->configured   = true;
     surf->needs_redraw = true;
+    UpdateBlurRegions(surf->client);
 }
 
 void OnLayerSurfaceClosed(void *data, struct zwlr_layer_surface_v1 * /*layer_surface*/)
@@ -1006,6 +1070,7 @@ void SetDashVisible(ShellClientState *state, bool visible)
             state->panel->needs_redraw = true;
         }
     }
+    UpdateBlurRegions(state);
 }
 
 void EnsureGLResources(NuxLayerSurface *surf)
@@ -1269,7 +1334,11 @@ void DrainFd(int fd)
 
 } // namespace
 
-NuxShellHost::NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge) : bridge_(bridge) {}
+NuxShellHost::NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge,
+                           std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge)
+    : bridge_(bridge), blur_bridge_(std::move(blur_bridge))
+{
+}
 
 NuxShellHost::~NuxShellHost() { Stop(); }
 
@@ -1320,9 +1389,10 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     }
 
     ShellClientState state;
-    state.display = display;
-    state.bridge  = &bridge_;
-    state.xkb_ctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    state.display     = display;
+    state.bridge      = &bridge_;
+    state.blur_bridge = blur_bridge_.get();
+    state.xkb_ctx     = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
 
     state.registry = wl_display_get_registry(display);
     wl_registry_add_listener(state.registry, &kRegistryListener, &state);
@@ -1655,6 +1725,13 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
             state.launcher->launcher_view->ReleaseTextures();
         if (state.dash && state.dash->dash_view)
             state.dash->dash_view->ReleaseTextures();
+        auto &tm = nux::TextureManager::Instance();
+        std::cout << "[Unity-TexMgr] Stats: textures=" << tm.GetTextureCount()
+                  << ", atlas_items=" << tm.GetAtlasItemCount()
+                  << ", atlas_pages=" << tm.GetAtlasPageCount()
+                  << ", dedicated=" << tm.GetDedicatedTextureCount()
+                  << ", cache_hits=" << tm.GetCacheHits() << std::endl;
+        tm.ShutdownGL();
         if (state.wallpaper)
             state.wallpaper->engine.ShutdownGL();
         if (state.panel)

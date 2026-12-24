@@ -1,8 +1,14 @@
 #pragma once
 
 #include <atomic>
+#include <memory>
 
 struct wl_display;
+
+namespace unity::compositor
+{
+class UnityBlurBridge;
+}
 
 namespace unity::wm
 {
@@ -12,7 +18,8 @@ class UnityWindowManagerBridge;
 class NuxShellHost
 {
     public:
-    explicit NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge);
+    explicit NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge,
+                          std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge = nullptr);
     ~NuxShellHost();
 
     NuxShellHost(NuxShellHost const &)            = delete;
@@ -27,6 +34,7 @@ class NuxShellHost
     void SignalWakeup();
 
     unity::wm::UnityWindowManagerBridge &bridge_;
+    std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge_;
     std::atomic<bool> stop_requested_{false};
     std::atomic<bool> toggle_dash_pending_{false};
     std::atomic<bool> desktop_state_dirty_{false};

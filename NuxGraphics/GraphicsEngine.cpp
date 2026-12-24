@@ -486,6 +486,29 @@ void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTextur
                static_cast<float>(h), tex->GetID(), 0.0f, 0.0f, u1, v1, tint, false);
 }
 
+void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, RGBA const &tint)
+{
+    auto const *entry = TextureManager::Instance().Get(tex_id);
+    if (!entry || !entry->gl_id || w <= 0 || h <= 0) {
+        return;
+    }
+    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+               static_cast<float>(h), entry->gl_id, entry->u0, entry->v0, entry->u1, entry->v1,
+               tint, false);
+}
+
+void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id, RGBA const &tint)
+{
+    auto const *entry = TextureManager::Instance().Get(tex_id);
+    if (!entry || !entry->gl_id || w <= 0 || h <= 0 || entry->width == 0 || entry->height == 0) {
+        return;
+    }
+    float const u1 = static_cast<float>(w) / static_cast<float>(entry->width);
+    float const v1 = static_cast<float>(h) / static_cast<float>(entry->height);
+    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+               static_cast<float>(h), entry->gl_id, 0.0f, 0.0f, u1, v1, tint, false);
+}
+
 void GraphicsEngine::QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0,
                                 float v0, float u1, float v1, RGBA const &tint, bool alpha_only)
 {

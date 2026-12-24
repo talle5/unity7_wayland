@@ -4,6 +4,7 @@
 #include "IOpenGLTexture.h"
 #include "Math/Point.h"
 #include "Rect.h"
+#include "TextureManager.h"
 #include "color/Color.h"
 #include "stb_truetype.h"
 
@@ -135,7 +136,11 @@ class GraphicsEngine
 
     void QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
                   RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+    void QRP_1Tex(int x, int y, int w, int h, TextureId tex_id,
+                  RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
+                       RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+    void QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id,
                        RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0, float v0,
                     float u1, float v1, RGBA const &tint, bool alpha_only = false);

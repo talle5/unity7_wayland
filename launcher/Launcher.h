@@ -25,7 +25,7 @@
 #include "LauncherOptions.h"
 #include "Nux/View.h"
 #include "NuxCore/ModernSignals.h"
-#include "NuxGraphics/IOpenGLTexture.h"
+#include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 
 namespace unity::launcher
@@ -79,9 +79,9 @@ class Launcher : public nux::View
     int monitor_ = 0;
 
     LauncherThemeTextures theme_;
-    std::shared_ptr<nux::IOpenGLTexture2D> bfb_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
-    std::shared_ptr<nux::IOpenGLTexture2D> noise_tex_;
+    nux::TextureId bfb_tex_   = nux::kInvalidTextureId;
+    nux::TextureId sheen_tex_ = nux::kInvalidTextureId;
+    nux::TextureId noise_tex_ = nux::kInvalidTextureId;
 };
 
 } // namespace unity::launcher

@@ -12,6 +12,7 @@ find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 
 pkg_check_modules(MIRAL REQUIRED miral)
+pkg_check_modules(MIRPLATFORM REQUIRED mirplatform glesv2)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
@@ -132,11 +133,11 @@ target_link_libraries(nux PUBLIC nux-core nux-graphics)
 # ==============================================================================
 add_executable(unity_shell
     main.cpp
+    UnityBlurRenderer.cpp
     UnityWindowManager.cpp
     NuxShellHost.cpp
     unity-shared/WallpaperView.cpp
     unity-shared/WindowButtons.cpp
-    panel/PanelView.cpp
     launcher/LauncherOptions.cpp
     launcher/LauncherModel.cpp
     launcher/Launcher.cpp
@@ -158,6 +159,7 @@ target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/dash
     ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
     ${MIRAL_INCLUDE_DIRS}
+    ${MIRPLATFORM_INCLUDE_DIRS}
 )
 
 target_link_libraries(unity_shell PRIVATE
@@ -165,6 +167,7 @@ target_link_libraries(unity_shell PRIVATE
     nux-graphics
     nux-core
     ${MIRAL_LIBRARIES}
+    ${MIRPLATFORM_LIBRARIES}
     PkgConfig::XKBCOMMON
     pthread
     dl

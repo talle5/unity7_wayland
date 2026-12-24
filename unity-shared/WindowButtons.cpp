@@ -52,33 +52,26 @@ void WindowButtons::LoadTextures(std::string const &resources_dir)
     };
 
     static constexpr Spec kSpecs[] = {
-        {     kTexClose,      "close_dash"},
-        {  kTexMinimize,   "minimize_dash"},
-        {  kTexMaximize,   "maximize_dash"},
+        {kTexClose, "close_dash"},
+        {kTexMinimize, "minimize_dash"},
+        {kTexMaximize, "maximize_dash"},
         {kTexUnmaximize, "unmaximize_dash"},
     };
 
+    auto &tm   = nux::TextureManager::Instance();
     int loaded = 0;
     for (auto const &spec : kSpecs) {
         std::string const prefix = resources_dir + "/" + spec.base;
         auto &set                = tex_sets_[static_cast<std::size_t>(spec.slot)];
-        set.normal
-            = nux::IOpenGLTexture2D::LoadFromFile(prefix + ".svg", kButtonSize, kButtonSize);
-        set.prelight = nux::IOpenGLTexture2D::LoadFromFile(prefix + "_prelight.svg", kButtonSize,
-                                                           kButtonSize);
-        set.pressed  = nux::IOpenGLTexture2D::LoadFromFile(prefix + "_pressed.svg", kButtonSize,
-                                                           kButtonSize);
-        set.disabled = nux::IOpenGLTexture2D::LoadFromFile(prefix + "_disabled.svg", kButtonSize,
-                                                           kButtonSize);
+        set.normal               = tm.Load(prefix + ".svg", kButtonSize, kButtonSize);
+        set.prelight             = tm.Load(prefix + "_prelight.svg", kButtonSize, kButtonSize);
+        set.pressed              = tm.Load(prefix + "_pressed.svg", kButtonSize, kButtonSize);
+        set.disabled             = tm.Load(prefix + "_disabled.svg", kButtonSize, kButtonSize);
 
-        if (set.normal)
-            ++loaded;
-        if (set.prelight)
-            ++loaded;
-        if (set.pressed)
-            ++loaded;
-        if (set.disabled)
-            ++loaded;
+        if (set.normal) ++loaded;
+        if (set.prelight) ++loaded;
+        if (set.pressed) ++loaded;
+        if (set.disabled) ++loaded;
     }
 
     std::cout << "[Unity-WindowButtons] SVG textures loaded: " << loaded << "/16" << std::endl;
@@ -220,7 +213,7 @@ bool WindowButtons::HandleMouseButton(float x, float y, bool pressed, bool &cons
     return true;
 }
 
-nux::IOpenGLTexture2D *WindowButtons::TextureForButton(int index) const
+nux::TextureId WindowButtons::TextureForButton(int index) const
 {
     int slot = kTexClose;
     if (index == BTN_MINIMIZE) {
@@ -231,15 +224,15 @@ nux::IOpenGLTexture2D *WindowButtons::TextureForButton(int index) const
 
     auto const &set = tex_sets_[static_cast<std::size_t>(slot)];
     if (!IsButtonEnabled(index)) {
-        return set.disabled ? set.disabled.get() : set.normal.get();
+        return set.disabled ? set.disabled : set.normal;
     }
     if (pressed_button_ == index && hovered_button_ == index) {
-        return set.pressed ? set.pressed.get() : set.normal.get();
+        return set.pressed ? set.pressed : set.normal;
     }
     if (hovered_button_ == index) {
-        return set.prelight ? set.prelight.get() : set.normal.get();
+        return set.prelight ? set.prelight : set.normal;
     }
-    return set.normal.get();
+    return set.normal;
 }
 
 void WindowButtons::DrawButtons(nux::GraphicsEngine &gfx, int origin_x, int origin_y,
@@ -256,7 +249,7 @@ void WindowButtons::DrawButtons(nux::GraphicsEngine &gfx, int origin_x, int orig
     int const btn_y = origin_y + (last_bar_height_ - kButtonSize) / 2;
     for (int i = 0; i < BTN_COUNT; ++i) {
         int const bx = origin_x + kLeftPadding + i * (kButtonSize + kButtonGap);
-        if (auto *tex = TextureForButton(i)) {
+        if (nux::TextureId const tex = TextureForButton(i)) {
             gfx.QRP_1Tex(bx, btn_y, kButtonSize, kButtonSize, tex);
         }
     }

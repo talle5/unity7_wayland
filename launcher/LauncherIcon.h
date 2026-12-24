@@ -22,7 +22,7 @@
 #include "NuxCore/Rect.h"
 #include "NuxCore/color/Color.h"
 #include "NuxGraphics/GraphicsEngine.h"
-#include "NuxGraphics/IOpenGLTexture.h"
+#include "NuxGraphics/TextureManager.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -52,23 +52,23 @@ enum class IconType {
 };
 
 struct LauncherThemeTextures {
-    std::shared_ptr<nux::IOpenGLTexture2D> shadow;
-    std::shared_ptr<nux::IOpenGLTexture2D> back;
-    std::shared_ptr<nux::IOpenGLTexture2D> edge;
-    std::shared_ptr<nux::IOpenGLTexture2D> shine;
-    std::shared_ptr<nux::IOpenGLTexture2D> glow;
-    std::shared_ptr<nux::IOpenGLTexture2D> arrow_ltr;
-    std::shared_ptr<nux::IOpenGLTexture2D> pip_ltr;
+    nux::TextureId shadow    = nux::kInvalidTextureId;
+    nux::TextureId back      = nux::kInvalidTextureId;
+    nux::TextureId edge      = nux::kInvalidTextureId;
+    nux::TextureId shine     = nux::kInvalidTextureId;
+    nux::TextureId glow      = nux::kInvalidTextureId;
+    nux::TextureId arrow_ltr = nux::kInvalidTextureId;
+    nux::TextureId pip_ltr   = nux::kInvalidTextureId;
 
     void Reset()
     {
-        shadow.reset();
-        back.reset();
-        edge.reset();
-        shine.reset();
-        glow.reset();
-        arrow_ltr.reset();
-        pip_ltr.reset();
+        shadow    = nux::kInvalidTextureId;
+        back      = nux::kInvalidTextureId;
+        edge      = nux::kInvalidTextureId;
+        shine     = nux::kInvalidTextureId;
+        glow      = nux::kInvalidTextureId;
+        arrow_ltr = nux::kInvalidTextureId;
+        pip_ltr   = nux::kInvalidTextureId;
     }
 };
 
@@ -147,16 +147,15 @@ class LauncherIcon
     }
     [[nodiscard]] std::string const &GetIconPath() const { return icon_path_; }
 
-    void SetIconTexture(std::shared_ptr<nux::IOpenGLTexture2D> tex)
+    void SetIconTexture(nux::TextureId tex)
     {
         if (!tex) {
             texture_attempted_ = false;
         }
-        icon_tex_ = std::move(tex);
+        icon_tex_ = tex;
     }
 
-    [[nodiscard]] std::shared_ptr<nux::IOpenGLTexture2D> const &IconTexture() const
-    { return icon_tex_; }
+    [[nodiscard]] nux::TextureId IconTexture() const { return icon_tex_; }
 
     [[nodiscard]] bool TextureAttempted() const { return texture_attempted_; }
     void SetTextureAttempted(bool attempted) { texture_attempted_ = attempted; }
@@ -194,20 +193,19 @@ class LauncherIcon
 
         // 1. Soft external shadow
         if (theme.shadow) {
-            GfxContext.QRP_1Tex(geo.x - 4, geo.y - 4, geo.width + 8, geo.height + 8,
-                                theme.shadow.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.85f));
+            GfxContext.QRP_1Tex(geo.x - 4, geo.y - 4, geo.width + 8, geo.height + 8, theme.shadow,
+                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.85f));
         }
 
         // 2. Hover / active outer glow
         if ((hovered_ || active_) && theme.glow) {
-            GfxContext.QRP_1Tex(geo.x - 5, geo.y - 5, geo.width + 10, geo.height + 10,
-                                theme.glow.get(),
+            GfxContext.QRP_1Tex(geo.x - 5, geo.y - 5, geo.width + 10, geo.height + 10, theme.glow,
                                 nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.72f : 0.42f));
         }
 
         // 3. Tinted Unity 7 squircle tile background
         if (theme.back) {
-            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.back.get(), tint);
+            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.back, tint);
         } else {
             GfxContext.QRP_BorderRect(geo.x, geo.y, geo.width, geo.height, 4.0f, 1.0f, tint,
                                       nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.50f : 0.20f));
@@ -217,7 +215,7 @@ class LauncherIcon
         if (icon_tex_) {
             int const pad = is_bfb ? 5 : 7;
             GfxContext.QRP_1Tex(geo.x + pad, geo.y + pad, geo.width - pad * 2,
-                                geo.height - pad * 2, icon_tex_.get());
+                                geo.height - pad * 2, icon_tex_);
         } else if (is_bfb) {
             GfxContext.QRP_BorderRect(geo.x + 12, geo.y + 12, geo.width - 24, geo.height - 24,
                                       static_cast<float>(geo.width - 24) * 0.5f, 3.0f,
@@ -236,22 +234,22 @@ class LauncherIcon
 
         // 5. Glass bevel edge + iconic diagonal gloss shine
         if (theme.edge) {
-            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.edge.get(),
+            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.edge,
                                 nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.95f : 0.72f));
         }
         if (theme.shine) {
-            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.shine.get(),
+            GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.shine,
                                 nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.92f : 0.65f));
         }
 
         // 6. Authentic Unity 7 white left-edge indicators
         if (running_) {
-            auto const &indicator_tex = active_ ? theme.arrow_ltr : theme.pip_ltr;
-            int const ind_h           = 19;
-            int const ind_w           = 10;
-            int const ind_y           = geo.y + (geo.height - ind_h) / 2;
+            nux::TextureId const indicator_tex = active_ ? theme.arrow_ltr : theme.pip_ltr;
+            int const ind_h                    = 19;
+            int const ind_w                    = 10;
+            int const ind_y                    = geo.y + (geo.height - ind_h) / 2;
             if (indicator_tex) {
-                GfxContext.QRP_1Tex(0, ind_y, ind_w, ind_h, indicator_tex.get(),
+                GfxContext.QRP_1Tex(0, ind_y, ind_w, ind_h, indicator_tex,
                                     nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
             } else {
                 GfxContext.QRP_RoundedRect(1, geo.y + (geo.height / 2) - 4, 4, 8, 2.0f,
@@ -288,7 +286,7 @@ class LauncherIcon
     nux::Geometry geometry_;
     nux::Point2D<float> center_{};
     nux::Point2D<float> saved_center_{};
-    std::shared_ptr<nux::IOpenGLTexture2D> icon_tex_;
+    nux::TextureId icon_tex_ = nux::kInvalidTextureId;
 };
 
 } // namespace unity::launcher
