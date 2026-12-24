@@ -103,8 +103,6 @@ template <typename T> const Vec2<T> Line2D<T>::GetEndPoint() const
     return p;
 }
 
-
-
 template <typename T> class Line3D
 {
     public:
@@ -208,7 +206,6 @@ template <typename T> const Vec3<T> Line3D<T>::GetEndPoint() const
     Vec3<T> p(x_end, y_end, z_end);
     return p;
 }
-
 
 };
 

@@ -116,8 +116,6 @@ struct PainterImage {
     PainterImage() { texture = nullptr; }
 };
 
-
-
 class UXTheme
 {
     public:
@@ -131,7 +129,7 @@ class UXTheme
     void LoadPainterImages();
     IOpenGLBaseTexture *Load2DTextureFile(const char *filename);
     IOpenGLBaseTexture *Load2DTextureFileGenerateAlpha(const char *filename, int red, int green,
-                                                int blue);
+                                                       int blue);
     std::list<PainterImage *> painter_image_list_;
 };
 }

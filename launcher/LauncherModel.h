@@ -28,7 +28,6 @@
 #include "LauncherIcon.h"
 #include "NuxCore/ModernSignals.h"
 
-
 namespace unity::launcher
 {
 
@@ -36,7 +35,7 @@ class LauncherModel
 {
     public:
     typedef std::shared_ptr<LauncherModel> Ptr;
-    typedef std::vector<std::shared_ptr<LauncherIcon>> Base;
+    typedef std::vector<std::shared_ptr<LauncherIcon> > Base;
     typedef Base::iterator iterator;
     typedef Base::const_iterator const_iterator;
     typedef Base::reverse_iterator reverse_iterator;
@@ -67,7 +66,7 @@ class LauncherModel
     void SelectPrevious();
 
     std::shared_ptr<LauncherIcon> GetClosestIcon(std::shared_ptr<LauncherIcon> const &icon,
-                                             bool &is_before) const;
+                                                 bool &is_before) const;
 
     iterator begin();
     iterator end();
@@ -110,12 +109,12 @@ class LauncherModel
 
     /* Template Methods */
     public:
-    template <class T> std::list<std::shared_ptr<LauncherIcon>> GetSublist()
+    template <class T> std::list<std::shared_ptr<LauncherIcon> > GetSublist()
     {
-        std::list<std::shared_ptr<LauncherIcon>> result;
+        std::list<std::shared_ptr<LauncherIcon> > result;
 
-        for (auto & it : *this) {
-                result.push_back(it);
+        for (auto &it : *this) {
+            result.push_back(it);
         }
 
         return result;

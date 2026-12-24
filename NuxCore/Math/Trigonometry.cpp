@@ -10,10 +10,6 @@
 namespace nux
 {
 
-
-
-
-
 Vec3<float> SphericalToCartesianXBaseDeg(float r, float theta, float phi)
 {
     Vec3<float> v;
@@ -31,10 +27,6 @@ Vec3<float> SphericalToCartesianXBaseRad(float r, float theta, float phi)
     v.z = r * std::cos(phi);
     return v;
 }
-
-
-
-
 
 Vec3<float> SphericalToCartesianZBaseDeg(float r, float theta, float phi)
 {

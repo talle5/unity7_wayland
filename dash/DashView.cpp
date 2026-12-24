@@ -29,8 +29,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <unordered_set>
 #include <unistd.h>
+#include <unordered_set>
 
 namespace unity::dash
 {
@@ -39,17 +39,17 @@ namespace
 
 namespace fs = std::filesystem;
 
-constexpr int kColumns = 6;
-constexpr int kPadX = 24;
+constexpr int kColumns    = 6;
+constexpr int kPadX       = 24;
 constexpr int kSearchBarY = 20;
 constexpr int kSearchBarH = 42;
-constexpr int kHeaderY = 76;
-constexpr int kGridTopY = 104;
-constexpr int kLensBarH = 44;
-constexpr int kIconSize = 48;
-constexpr int kRowH = 104;
-constexpr int kLensCount = 6;
-constexpr int kLensBtnW = 58;
+constexpr int kHeaderY    = 76;
+constexpr int kGridTopY   = 104;
+constexpr int kLensBarH   = 44;
+constexpr int kIconSize   = 48;
+constexpr int kRowH       = 104;
+constexpr int kLensCount  = 6;
+constexpr int kLensBtnW   = 58;
 
 std::string ToLower(std::string s)
 {
@@ -117,7 +117,7 @@ std::vector<std::string> SplitExecArgs(std::string const &exec_line)
     std::string current;
     bool in_single = false;
     bool in_double = false;
-    bool escaped = false;
+    bool escaped   = false;
 
     for (char const ch : exec_line) {
         if (escaped) {
@@ -166,12 +166,18 @@ std::vector<std::string> SplitExecArgs(std::string const &exec_line)
 std::string LensTitle(DashLens lens)
 {
     switch (lens) {
-    case DashLens::HOME:   return "Applications";
-    case DashLens::APPS:   return "Installed Applications";
-    case DashLens::FILES:  return "Files & Utilities";
-    case DashLens::MUSIC:  return "Music & Audio";
-    case DashLens::VIDEO:  return "Video";
-    case DashLens::PHOTOS: return "Graphics & Photos";
+    case DashLens::HOME:
+        return "Applications";
+    case DashLens::APPS:
+        return "Installed Applications";
+    case DashLens::FILES:
+        return "Files & Utilities";
+    case DashLens::MUSIC:
+        return "Music & Audio";
+    case DashLens::VIDEO:
+        return "Video";
+    case DashLens::PHOTOS:
+        return "Graphics & Photos";
     }
     return "Applications";
 }
@@ -185,19 +191,18 @@ bool MatchesLens(DashAppEntry const &entry, DashLens lens)
     switch (lens) {
     case DashLens::FILES:
         return cats.find("system") != std::string::npos
-            || cats.find("utility") != std::string::npos
-            || cats.find("filemanager") != std::string::npos;
+               || cats.find("utility") != std::string::npos
+               || cats.find("filemanager") != std::string::npos;
     case DashLens::MUSIC:
-        return cats.find("audio") != std::string::npos
-            || cats.find("music") != std::string::npos
-            || cats.find("sound") != std::string::npos;
+        return cats.find("audio") != std::string::npos || cats.find("music") != std::string::npos
+               || cats.find("sound") != std::string::npos;
     case DashLens::VIDEO:
         return cats.find("video") != std::string::npos
-            || cats.find("audiovideo") != std::string::npos;
+               || cats.find("audiovideo") != std::string::npos;
     case DashLens::PHOTOS:
         return cats.find("graphics") != std::string::npos
-            || cats.find("photo") != std::string::npos
-            || cats.find("photography") != std::string::npos;
+               || cats.find("photo") != std::string::npos
+               || cats.find("photography") != std::string::npos;
     default:
         return true;
     }
@@ -206,12 +211,9 @@ bool MatchesLens(DashAppEntry const &entry, DashLens lens)
 nux::RGBA TileTintForName(std::string const &name)
 {
     static std::array<nux::RGBA, 6> const kPalette = {
-        nux::RGBA(0.42f, 0.24f, 0.36f, 0.85f),
-        nux::RGBA(0.32f, 0.36f, 0.44f, 0.85f),
-        nux::RGBA(0.56f, 0.30f, 0.18f, 0.85f),
-        nux::RGBA(0.28f, 0.40f, 0.36f, 0.85f),
-        nux::RGBA(0.46f, 0.34f, 0.22f, 0.85f),
-        nux::RGBA(0.36f, 0.26f, 0.42f, 0.85f),
+        nux::RGBA(0.42f, 0.24f, 0.36f, 0.85f), nux::RGBA(0.32f, 0.36f, 0.44f, 0.85f),
+        nux::RGBA(0.56f, 0.30f, 0.18f, 0.85f), nux::RGBA(0.28f, 0.40f, 0.36f, 0.85f),
+        nux::RGBA(0.46f, 0.34f, 0.22f, 0.85f), nux::RGBA(0.36f, 0.26f, 0.42f, 0.85f),
     };
     std::size_t h = 0;
     for (unsigned char const c : name) {
@@ -222,16 +224,9 @@ nux::RGBA TileTintForName(std::string const &name)
 
 } // namespace
 
-DashView::DashView(MockableBaseWindow *parent)
-    : parent_(parent)
-{
-    RefreshApplications();
-}
+DashView::DashView(MockableBaseWindow *parent) : parent_(parent) { RefreshApplications(); }
 
-DashView::~DashView()
-{
-    ReleaseTextures();
-}
+DashView::~DashView() { ReleaseTextures(); }
 
 void DashView::LoadTextures(std::string const &resources_dir)
 {
@@ -240,27 +235,22 @@ void DashView::LoadTextures(std::string const &resources_dir)
     if (noise_tex_) {
         noise_tex_->SetWrap(GL_REPEAT, GL_REPEAT);
     }
-    right_border_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/dash_right_border_tile.png");
-    bottom_border_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/dash_bottom_border_tile.png");
-    bottom_right_corner_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/dash_bottom_right_corner.png");
-    glow_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_glow_62.png");
+    right_border_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_right_border_tile.png");
+    bottom_border_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_bottom_border_tile.png");
+    bottom_right_corner_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_bottom_right_corner.png");
+    glow_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_glow_62.png");
 
-    search_magnify_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/search_magnify.svg", 24, 24);
-    search_close_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/search_close.svg", 20, 20);
+    search_magnify_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/search_magnify.svg", 24, 24);
+    search_close_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/search_close.svg", 20, 20);
 
     static std::array<char const *, kLensCount> const kLensFiles = {
-        "/lens-nav-home.svg",
-        "/lens-nav-app.svg",
-        "/lens-nav-file.svg",
-        "/lens-nav-music.svg",
-        "/lens-nav-video.svg",
-        "/lens-nav-photo.svg",
+        "/lens-nav-home.svg",  "/lens-nav-app.svg",   "/lens-nav-file.svg",
+        "/lens-nav-music.svg", "/lens-nav-video.svg", "/lens-nav-photo.svg",
     };
 
     lens_textures_.clear();
@@ -281,9 +271,8 @@ void DashView::LoadTextures(std::string const &resources_dir)
               << ", corner=" << (bottom_right_corner_tex_ ? "OK" : "FALHA")
               << ", glow=" << (glow_tex_ ? "OK" : "FALHA")
               << ", magnify=" << (search_magnify_tex_ ? "OK" : "FALHA")
-              << ", close=" << (search_close_tex_ ? "OK" : "FALHA")
-              << ", lenses=" << lens_ok << "/" << kLensCount
-              << ")" << std::endl;
+              << ", close=" << (search_close_tex_ ? "OK" : "FALHA") << ", lenses=" << lens_ok
+              << "/" << kLensCount << ")" << std::endl;
 }
 
 void DashView::ReleaseTextures()
@@ -334,9 +323,9 @@ void DashView::RefreshApplications()
             }
 
             bool in_desktop_entry = false;
-            bool is_application = false;
-            bool no_display = false;
-            bool hidden = false;
+            bool is_application   = false;
+            bool no_display       = false;
+            bool hidden           = false;
             DashAppEntry entry;
             entry.desktop_id = item.path().stem().string();
 
@@ -406,9 +395,9 @@ void DashView::RefreshApplications()
 }
 
 DashAppEntry const *DashView::FindAppByIdOrTitle(std::string const &app_id,
-                                                   std::string const &title) const
+                                                 std::string const &title) const
 {
-    std::string const id_l = ToLower(Trim(app_id));
+    std::string const id_l    = ToLower(Trim(app_id));
     std::string const title_l = ToLower(Trim(title));
 
     auto matches = [](std::string const &needle, DashAppEntry const &app) -> bool {
@@ -467,8 +456,8 @@ void DashView::RebuildFilteredList()
     }
 
     selected_index_ = filtered_indices_.empty() ? -1 : 0;
-    hovered_index_ = -1;
-    scroll_y_ = 0.0f;
+    hovered_index_  = -1;
+    scroll_y_       = 0.0f;
 }
 
 void DashView::EnsureSelectionVisible()
@@ -477,9 +466,9 @@ void DashView::EnsureSelectionVisible()
         return;
     }
 
-    auto const &geo = GetGeometry();
-    int const grid_h = std::max(kRowH, geo.height - kLensBarH - kGridTopY);
-    int const row = selected_index_ / kColumns;
+    auto const &geo     = GetGeometry();
+    int const grid_h    = std::max(kRowH, geo.height - kLensBarH - kGridTopY);
+    int const row       = selected_index_ / kColumns;
     float const row_top = static_cast<float>(row * kRowH);
     float const row_bot = row_top + static_cast<float>(kRowH);
 
@@ -506,7 +495,7 @@ void DashView::AboutToShow()
 void DashView::AboutToHide()
 {
     hovered_index_ = -1;
-    hovered_lens_ = -1;
+    hovered_lens_  = -1;
     close_hovered_ = false;
 }
 
@@ -606,16 +595,14 @@ void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
     if (right_border_tex_) {
         int const bw = right_border_tex_->GetWidth();
         int const bh = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetHeight() : 0;
-        gfx_context.QRP_1TexTiled(geo.x + geo.width - bw, geo.y, bw,
-                                  std::max(0, geo.height - bh), right_border_tex_.get(),
-                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+        gfx_context.QRP_1TexTiled(geo.x + geo.width - bw, geo.y, bw, std::max(0, geo.height - bh),
+                                  right_border_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
     }
     if (bottom_border_tex_) {
         int const bh = bottom_border_tex_->GetHeight();
         int const bw = bottom_right_corner_tex_ ? bottom_right_corner_tex_->GetWidth() : 0;
-        gfx_context.QRP_1TexTiled(geo.x, geo.y + geo.height - bh,
-                                  std::max(0, geo.width - bw), bh, bottom_border_tex_.get(),
-                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
+        gfx_context.QRP_1TexTiled(geo.x, geo.y + geo.height - bh, std::max(0, geo.width - bw), bh,
+                                  bottom_border_tex_.get(), nux::RGBA(1.0f, 1.0f, 1.0f, 0.70f));
     }
     if (bottom_right_corner_tex_) {
         int const cw = bottom_right_corner_tex_->GetWidth();
@@ -656,7 +643,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
     if (gfx_context.IsFontLoaded()) {
         float const sy = static_cast<float>(sb_y)
-            + (static_cast<float>(kSearchBarH) - gfx_context.GetFontHeight()) * 0.5f;
+                         + (static_cast<float>(kSearchBarH) - gfx_context.GetFontHeight()) * 0.5f;
         float const sx = static_cast<float>(sb_x + 44);
         if (search_query_.empty()) {
             gfx_context.DrawText("Search your computer", sx, sy, text_muted);
@@ -673,8 +660,8 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
     }
 
     // 2. Category header
-    std::string const header_text = LensTitle(active_lens_) + " ("
-        + std::to_string(filtered_indices_.size()) + ")";
+    std::string const header_text
+        = LensTitle(active_lens_) + " (" + std::to_string(filtered_indices_.size()) + ")";
     if (gfx_context.IsFontLoaded()) {
         gfx_context.DrawText(header_text, static_cast<float>(sb_x),
                              static_cast<float>(geo.y + kHeaderY + 1), text_shadow);
@@ -695,16 +682,16 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
     for (std::size_t idx = 0; idx < filtered_indices_.size(); ++idx) {
         int const row = static_cast<int>(idx) / kColumns;
         int const col = static_cast<int>(idx) % kColumns;
-        int const cx = sb_x + col * cell_w;
-        int const cy = grid_y + row * kRowH - static_cast<int>(scroll_y_);
+        int const cx  = sb_x + col * cell_w;
+        int const cy  = grid_y + row * kRowH - static_cast<int>(scroll_y_);
 
         if (cy + kRowH < grid_y || cy > grid_y + grid_h) {
             continue;
         }
 
-        auto &entry = all_apps_[filtered_indices_[idx]];
+        auto &entry            = all_apps_[filtered_indices_[idx]];
         bool const is_selected = (static_cast<int>(idx) == selected_index_);
-        bool const is_hovered = (static_cast<int>(idx) == hovered_index_);
+        bool const is_hovered  = (static_cast<int>(idx) == hovered_index_);
 
         if (is_selected || is_hovered) {
             if (glow_tex_) {
@@ -720,8 +707,8 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
         if (!entry.loaded_texture) {
             entry.loaded_texture = true;
             if (!entry.icon_path.empty()) {
-                entry.icon_tex = nux::IOpenGLTexture2D::LoadFromFile(
-                    entry.icon_path, kIconSize, kIconSize);
+                entry.icon_tex
+                    = nux::IOpenGLTexture2D::LoadFromFile(entry.icon_path, kIconSize, kIconSize);
             }
         }
 
@@ -734,8 +721,8 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
                                        TileTintForName(entry.name),
                                        nux::RGBA(1.0f, 1.0f, 1.0f, 0.25f));
             if (gfx_context.IsFontLoaded() && !entry.name.empty()) {
-                std::string const mono(1, static_cast<char>(
-                    std::toupper(static_cast<unsigned char>(entry.name[0]))));
+                std::string const mono(
+                    1, static_cast<char>(std::toupper(static_cast<unsigned char>(entry.name[0]))));
                 float const mw = gfx_context.MeasureTextWidth(mono);
                 gfx_context.DrawText(
                     mono, static_cast<float>(ix) + (static_cast<float>(kIconSize) - mw) * 0.5f,
@@ -746,8 +733,8 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
         }
 
         if (gfx_context.IsFontLoaded()) {
-            std::string const lbl = TruncateText(gfx_context, entry.name,
-                                                 static_cast<float>(cell_w - 14));
+            std::string const lbl
+                = TruncateText(gfx_context, entry.name, static_cast<float>(cell_w - 14));
             float const lw = gfx_context.MeasureTextWidth(lbl);
             float const lx = static_cast<float>(cx) + (static_cast<float>(cell_w) - lw) * 0.5f;
             float const ly = static_cast<float>(iy + kIconSize + 8);
@@ -758,7 +745,7 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 
     if (filtered_indices_.empty() && gfx_context.IsFontLoaded()) {
         std::string const empty_msg = "No applications found";
-        float const mw = gfx_context.MeasureTextWidth(empty_msg);
+        float const mw              = gfx_context.MeasureTextWidth(empty_msg);
         gfx_context.DrawText(empty_msg,
                              static_cast<float>(sb_x) + (static_cast<float>(sb_w) - mw) * 0.5f,
                              static_cast<float>(grid_y) + 40.0f, text_muted);
@@ -770,16 +757,15 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
     int const lens_bar_y = geo.y + geo.height - kLensBarH;
     gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, kLensBarH,
                           nux::RGBA(0.0f, 0.0f, 0.0f, 0.30f));
-    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, 1,
-                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+    gfx_context.QRP_Color(geo.x, lens_bar_y, geo.width, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
 
     int const total_lens_w = kLensCount * kLensBtnW;
     int const lens_start_x = geo.x + (geo.width - total_lens_w) / 2;
 
     for (int i = 0; i < kLensCount; ++i) {
-        int const bx = lens_start_x + i * kLensBtnW;
+        int const bx         = lens_start_x + i * kLensBtnW;
         bool const is_active = (static_cast<int>(active_lens_) == i);
-        bool const is_hov = (hovered_lens_ == i);
+        bool const is_hov    = (hovered_lens_ == i);
 
         if (is_active || is_hov) {
             gfx_context.QRP_RoundedRect(bx + 6, lens_bar_y + 5, kLensBtnW - 12, kLensBarH - 10,
@@ -788,16 +774,15 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
         }
 
         if (i < static_cast<int>(lens_textures_.size()) && lens_textures_[i]) {
-            gfx_context.QRP_1Tex(bx + (kLensBtnW - 24) / 2, lens_bar_y + (kLensBarH - 24) / 2,
-                                 24, 24, lens_textures_[i].get(),
-                                 nux::RGBA(1.0f, 1.0f, 1.0f,
-                                           is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
+            gfx_context.QRP_1Tex(
+                bx + (kLensBtnW - 24) / 2, lens_bar_y + (kLensBarH - 24) / 2, 24, 24,
+                lens_textures_[i].get(),
+                nux::RGBA(1.0f, 1.0f, 1.0f, is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
         }
 
         if (is_active) {
-            gfx_context.QRP_RoundedRect(bx + 14, lens_bar_y + kLensBarH - 4,
-                                        kLensBtnW - 28, 3, 1.5f,
-                                        nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f));
+            gfx_context.QRP_RoundedRect(bx + 14, lens_bar_y + kLensBarH - 4, kLensBtnW - 28, 3,
+                                        1.5f, nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f));
         }
     }
 
@@ -808,21 +793,19 @@ void DashView::DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw)
 bool DashView::HandleMouseMove(float x, float y)
 {
     auto const &geo = GetGeometry();
-    int const sb_x = geo.x + kPadX;
-    int const sb_y = geo.y + kSearchBarY;
-    int const sb_w = std::max(120, geo.width - kPadX * 2);
+    int const sb_x  = geo.x + kPadX;
+    int const sb_y  = geo.y + kSearchBarY;
+    int const sb_w  = std::max(120, geo.width - kPadX * 2);
 
     bool const prev_close = close_hovered_;
-    int const prev_idx = hovered_index_;
-    int const prev_lens = hovered_lens_;
+    int const prev_idx    = hovered_index_;
+    int const prev_lens   = hovered_lens_;
 
-    close_hovered_ = !search_query_.empty()
-        && x >= static_cast<float>(sb_x + sb_w - 36)
-        && x <= static_cast<float>(sb_x + sb_w - 4)
-        && y >= static_cast<float>(sb_y)
-        && y <= static_cast<float>(sb_y + kSearchBarH);
+    close_hovered_ = !search_query_.empty() && x >= static_cast<float>(sb_x + sb_w - 36)
+                     && x <= static_cast<float>(sb_x + sb_w - 4) && y >= static_cast<float>(sb_y)
+                     && y <= static_cast<float>(sb_y + kSearchBarH);
 
-    hovered_lens_ = -1;
+    hovered_lens_        = -1;
     int const lens_bar_y = geo.y + geo.height - kLensBarH;
     if (y >= static_cast<float>(lens_bar_y) && y <= static_cast<float>(geo.y + geo.height)) {
         int const total_lens_w = kLensCount * kLensBtnW;
@@ -833,32 +816,33 @@ bool DashView::HandleMouseMove(float x, float y)
         }
     }
 
-    hovered_index_ = -1;
+    hovered_index_   = -1;
     int const grid_y = geo.y + kGridTopY;
     int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
     if (x >= static_cast<float>(sb_x) && x < static_cast<float>(sb_x + sb_w)
         && y >= static_cast<float>(grid_y) && y < static_cast<float>(grid_y + grid_h)) {
         int const cell_w = std::max(64, sb_w / kColumns);
-        int const col = static_cast<int>((x - static_cast<float>(sb_x)) / cell_w);
-        int const row = static_cast<int>((y - static_cast<float>(grid_y) + scroll_y_) / kRowH);
+        int const col    = static_cast<int>((x - static_cast<float>(sb_x)) / cell_w);
+        int const row    = static_cast<int>((y - static_cast<float>(grid_y) + scroll_y_) / kRowH);
         if (col >= 0 && col < kColumns && row >= 0) {
             int const idx = row * kColumns + col;
             if (idx >= 0 && idx < static_cast<int>(filtered_indices_.size())) {
-                hovered_index_ = idx;
+                hovered_index_  = idx;
                 selected_index_ = idx;
             }
         }
     }
 
-    return prev_close != close_hovered_ || prev_idx != hovered_index_ || prev_lens != hovered_lens_;
+    return prev_close != close_hovered_ || prev_idx != hovered_index_
+           || prev_lens != hovered_lens_;
 }
 
 bool DashView::HandleMouseLeave()
 {
     bool const changed = close_hovered_ || hovered_index_ != -1 || hovered_lens_ != -1;
-    close_hovered_ = false;
-    hovered_index_ = -1;
-    hovered_lens_ = -1;
+    close_hovered_     = false;
+    hovered_index_     = -1;
+    hovered_lens_      = -1;
     return changed;
 }
 
@@ -889,9 +873,9 @@ bool DashView::HandleMouseClick(float x, float y)
 
 bool DashView::HandleScroll(double delta_y)
 {
-    auto const &geo = GetGeometry();
+    auto const &geo  = GetGeometry();
     int const grid_h = std::max(0, geo.height - kLensBarH - kGridTopY);
-    int const rows = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
+    int const rows   = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
     float const max_scroll = std::max(0.0f, static_cast<float>(rows * kRowH - grid_h));
 
     float const prev = scroll_y_;

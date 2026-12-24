@@ -1,5 +1,3 @@
-
-
 #ifndef TIMERPROC_H
 #define TIMERPROC_H
 
@@ -13,7 +11,8 @@ namespace nux
 {
 
 class TimerHandler;
-
+using TimerFunctor = TimeOutSignal;
+class TimerObject;
 
 class TimeOutSignal : public nux::Trackable
 {
@@ -21,9 +20,6 @@ class TimeOutSignal : public nux::Trackable
     nux::Signal<void(void *)> tick;
     nux::Signal<void(void *)> expired;
 };
-using TimerFunctor = TimeOutSignal;
-
-class TimerObject;
 
 class TimerHandle
 {
@@ -37,12 +33,8 @@ class TimerHandle
     bool operator==(TimerHandle const &h) const;
 
     [[nodiscard]] bool Activated() const;
-
-
-
     [[nodiscard]] float GetProgress() const;
     [[nodiscard]] float GetProgressDelta() const;
-
     [[nodiscard]] int GetScheduledIterationCount() const;
     [[nodiscard]] int GetProgressIterationCount() const;
     [[nodiscard]] int GetElapsedTimed() const;
@@ -50,7 +42,6 @@ class TimerHandle
     private:
     std::shared_ptr<TimerObject> m_d;
 };
-
 
 class TimerHandler
 {
@@ -70,48 +61,31 @@ class TimerHandler
 
     TimerHandler(WindowThread *window_thread);
 
-
-
     TimerHandle AddOneShotTimer(unsigned int period, TimeOutSignal *timeout_signal, void *Data,
                                 WindowThread *window_thread = nullptr);
-
 
     TimerHandle AddDurationTimer(unsigned int period, int Duration, TimeOutSignal *timeout_signal,
                                  void *Data);
 
-
     TimerHandle AddIterativeTimer(unsigned int period, int NumberOfIteration,
                                   TimeOutSignal *timeout_signal, void *Data);
 
-
-
     bool FindTimerHandle(TimerHandle &handle);
-
-
 
     bool RemoveTimerHandler(TimerHandle &handle);
 
-
-
     bool PauseTimer(TimerHandle &handle);
 
-
-
     bool ResumeTimer(TimerHandle &handle);
-
-
 
     int DelayUntilNextTimerExpires();
 
     int ExecTimerHandler(unsigned int timer_id);
 
-
     void StartEarlyTimerObjects();
 
     private:
-
     TimerHandler(const TimerHandler &);
-
 
     TimerHandler &operator=(const TimerHandler &);
 
@@ -123,7 +97,6 @@ class TimerHandler
 
     std::deque<TimerHandle> timer_handler_queue_;
     std::list<TimerHandle> early_timer_handlers_;
-
 };
 
 }

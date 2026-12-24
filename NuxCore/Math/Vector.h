@@ -22,8 +22,7 @@ template <typename T> class Vec2
         y = v.y;
     }
 
-    Vec2 &operator=(const Vec2 &v)
-    = default;
+    Vec2 &operator=(const Vec2 &v) = default;
 
     bool operator==(const Vec2<T> &v) const
     {
@@ -139,8 +138,7 @@ template <typename T> class Vec3
         z = v.z;
     }
 
-    Vec3 &operator=(const Vec3<T> &v)
-    = default;
+    Vec3 &operator=(const Vec3<T> &v) = default;
 
     bool operator==(const Vec3<T> &v) const
     {
@@ -293,9 +291,7 @@ template <typename T> class Vec4
     Vec4 &operator=(const Vec4<T> &v) = default;
 
     bool operator==(const Vec4<T> &v) const
-    {
-        return  ((x == v.x) && (y == v.y) && (z == v.z) && (w == v.w));
-    }
+    { return ((x == v.x) && (y == v.y) && (z == v.z) && (w == v.w)); }
 
     bool operator!=(const Vec4<T> &v) const { return !(*this == v); }
 
@@ -369,8 +365,7 @@ template <typename T> class Vec4
         return *this;
     }
 
-    Vec4<T> operator*(T f)
-    { return Vec4(f * x, f * y, f * z, f * w); }
+    Vec4<T> operator*(T f) { return Vec4(f * x, f * y, f * z, f * w); }
 
     T &operator[](int i) { return *(&x + i); }
 

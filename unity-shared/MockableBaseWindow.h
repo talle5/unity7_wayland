@@ -34,10 +34,7 @@ class MockableBaseWindow : public nux::BaseWindow
     public:
     using Ptr = std::shared_ptr<MockableBaseWindow>;
 
-    explicit MockableBaseWindow(char const *window_name = "")
-        : nux::BaseWindow(window_name)
-    {
-    }
+    explicit MockableBaseWindow(char const *window_name = "") : nux::BaseWindow(window_name) {}
 
     /**
      * Sets the window opacity.

@@ -11,9 +11,6 @@ namespace nux
 int Factorial(int n);
 double BinomialCoefficient(int n, int k);
 
-
-
-
 template <class T> inline T PowerInt(T _X, int _Y)
 {
     unsigned int _N;

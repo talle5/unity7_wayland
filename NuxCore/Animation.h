@@ -5,272 +5,223 @@
 
 #include "ModernSignals.h"
 
-#include "EasingCurve.h"
 #include "AnimationController.h"
+#include "EasingCurve.h"
 
 namespace nux::animation
 {
 
 class Animation
 {
-public:
-  Animation(Animation const&) = delete;
-  Animation& operator=(Animation const&) = delete;
-  enum State
-  {
-    Stopped,
-    Paused,
-    Running,
-  };
+    public:
+    Animation(Animation const &)            = delete;
+    Animation &operator=(Animation const &) = delete;
+    enum State {
+        Stopped,
+        Paused,
+        Running,
+    };
 
- Animation()
-   
-{}
+    Animation() {}
 
-~Animation()
-{
-  if (state_ != Stopped)
-  {
-    if (Controller* controller = Controller::Instance())
-      controller->RemoveAnimation(this);
-  }
-}
+    ~Animation()
+    {
+        if (state_ != Stopped) {
+            if (Controller *controller = Controller::Instance())
+                controller->RemoveAnimation(this);
+        }
+    }
 
-void Pause()
-{
-  if (state_ == Running)
-  {
-    state_ = Paused;
-  }
-}
+    void Pause()
+    {
+        if (state_ == Running) {
+            state_ = Paused;
+        }
+    }
 
-void Resume()
-{
-  if (state_ == Paused)
-  {
-    state_ = Running;
-  }
-}
+    void Resume()
+    {
+        if (state_ == Paused) {
+            state_ = Running;
+        }
+    }
 
-void Start()
-{
-  if (state_ == Stopped)
-  {
-    state_ = Running;
-    Restart();
-    Controller* controller = Controller::Instance();
-    if (controller)
-      controller->AddAnimation(this);
-  }
-}
+    void Start()
+    {
+        if (state_ == Stopped) {
+            state_ = Running;
+            Restart();
+            Controller *controller = Controller::Instance();
+            if (controller)
+                controller->AddAnimation(this);
+        }
+    }
 
-void Stop()
-{
-  if (state_ != Stopped)
-  {
-    state_ = Stopped;
-    finished.emit();
-    Controller* controller = Controller::Instance();
-    if (controller)
-      controller->RemoveAnimation(this);
-  }
-}
+    void Stop()
+    {
+        if (state_ != Stopped) {
+            state_ = Stopped;
+            finished.emit();
+            Controller *controller = Controller::Instance();
+            if (controller)
+                controller->RemoveAnimation(this);
+        }
+    }
 
-[[nodiscard]] State CurrentState() const
-{
-  return state_;
-}
-  nux::Signal<void()> finished;
+    [[nodiscard]] State CurrentState() const { return state_; }
+    nux::Signal<void()> finished;
 
+    virtual void Advance(int msec) = 0;
 
-  virtual void Advance(int msec) = 0;
+    protected:
+    virtual void Restart() = 0;
 
-protected:
-  virtual void Restart() = 0;
-
-private:
-  State state_{Stopped};
+    private:
+    State state_{Stopped};
 };
 
-
-template <typename VALUE_TYPE>
-class AnimateValue : public Animation
+template <typename VALUE_TYPE> class AnimateValue : public Animation
 {
-public:
-  AnimateValue();
-  AnimateValue(int msec_duration);
-  AnimateValue(VALUE_TYPE const& start,
-               VALUE_TYPE const& finish,
-               int msec_duration);
+    public:
+    AnimateValue();
+    AnimateValue(int msec_duration);
+    AnimateValue(VALUE_TYPE const &start, VALUE_TYPE const &finish, int msec_duration);
 
-  AnimateValue& SetStartValue(VALUE_TYPE const& start);
-  AnimateValue& SetFinishValue(VALUE_TYPE const& finish);
-  AnimateValue& SetDuration(int msecs);
-  AnimateValue& SetEasingCurve(EasingCurve const& curve);
+    AnimateValue &SetStartValue(VALUE_TYPE const &start);
+    AnimateValue &SetFinishValue(VALUE_TYPE const &finish);
+    AnimateValue &SetDuration(int msecs);
+    AnimateValue &SetEasingCurve(EasingCurve const &curve);
 
-  void Reverse();
+    void Reverse();
 
-  [[nodiscard]] virtual int Duration() const;
-  [[nodiscard]] virtual int CurrentTimePosition() const;
+    [[nodiscard]] virtual int Duration() const;
+    [[nodiscard]] virtual int CurrentTimePosition() const;
 
-  nux::Signal<void(VALUE_TYPE const&)> updated;
+    nux::Signal<void(VALUE_TYPE const &)> updated;
 
-  VALUE_TYPE const& GetStartValue() const;
-  VALUE_TYPE const& GetFinishValue() const;
-  VALUE_TYPE const& GetCurrentValue() const;
+    VALUE_TYPE const &GetStartValue() const;
+    VALUE_TYPE const &GetFinishValue() const;
+    VALUE_TYPE const &GetCurrentValue() const;
 
+    void Advance(int msec) override;
 
-  void Advance(int msec) override;
+    protected:
+    void Restart() override;
 
-protected:
-  void Restart() override;
-
-private:
-  int msec_current_;
-  int msec_duration_;
-  VALUE_TYPE start_value_;
-  VALUE_TYPE finish_value_;
-  VALUE_TYPE current_value_;
-  EasingCurve easing_curve_;
+    private:
+    int msec_current_;
+    int msec_duration_;
+    VALUE_TYPE start_value_;
+    VALUE_TYPE finish_value_;
+    VALUE_TYPE current_value_;
+    EasingCurve easing_curve_;
 };
 
 template <typename VALUE_TYPE>
 AnimateValue<VALUE_TYPE>::AnimateValue()
-  : msec_current_(0)
-  , msec_duration_(0)
-  , start_value_(VALUE_TYPE())
-  , finish_value_(VALUE_TYPE())
-  , current_value_(start_value_)
-{}
+    : msec_current_(0), msec_duration_(0), start_value_(VALUE_TYPE()), finish_value_(VALUE_TYPE()),
+      current_value_(start_value_)
+{
+}
 
 template <typename VALUE_TYPE>
 AnimateValue<VALUE_TYPE>::AnimateValue(int msec_duration)
-  : msec_current_(0)
-  , msec_duration_(msec_duration)
-  , start_value_(VALUE_TYPE())
-  , finish_value_(VALUE_TYPE())
-  , current_value_(start_value_)
-{}
+    : msec_current_(0), msec_duration_(msec_duration), start_value_(VALUE_TYPE()),
+      finish_value_(VALUE_TYPE()), current_value_(start_value_)
+{
+}
 
 template <typename VALUE_TYPE>
-AnimateValue<VALUE_TYPE>::AnimateValue(VALUE_TYPE const& start,
-                                       VALUE_TYPE const& finish,
+AnimateValue<VALUE_TYPE>::AnimateValue(VALUE_TYPE const &start, VALUE_TYPE const &finish,
                                        int msec_duration)
-  : msec_current_(0)
-  , msec_duration_(msec_duration)
-  , start_value_(start)
-  , finish_value_(finish)
-  , current_value_(start_value_)
-{}
-
-template <typename VALUE_TYPE>
-AnimateValue<VALUE_TYPE>& AnimateValue<VALUE_TYPE>::SetStartValue(VALUE_TYPE const& start)
+    : msec_current_(0), msec_duration_(msec_duration), start_value_(start), finish_value_(finish),
+      current_value_(start_value_)
 {
-  start_value_ = start;
-  return *this;
 }
 
 template <typename VALUE_TYPE>
-AnimateValue<VALUE_TYPE>& AnimateValue<VALUE_TYPE>::SetFinishValue(VALUE_TYPE const& finish)
+AnimateValue<VALUE_TYPE> &AnimateValue<VALUE_TYPE>::SetStartValue(VALUE_TYPE const &start)
 {
-  finish_value_ = finish;
-  return *this;
+    start_value_ = start;
+    return *this;
 }
 
 template <typename VALUE_TYPE>
-AnimateValue<VALUE_TYPE>& AnimateValue<VALUE_TYPE>::SetDuration(int msecs)
+AnimateValue<VALUE_TYPE> &AnimateValue<VALUE_TYPE>::SetFinishValue(VALUE_TYPE const &finish)
 {
-  msec_duration_ = msecs;
-  return *this;
+    finish_value_ = finish;
+    return *this;
 }
 
 template <typename VALUE_TYPE>
-AnimateValue<VALUE_TYPE>& AnimateValue<VALUE_TYPE>::SetEasingCurve(EasingCurve const& curve)
+AnimateValue<VALUE_TYPE> &AnimateValue<VALUE_TYPE>::SetDuration(int msecs)
 {
-  easing_curve_ = curve;
-  return *this;
+    msec_duration_ = msecs;
+    return *this;
 }
 
 template <typename VALUE_TYPE>
-int AnimateValue<VALUE_TYPE>::Duration() const
+AnimateValue<VALUE_TYPE> &AnimateValue<VALUE_TYPE>::SetEasingCurve(EasingCurve const &curve)
 {
-  return msec_duration_;
+    easing_curve_ = curve;
+    return *this;
 }
 
-template <typename VALUE_TYPE>
-int AnimateValue<VALUE_TYPE>::CurrentTimePosition() const
+template <typename VALUE_TYPE> int AnimateValue<VALUE_TYPE>::Duration() const
+{ return msec_duration_; }
+
+template <typename VALUE_TYPE> int AnimateValue<VALUE_TYPE>::CurrentTimePosition() const
+{ return msec_current_; }
+
+template <typename VALUE_TYPE> VALUE_TYPE const &AnimateValue<VALUE_TYPE>::GetStartValue() const
+{ return start_value_; }
+
+template <typename VALUE_TYPE> VALUE_TYPE const &AnimateValue<VALUE_TYPE>::GetFinishValue() const
+{ return finish_value_; }
+
+template <typename VALUE_TYPE> VALUE_TYPE const &AnimateValue<VALUE_TYPE>::GetCurrentValue() const
+{ return current_value_; }
+
+template <typename VALUE_TYPE> void AnimateValue<VALUE_TYPE>::Advance(int msec)
 {
-  return msec_current_;
-}
+    if (CurrentState() != Running)
+        return;
 
-template <typename VALUE_TYPE>
-VALUE_TYPE const& AnimateValue<VALUE_TYPE>::GetStartValue() const
-{
-  return start_value_;
-}
+    msec_current_ += msec;
+    if (msec_current_ >= msec_duration_) {
+        msec_current_  = msec_duration_;
+        current_value_ = finish_value_;
+        updated.emit(current_value_);
+        Stop();
+    } else {
+        double progress = msec_current_ / static_cast<double>(msec_duration_);
+        double value    = easing_curve_.ValueForProgress(progress);
 
-template <typename VALUE_TYPE>
-VALUE_TYPE const& AnimateValue<VALUE_TYPE>::GetFinishValue() const
-{
-  return finish_value_;
-}
+        VALUE_TYPE new_value = start_value_ + ((finish_value_ - start_value_) * value);
 
-template <typename VALUE_TYPE>
-VALUE_TYPE const& AnimateValue<VALUE_TYPE>::GetCurrentValue() const
-{
-  return current_value_;
-}
-
-template <typename VALUE_TYPE>
-void AnimateValue<VALUE_TYPE>::Advance(int msec)
-{
-  if (CurrentState() != Running)
-    return;
-
-  msec_current_ += msec;
-  if (msec_current_ >= msec_duration_)
-  {
-    msec_current_ = msec_duration_;
-    current_value_ = finish_value_;
-    updated.emit(current_value_);
-    Stop();
-  }
-  else
-  {
-    double progress = msec_current_ / static_cast<double>(msec_duration_);
-    double value = easing_curve_.ValueForProgress(progress);
-
-
-    VALUE_TYPE new_value = start_value_ + ((finish_value_ - start_value_) * value);
-
-    if (new_value != current_value_)
-    {
-      current_value_ = new_value;
-      updated.emit(current_value_);
+        if (new_value != current_value_) {
+            current_value_ = new_value;
+            updated.emit(current_value_);
+        }
     }
-  }
 }
 
-template <typename VALUE_TYPE>
-void AnimateValue<VALUE_TYPE>::Restart()
+template <typename VALUE_TYPE> void AnimateValue<VALUE_TYPE>::Restart()
 {
-  msec_current_ = 0;
-  current_value_ = start_value_;
-  updated.emit(current_value_);
+    msec_current_  = 0;
+    current_value_ = start_value_;
+    updated.emit(current_value_);
 }
 
-template <typename VALUE_TYPE>
-void AnimateValue<VALUE_TYPE>::Reverse()
+template <typename VALUE_TYPE> void AnimateValue<VALUE_TYPE>::Reverse()
 {
-  std::swap(start_value_, finish_value_);
+    std::swap(start_value_, finish_value_);
 
-  if (CurrentState() != Stopped)
-  {
-    msec_current_ = msec_duration_ - msec_current_;
-  }
+    if (CurrentState() != Stopped) {
+        msec_current_ = msec_duration_ - msec_current_;
+    }
 }
 
 }
-
 
 #endif

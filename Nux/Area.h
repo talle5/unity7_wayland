@@ -4,12 +4,12 @@
 #define BASEOBJECT_H
 
 #include "Math/Matrix4.h"
+#include "NuxCore/ModernSignals.h"
 #include "NuxGraphics/Events.h"
 #include "Rect.h"
 #include "Size.h"
 #include <list>
 #include <memory>
-#include "NuxCore/ModernSignals.h"
 #include <string>
 
 namespace nux
@@ -336,7 +336,6 @@ class Area
 
     friend class Layout;
     friend class View;
-
 };
 }
 #endif

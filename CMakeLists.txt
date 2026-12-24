@@ -156,9 +156,7 @@ target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/launcher
     ${CMAKE_CURRENT_SOURCE_DIR}/panel
     ${CMAKE_CURRENT_SOURCE_DIR}/dash
-    ${CMAKE_CURRENT_SOURCE_DIR}/switcher
     ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
-    ${CMAKE_CURRENT_SOURCE_DIR}/UnityCore
     ${MIRAL_INCLUDE_DIRS}
 )
 

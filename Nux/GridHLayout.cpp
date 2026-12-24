@@ -29,8 +29,6 @@ GridHLayout::GridHLayout()) : Layout()
     _dynamic_column      = true;
     match_content_size_  = true;
 
-
-
     m_ContentStacking = MAJOR_POSITION_LEFT;
 
     SetMinimumSize(32, 32);
@@ -129,14 +127,6 @@ long GridHLayout::ComputeLayoutRowOrder()
 
     int original_height = GetBaseHeight();
 
-
-
-
-
-
-
-
-
     nux::Geometry base = GetGeometry();
     it                 = elements.begin();
     int num_row        = 0;
@@ -209,11 +199,8 @@ long GridHLayout::ComputeLayoutRowOrder()
         size_compliance |= eCompliantWidth;
     }
 
-
     if (GetBaseHeight() > original_height) {
 #if DEBUG_LAYOUT_COMPUTATION
-
-
 
         std::cout << "ComputeContentSize: GridHLayout Height block at " << GetBaseHeight()
                   << std::endl;
@@ -234,12 +221,6 @@ long GridHLayout::ComputeLayoutRowOrder()
 #endif
         size_compliance |= eCompliantHeight;
     }
-
-
-
-
-
-
 
     return size_compliance;
 }
@@ -338,8 +319,6 @@ long GridHLayout::ComputeLayoutColumnOrder()
     if (GetBaseWidth() > original_width) {
 #if DEBUG_LAYOUT_COMPUTATION
 
-
-
         std::cout << "ComputeContentSize: VLayout Width block at " << GetWidth() << std::endl;
 #endif
         size_compliance |= eLargerWidth;
@@ -426,7 +405,6 @@ void GridHLayout::ProcessDraw(GraphicsEngine &graphics_engine, bool force_draw)
                 ++it;
                 continue;
             }
-
 
             if (visibility_geometry.IsIntersecting((*it)->GetAbsoluteGeometry())) {
                 if (first == false) {
@@ -533,7 +511,6 @@ Area *GridHLayout::KeyNavIterationRowOrder(KeyNavDirection direction)
 
             return nullptr;
         }
-
 
         if (direction == KEY_NAV_LEFT) {
             --it;
@@ -657,7 +634,6 @@ Area *GridHLayout::KeyNavIterationColumnOrder(KeyNavDirection direction)
 
             return nullptr;
         }
-
 
         if (direction == KEY_NAV_UP) {
             --it;

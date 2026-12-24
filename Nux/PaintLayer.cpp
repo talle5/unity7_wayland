@@ -36,13 +36,15 @@ void ShapeLayer::Renderlayer(GraphicsEngine &graphics_engine) {}
 AbstractPaintLayer *ShapeLayer::Clone() const { return new ShapeLayer(*this); }
 
 // --- TextureLayer ---
-TextureLayer::TextureLayer(std::shared_ptr<IOpenGLBaseTexture> device_texture, TexCoordXForm texxform,
-                           const RGB &color, bool WriteAlpha, const ROPConfig &ROP)
+TextureLayer::TextureLayer(std::shared_ptr<IOpenGLBaseTexture> device_texture,
+                           TexCoordXForm texxform, const RGB &color, bool WriteAlpha,
+                           const ROPConfig &ROP)
     : m_color(color), m_blend_color(color)
 {
 }
-TextureLayer::TextureLayer(std::shared_ptr<IOpenGLBaseTexture> device_texture, TexCoordXForm texxform,
-                           const RGB &color0, bool write_alpha, const ROPConfig &ROP, const RGB &blend_color,
+TextureLayer::TextureLayer(std::shared_ptr<IOpenGLBaseTexture> device_texture,
+                           TexCoordXForm texxform, const RGB &color0, bool write_alpha,
+                           const ROPConfig &ROP, const RGB &blend_color,
                            LayerBlendMode color_blend_mode)
     : m_color(color0), m_blend_color(blend_color)
 {

@@ -32,17 +32,9 @@
 namespace unity::dash
 {
 
-enum class DashLens {
-    HOME = 0,
-    APPS,
-    FILES,
-    MUSIC,
-    VIDEO,
-    PHOTOS
-};
+enum class DashLens { HOME = 0, APPS, FILES, MUSIC, VIDEO, PHOTOS };
 
-struct DashAppEntry
-{
+struct DashAppEntry {
     std::string desktop_id;
     std::string wm_class;
     std::string name;
@@ -56,11 +48,11 @@ struct DashAppEntry
 
 class DashView : public nux::View
 {
-public:
+    public:
     explicit DashView(MockableBaseWindow *parent = nullptr);
     ~DashView() override;
 
-    DashView(DashView const &) = delete;
+    DashView(DashView const &)            = delete;
     DashView &operator=(DashView const &) = delete;
 
     void LoadTextures(std::string const &resources_dir);
@@ -68,7 +60,7 @@ public:
 
     void RefreshApplications();
     [[nodiscard]] DashAppEntry const *FindAppByIdOrTitle(std::string const &app_id,
-                                                           std::string const &title) const;
+                                                         std::string const &title) const;
 
     void AboutToShow();
     void AboutToHide();
@@ -86,11 +78,11 @@ public:
     nux::Signal<void()> request_hide;
     nux::Signal<void(std::string const &)> app_launched;
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &gfx_context, bool force_draw) override;
 
-private:
+    private:
     void RebuildFilteredList();
     void EnsureSelectionVisible();
     void LaunchEntry(DashAppEntry const &entry);
@@ -104,11 +96,11 @@ private:
 
     std::string search_query_;
     DashLens active_lens_ = DashLens::HOME;
-    int selected_index_ = 0;
-    int hovered_index_ = -1;
-    int hovered_lens_ = -1;
-    bool close_hovered_ = false;
-    float scroll_y_ = 0.0f;
+    int selected_index_   = 0;
+    int hovered_index_    = -1;
+    int hovered_lens_     = -1;
+    bool close_hovered_   = false;
+    float scroll_y_       = 0.0f;
 
     // Official Unity 7 Dash textures
     std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;
@@ -119,7 +111,7 @@ private:
     std::shared_ptr<nux::IOpenGLTexture2D> glow_tex_;
     std::shared_ptr<nux::IOpenGLTexture2D> search_magnify_tex_;
     std::shared_ptr<nux::IOpenGLTexture2D> search_close_tex_;
-    std::vector<std::shared_ptr<nux::IOpenGLTexture2D>> lens_textures_;
+    std::vector<std::shared_ptr<nux::IOpenGLTexture2D> > lens_textures_;
 };
 
 } // namespace unity::dash

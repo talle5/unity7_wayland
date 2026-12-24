@@ -6,12 +6,6 @@
 namespace nux
 {
 
-
-
-
-
-
-
 #define NUX_VK_SPACE        0x020
 #define NUX_VK_EXCLAM       0x021
 #define NUX_VK_QUOTEDBL     0x022
@@ -110,7 +104,6 @@ namespace nux
 #define NUX_VK_BRACERIGHT   0x07d
 #define NUX_VK_ASCIITILDE   0x07e
 
-
 #define NUX_VK_LSHIFT   0xA0
 #define NUX_VK_RSHIFT   0xA1
 #define NUX_VK_LCONTROL 0xA2
@@ -126,7 +119,6 @@ namespace nux
 #define NUX_VK_LALT 0xA4
 #define NUX_VK_RALT 0xA5
 
-
 #define NUX_VK_HOME      0x24
 #define NUX_VK_LEFT      0x25
 #define NUX_VK_UP        0x26
@@ -135,7 +127,6 @@ namespace nux
 #define NUX_VK_PAGE_UP   0x21
 #define NUX_VK_PAGE_DOWN 0x22
 #define NUX_VK_END       0x23
-
 
 #define NUX_VK_BACKSPACE 0x08
 #define NUX_VK_ESCAPE    0x1B
@@ -150,14 +141,6 @@ namespace nux
 #define NUX_VK_CLEAR  0x0C
 #define NUX_VK_SHIFT  0x10
 #define NUX_VK_PAUSE  0x13
-
-
-
-
-
-
-
-
 
 #define NUX_KP_0 0xFFB0
 #define NUX_KP_1 0xFFB1

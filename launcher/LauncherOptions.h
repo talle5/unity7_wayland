@@ -26,8 +26,6 @@
 
 #include <memory>
 
-
-
 namespace unity::launcher
 {
 
@@ -140,7 +138,7 @@ class Options
 
     nux::SimpleSignal<void()> option_changed;
 
-private:
+    private:
     template <typename T> void SetOption(T &field, T const &value)
     {
         if (field != value) {
@@ -173,6 +171,5 @@ private:
 };
 
 }
-
 
 #endif // LAUNCHEROPTIONS_H

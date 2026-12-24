@@ -18,19 +18,14 @@ enum ButtonVisualState {
     VISUAL_STATE_DISABLED = 3
 };
 
-
-
 class AbstractButton : public View
 {
     protected:
-
     bool active_;
 
     bool mouse_pressed_;
 
-
     ButtonVisualState visual_state_{VISUAL_STATE_NORMAL};
-
 
     std::string label_;
     RGB label_color_;
@@ -41,7 +36,7 @@ class AbstractButton : public View
     int pre_layout_height_;
 
     public:
-    AbstractButton()  
+    AbstractButton()
     {
         active_               = false;
         mouse_pressed_        = false;
@@ -73,12 +68,9 @@ class AbstractButton : public View
 
     nux::Signal<void(AbstractButton *)> visual_state_change;
 
-
-
     ButtonVisualState GetVisualState() { return visual_state_; }
 
-    void RecvMouseUp(int , int , unsigned long ,
-                     unsigned long )
+    void RecvMouseUp(int, int, unsigned long, unsigned long)
     {
         if (IsMousePointerInside()) {
             visual_state_ = VISUAL_STATE_PRELIGHT;
@@ -90,21 +82,16 @@ class AbstractButton : public View
         visual_state_change.emit(this);
     }
 
-    void RecvMouseDown(int , int , unsigned long ,
-                       unsigned long )
+    void RecvMouseDown(int, int, unsigned long, unsigned long)
     {
         visual_state_  = VISUAL_STATE_PRESSED;
         mouse_pressed_ = true;
         visual_state_change.emit(this);
     }
 
-    void RecvMouseMove(int , int , int , int ,
-                       unsigned long , unsigned long )
-    {
-    }
+    void RecvMouseMove(int, int, int, int, unsigned long, unsigned long) {}
 
-    void RecvMouseEnter(int , int , unsigned long ,
-                        unsigned long )
+    void RecvMouseEnter(int, int, unsigned long, unsigned long)
     {
         if (mouse_pressed_) {
             visual_state_ = VISUAL_STATE_PRESSED;
@@ -115,8 +102,7 @@ class AbstractButton : public View
         visual_state_change.emit(this);
     }
 
-    void RecvMouseLeave(int , int , unsigned long ,
-                        unsigned long )
+    void RecvMouseLeave(int, int, unsigned long, unsigned long)
     {
         visual_state_ = VISUAL_STATE_NORMAL;
         visual_state_change.emit(this);

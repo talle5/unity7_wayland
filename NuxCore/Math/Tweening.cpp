@@ -9,7 +9,6 @@
 namespace nux
 {
 
-
 double BackEaseIn(double t, double b, double c, double d, double s)
 {
 
@@ -27,9 +26,6 @@ double BackEaseOut(double t, double b, double c, double d, double s)
 double BackEaseInOut(double t, double b, double c, double d, double s)
 {
 
-
-
-
     if ((t /= d / 2) < 1) {
         s *= (1.525);
         return c / 2 * (t * t * ((s + 1) * t - s)) + b;
@@ -39,7 +35,6 @@ double BackEaseInOut(double t, double b, double c, double d, double s)
     t -= 2.0;
     return c / 2 * (t * t * ((s + 1) * t + s) + 2) + b;
 }
-
 
 double BounceEaseOut(double t, double b, double c, double d)
 {
@@ -68,7 +63,6 @@ double BounceEaseInOut(double t, double b, double c, double d)
         return BounceEaseOut(t * 2 - d, 0, c, d) * .5 + c * .5 + b;
 }
 
-
 double CircEaseIn(double t, double b, double c, double d)
 {
 
@@ -92,7 +86,6 @@ double CircEaseInOut(double t, double b, double c, double d)
     return c / 2 * (std::sqrt(1.0 - t * t) + 1) + b;
 }
 
-
 double CubicEaseIn(double t, double b, double c, double d)
 {
     t /= d;
@@ -114,7 +107,6 @@ double CubicEaseInOut(double t, double b, double c, double d)
     t -= 2.0;
     return c / 2 * (t * t * t + 2) + b;
 }
-
 
 double ElasticEaseIn(double t, double b, double c, double d, double a, double p)
 {
@@ -190,7 +182,6 @@ double ElasticEaseInOut(double t, double b, double c, double d, double a, double
     return a * std::pow(2, -10 * t) * std::sin((t * d - s) * (2 * pi) / p) * .5 + c + b;
 }
 
-
 double ExpoEaseIn(double t, double b, double c, double d)
 { return (t == 0) ? b : c * std::pow(2, 10 * (t / d - 1)) + b; }
 
@@ -211,7 +202,6 @@ double ExpoEaseInOut(double t, double b, double c, double d)
     return c / 2 * (-std::pow(2, -10 * --t) + 2) + b;
 }
 
-
 double LinearEaseNone(double t, double b, double c, double d) { return c * t / d + b; }
 
 double LinearEaseIn(double t, double b, double c, double d) { return c * t / d + b; }
@@ -219,7 +209,6 @@ double LinearEaseIn(double t, double b, double c, double d) { return c * t / d +
 double LinearEaseOut(double t, double b, double c, double d) { return c * t / d + b; }
 
 double LinearEaseInOut(double t, double b, double c, double d) { return c * t / d + b; }
-
 
 double QuadEaseIn(double t, double b, double c, double d)
 {
@@ -243,7 +232,6 @@ double QuadEaseInOut(double t, double b, double c, double d)
     return -c / 2 * (t * (t - 2) - 1) + b;
 }
 
-
 double QuartEaseIn(double t, double b, double c, double d)
 {
     t /= d;
@@ -266,7 +254,6 @@ double QuartEaseInOut(double t, double b, double c, double d)
     return -c / 2 * (t * t * t * t - 2) + b;
 }
 
-
 double QuintEaseIn(double t, double b, double c, double d)
 {
     t /= d;
@@ -288,7 +275,6 @@ double QuintEaseInOut(double t, double b, double c, double d)
     t -= 2;
     return c / 2 * (t * t * t * t * t + 2) + b;
 }
-
 
 double SineEaseIn(double t, double b, double c, double d)
 { return -c * std::cos(t / d * (pi / 2)) + c + b; }

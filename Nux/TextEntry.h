@@ -1,10 +1,6 @@
 #ifndef ENTRY_H
 #define ENTRY_H
 
-
-
-
-
 #include "cairo/cairo.h"
 #include "pango/pango.h"
 #include "pango/pangocairo.h"
@@ -19,9 +15,7 @@ class CairoFont
     public:
     enum Style { STYLE_NORMAL, STYLE_ITALIC };
 
-
     enum Weight { WEIGHT_NORMAL, WEIGHT_BOLD };
-
 
     CairoFont(const std::string &family,
 

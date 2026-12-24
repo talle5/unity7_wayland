@@ -4,9 +4,6 @@
 #include "Matrix4.h"
 #include <cmath>
 
-
-
-
 namespace nux
 {
 
@@ -33,8 +30,7 @@ Quaternion::Quaternion(float euler_x, float euler_y, float euler_z)
 
 Quaternion::~Quaternion() = default;
 
-Quaternion &Quaternion::operator=(const Quaternion &quat)
-= default;
+Quaternion &Quaternion::operator=(const Quaternion &quat) = default;
 
 Quaternion Quaternion::operator+(const Quaternion &quat) const
 {
@@ -97,7 +93,6 @@ Quaternion Quaternion::operator/(const float &f) const
     qt.w = w / f;
     return qt;
 }
-
 
 Quaternion &Quaternion::operator+=(const Quaternion &quat)
 {
@@ -220,14 +215,12 @@ void Quaternion::Normalize()
     w   = w / len;
 }
 
-
 float Quaternion::DotProduct(const Quaternion &quat) const
 {
     float d_p;
     d_p = x * quat.x + y * quat.y + z * quat.z + w * quat.w;
     return d_p;
 }
-
 
 float Quaternion::Length() const
 {
@@ -236,14 +229,11 @@ float Quaternion::Length() const
     return len;
 }
 
-
 void Quaternion::FromAngleAxis(float axis_x, float axis_y, float axis_z, float angle_radian)
 {
     float ax = axis_x;
     float ay = axis_y;
     float az = axis_z;
-
-
 
     float len = 1.0f / std::sqrt(ax * ax + ay * ay + az * az);
 
@@ -252,12 +242,11 @@ void Quaternion::FromAngleAxis(float axis_x, float axis_y, float axis_z, float a
     az = az * len;
 
     auto sin_theta_over_two = static_cast<float>(std::sin(angle_radian / 2.0));
-    x                        = ax * sin_theta_over_two;
-    y                        = ay * sin_theta_over_two;
-    z                        = az * sin_theta_over_two;
-    w                        = static_cast<float>(std::cos(angle_radian / 2.0));
+    x                       = ax * sin_theta_over_two;
+    y                       = ay * sin_theta_over_two;
+    z                       = az * sin_theta_over_two;
+    w                       = static_cast<float>(std::cos(angle_radian / 2.0));
 }
-
 
 void Quaternion::FromEulerZXY(float euler_x, float euler_y, float euler_z)
 {
@@ -281,17 +270,14 @@ void Quaternion::GetAngleAxis(Vec3<float> &axis, float &angle_radian) const
     qt.z = z;
     qt.w = w;
 
-
     qt.Normalize();
     angle_radian       = 2.0f * std::acos(qt.w);
     float one_over_sin = 1.0f / std::sqrt(qt.x * qt.x + qt.y * qt.y + qt.z * qt.z);
-
 
     axis.x = qt.x * one_over_sin;
     axis.y = qt.y * one_over_sin;
     axis.z = qt.z * one_over_sin;
 }
-
 
 Matrix4 Quaternion::GetMatrix() const
 {
@@ -322,8 +308,6 @@ Matrix4 Quaternion::GetMatrix() const
     return mat4;
 }
 
-
-
 Quaternion operator*(float f, const Quaternion &quat)
 {
     Quaternion qt;
@@ -337,25 +321,6 @@ Quaternion operator*(float f, const Quaternion &quat)
 Quaternion Slerp(const float t, const Quaternion &lhs, const Quaternion &rhs)
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     float cosine_angle, angle_over_two;
     float coef1, coef2;
     Quaternion qt;
@@ -367,7 +332,6 @@ Quaternion Slerp(const float t, const Quaternion &lhs, const Quaternion &rhs)
     rhs_n.Normalize();
 
     cosine_angle = lhs_n.DotProduct(rhs_n);
-
 
     if (cosine_angle < 0.0) {
         cosine_angle = -cosine_angle;

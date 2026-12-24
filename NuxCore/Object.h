@@ -1,6 +1,5 @@
 
 
-
 #ifndef NUXCORE_OBJECT_H
 #define NUXCORE_OBJECT_H
 
@@ -12,7 +11,7 @@ class Object
     Object()          = default;
     virtual ~Object() = default;
     virtual const char *GetTypeName() const { return "Object"; }
-    const char * GetName() const { return "NuxObject"; }
+    const char *GetName() const { return "NuxObject"; }
 };
 
 template <typename Derived> class GlobalObject

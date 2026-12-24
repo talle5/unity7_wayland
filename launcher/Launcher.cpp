@@ -30,21 +30,17 @@ namespace unity::launcher
 namespace
 {
 
-constexpr int kPadding = 6;
+constexpr int kPadding           = 6;
 constexpr int kSpaceBetweenIcons = 6;
 
 } // namespace
 
 Launcher::Launcher(MockableBaseWindow *parent)
-    : parent_(parent),
-      options_(std::make_shared<Options>())
+    : parent_(parent), options_(std::make_shared<Options>())
 {
 }
 
-Launcher::~Launcher()
-{
-    ReleaseTextures();
-}
+Launcher::~Launcher() { ReleaseTextures(); }
 
 void Launcher::SetModel(LauncherModel::Ptr const &model)
 {
@@ -80,21 +76,21 @@ void Launcher::LoadTextures(std::string const &resources_dir)
     // Official Unity 7 SVG layers rasterized via lunasvg
     theme_.shadow = nux::IOpenGLTexture2D::LoadFromFile(
         resources_dir + "/launcher_icon_shadow_62.svg", 62, 62);
-    theme_.back = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_back_54.svg", 54, 54);
-    theme_.edge = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_edge_54.svg", 54, 54);
+    theme_.back = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_back_54.svg",
+                                                      54, 54);
+    theme_.edge = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_edge_54.svg",
+                                                      54, 54);
     theme_.shine = nux::IOpenGLTexture2D::LoadFromFile(
         resources_dir + "/launcher_icon_shine_54.svg", 54, 54);
     theme_.arrow_ltr = nux::IOpenGLTexture2D::LoadFromFile(
         resources_dir + "/launcher_arrow_ltr_19.svg", 19, 19);
-    theme_.pip_ltr = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_pip_ltr_19.svg", 19, 19);
+    theme_.pip_ltr
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_pip_ltr_19.svg", 19, 19);
 
     // Official Unity 7 PNG textures
-    theme_.glow = nux::IOpenGLTexture2D::LoadFromFile(
-        resources_dir + "/launcher_icon_glow_62.png");
-    bfb_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_bfb.png");
+    theme_.glow
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_icon_glow_62.png");
+    bfb_tex_   = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/launcher_bfb.png");
     sheen_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
     noise_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_noise.png");
     if (noise_tex_) {
@@ -111,8 +107,7 @@ void Launcher::LoadTextures(std::string const &resources_dir)
               << ", pip_ltr=" << (theme_.pip_ltr ? "OK" : "FALHA")
               << ", bfb=" << (bfb_tex_ ? "OK" : "FALHA")
               << ", sheen=" << (sheen_tex_ ? "OK" : "FALHA")
-              << ", noise=" << (noise_tex_ ? "OK" : "FALHA")
-              << ")" << std::endl;
+              << ", noise=" << (noise_tex_ ? "OK" : "FALHA") << ")" << std::endl;
 
     ApplyIconTextures();
 }
@@ -138,7 +133,7 @@ void Launcher::ApplyIconTextures()
         return;
     }
 
-    int app_icons_ok = 0;
+    int app_icons_ok    = 0;
     int app_icons_total = 0;
 
     for (auto const &icon : *model_) {
@@ -191,7 +186,7 @@ void Launcher::ComputeIconGeometries()
     }
 
     int const tile_size = std::min(GetTileSize(), std::max(1, geo.width - 8));
-    int const x = geo.x + (geo.width - tile_size) / 2;
+    int const x         = geo.x + (geo.width - tile_size) / 2;
 
     // Position bottom shelf icons (e.g. Trash) from the bottom edge upward
     int shelf_y = geo.y + geo.height - kPadding;
@@ -214,7 +209,7 @@ void Launcher::ComputeIconGeometries()
     }
 
     int const available_height = std::max(0, shelf_y - (geo.y + kPadding));
-    int step = tile_size + kSpaceBetweenIcons;
+    int step                   = tile_size + kSpaceBetweenIcons;
     if (main_count > 1) {
         int const needed_height = main_count * tile_size + (main_count - 1) * kSpaceBetweenIcons;
         if (needed_height > available_height && available_height > tile_size) {
@@ -243,7 +238,7 @@ void Launcher::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
     GfxContext.PushClippingRectangle(geo);
 
     float const base_alpha = options_ ? options_->background_alpha() : 0.6667f;
-    float const alpha = std::clamp(base_alpha + 0.14f, 0.55f, 0.92f);
+    float const alpha      = std::clamp(base_alpha + 0.14f, 0.55f, 0.92f);
 
     // Classic Unity 7 translucent aubergine vertical gradient
     nux::RGBA const top_bg(0.20f, 0.06f, 0.15f, alpha);
@@ -315,10 +310,9 @@ bool Launcher::HandleMouseMove(float x, float y)
             continue;
         }
         auto const &g = icon->GetGeometry();
-        bool const hit = pos.x >= static_cast<float>(g.x)
-            && pos.x <= static_cast<float>(g.x + g.width)
-            && pos.y >= static_cast<float>(g.y)
-            && pos.y <= static_cast<float>(g.y + g.height);
+        bool const hit
+            = pos.x >= static_cast<float>(g.x) && pos.x <= static_cast<float>(g.x + g.width)
+              && pos.y >= static_cast<float>(g.y) && pos.y <= static_cast<float>(g.y + g.height);
 
         if (icon->IsHovered() != hit) {
             icon->SetHovered(hit);
@@ -355,11 +349,10 @@ bool Launcher::HandleMouseClick(float x, float y)
         if (!icon || !icon->IsVisible()) {
             continue;
         }
-        auto const &g = icon->GetGeometry();
-        bool const hit = x >= static_cast<float>(g.x)
-            && x <= static_cast<float>(g.x + g.width)
-            && y >= static_cast<float>(g.y)
-            && y <= static_cast<float>(g.y + g.height);
+        auto const &g  = icon->GetGeometry();
+        bool const hit = x >= static_cast<float>(g.x) && x <= static_cast<float>(g.x + g.width)
+                         && y >= static_cast<float>(g.y)
+                         && y <= static_cast<float>(g.y + g.height);
 
         if (hit) {
             icon->Activate();

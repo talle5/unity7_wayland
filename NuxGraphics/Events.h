@@ -53,13 +53,6 @@ const long I_SubstructureNotifyMask = (1L << 19);
 #define NUX_KP_LEFT  0xFF96
 #define NUX_KP_RIGHT 0xFF98
 
-
-
-
-
-
-
-
 #define NUX_F1  NUX_VK_F1
 #define NUX_F2  NUX_VK_F2
 #define NUX_F3  NUX_VK_F3
@@ -85,9 +78,6 @@ const long I_SubstructureNotifyMask = (1L << 19);
 #define NUX_F23 NUX_VK_F23
 #define NUX_F24 NUX_VK_F24
 
-
-
-
 #define NUX_EVENT_BUTTON1_UP 0x00001000
 #define NUX_EVENT_BUTTON2_UP 0x00002000
 #define NUX_EVENT_BUTTON3_UP 0x00004000
@@ -107,15 +97,10 @@ const long I_SubstructureNotifyMask = (1L << 19);
 
 #define NUX_STATE_FIRST_EVENT 0x00200000
 
-
-
 #define NUX_STATE_BUTTON1_DOWN 0x01000000
 #define NUX_STATE_BUTTON2_DOWN 0x02000000
 #define NUX_STATE_BUTTON3_DOWN 0x04000000
 #define NUX_STATE_BUTTON4_DOWN 0x08000000
-
-
-
 
 #define NUX_EVENT_BUTTON1_DBLCLICK 0x10000000
 #define NUX_EVENT_BUTTON2_DBLCLICK 0x20000000
@@ -141,7 +126,6 @@ enum MouseButton {
     MOUSE_BUTTON6        = 6,
     MOUSE_BUTTON7        = 7,
 
-
     NUX_INVALID_MOUSE_BUTTON = MOUSE_BUTTON_INVALID,
     NUX_MOUSE_BUTTON1        = MOUSE_BUTTON1,
     NUX_MOUSE_BUTTON2        = MOUSE_BUTTON2,
@@ -162,7 +146,6 @@ enum KeyModifier {
     KEY_MODIFIER_NUMLOCK    = 0x00100000,
     KEY_MODIFIER_SUPER      = 0x00200000,
     KEY_MODIFIER_SCROLLLOCK = 0x00400000,
-
 
     NUX_STATE_SHIFT      = KEY_MODIFIER_SHIFT,
     NUX_STATE_CAPS_LOCK  = KEY_MODIFIER_CAPS_LOCK,
@@ -199,15 +182,11 @@ enum EventType {
     EVENT_DND_DROP,
     EVENT_DND_ENTER,
 
-
     EVENT_DND_LEAVE,
-
 
     EVENT_DND_ENTER_WINDOW,
 
     EVENT_DND_LEAVE_WINDOW,
-
-
 
     NUX_NO_EVENT                = EVENT_NONE,
     NUX_MOUSE_PRESSED           = EVENT_MOUSE_DOWN,
@@ -234,9 +213,7 @@ enum EventType {
     NUX_DND_DROP  = EVENT_DND_DROP,
     NUX_DND_ENTER = EVENT_DND_ENTER,
 
-
     NUX_DND_LEAVE = EVENT_DND_LEAVE,
-
 
     NUX_DND_ENTER_WINDOW = EVENT_DND_ENTER_WINDOW,
 
@@ -246,30 +223,20 @@ enum EventType {
 
 using NuxEventType = EventType;
 
-
-
 MouseButton GetEventButton(unsigned long button_state);
 
-
-
 bool GetButtonState(unsigned long button_state, MouseButton button);
-
-
 
 bool GetKeyModifierState(unsigned long key_modifiers_states, KeyModifier key_modifier);
 
 #define NUX_EVENT__BUFFER_SIZE 16
-
 
 class Event
 {
     public:
     Event();
 
-
-
-
-     void Reset();
+    void Reset();
 
     [[nodiscard]] int GetX() const;
     [[nodiscard]] int GetY() const;
@@ -288,25 +255,15 @@ class Event
     [[nodiscard]] bool IsScrollLockDown() const;
     [[nodiscard]] bool IsSuperKeyDown() const;
 
-
-
     [[nodiscard]] MouseButton GetEventButton() const;
-
-
 
     [[nodiscard]] bool GetButtonState(MouseButton button) const;
 
-
-
     [[nodiscard]] bool GetKeyModifierState(KeyModifier key_modifier) const;
-
-
 
     [[nodiscard]] unsigned long GetKeySym() const;
     [[nodiscard]] unsigned short GetKeyRepeatCount() const;
     [[nodiscard]] const char *GetText() const;
-
-
 
     [[nodiscard]] unsigned long GetVirtualKeyState(unsigned long VirtualKey) const;
 

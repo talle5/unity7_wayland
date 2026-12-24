@@ -34,15 +34,12 @@ template <typename T> class Matrix3x3
     Vec3<T> operator*(const Vec3<T> &) const;
     Matrix3x3<T> operator-();
 
-
     T &operator()(unsigned int i, unsigned int j);
     T operator()(unsigned int i, unsigned int j) const;
 
     T Determinant() const;
     void Inverse();
     Matrix3x3<T> GetInverse() const;
-
-
 
     void Zero();
     void Identity();
@@ -52,12 +49,9 @@ template <typename T> class Matrix3x3
     T m[3][3];
 };
 
-
 template <typename T> Matrix3x3<T>::Matrix3x3() { Identity(); }
 
-
 template <typename T> Matrix3x3<T>::~Matrix3x3() = default;
-
 
 template <typename T> Matrix3x3<T>::Matrix3x3(const Matrix3x3<T> &M)
 {
@@ -72,7 +66,6 @@ template <typename T> Matrix3x3<T>::Matrix3x3(const Matrix3x3<T> &M)
     m[2][2] = M.m[2][2];
 }
 
-
 template <typename T>
 Matrix3x3<T>::Matrix3x3(T a00, T a01, T a02, T a10, T a11, T a12, T a20, T a21, T a22)
 {
@@ -86,7 +79,6 @@ Matrix3x3<T>::Matrix3x3(T a00, T a01, T a02, T a10, T a11, T a12, T a20, T a21, 
     m[2][1] = a21;
     m[2][2] = a22;
 }
-
 
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator=(const Matrix3x3<T> &M)
 {
@@ -114,7 +106,6 @@ template <typename T> bool Matrix3x3<T>::operator==(const Matrix3x3<T> &M)
     return true;
 }
 
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator*(const Matrix3x3<T> &iM) const
 {
     Matrix3x3<T> oM;
@@ -134,7 +125,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::operator*(const Matrix3x3<T> &i
     return oM;
 }
 
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator+(const Matrix3x3<T> &iM) const
 {
     Matrix3x3<T> oM;
@@ -152,7 +142,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::operator+(const Matrix3x3<T> &i
     return oM;
 }
 
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator-(const Matrix3x3<T> &iM) const
 {
     Matrix3x3<T> oM;
@@ -169,7 +158,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::operator-(const Matrix3x3<T> &i
 
     return oM;
 }
-
 
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator*=(const Matrix3x3<T> &iM) const
 {
@@ -191,7 +179,6 @@ template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator*=(const Matrix3x3<T> 
     return *this;
 }
 
-
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator+=(const Matrix3x3<T> &iM) const
 {
     Matrix3x3<T> oM;
@@ -209,7 +196,6 @@ template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator+=(const Matrix3x3<T> 
     *this = oM;
     return *this;
 }
-
 
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator-=(const Matrix3x3<T> &iM) const
 {
@@ -229,7 +215,6 @@ template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator-=(const Matrix3x3<T> 
     return *this;
 }
 
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator*(const T &f) const
 {
     Matrix3x3<T> oM;
@@ -247,7 +232,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::operator*(const T &f) const
     return oM;
 }
 
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator/(const T &f) const
 {
     Matrix3x3<T> oM;
@@ -264,7 +248,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::operator/(const T &f) const
 
     return oM;
 }
-
 
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator*=(const T &f) const
 {
@@ -284,7 +267,6 @@ template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator*=(const T &f) const
     return *this;
 }
 
-
 template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator/=(const T &f) const
 {
     Matrix3x3<T> oM;
@@ -303,7 +285,6 @@ template <typename T> Matrix3x3<T> &Matrix3x3<T>::operator/=(const T &f) const
     return *this;
 }
 
-
 template <typename T> Vec3<T> Matrix3x3<T>::operator*(const Vec3<T> &V) const
 {
     Vec3<T> oV;
@@ -314,7 +295,6 @@ template <typename T> Vec3<T> Matrix3x3<T>::operator*(const Vec3<T> &V) const
 
     return oV;
 }
-
 
 template <typename T> Matrix3x3<T> Matrix3x3<T>::operator-()
 {
@@ -339,7 +319,6 @@ template <typename T> T &Matrix3x3<T>::operator()(unsigned int i, unsigned int j
 template <typename T> T Matrix3x3<T>::operator()(unsigned int i, unsigned int j) const
 { return m[i][j]; }
 
-
 template <typename T> void Matrix3x3<T>::Zero()
 {
     m[0][0] = 0.0;
@@ -351,10 +330,7 @@ template <typename T> void Matrix3x3<T>::Zero()
     m[2][0] = 0.0;
     m[2][1] = 0.0;
     m[2][2] = 0.0;
-
-
 }
-
 
 template <typename T> void Matrix3x3<T>::Identity()
 {
@@ -414,19 +390,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::GetInverse() const
     return Temp;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <typename T> Matrix3x3<T> Matrix3x3<T>::IDENTITY()
 {
     Matrix3x3<T> matrix;
@@ -440,7 +403,6 @@ template <typename T> Matrix3x3<T> Matrix3x3<T>::ZERO()
     matrix.Zero();
     return matrix;
 }
-
 
 template <typename T> Matrix3x3<T> operator*(const T &lhs, const Matrix3x3<T> &rhs)
 {

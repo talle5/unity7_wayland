@@ -11,11 +11,11 @@ class UnityWindowManagerBridge;
 
 class NuxShellHost
 {
-public:
+    public:
     explicit NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge);
     ~NuxShellHost();
 
-    NuxShellHost(NuxShellHost const &) = delete;
+    NuxShellHost(NuxShellHost const &)            = delete;
     NuxShellHost &operator=(NuxShellHost const &) = delete;
 
     void RunOnDisplay(struct wl_display *display);
@@ -23,7 +23,7 @@ public:
     void ToggleDash();
     void NotifyDesktopStateChanged();
 
-private:
+    private:
     void SignalWakeup();
 
     unity::wm::UnityWindowManagerBridge &bridge_;

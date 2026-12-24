@@ -13,7 +13,6 @@
 
 #include "Rect.h"
 
-
 #include "View.h"
 #include "VirtualKeyCodes.h"
 #include "cairo/cairo.h"
@@ -78,8 +77,6 @@ static std::string CleanupLineBreaks(const char *source)
     return result;
 }
 
-
-
 CairoFont::CairoFont(const std::string &family,
 
                      double pt_size, Style style, Weight weight)
@@ -103,11 +100,10 @@ CairoFont::~CairoFont() { pango_font_description_free(font_); }
 (TextEntry);
 
 TextEntry::TextEntry(const char *text)
-    : View(),  _texture2D(nullptr), 
-      cached_layout_(nullptr), preedit_attrs_(nullptr), completion_color_(color::Gray),
-       font_family_("Ubuntu"), 
-      font_options_(cairo_font_options_create()),  _text_color(color::White),
-      align_(CairoGraphics::ALIGN_LEFT) 
+    : View(), _texture2D(nullptr), cached_layout_(nullptr), preedit_attrs_(nullptr),
+      completion_color_(color::Gray), font_family_("Ubuntu"),
+      font_options_(cairo_font_options_create()), _text_color(color::White),
+      align_(CairoGraphics::ALIGN_LEFT)
 {
     cairo_font_options_set_antialias(font_options_, CAIRO_ANTIALIAS_SUBPIXEL);
     cairo_font_options_set_hint_style(font_options_, CAIRO_HINT_STYLE_FULL);
@@ -126,8 +122,7 @@ TextEntry::TextEntry(const char *text)
         RecvKeyEvent(NUX_KEYUP, keysym, state, nullptr, 0);
     });
 
-    geometry_changed.connect(
-        [this](Area * , Geometry & ) { QueueRefresh(true, false); });
+    geometry_changed.connect([this](Area *, Geometry &) { QueueRefresh(true, false); });
 
     begin_key_focus.connect(nux::MemFun(this, &TextEntry::RecvStartKeyFocus));
     end_key_focus.connect(nux::MemFun(this, &TextEntry::RecvEndKeyFocus));
@@ -162,7 +157,7 @@ long TextEntry::PostLayoutManagement(long layoutResult)
     return result;
 }
 
-void TextEntry::GeometryChanged(bool , bool )
+void TextEntry::GeometryChanged(bool, bool)
 {
     update_canvas_ = true;
     View::GeometryChanged(true, true);
@@ -175,12 +170,12 @@ Area *TextEntry::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEve
     return area;
 }
 
-void TextEntry::ProcessMouseEvent(int event_type, int x, int y, int , int ,
+void TextEntry::ProcessMouseEvent(int event_type, int x, int y, int, int,
                                   unsigned long button_flags, unsigned long key_flags)
 {
-    int X     = static_cast<int>(x ) - kInnerBorderX - scroll_offset_x_;
-    int Y     = static_cast<int>(y ) - kInnerBorderY - scroll_offset_y_;
-    int index = XYToTextIndex(X, Y);
+    int X              = static_cast<int>(x) - kInnerBorderX - scroll_offset_x_;
+    int Y              = static_cast<int>(y) - kInnerBorderY - scroll_offset_y_;
+    int index          = XYToTextIndex(X, Y);
     MouseButton button = GetEventButton(button_flags);
 
     if (event_type == NUX_MOUSE_PRESSED && (button == 2 || button == 3)) {
@@ -209,7 +204,6 @@ void TextEntry::ProcessMouseEvent(int event_type, int x, int y, int , int ,
     } else if (event_type == NUX_MOUSE_PRESSED) {
         if (key_flags & NUX_STATE_SHIFT) {
 
-
             if (index > sel_start && index < sel_end)
                 SetCursor(index);
             else if (index <= sel_start)
@@ -224,16 +218,11 @@ void TextEntry::ProcessMouseEvent(int event_type, int x, int y, int , int ,
     }
 
     QueueRefresh(false, true);
-
 }
 
-void TextEntry::ProcessKeyEvent(unsigned long event_type,
-                                unsigned long keysym,
-                                unsigned long state,
-                                const char *character,
-                                unsigned short  )
+void TextEntry::ProcessKeyEvent(unsigned long event_type, unsigned long keysym,
+                                unsigned long state, const char *character, unsigned short)
 {
-
 
     if (event_type == NUX_KEYUP)
         return;
@@ -253,7 +242,6 @@ void TextEntry::ProcessKeyEvent(unsigned long event_type,
         return;
     }
 
-
     if (keysym == NUX_VK_TAB)
         return;
 
@@ -266,7 +254,6 @@ void TextEntry::ProcessKeyEvent(unsigned long event_type,
     bool shift          = (state & NUX_STATE_SHIFT);
     bool ctrl           = (state & NUX_STATE_CTRL);
     bool handled        = false;
-
 
     if (event_type == NUX_KEYDOWN) {
         if (keyval == NUX_VK_LEFT) {
@@ -353,22 +340,7 @@ void TextEntry::ProcessKeyEvent(unsigned long event_type,
             handled = true;
         }
 
-
-
-
     } else {
-
-
-
-
-
-
-
-
-
-
-
-
     }
 
     if (!handled && character) {
@@ -395,21 +367,12 @@ void TextEntry::RecvMouseDrag(int x, int y, int dx, int dy, unsigned long button
                               unsigned long key_flags)
 { ProcessMouseEvent(NUX_MOUSE_MOVE, x, y, dx, dy, button_flags, key_flags); }
 
-void TextEntry::RecvMouseEnter(int , int , unsigned long ,
-                               unsigned long )
-{
-}
+void TextEntry::RecvMouseEnter(int, int, unsigned long, unsigned long) {}
 
-void TextEntry::RecvMouseLeave(int , int , unsigned long ,
-                               unsigned long )
-{
-}
+void TextEntry::RecvMouseLeave(int, int, unsigned long, unsigned long) {}
 
-void TextEntry::RecvKeyEvent(unsigned long eventType,
-                             unsigned long keysym,
-                             unsigned long state,
-                             const char *character,
-                             unsigned short keyCount )
+void TextEntry::RecvKeyEvent(unsigned long eventType, unsigned long keysym, unsigned long state,
+                             const char *character, unsigned short keyCount)
 { ProcessKeyEvent(eventType, keysym, state, character, keyCount); }
 
 void TextEntry::RecvStartKeyFocus()
@@ -430,7 +393,7 @@ void TextEntry::RecvEndKeyFocus()
     FocusOutx();
 }
 
-void TextEntry::Draw(GraphicsEngine &gfxContext, bool )
+void TextEntry::Draw(GraphicsEngine &gfxContext, bool)
 {
     MainDraw();
     Geometry base = GetGeometry();
@@ -452,10 +415,7 @@ void TextEntry::Draw(GraphicsEngine &gfxContext, bool )
     gfxContext.PopClippingRectangle();
 }
 
-void TextEntry::DrawContent(GraphicsEngine & , bool )
-{
-
-}
+void TextEntry::DrawContent(GraphicsEngine &, bool) {}
 
 TextEntry::SearchState TextEntry::GetCompositionForList(std::vector<unsigned long> const &input,
                                                         std::string &composition)
@@ -515,7 +475,6 @@ void TextEntry::SetText(const char *text)
     cursor_          = 0;
     selection_bound_ = 0;
     need_im_reset_   = true;
-
 
     text_input_mode_ = true;
     QueueRefresh(true, true);
@@ -582,9 +541,6 @@ void TextEntry::MainDraw()
         edit_canvas->PopState();
     }
 
-
-
-
     CairoGraphics *final_canvas = new CairoGraphics(CAIRO_FORMAT_ARGB32, edit_canvas->GetWidth(),
                                                     edit_canvas->GetHeight());
 
@@ -618,10 +574,8 @@ void TextEntry::FocusInx()
 {
     if (!focused_) {
         focused_ = true;
-        if (!readonly_ ) {
+        if (!readonly_) {
             need_im_reset_ = true;
-
-
         }
         cursor_visible_    = true;
         selection_changed_ = true;
@@ -635,9 +589,8 @@ void TextEntry::FocusOutx()
 {
     if (focused_) {
         focused_ = false;
-        if (!readonly_ ) {
+        if (!readonly_) {
             need_im_reset_ = true;
-
         }
         cursor_visible_    = false;
         selection_changed_ = true;
@@ -647,7 +600,6 @@ void TextEntry::FocusOutx()
             g_source_remove(cursor_blink_timer_);
             cursor_blink_timer_ = 0;
         }
-
 
         QueueRefresh(true, false);
     }
@@ -737,7 +689,6 @@ void TextEntry::ResetImContext()
     if (need_im_reset_) {
         need_im_reset_ = false;
 
-
         ResetPreedit();
     }
 }
@@ -809,10 +760,6 @@ void TextEntry::DrawText(CairoGraphics *canvas)
 
         canvas->PopState();
     }
-
-
-
-
 
     if (!selection_region_.empty()) {
         canvas->PushState();
@@ -922,8 +869,6 @@ void TextEntry::DrawCursor(CairoGraphics *canvas)
     int weak_x, weak_y, weak_height;
     GetCursorLocationInLayout(&strong_x, &strong_y, &strong_height, &weak_x, &weak_y,
                               &weak_height);
-
-
 
     canvas->DrawLine(strong_x + kInnerBorderX + scroll_offset_x_ + 0.5,
                      strong_y + kInnerBorderY + scroll_offset_y_,
@@ -1050,7 +995,6 @@ PangoLayout *TextEntry::CreateLayout()
     PangoAttrList *tmp_attrs = pango_attr_list_new();
     std::string tmp_string;
 
-
     pango_cairo_context_set_font_options(pango_layout_get_context(layout), font_options_);
     pango_cairo_context_set_resolution(pango_layout_get_context(layout), font_dpi_);
 
@@ -1064,7 +1008,7 @@ PangoLayout *TextEntry::CreateLayout()
     pango_layout_set_single_paragraph_mode(layout, !multiline_);
 
     if (preedit_.length()) {
-        auto cursor_index   = static_cast<size_t>(cursor_);
+        auto cursor_index     = static_cast<size_t>(cursor_);
         size_t text_length    = text_.length();
         size_t preedit_length = preedit_.length();
         if (visible_) {
@@ -1105,7 +1049,6 @@ PangoLayout *TextEntry::CreateLayout()
 
     pango_layout_set_text(layout, tmp_string.c_str(), static_cast<int>(tmp_string.length()));
 
-
     PangoAttribute *attr;
     if (underline_) {
         attr              = pango_attr_underline_new(PANGO_UNDERLINE_SINGLE);
@@ -1129,10 +1072,10 @@ PangoLayout *TextEntry::CreateLayout()
 
     {
 
-        auto *font = new CairoFont(
-            font_family_.empty() ? kDefaultFontName : font_family_.c_str(), font_size_,
-            italic_ ? CairoFont::STYLE_ITALIC : CairoFont::STYLE_NORMAL,
-            bold_ ? CairoFont::WEIGHT_BOLD : CairoFont::WEIGHT_NORMAL);
+        auto *font = new CairoFont(font_family_.empty() ? kDefaultFontName : font_family_.c_str(),
+                                   font_size_,
+                                   italic_ ? CairoFont::STYLE_ITALIC : CairoFont::STYLE_NORMAL,
+                                   bold_ ? CairoFont::WEIGHT_BOLD : CairoFont::WEIGHT_NORMAL);
         nuxAssert(font);
         attr              = pango_attr_font_desc_new(font->GetFontDescription());
         attr->start_index = 0;
@@ -1144,7 +1087,6 @@ PangoLayout *TextEntry::CreateLayout()
     pango_layout_set_attributes(layout, tmp_attrs);
     pango_attr_list_unref(tmp_attrs);
 
-
     if (!wrap_ && pango_layout_get_line_count(layout) <= 1
         && align_ != CairoGraphics::ALIGN_CENTER) {
         PangoDirection dir;
@@ -1155,19 +1097,11 @@ PangoLayout *TextEntry::CreateLayout()
 
         if (dir == PANGO_DIRECTION_NEUTRAL) {
 
-
-
-
-
-
-
             dir = PANGO_DIRECTION_LTR;
         }
 
-
         PangoAlignment pango_align
             = (align_ == CairoGraphics::ALIGN_RIGHT ? PANGO_ALIGN_RIGHT : PANGO_ALIGN_LEFT);
-
 
         if (dir == PANGO_DIRECTION_RTL) {
             pango_align
@@ -1411,35 +1345,7 @@ void TextEntry::DeleteSelection()
         DeleteText(start, end);
 }
 
-void TextEntry::CopyClipboard()
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
+void TextEntry::CopyClipboard() {}
 
 void TextEntry::CutClipboard()
 {
@@ -1448,21 +1354,9 @@ void TextEntry::CutClipboard()
     QueueRefresh(true, true);
 }
 
-void TextEntry::PasteClipboard()
-{
+void TextEntry::PasteClipboard() {}
 
-
-
-
-
-
-
-}
-
-void TextEntry::PastePrimaryClipboard()
-{
-
-}
+void TextEntry::PastePrimaryClipboard() {}
 
 void TextEntry::BackSpace(MovementStep step)
 {
@@ -1503,9 +1397,6 @@ void TextEntry::ToggleOverwrite() { overwrite_ = !overwrite_; }
 void TextEntry::UpdateSelectionRegion()
 {
     selection_region_.clear();
-
-
-
 
     int start_index, end_index;
     if (GetSelectionBounds(&start_index, &end_index)) {
@@ -1556,7 +1447,6 @@ void TextEntry::MoveCursor(MovementStep step, int count, bool extend_selection)
         selection_bound_   = cursor_;
         cursor_moved.emit(cursor_);
     }
-
 
     switch (step) {
     case VISUALLY:
@@ -1627,8 +1517,6 @@ int TextEntry::MoveWords(int current_index, int count)
         return static_cast<int>(count > 0 ? text_.length() : 0);
     }
 
-
-
     PangoLayout *layout = EnsureLayout();
     int n_log_attrs;
     PangoLogAttr *log_attrs;
@@ -1637,7 +1525,6 @@ int TextEntry::MoveWords(int current_index, int count)
     int index        = TextIndexToLayoutIndex(current_index, false);
     int line_index;
     pango_layout_index_to_line_x(layout, index, false, &line_index, nullptr);
-
 
     int line_count = pango_layout_get_line_count(layout);
     if (line_index >= line_count) {
@@ -1688,8 +1575,7 @@ int TextEntry::MoveWords(int current_index, int count)
                     --offset;
                 }
             }
-            while (ptr )
-
+            while (ptr)
 
             {
                 ptr = g_utf8_find_prev_char(text, ptr);
@@ -1724,9 +1610,7 @@ int TextEntry::MoveDisplayLines(int current_index, int count)
     int x_off           = 0;
     PangoRectangle rect;
 
-
     pango_layout_index_to_line_x(layout, index, false, &line_index, &x_off);
-
 
     if (line_index >= n_lines) {
         line_index = n_lines - 1;
@@ -1756,7 +1640,6 @@ int TextEntry::MoveDisplayLines(int current_index, int count)
         pango_layout_get_cursor_pos(layout, line->start_index, &rect, nullptr);
     }
 
-
     x_off -= rect.x;
     if (x_off < 0)
         x_off = 0;
@@ -1771,7 +1654,6 @@ int TextEntry::MovePages(int current_index, int count)
     nuxAssert(current_index >= 0 && current_index <= static_cast<int>(text_.length()));
     nuxAssert(count);
     nuxAssert(preedit_.length() == 0);
-
 
     PangoLayout *layout = EnsureLayout();
     int layout_height;
@@ -1792,21 +1674,14 @@ int TextEntry::MoveLineEnds(int current_index, int count)
     int index           = TextIndexToLayoutIndex(current_index, false);
     int line_index      = 0;
 
-
     pango_layout_index_to_line_x(layout, index, false, &line_index, nullptr);
-
 
     int line_count = pango_layout_get_line_count(layout);
     if (line_index >= line_count) {
         line_index = line_count - 1;
     }
 
-
-
-
-
     PangoLayoutLine *line = pango_layout_get_line(layout, line_index);
-
 
     if (line->length == 0)
         return current_index;
@@ -1824,7 +1699,6 @@ void TextEntry::SetCursor(int cursor)
 {
     if (cursor != cursor_) {
         ResetImContext();
-
 
         if (cursor_ != selection_bound_)
             selection_changed_ = true;
@@ -1855,8 +1729,6 @@ int TextEntry::XYToTextIndex(int x, int y)
     index = static_cast<int>(g_utf8_offset_to_pointer(text + index, trailing) - text);
 
     index = LayoutIndexToTextIndex(index);
-
-
 
     int preedit_length = static_cast<int>(preedit_.length());
     if (preedit_length && index > cursor_) {
@@ -1891,8 +1763,6 @@ void TextEntry::SetSelectionBounds(int selection_bound, int cursor)
             cursor_moved_ = true;
             cursor_moved.emit(cursor);
         }
-
-
     }
 }
 
@@ -1918,8 +1788,7 @@ void TextEntry::SetFontOptions(const cairo_font_options_t *options)
     QueueRefresh(true, true);
 }
 
-bool TextEntry::InspectKeyEvent(unsigned int , unsigned int ,
-                                const char * )
+bool TextEntry::InspectKeyEvent(unsigned int, unsigned int, const char *)
 {
     nux::Event const &cur_event = nux::GraphicsEngine::GetPtr().GetCurrentEvent();
 
@@ -1930,7 +1799,6 @@ bool TextEntry::InspectKeyEvent(nux::Event const &event)
 {
     unsigned int eventType = event.type;
     unsigned int key_sym   = event.GetKeySym();
-
 
     if (event.GetKeyModifierState(KEY_MODIFIER_SUPER)
         || event.GetKeyModifierState(KEY_MODIFIER_ALT))
@@ -1948,12 +1816,10 @@ bool TextEntry::InspectKeyEvent(nux::Event const &event)
 
             if (multiline_ && (key_sym == NUX_VK_UP)) {
 
-
                 return true;
             }
 
             if (multiline_ && (key_sym == NUX_VK_DOWN)) {
-
 
                 return true;
             }
@@ -1961,15 +1827,11 @@ bool TextEntry::InspectKeyEvent(nux::Event const &event)
             if ((!multiline_) && (!lose_key_focus_on_key_nav_direction_up_)
                 && (key_sym == NUX_VK_UP)) {
 
-
-
                 return true;
             }
 
             if ((!multiline_) && (!lose_key_focus_on_key_nav_direction_down_)
                 && (key_sym == NUX_VK_DOWN)) {
-
-
 
                 return true;
             }
@@ -1984,14 +1846,10 @@ bool TextEntry::InspectKeyEvent(nux::Event const &event)
         if (key_sym == NUX_VK_UP || key_sym == NUX_VK_DOWN || key_sym == NUX_VK_ESCAPE) {
             if ((!multiline_) && (!lose_key_focus_on_key_nav_direction_up_) && NUX_VK_UP) {
 
-
-
                 return true;
             }
 
             if ((!multiline_) && (!lose_key_focus_on_key_nav_direction_down_) && NUX_VK_DOWN) {
-
-
 
                 return true;
             }
@@ -2006,8 +1864,6 @@ bool TextEntry::InspectKeyEvent(nux::Event const &event)
 
     return true;
 }
-
-
 
 void TextEntry::MoveCursorToLineStart() { MoveCursor(DISPLAY_LINE_ENDS, -1, false); }
 
@@ -2059,16 +1915,11 @@ void TextEntry::SetVisibility(bool visible)
         visible_ = visible;
 
         if (!readonly_) {
-            if (focused_) {
-
-            }
-
+            if (focused_) {}
 
             ResetPreedit();
 
-            if (focused_) {
-
-            }
+            if (focused_) {}
         }
 
         ResetLayout();
@@ -2077,7 +1928,7 @@ void TextEntry::SetVisibility(bool visible)
 
 using UTF16Char = unsigned short;
 using UTF32Char = unsigned int;
-using UTF8Char = unsigned char;
+using UTF8Char  = unsigned char;
 static const UTF8Char kTrailingBytesForUTF8[256]
     = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2088,7 +1939,6 @@ static const UTF8Char kTrailingBytesForUTF8[256]
        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
        2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5};
-
 
 size_t GetUTF8CharLength(const char *src)
 { return src ? (kTrailingBytesForUTF8[static_cast<UTF8Char>(*src)] + 1) : 0; }

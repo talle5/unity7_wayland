@@ -32,9 +32,7 @@ LauncherModel::LauncherModel() = default;
 std::string LauncherModel::GetName() const { return "LauncherModel"; }
 
 bool LauncherModel::IconShouldShelf(std::shared_ptr<LauncherIcon> const &icon) const
-{
-    return icon->GetPosition() == LauncherIcon::Position::END;
-}
+{ return icon->GetPosition() == LauncherIcon::Position::END; }
 
 bool LauncherModel::CompareIcons(std::shared_ptr<LauncherIcon> const &first,
                                  std::shared_ptr<LauncherIcon> const &second)
@@ -106,9 +104,7 @@ void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
 }
 
 void LauncherModel::OnIconRemove(std::shared_ptr<LauncherIcon> const &icon)
-{
-    icon->SetRemoved(true);
-}
+{ icon->SetRemoved(true); }
 
 void LauncherModel::Save() { saved.emit(); }
 
@@ -171,7 +167,7 @@ void LauncherModel::ReorderBefore(std::shared_ptr<LauncherIcon> const &icon,
         return;
 
     bool found_target = false;
-    bool center = false;
+    bool center       = false;
 
     for (auto const &icon_it : _inner) {
         if (icon_it == icon) {
@@ -192,7 +188,7 @@ void LauncherModel::ReorderBefore(std::shared_ptr<LauncherIcon> const &icon,
             if (animate && center)
                 icon_it->SaveCenter();
 
-            center = !center;
+            center        = !center;
             new_priority += -1;
             icon->SetSortPriority(new_priority);
 
@@ -218,14 +214,14 @@ void LauncherModel::ReorderSmart(std::shared_ptr<LauncherIcon> const &icon,
     if (icon->GetPosition() != other->GetPosition())
         return;
 
-    bool found_icon = false;
+    bool found_icon   = false;
     bool found_target = false;
-    bool center = false;
+    bool center       = false;
 
     for (auto const &icon_it : _inner) {
         if (icon_it == icon) {
             found_icon = true;
-            center = !center;
+            center     = !center;
             continue;
         }
 
@@ -242,7 +238,7 @@ void LauncherModel::ReorderSmart(std::shared_ptr<LauncherIcon> const &icon,
             if (animate && center)
                 icon_it->SaveCenter();
 
-            center = !center;
+            center        = !center;
             new_priority += found_icon ? 1 : -1;
             icon->SetSortPriority(new_priority);
 
@@ -262,9 +258,7 @@ void LauncherModel::ReorderSmart(std::shared_ptr<LauncherIcon> const &icon,
 int LauncherModel::Size() const { return static_cast<int>(_inner.size()); }
 
 std::shared_ptr<LauncherIcon> const &LauncherModel::Selection() const
-{
-    return _inner[selection_];
-}
+{ return _inner[selection_]; }
 
 int LauncherModel::SelectionIndex() const { return selection_; }
 
@@ -321,8 +315,8 @@ void LauncherModel::SelectPrevious()
     }
 }
 
-std::shared_ptr<LauncherIcon> LauncherModel::GetClosestIcon(
-    std::shared_ptr<LauncherIcon> const &icon, bool &is_before) const
+std::shared_ptr<LauncherIcon>
+LauncherModel::GetClosestIcon(std::shared_ptr<LauncherIcon> const &icon, bool &is_before) const
 {
     std::shared_ptr<LauncherIcon> prev, next;
     bool found_target = false;
@@ -352,7 +346,7 @@ std::shared_ptr<LauncherIcon> LauncherModel::GetClosestIcon(
 
 int LauncherModel::IconIndex(std::shared_ptr<LauncherIcon> const &target) const
 {
-    int pos = 0;
+    int pos    = 0;
     bool found = false;
 
     for (auto const &icon : _inner) {

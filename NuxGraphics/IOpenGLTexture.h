@@ -9,12 +9,10 @@ namespace nux
 
 class IOpenGLBaseTexture
 {
-public:
+    public:
     IOpenGLBaseTexture(unsigned int width, unsigned int height, GLenum format)
         : _Width(static_cast<int>(width)), _Height(static_cast<int>(height)), _PixelFormat(format)
-    {
-        glGenTextures(1, &_TextureID);
-    }
+    { glGenTextures(1, &_TextureID); }
 
     virtual ~IOpenGLBaseTexture()
     {
@@ -24,7 +22,7 @@ public:
         }
     }
 
-    IOpenGLBaseTexture(IOpenGLBaseTexture const &) = delete;
+    IOpenGLBaseTexture(IOpenGLBaseTexture const &)            = delete;
     IOpenGLBaseTexture &operator=(IOpenGLBaseTexture const &) = delete;
 
     [[nodiscard]] int GetWidth() const { return _Width; }
@@ -52,26 +50,25 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, static_cast<GLint>(wrap_t));
     }
 
-protected:
-    GLuint _TextureID = 0;
-    int _Width = 0;
-    int _Height = 0;
+    protected:
+    GLuint _TextureID   = 0;
+    int _Width          = 0;
+    int _Height         = 0;
     GLenum _PixelFormat = GL_RGBA;
 };
 
 class IOpenGLTexture2D : public IOpenGLBaseTexture
 {
-public:
-    IOpenGLTexture2D(int width, int height, GLenum format = GL_RGBA,
-                     void const *data = nullptr)
-        : IOpenGLBaseTexture(static_cast<unsigned int>(width),
-                             static_cast<unsigned int>(height), format)
+    public:
+    IOpenGLTexture2D(int width, int height, GLenum format = GL_RGBA, void const *data = nullptr)
+        : IOpenGLBaseTexture(static_cast<unsigned int>(width), static_cast<unsigned int>(height),
+                             format)
     {
         glBindTexture(GL_TEXTURE_2D, _TextureID);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         GLint internal_fmt = (format == GL_RED) ? GL_R8 : static_cast<GLint>(format);
-        glTexImage2D(GL_TEXTURE_2D, 0, internal_fmt, width, height, 0, format,
-                     GL_UNSIGNED_BYTE, data);
+        glTexImage2D(GL_TEXTURE_2D, 0, internal_fmt, width, height, 0, format, GL_UNSIGNED_BYTE,
+                     data);
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -95,9 +92,8 @@ public:
         return std::make_shared<IOpenGLTexture2D>(width, height, GL_RGBA, pixels);
     }
 
-    static std::shared_ptr<IOpenGLTexture2D> LoadFromFile(std::string const &path,
-                                                          int target_width = -1,
-                                                          int target_height = -1);
+    static std::shared_ptr<IOpenGLTexture2D>
+    LoadFromFile(std::string const &path, int target_width = -1, int target_height = -1);
 };
 
 } // namespace nux

@@ -9,15 +9,9 @@
 namespace unity
 {
 
-WallpaperView::WallpaperView(MockableBaseWindow *parent)
-    : parent_(parent)
-{
-}
+WallpaperView::WallpaperView(MockableBaseWindow *parent) : parent_(parent) {}
 
-WallpaperView::~WallpaperView()
-{
-    ReleaseTextures();
-}
+WallpaperView::~WallpaperView() { ReleaseTextures(); }
 
 void WallpaperView::LoadTextures(std::string const &resources_dir)
 {
@@ -75,43 +69,38 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
     GfxContext.PushClippingRectangle(geo);
 
     if (wallpaper_tex_) {
-        float const tw = static_cast<float>(std::max(1, wallpaper_tex_->GetWidth()));
-        float const th = static_cast<float>(std::max(1, wallpaper_tex_->GetHeight()));
-        float const gw = static_cast<float>(geo.width);
-        float const gh = static_cast<float>(geo.height);
+        float const tw    = static_cast<float>(std::max(1, wallpaper_tex_->GetWidth()));
+        float const th    = static_cast<float>(std::max(1, wallpaper_tex_->GetHeight()));
+        float const gw    = static_cast<float>(geo.width);
+        float const gh    = static_cast<float>(geo.height);
         float const scale = std::max(gw / tw, gh / th);
-        int const draw_w = static_cast<int>(tw * scale + 0.5f);
-        int const draw_h = static_cast<int>(th * scale + 0.5f);
-        int const draw_x = geo.x + (geo.width - draw_w) / 2;
-        int const draw_y = geo.y + (geo.height - draw_h) / 2;
+        int const draw_w  = static_cast<int>(tw * scale + 0.5f);
+        int const draw_h  = static_cast<int>(th * scale + 0.5f);
+        int const draw_x  = geo.x + (geo.width - draw_w) / 2;
+        int const draw_y  = geo.y + (geo.height - draw_h) / 2;
         GfxContext.QRP_1Tex(draw_x, draw_y, draw_w, draw_h, wallpaper_tex_.get());
     } else {
         // Authentic nostalgic Ubuntu Unity 7 aubergine-to-warm-orange backdrop
         GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
-                                      nux::RGBA(0.294f, 0.078f, 0.239f, 1.0f),   // #4B143D
-                                      nux::RGBA(0.173f, 0.000f, 0.118f, 1.0f));  // #2C001E
+                                      nux::RGBA(0.294f, 0.078f, 0.239f, 1.0f),  // #4B143D
+                                      nux::RGBA(0.173f, 0.000f, 0.118f, 1.0f)); // #2C001E
 
         // Upper-right warm Ubuntu orange glow
         int const glow1_d = std::max(geo.width, geo.height);
-        GfxContext.QRP_RoundedRect(geo.x + geo.width - (glow1_d * 3) / 5,
-                                   geo.y - glow1_d / 3,
-                                   glow1_d, glow1_d,
-                                   static_cast<float>(glow1_d) * 0.5f,
+        GfxContext.QRP_RoundedRect(geo.x + geo.width - (glow1_d * 3) / 5, geo.y - glow1_d / 3,
+                                   glow1_d, glow1_d, static_cast<float>(glow1_d) * 0.5f,
                                    nux::RGBA(0.867f, 0.282f, 0.078f, 0.16f));
 
         // Mid-left soft magenta-aubergine glow
         int const glow2_d = (std::max(geo.width, geo.height) * 3) / 4;
-        GfxContext.QRP_RoundedRect(geo.x - glow2_d / 3,
-                                   geo.y + geo.height / 5,
-                                   glow2_d, glow2_d,
+        GfxContext.QRP_RoundedRect(geo.x - glow2_d / 3, geo.y + geo.height / 5, glow2_d, glow2_d,
                                    static_cast<float>(glow2_d) * 0.5f,
                                    nux::RGBA(0.550f, 0.125f, 0.360f, 0.18f));
 
         // Lower-center subtle warm band
-        GfxContext.QRP_ColorGradientV(geo.x, geo.y + (geo.height * 2) / 5,
-                                      geo.width, (geo.height * 3) / 5,
-                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f),
-                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
+        GfxContext.QRP_ColorGradientV(
+            geo.x, geo.y + (geo.height * 2) / 5, geo.width, (geo.height * 3) / 5,
+            nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f), nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
 
         // Diagonal Unity sheen
         if (sheen_tex_) {
@@ -134,8 +123,6 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 }
 
 void WallpaperView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
-{
-    nux::View::DrawContent(GfxContext, force_draw);
-}
+{ nux::View::DrawContent(GfxContext, force_draw); }
 
 } // namespace unity

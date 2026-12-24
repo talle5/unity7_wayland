@@ -1,13 +1,12 @@
 
 
-
 #include "AnimationController.h"
 #include "Animation.h"
 #include "NuxCore.h"
 
+#include "ModernSignals.h"
 #include <algorithm>
 #include <set>
-#include "ModernSignals.h"
 
 namespace na = nux::animation;
 namespace
@@ -108,7 +107,6 @@ na::AnimationController::AnimationController(na::TickSource &tick_source) : pimp
 { tick_source.tick.connect(nux::MemFun(this, &na::AnimationController::OnTick)); }
 
 na::AnimationController::~AnimationController() { delete pimpl; }
-
 
 void na::AnimationController::OnTick(long long tick) { pimpl->Tick(tick); }
 

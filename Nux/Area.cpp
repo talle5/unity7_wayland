@@ -654,8 +654,13 @@ void Area::SetPresentRedirectedView(bool present_redirected_view)
 
 bool Area::PresentRedirectedView() const { return present_redirected_view_; }
 
-const std::list<Area*>& Area::GetChildren() const { return _children_list; }
+const std::list<Area *> &Area::GetChildren() const { return _children_list; }
 
-void Area::AddChild(Area* child) { if(child) _children_list.push_back(child); child->parent_area_ = this; }
+void Area::AddChild(Area *child)
+{
+    if (child)
+        _children_list.push_back(child);
+    child->parent_area_ = this;
+}
 
 }

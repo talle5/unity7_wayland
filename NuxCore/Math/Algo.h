@@ -18,21 +18,16 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
 
     int __count = 0;
 
-
     Point2D<float> p1, p2;
 
-
     p1 = polygon[0];
-
 
     for (int i = 1; i <= n; ++i) {
 
         if (pt == p1)
             return onedge;
 
-
         p2 = polygon[i % n];
-
 
         if (pt.y < nux::Min<float>(p1.y, p2.y) || pt.y > nux::Max<float>(p1.y, p2.y)) {
 
@@ -40,14 +35,12 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
             continue;
         }
 
-
         if (pt.y > nux::Min<float>(p1.y, p2.y) && pt.y < nux::Max<float>(p1.y, p2.y)) {
 
             if (pt.x <= nux::Max<float>(p1.x, p2.x)) {
 
                 if (p1.y == p2.y && pt.x >= nux::Min<float>(p1.x, p2.x))
                     return onedge;
-
 
                 if (p1.x == p2.x) {
 
@@ -58,15 +51,12 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
                         ++__count;
                 }
 
-
                 else {
 
                     double xinters = (pt.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x;
 
-
                     if (nux::Abs(pt.x - xinters) < dbl_epsilon)
                         return onedge;
-
 
                     if (pt.x < xinters)
                         ++__count;
@@ -80,7 +70,6 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
 
                 const Point2 &p3 = polygon[(i + 1) % n];
 
-
                 if (pt.y >= nux::Min<float>(p1.y, p3.y) && pt.y <= nux::Max<float>(p1.y, p3.y)) {
                     ++__count;
                 } else {
@@ -89,10 +78,8 @@ inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int one
             }
         }
 
-
         p1 = p2;
     }
-
 
     if (__count % 2 == 0)
         return (0);

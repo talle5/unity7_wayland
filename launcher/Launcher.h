@@ -28,19 +28,16 @@
 #include "NuxGraphics/IOpenGLTexture.h"
 #include "unity-shared/MockableBaseWindow.h"
 
-#include <memory>
-#include <string>
-
 namespace unity::launcher
 {
 
 class Launcher : public nux::View
 {
-public:
+    public:
     explicit Launcher(MockableBaseWindow *parent = nullptr);
     ~Launcher() override;
 
-    Launcher(Launcher const &) = delete;
+    Launcher(Launcher const &)            = delete;
     Launcher &operator=(Launcher const &) = delete;
 
     void SetModel(LauncherModel::Ptr const &model);
@@ -68,11 +65,11 @@ public:
     nux::Signal<void()> bfb_clicked;
     nux::Signal<void(LauncherIcon::Ptr const &)> icon_activated;
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
+    private:
     void ComputeIconGeometries();
     void ApplyIconTextures();
 

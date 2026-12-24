@@ -36,7 +36,7 @@ namespace unity::panel
 
 class PanelView : public nux::View
 {
-public:
+    public:
     explicit PanelView(MockableBaseWindow *parent = nullptr);
     ~PanelView() override;
 
@@ -82,11 +82,11 @@ public:
     nux::Signal<void()> minimize_clicked;
     nux::Signal<void()> maximize_toggle_clicked;
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
+    private:
     void UpdateBackground();
     void ForceUpdateBackground();
     void UpdateWindowButtonsState();
@@ -103,17 +103,17 @@ private:
     std::shared_ptr<nux::IOpenGLTexture2D> bg_refine_tex_;
     std::shared_ptr<nux::IOpenGLTexture2D> bg_refine_single_column_tex_;
 
-    bool is_dirty_ = true;
-    bool is_active_ = true;
-    bool opacity_maximized_toggle_ = false;
-    bool overlay_is_open_ = false;
-    float opacity_ = 0.94f;
-    int monitor_ = 0;
-    int stored_dash_width_ = 0;
-    uint64_t active_window_id_ = 0;
-    bool active_window_maximized_ = false;
+    bool is_dirty_                   = true;
+    bool is_active_                  = true;
+    bool opacity_maximized_toggle_   = false;
+    bool overlay_is_open_            = false;
+    float opacity_                   = 0.94f;
+    int monitor_                     = 0;
+    int stored_dash_width_           = 0;
+    uint64_t active_window_id_       = 0;
+    bool active_window_maximized_    = false;
     uint32_t last_titlebar_click_ms_ = 0;
-    std::string active_title_ = "Unity Desktop";
+    std::string active_title_        = "Unity Desktop";
 };
 
 } // namespace unity::panel

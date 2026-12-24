@@ -72,7 +72,6 @@ class Rect
     Rect Intersect(const Rect &r) const
     {
 
-
         if (IsIntersecting(r)) {
             const Point2D<float> &ul1 = Point2D<float>(x, y);
             const Point2D<float> &ul2 = Point2D<float>(r.x, r.y);
@@ -87,7 +86,6 @@ class Rect
         return {};
     }
 
-
     void Expand(int dx, int dy)
     {
         if (!Isnullptr()) {
@@ -97,7 +95,6 @@ class Rect
             height += 2 * dy;
         }
     }
-
 
     Rect GetExpand(int dx, int dy) const
     {

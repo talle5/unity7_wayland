@@ -33,19 +33,8 @@ VScrollBar::VScrollBar()) : ScrollBar()
     _slider             = new BasicView();
     _slider->SetParentObject(this);
 
-
     SetMinimumSize(VSCROLLBAR_WIDTH, AREA_MIN_HEIGHT);
     SetMaximumSize(VSCROLLBAR_WIDTH, AREA_MAX_HEIGHT);
-
-
-
-
-
-
-
-
-
-
 
     _slider->mouse_down.connect(nux::MemFun(this, &VScrollBar::OnSliderMouseDown));
     _slider->mouse_up.connect(nux::MemFun(this, &VScrollBar::OnSliderMouseUp));
@@ -54,10 +43,6 @@ VScrollBar::VScrollBar()) : ScrollBar()
     _track->mouse_down.connect(nux::MemFun(this, &VScrollBar::RecvTrackMouseDown));
     _track->mouse_up.connect(nux::MemFun(this, &VScrollBar::RecvTrackMouseUp));
     _track->mouse_drag.connect(nux::MemFun(this, &VScrollBar::RecvTrackMouseDrag));
-
-
-
-
 
     _scroll_down_button->SetMinimumSize(VSCROLLBAR_WIDTH, VSCROLLBAR_HEIGHT);
     _scroll_down_button->SetMaximumSize(VSCROLLBAR_WIDTH, VSCROLLBAR_HEIGHT);
@@ -121,7 +106,7 @@ void VScrollBar::VScrollBarHandler(void *v)
     }
 }
 
-void VScrollBar::ScrollDown(void * )
+void VScrollBar::ScrollDown(void *)
 {
     OnScrollDown.emit(m_ScrollUnit, 1);
 
@@ -131,7 +116,7 @@ void VScrollBar::ScrollDown(void * )
         m_DownTimerHandler = GetTimer().AddOneShotTimer(10, down_callback, this);
 }
 
-void VScrollBar::ScrollUp(void * )
+void VScrollBar::ScrollUp(void *)
 {
     OnScrollUp.emit(m_ScrollUnit, 1);
 
@@ -141,7 +126,7 @@ void VScrollBar::ScrollUp(void * )
         m_UpTimerHandler = GetTimer().AddOneShotTimer(10, up_callback, this);
 }
 
-void VScrollBar::TrackUp(void * )
+void VScrollBar::TrackUp(void *)
 {
     if (m_TrackMouseCoord.y < _slider->GetBaseY() - _track->GetBaseY()) {
         OnScrollUp.emit(container_height_, 1);
@@ -149,7 +134,7 @@ void VScrollBar::TrackUp(void * )
     }
 }
 
-void VScrollBar::TrackDown(void * )
+void VScrollBar::TrackDown(void *)
 {
     if (m_TrackMouseCoord.y
         > _slider->GetBaseY() + _slider->GetBaseHeight() - _track->GetBaseY()) {
@@ -158,15 +143,13 @@ void VScrollBar::TrackDown(void * )
     }
 }
 
-void VScrollBar::RecvStartScrollUp(int , int , unsigned long ,
-                                   unsigned long )
+void VScrollBar::RecvStartScrollUp(int, int, unsigned long, unsigned long)
 {
     if (!AtMinimum())
         ScrollUp(this);
 }
 
-void VScrollBar::RecvEndScrollUp(int , int , unsigned long ,
-                                 unsigned long )
+void VScrollBar::RecvEndScrollUp(int, int, unsigned long, unsigned long)
 {
     if (m_UpTimerHandler.IsValid()) {
         GetTimer().RemoveTimerHandler(m_UpTimerHandler);
@@ -174,15 +157,13 @@ void VScrollBar::RecvEndScrollUp(int , int , unsigned long ,
     }
 }
 
-void VScrollBar::RecvStartScrollDown(int , int , unsigned long ,
-                                     unsigned long )
+void VScrollBar::RecvStartScrollDown(int, int, unsigned long, unsigned long)
 {
     if (!AtMaximum())
         ScrollDown(this);
 }
 
-void VScrollBar::RecvEndScrollDown(int , int , unsigned long ,
-                                   unsigned long )
+void VScrollBar::RecvEndScrollDown(int, int, unsigned long, unsigned long)
 {
     if (m_DownTimerHandler.IsValid()) {
         GetTimer().RemoveTimerHandler(m_DownTimerHandler);
@@ -190,8 +171,7 @@ void VScrollBar::RecvEndScrollDown(int , int , unsigned long ,
     }
 }
 
-void VScrollBar::RecvTrackMouseDown(int x, int y, unsigned long ,
-                                    unsigned long )
+void VScrollBar::RecvTrackMouseDown(int x, int y, unsigned long, unsigned long)
 {
     m_TrackMouseCoord = Point2D<float>(x, y);
 
@@ -202,12 +182,10 @@ void VScrollBar::RecvTrackMouseDown(int x, int y, unsigned long ,
         TrackUp(this);
     } else {
         TrackDown(this);
-
     }
 }
 
-void VScrollBar::RecvTrackMouseUp(int , int , unsigned long ,
-                                  unsigned long )
+void VScrollBar::RecvTrackMouseUp(int, int, unsigned long, unsigned long)
 {
     if (m_TrackUpTimerHandler.IsValid())
         GetTimer().RemoveTimerHandler(m_TrackUpTimerHandler);
@@ -219,11 +197,7 @@ void VScrollBar::RecvTrackMouseUp(int , int , unsigned long ,
     m_TrackDownTimerHandler = 0;
 }
 
-void VScrollBar::RecvTrackMouseDrag(int , int , int , int ,
-                                    unsigned long ,
-                                    unsigned long )
-{
-}
+void VScrollBar::RecvTrackMouseDrag(int, int, int, int, unsigned long, unsigned long) {}
 
 Area *VScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEventType event_type)
 {
@@ -246,7 +220,7 @@ Area *VScrollBar::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
     return this;
 }
 
-void VScrollBar::Draw(GraphicsEngine &graphics_engine, bool )
+void VScrollBar::Draw(GraphicsEngine &graphics_engine, bool)
 {
     Geometry base = GetGeometry();
     GetPainter().PaintBackground(graphics_engine, base);
@@ -254,35 +228,21 @@ void VScrollBar::Draw(GraphicsEngine &graphics_engine, bool )
     base.OffsetPosition(0, VSCROLLBAR_HEIGHT);
     base.OffsetSize(0, -2 * VSCROLLBAR_HEIGHT);
 
-
-
-
-
-
-
-
-
-
-
-
-
     if (content_height_ > container_height_) {
         Geometry slider_geo = _slider->GetGeometry();
         graphics_engine.QRP_Color(slider_geo.x, slider_geo.y, slider_geo.width, slider_geo.height,
                                   RGB(1.0f, 1.0f, 1.0f, 0.8f));
     }
-
-
 }
 
-void VScrollBar::SetContainerSize(int , int , int w, int h)
+void VScrollBar::SetContainerSize(int, int, int w, int h)
 {
     container_width_  = w;
     container_height_ = h;
     ComputeScrolling();
 }
 
-void VScrollBar::SetContentSize(int , int , int w, int h)
+void VScrollBar::SetContentSize(int, int, int w, int h)
 {
 
     content_width_  = w;
@@ -330,34 +290,10 @@ void VScrollBar::ComputeScrolling()
     _slider->SetBaseY(y);
 }
 
+void VScrollBar::SetValue(float) {}
+void VScrollBar::SetParameterName(const char *) {}
 
-
-
-void VScrollBar::SetValue(float )
-{
-
-}
-void VScrollBar::SetParameterName(const char * )
-{
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void VScrollBar::OnSliderMouseDown(int x, int y, unsigned long ,
-                                   unsigned long )
+void VScrollBar::OnSliderMouseDown(int x, int y, unsigned long, unsigned long)
 {
     m_SliderDragPositionX = x;
     m_SliderDragPositionY = y;
@@ -367,16 +303,14 @@ void VScrollBar::OnSliderMouseDown(int x, int y, unsigned long ,
     GetTimer().AddOneShotTimer(10, callback, this);
 }
 
-void VScrollBar::OnSliderMouseUp(int , int , unsigned long ,
-                                 unsigned long )
+void VScrollBar::OnSliderMouseUp(int, int, unsigned long, unsigned long)
 {
     b_MouseDownTimer = false;
     b_MouseUpTimer   = true;
     GetTimer().AddOneShotTimer(10, callback, this);
 }
 
-void VScrollBar::OnSliderMouseDrag(int , int y, int , int dy,
-                                   unsigned long , unsigned long )
+void VScrollBar::OnSliderMouseDrag(int, int y, int, int dy, unsigned long, unsigned long)
 {
     if (_track->GetBaseHeight() - _slider->GetBaseHeight() > 0) {
         stepY = (float)(content_height_ - container_height_)

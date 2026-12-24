@@ -8,15 +8,8 @@
 namespace nux
 {
 
-
-
-
 Vec3<float> SphericalToCartesianXBaseDeg(float r, float theta, float phi);
 Vec3<float> SphericalToCartesianXBaseRad(float r, float theta, float phi);
-
-
-
-
 
 Vec3<float> SphericalToCartesianZBaseDeg(float r, float theta, float phi);
 Vec3<float> SphericalToCartesianZBaseRad(float r, float theta, float phi);

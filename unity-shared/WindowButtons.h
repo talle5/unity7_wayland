@@ -33,11 +33,11 @@ namespace unity
 
 class WindowButtons : public nux::View
 {
-public:
+    public:
     WindowButtons();
     ~WindowButtons() override;
 
-    WindowButtons(WindowButtons const &) = delete;
+    WindowButtons(WindowButtons const &)            = delete;
     WindowButtons &operator=(WindowButtons const &) = delete;
 
     void LoadTextures(std::string const &resources_dir);
@@ -64,20 +64,14 @@ public:
     nux::Signal<void()> minimize_clicked;
     nux::Signal<void()> maximize_toggle_clicked;
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
-    enum ButtonIndex {
-        BTN_CLOSE = 0,
-        BTN_MINIMIZE = 1,
-        BTN_MAXIMIZE = 2,
-        BTN_COUNT = 3
-    };
+    private:
+    enum ButtonIndex { BTN_CLOSE = 0, BTN_MINIMIZE = 1, BTN_MAXIMIZE = 2, BTN_COUNT = 3 };
 
-    struct ButtonStateTextures
-    {
+    struct ButtonStateTextures {
         std::shared_ptr<nux::IOpenGLTexture2D> normal;
         std::shared_ptr<nux::IOpenGLTexture2D> prelight;
         std::shared_ptr<nux::IOpenGLTexture2D> pressed;
@@ -99,13 +93,13 @@ private:
 
     std::array<ButtonStateTextures, 4> tex_sets_; // close, minimize, maximize, unmaximize
 
-    bool visible_ = false;
-    bool overlay_mode_ = false;
-    bool maximized_ = false;
-    int hovered_button_ = -1;
-    int pressed_button_ = -1;
-    int last_origin_x_ = 0;
-    int last_origin_y_ = 0;
+    bool visible_        = false;
+    bool overlay_mode_   = false;
+    bool maximized_      = false;
+    int hovered_button_  = -1;
+    int pressed_button_  = -1;
+    int last_origin_x_   = 0;
+    int last_origin_y_   = 0;
     int last_bar_height_ = 24;
 };
 

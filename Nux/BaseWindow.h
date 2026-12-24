@@ -24,7 +24,7 @@ class BaseWindow : public View
     bool premultiply = true;
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type) override;
+                             NuxEventType event_type) override;
     void Draw(GraphicsEngine &graphics_engine, bool force_draw) override;
     void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) override;
 
@@ -146,8 +146,6 @@ class BaseWindow : public View
     bool _contents_ready_for_presentation{false};
 
     friend class PopUpWindow;
-
-
 };
 
 }

@@ -144,7 +144,9 @@ class InputArea : public Area
     //! Signal emitted when the area looses the keyboard focus.
     nux::Signal<void()> end_key_focus;
 
-    nux::Signal<void(unsigned long, /*event type*/ unsigned long, /*event keysym*/ unsigned long, /*event state*/ const char *, /*character*/ unsigned short /*key repeat count*/)>
+    nux::Signal<void(unsigned long, /*event type*/ unsigned long, /*event keysym*/ unsigned long,
+                     /*event state*/ const char *,
+                     /*character*/ unsigned short /*key repeat count*/)>
         key_down;
 
     //! Signal emitted when a mouse down event occurs outside of this area
@@ -160,8 +162,7 @@ class InputArea : public Area
         @param ulong  Mouse button states.
         @param ulong  Keyboard modifiers states.
     */
-    nux::Signal<void(int, int, unsigned long, unsigned long)>
-        mouse_down_outside_pointer_grab_area;
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_down_outside_pointer_grab_area;
 
     nux::Signal<void(InputArea *)> start_keyboard_grab;
     nux::Signal<void(InputArea *)> end_keyboard_grab;

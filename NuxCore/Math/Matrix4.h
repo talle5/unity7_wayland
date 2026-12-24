@@ -383,8 +383,6 @@ template <typename T> class Matrix4x4
         return oV;
     }
 
-
-
     Matrix4x4 operator-()
     {
         Matrix4x4 oM;

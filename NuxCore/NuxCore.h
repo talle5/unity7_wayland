@@ -7,23 +7,7 @@
 #include <iostream>
 #include <print>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-enum {
-NUX_INVALID_INDEX = -1
-};
-
+enum { NUX_INVALID_INDEX = -1 };
 
 inline void nuxAssert(bool x) { assert(x); }
 inline void nuxAssertMsg(bool x, const char *msg)
@@ -50,13 +34,10 @@ inline void nuxCriticalMsg(const char *fmt, ...)
     va_end(args);
 }
 
-
 inline void LogOutputDebugMessage(const char *Format, ...) {}
 inline void LogOutputSeverityMessage(int Severity, const char *Format, ...) {}
 
-
 enum NUX_STATUS { NUX_OK = 0, NUX_ERROR = 1, NUX_FILENOTFOUND = 2 };
-
 
 namespace nux
 {

@@ -5,60 +5,56 @@
 
 #include <string>
 
-namespace nux {
+namespace nux
+{
 
-class NFileName : public std::string {
-public:
-  NFileName() : std::string() {}
-  NFileName(const NFileName &Filename)  = default;
+class NFileName : public std::string
+{
+    public:
+    NFileName() : std::string() {}
+    NFileName(const NFileName &Filename) = default;
 
-  NFileName(const std::string &str) : std::string(str) {}
+    NFileName(const std::string &str) : std::string(str) {}
 
-  NFileName(const char *str) : std::string(str) {}
+    NFileName(const char *str) : std::string(str) {}
 
+    void ConvertSlashToBackslash();
 
-  void ConvertSlashToBackslash();
+    void ConvertBackslashToSlash();
 
-  void ConvertBackslashToSlash();
+    void AddSlashAtEnd();
 
-  void AddSlashAtEnd();
+    void AddBackSlashAtEnd();
 
-  void AddBackSlashAtEnd();
+    void AddSlashAtStart();
 
-  void AddSlashAtStart();
+    void AddBackSlashAtStart();
 
-  void AddBackSlashAtStart();
+    void RemoveSlashAtEnd();
 
-  void RemoveSlashAtEnd();
+    void RemoveBackSlashAtEnd();
 
-  void RemoveBackSlashAtEnd();
+    void RemoveSlashAtStart();
 
-  void RemoveSlashAtStart();
+    void RemoveBackSlashAtStart();
 
-  void RemoveBackSlashAtStart();
+    void ConvertToCleanSlash();
 
+    void ConvertToCleanBackslash();
 
+    [[nodiscard]] std::string GetDrive() const;
 
-  void ConvertToCleanSlash();
+    [[nodiscard]] std::string GetExtension() const;
 
+    [[nodiscard]] std::string GetCleanFilename() const;
 
-  void ConvertToCleanBackslash();
+    [[nodiscard]] std::string GetFilenameNoExtension() const;
 
-  [[nodiscard]] std::string GetDrive() const;
+    [[nodiscard]] std::string GetBaseFilename() const;
 
-  [[nodiscard]] std::string GetExtension() const;
+    [[nodiscard]] std::string GetDirectoryPath() const;
 
-  [[nodiscard]] std::string GetCleanFilename() const;
-
-  [[nodiscard]] std::string GetFilenameNoExtension() const;
-
-
-  [[nodiscard]] std::string GetBaseFilename() const;
-
-  [[nodiscard]] std::string GetDirectoryPath() const;
-
-
-  void ChangeFileExtension(const char *ext);
+    void ChangeFileExtension(const char *ext);
 };
 
 }

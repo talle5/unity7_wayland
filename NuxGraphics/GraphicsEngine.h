@@ -22,55 +22,55 @@ class BaseWindow;
 
 class GraphicsEngine
 {
-private:
+    private:
     static constexpr int kFontAtlasSize = 512;
 
     Point2D<float> m_mouse_position{};
-    int viewport_width_ = 1;
+    int viewport_width_  = 1;
     int viewport_height_ = 1;
-    int scale_factor_ = 1;
+    int scale_factor_    = 1;
 
     GLuint shader_program_ = 0;
-    GLuint tex_program_ = 0;
+    GLuint tex_program_    = 0;
     GLuint active_program_ = 0;
-    GLuint vao_ = 0;
-    GLuint vbo_ = 0;
+    GLuint vao_            = 0;
+    GLuint vbo_            = 0;
 
-    GLint u_viewport_ = -1;
-    GLint u_rect_ = -1;
-    GLint u_radius_ = -1;
-    GLint u_border_width_ = -1;
-    GLint u_fill_color_ = -1;
+    GLint u_viewport_          = -1;
+    GLint u_rect_              = -1;
+    GLint u_radius_            = -1;
+    GLint u_border_width_      = -1;
+    GLint u_fill_color_        = -1;
     GLint u_fill_color_bottom_ = -1;
-    GLint u_border_color_ = -1;
+    GLint u_border_color_      = -1;
 
-    GLint u_tex_viewport_ = -1;
-    GLint u_tex_rect_ = -1;
-    GLint u_tex_uv_rect_ = -1;
-    GLint u_tex_color_ = -1;
+    GLint u_tex_viewport_   = -1;
+    GLint u_tex_rect_       = -1;
+    GLint u_tex_uv_rect_    = -1;
+    GLint u_tex_color_      = -1;
     GLint u_tex_alpha_only_ = -1;
-    GLint u_tex_sampler_ = -1;
+    GLint u_tex_sampler_    = -1;
 
     GLuint font_texture_ = 0;
     stbtt_bakedchar font_cdata_[96]{};
-    float font_ascent_ = 0.0f;
+    float font_ascent_       = 0.0f;
     float font_pixel_height_ = 0.0f;
-    bool font_loaded_ = false;
+    bool font_loaded_        = false;
 
     std::vector<Geometry> clip_stack_;
     GLRenderStates render_states_;
 
     bool gl_initialized_ = false;
-    bool is_gles_ = false;
+    bool is_gles_        = false;
 
     void UseProgram(GLuint program);
     void ApplyCurrentClip();
 
-public:
+    public:
     GraphicsEngine();
     ~GraphicsEngine();
 
-    GraphicsEngine(const GraphicsEngine &) = delete;
+    GraphicsEngine(const GraphicsEngine &)            = delete;
     GraphicsEngine &operator=(const GraphicsEngine &) = delete;
 
     bool InitializeGL();
@@ -92,7 +92,7 @@ public:
     }
 
     InputArea *keyboard_focus_ = nullptr;
-    InputArea *mouse_focus_ = nullptr;
+    InputArea *mouse_focus_    = nullptr;
     std::list<InputArea *> keyboard_grab_stack_;
     std::list<InputAreaProximity *> area_proximities_;
 
@@ -137,9 +137,8 @@ public:
                   RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
                        RGBA const &tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
-    void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id,
-                    float u0, float v0, float u1, float v1,
-                    RGBA const &tint, bool alpha_only = false);
+    void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0, float v0,
+                    float u1, float v1, RGBA const &tint, bool alpha_only = false);
 
     bool LoadFont(std::string const &ttf_path, float pixel_height);
     void DrawText(std::string const &text, float x, float y, RGBA const &color);

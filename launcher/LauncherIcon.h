@@ -51,8 +51,7 @@ enum class IconType {
     END
 };
 
-struct LauncherThemeTextures
-{
+struct LauncherThemeTextures {
     std::shared_ptr<nux::IOpenGLTexture2D> shadow;
     std::shared_ptr<nux::IOpenGLTexture2D> back;
     std::shared_ptr<nux::IOpenGLTexture2D> edge;
@@ -75,26 +74,17 @@ struct LauncherThemeTextures
 
 class LauncherIcon
 {
-public:
+    public:
     using Ptr = std::shared_ptr<LauncherIcon>;
 
-    enum class Position {
-        BEGIN,
-        FLOATING,
-        END
-    };
+    enum class Position { BEGIN, FLOATING, END };
 
-    LauncherIcon(IconType type = IconType::APPLICATION,
-                 std::string tooltip = "",
+    LauncherIcon(IconType type = IconType::APPLICATION, std::string tooltip = "",
                  std::string short_label = "",
-                 nux::RGBA bg_color = nux::RGBA(0.24f, 0.20f, 0.26f, 0.92f),
-                 Position pos = Position::FLOATING,
-                 int sort_priority = 0)
-        : icon_type_(type),
-          sort_priority_(sort_priority),
-          position_(pos),
-          tooltip_text_(std::move(tooltip)),
-          short_label_(std::move(short_label)),
+                 nux::RGBA bg_color      = nux::RGBA(0.24f, 0.20f, 0.26f, 0.92f),
+                 Position pos = Position::FLOATING, int sort_priority = 0)
+        : icon_type_(type), sort_priority_(sort_priority), position_(pos),
+          tooltip_text_(std::move(tooltip)), short_label_(std::move(short_label)),
           bg_color_(bg_color)
     {
     }
@@ -131,7 +121,7 @@ public:
     void SetGeometry(nux::Geometry const &geo)
     {
         geometry_ = geo;
-        center_ = nux::Point2D<float>(
+        center_   = nux::Point2D<float>(
             static_cast<float>(geo.x) + static_cast<float>(geo.width) * 0.5f,
             static_cast<float>(geo.y) + static_cast<float>(geo.height) * 0.5f);
     }
@@ -151,7 +141,7 @@ public:
     void SetIconPath(std::string const &path)
     {
         if (icon_path_ != path) {
-            icon_path_ = path;
+            icon_path_         = path;
             texture_attempted_ = false;
         }
     }
@@ -166,9 +156,7 @@ public:
     }
 
     [[nodiscard]] std::shared_ptr<nux::IOpenGLTexture2D> const &IconTexture() const
-    {
-        return icon_tex_;
-    }
+    { return icon_tex_; }
 
     [[nodiscard]] bool TextureAttempted() const { return texture_attempted_; }
     void SetTextureAttempted(bool attempted) { texture_attempted_ = attempted; }
@@ -200,11 +188,9 @@ public:
 
         bool const is_bfb = (icon_type_ == IconType::HOME);
         float const boost = hovered_ ? 0.12f : 0.0f;
-        nux::RGBA const tint(
-            std::min(1.0f, bg_color_.r + boost),
-            std::min(1.0f, bg_color_.g + boost),
-            std::min(1.0f, bg_color_.b + boost),
-            hovered_ ? 1.0f : bg_color_.a);
+        nux::RGBA const tint(std::min(1.0f, bg_color_.r + boost),
+                             std::min(1.0f, bg_color_.g + boost),
+                             std::min(1.0f, bg_color_.b + boost), hovered_ ? 1.0f : bg_color_.a);
 
         // 1. Soft external shadow
         if (theme.shadow) {
@@ -223,17 +209,15 @@ public:
         if (theme.back) {
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.back.get(), tint);
         } else {
-            GfxContext.QRP_BorderRect(geo.x, geo.y, geo.width, geo.height,
-                                      4.0f, 1.0f, tint,
+            GfxContext.QRP_BorderRect(geo.x, geo.y, geo.width, geo.height, 4.0f, 1.0f, tint,
                                       nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.50f : 0.20f));
         }
 
         // 4. App icon (or fallback label/ring)
         if (icon_tex_) {
             int const pad = is_bfb ? 5 : 7;
-            GfxContext.QRP_1Tex(geo.x + pad, geo.y + pad,
-                                geo.width - pad * 2, geo.height - pad * 2,
-                                icon_tex_.get());
+            GfxContext.QRP_1Tex(geo.x + pad, geo.y + pad, geo.width - pad * 2,
+                                geo.height - pad * 2, icon_tex_.get());
         } else if (is_bfb) {
             GfxContext.QRP_BorderRect(geo.x + 12, geo.y + 12, geo.width - 24, geo.height - 24,
                                       static_cast<float>(geo.width - 24) * 0.5f, 3.0f,
@@ -241,10 +225,11 @@ public:
                                       nux::RGBA(1.0f, 1.0f, 1.0f, 0.92f));
         } else if (GfxContext.IsFontLoaded() && !short_label_.empty()) {
             float const tw = GfxContext.MeasureTextWidth(short_label_);
-            float const tx = static_cast<float>(geo.x)
-                + (static_cast<float>(geo.width) - tw) * 0.5f;
-            float const ty = static_cast<float>(geo.y)
-                + (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
+            float const tx
+                = static_cast<float>(geo.x) + (static_cast<float>(geo.width) - tw) * 0.5f;
+            float const ty
+                = static_cast<float>(geo.y)
+                  + (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
             GfxContext.DrawText(short_label_, tx, ty + 1.0f, nux::RGBA(0.0f, 0.0f, 0.0f, 0.60f));
             GfxContext.DrawText(short_label_, tx, ty, nux::RGBA(0.95f, 0.95f, 0.95f, 0.95f));
         }
@@ -262,9 +247,9 @@ public:
         // 6. Authentic Unity 7 white left-edge indicators
         if (running_) {
             auto const &indicator_tex = active_ ? theme.arrow_ltr : theme.pip_ltr;
-            int const ind_h = 19;
-            int const ind_w = 10;
-            int const ind_y = geo.y + (geo.height - ind_h) / 2;
+            int const ind_h           = 19;
+            int const ind_w           = 10;
+            int const ind_y           = geo.y + (geo.height - ind_h) / 2;
             if (indicator_tex) {
                 GfxContext.QRP_1Tex(0, ind_y, ind_w, ind_h, indicator_tex.get(),
                                     nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
@@ -275,29 +260,29 @@ public:
         }
 
         if (active_) {
-            GfxContext.QRP_RoundedRect(geo.x + geo.width + 2, geo.y + (geo.height / 2) - 3,
-                                       3, 6, 1.5f, nux::RGBA(1.0f, 1.0f, 1.0f, 0.90f));
+            GfxContext.QRP_RoundedRect(geo.x + geo.width + 2, geo.y + (geo.height / 2) - 3, 3, 6,
+                                       1.5f, nux::RGBA(1.0f, 1.0f, 1.0f, 0.90f));
         }
     }
 
     nux::Signal<void()> activate_signal;
 
-private:
+    private:
     IconType icon_type_ = IconType::APPLICATION;
-    int sort_priority_ = 0;
-    Position position_ = Position::FLOATING;
-    bool removed_ = false;
-    bool visible_ = true;
-    bool running_ = false;
-    bool active_ = false;
-    bool hovered_ = false;
+    int sort_priority_  = 0;
+    Position position_  = Position::FLOATING;
+    bool removed_       = false;
+    bool visible_       = true;
+    bool running_       = false;
+    bool active_        = false;
+    bool hovered_       = false;
     std::string tooltip_text_;
     std::string short_label_;
     std::string icon_path_;
     std::string app_id_;
     std::string exec_cmd_;
     std::vector<uint64_t> window_ids_;
-    bool pinned_ = false;
+    bool pinned_            = false;
     bool texture_attempted_ = false;
     nux::RGBA bg_color_;
     nux::Geometry geometry_;

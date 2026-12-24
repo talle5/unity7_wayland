@@ -13,11 +13,11 @@ namespace unity
 
 class WallpaperView : public nux::View
 {
-public:
+    public:
     explicit WallpaperView(MockableBaseWindow *parent = nullptr);
     ~WallpaperView() override;
 
-    WallpaperView(WallpaperView const &) = delete;
+    WallpaperView(WallpaperView const &)            = delete;
     WallpaperView &operator=(WallpaperView const &) = delete;
 
     void LoadTextures(std::string const &resources_dir);
@@ -26,11 +26,11 @@ public:
     void Resize(int width, int height);
     [[nodiscard]] std::string GetName() const { return "UnityWallpaper"; }
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
+    private:
     MockableBaseWindow *parent_ = nullptr;
     std::shared_ptr<nux::IOpenGLTexture2D> wallpaper_tex_;
     std::shared_ptr<nux::IOpenGLTexture2D> sheen_tex_;

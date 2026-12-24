@@ -4,7 +4,6 @@
 #include "VirtualKeyCodes.h"
 #include <cstring>
 
-
 namespace nux
 {
 MouseButton GetEventButton(unsigned long button_state)
@@ -61,8 +60,6 @@ Event::Event()
     clicks           = 0;
     is_click         = 0;
     wheel_delta      = 0;
-
-
 }
 
 void Event::Reset()
@@ -120,23 +117,17 @@ bool Event::GetButtonState(MouseButton button) const
 bool Event::GetKeyModifierState(KeyModifier key_modifier) const
 { return ((key_modifiers & key_modifier) != 0); }
 
-
-
 unsigned long Event::GetKeySym() const { return 0; }
 
 unsigned short Event::GetKeyRepeatCount() const { return key_repeat_count; }
 
 const char *Event::GetText() const { return dtext; }
 
-
-
 unsigned long Event::GetVirtualKeyState(unsigned long VirtualKey) const
 {
-    if (VirtualKey >= NUX_MAX_VK)
+    if (VirtualKey >= NUX_MAX_VK || VirtualKey <= 0) {
         return 0;
-
-    if (VirtualKey <= 0)
-        return 0;
+    }
 
     return VirtualKeycodeState[VirtualKey];
 }

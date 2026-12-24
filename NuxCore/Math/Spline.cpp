@@ -14,9 +14,6 @@ double *CubicSpline::SolveTridiag(int n, double a[], double b[])
     double *x;
     double xmult;
 
-
-
-
     for (i = 0; i < n; i++) {
         if (a[1 + i * 3] == 0.0) {
             return nullptr;
@@ -47,7 +44,8 @@ double *CubicSpline::SolveTridiag(int n, double a[], double b[])
 CubicSpline::CubicSpline(int numpoint, std::vector<double> x_array, std::vector<double> y_array,
                          int ibcbeg, double ybcbeg, int ibcend, double ybcend)
 {
-    if ((std::cmp_not_equal(x_array.size(), numpoint)) || (std::cmp_not_equal(y_array.size(), numpoint))) {
+    if ((std::cmp_not_equal(x_array.size(), numpoint))
+        || (std::cmp_not_equal(y_array.size(), numpoint))) {
         std::abort();
     }
 
@@ -59,7 +57,6 @@ CubicSpline::CubicSpline(int numpoint, std::vector<double> x_array, std::vector<
     for (int i = 0; i < np; i++) {
         t[i] = x_array[i];
         y[i] = y_array[i];
-
     }
 
     ibcbeg_ = ibcbeg;
@@ -139,7 +136,8 @@ void CubicSpline::Set(int numpoint, std::vector<double> x_array, std::vector<dou
         return;
     }
 
-    if ((std::cmp_not_equal(x_array.size(), numpoint)) || (std::cmp_not_equal(y_array.size(), numpoint))) {
+    if ((std::cmp_not_equal(x_array.size(), numpoint))
+        || (std::cmp_not_equal(y_array.size(), numpoint))) {
         std::abort();
     }
 
@@ -184,9 +182,6 @@ double *CubicSpline::Compute(int ibcbeg, double ybcbeg, int ibcend, double ybcen
     double *b;
     int i;
 
-
-
-
     if (np <= 1) {
 
         std::abort();
@@ -203,9 +198,6 @@ double *CubicSpline::Compute(int ibcbeg, double ybcbeg, int ibcend, double ybcen
 
     a = new double[3 * np];
     b = new double[np];
-
-
-
 
     if (ibcbeg == 0) {
         b[0]         = 0.0;
@@ -227,9 +219,6 @@ double *CubicSpline::Compute(int ibcbeg, double ybcbeg, int ibcend, double ybcen
         return nullptr;
     }
 
-
-
-
     for (i = 1; i < np - 1; i++) {
         b[i] = (y[i + 1] - y[i]) / (t[i + 1] - t[i]) - (y[i] - y[i - 1]) / (t[i] - t[i - 1]);
 
@@ -239,9 +228,6 @@ double *CubicSpline::Compute(int ibcbeg, double ybcbeg, int ibcend, double ybcen
 
         a[0 + (i + 1) * 3] = (t[i + 1] - t[i]) / 6.0;
     }
-
-
-
 
     if (ibcend == 0) {
         b[np - 1]           = 0.0;
@@ -262,9 +248,6 @@ double *CubicSpline::Compute(int ibcbeg, double ybcbeg, int ibcend, double ybcen
         delete[] b;
         return nullptr;
     }
-
-
-
 
     if (np == 2 && ibcbeg == 0 && ibcend == 0) {
         ddy = new double[2];
@@ -300,10 +283,6 @@ double CubicSpline::Eval(double tval)
     int ival;
     double yval;
 
-
-
-
-
     if (np <= 1)
         return 0.0;
 
@@ -323,10 +302,6 @@ double CubicSpline::Eval(double tval)
             break;
         }
     }
-
-
-
-
 
     dt = tval - t[ival];
     h  = t[ival + 1] - t[ival];

@@ -1,14 +1,11 @@
 
 
-
-
 #include "Timeline.h"
 
 namespace nux
 {
 
-Timeline::Timeline(unsigned int msecs, const char * )
-    : Object(true)
+Timeline::Timeline(unsigned int msecs, const char *) : Object(true)
 {
     Looping   = false;
     IsPlaying = false;
@@ -42,11 +39,7 @@ void Timeline::Rewind() { _ElapsedTime = 0; }
 
 double Timeline::GetProgress() { return static_cast<float>(_ElapsedTime) / Duration; }
 
-double Timeline::GetEasing()
-{
-
-    return GetProgress();
-}
+double Timeline::GetEasing() { return GetProgress(); }
 
 void Timeline::DoTick(unsigned long msecs)
 {
@@ -69,7 +62,6 @@ void Timeline::DoTick(unsigned long msecs)
         nux::GetWindowThread()->RemoveTimeline(this);
         IsPlaying = false;
         Completed.emit();
-
     }
 }
 }

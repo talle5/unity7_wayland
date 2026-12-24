@@ -48,9 +48,9 @@ class ColorLayer : public AbstractPaintLayer
 
     private:
     RGB _color;
-    float _alpha = 1.0f;
+    float _alpha       = 1.0f;
     bool m_write_alpha = false;
-    ROPConfig m_rop = ROPConfig::Default;
+    ROPConfig m_rop    = ROPConfig::Default;
 };
 
 class ShapeLayer : public AbstractPaintLayer
@@ -89,20 +89,14 @@ class SliceScaledTextureLayer : public AbstractPaintLayer
 class CompositionLayer : public AbstractPaintLayer
 {
     public:
-
-
     CompositionLayer(std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0,
                      const RGB &color0, std::shared_ptr<IOpenGLBaseTexture> texture1,
                      TexCoordXForm texxform1, const RGB &color1, LayerBlendMode layer_blend_mode,
                      bool write_alpha, const ROPConfig &ROP);
 
-
-
     CompositionLayer(std::shared_ptr<IOpenGLBaseTexture> texture0, TexCoordXForm texxform0,
                      const RGB &color0, const RGB &blend_color, LayerBlendMode layer_blend_mode,
                      bool write_alpha, const ROPConfig &ROP);
-
-
 
     CompositionLayer(const RGB &base_color, std::shared_ptr<IOpenGLBaseTexture> texture0,
                      TexCoordXForm texxform0, const RGB &color0, LayerBlendMode layer_blend_mode,

@@ -31,7 +31,7 @@ namespace unity::panel
 namespace
 {
 
-constexpr int kDefaultPanelHeight = 24;
+constexpr int kDefaultPanelHeight     = 24;
 constexpr int kRefineGradientMidpoint = 959;
 
 std::string CurrentClockString()
@@ -46,12 +46,12 @@ std::string CurrentClockString()
 
 } // namespace
 
-PanelView::PanelView(MockableBaseWindow *parent)
-    : parent_(parent)
+PanelView::PanelView(MockableBaseWindow *parent) : parent_(parent)
 {
     // Authentic Unity 7 Ambiance top-panel charcoal
     bg_layer_ = std::make_unique<nux::ColorLayer>(nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
-    bg_darken_layer_ = std::make_unique<nux::ColorLayer>(nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f), false);
+    bg_darken_layer_
+        = std::make_unique<nux::ColorLayer>(nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f), false);
 
     SetMinimumHeight(kDefaultPanelHeight);
 
@@ -65,9 +65,10 @@ PanelView::~PanelView() = default;
 
 void PanelView::LoadTextures(std::string const &resources_dir)
 {
-    panel_sheen_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
+    panel_sheen_  = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/dash_sheen.png");
     panel_shadow_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/panel_shadow.png");
-    bg_refine_tex_ = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/refine_gradient_panel.png");
+    bg_refine_tex_
+        = nux::IOpenGLTexture2D::LoadFromFile(resources_dir + "/refine_gradient_panel.png");
     bg_refine_single_column_tex_ = nux::IOpenGLTexture2D::LoadFromFile(
         resources_dir + "/refine_gradient_panel_single_column.png");
     window_buttons_.LoadTextures(resources_dir);
@@ -145,17 +146,15 @@ void PanelView::SetOpacityMaximizedToggle(bool enabled)
 int PanelView::GetStoredDashWidth() const { return stored_dash_width_; }
 
 void PanelView::SetActiveTitle(std::string const &title)
-{
-    active_title_ = title.empty() ? "Unity Desktop" : title;
-}
+{ active_title_ = title.empty() ? "Unity Desktop" : title; }
 
 std::string const &PanelView::GetActiveTitle() const { return active_title_; }
 
 void PanelView::SetActiveWindowState(uint64_t window_id, std::string const &title, bool maximized)
 {
-    active_window_id_ = window_id;
+    active_window_id_        = window_id;
     active_window_maximized_ = maximized;
-    active_title_ = title.empty() ? "Unity Desktop" : title;
+    active_title_            = title.empty() ? "Unity Desktop" : title;
     UpdateWindowButtonsState();
 }
 
@@ -178,10 +177,7 @@ bool PanelView::HandleMouseMove(float x, float y)
     return window_buttons_.HandleMouseMove(x, y);
 }
 
-bool PanelView::HandleMouseLeave()
-{
-    return window_buttons_.HandleMouseLeave();
-}
+bool PanelView::HandleMouseLeave() { return window_buttons_.HandleMouseLeave(); }
 
 bool PanelView::HandleMouseButton(float x, float y, bool pressed, uint32_t time_ms)
 {
@@ -189,7 +185,7 @@ bool PanelView::HandleMouseButton(float x, float y, bool pressed, uint32_t time_
         return false;
     }
 
-    bool consumed = false;
+    bool consumed      = false;
     bool const changed = window_buttons_.HandleMouseButton(x, y, pressed, consumed);
     if (consumed) {
         last_titlebar_click_ms_ = 0;
@@ -238,8 +234,8 @@ void PanelView::UpdateBackground()
             nux::RGBA(0.17f, 0.09f, 0.14f, std::min(opacity_, 0.85f)), true);
     } else {
         // Authentic Unity 7 Ambiance charcoal bar
-        bg_layer_ = std::make_unique<nux::ColorLayer>(
-            nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
+        bg_layer_
+            = std::make_unique<nux::ColorLayer>(nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
     }
 }
 
@@ -330,26 +326,27 @@ void PanelView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
 
     if (GfxContext.IsFontLoaded()) {
         float const text_y = static_cast<float>(geo.y)
-            + (static_cast<float>(bar_h) - GfxContext.GetFontHeight()) * 0.5f;
+                             + (static_cast<float>(bar_h) - GfxContext.GetFontHeight()) * 0.5f;
         // Warm Ambiance off-white (#DFDBD2) with classic 1px dark drop shadow
         nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
         nux::RGBA const text_color(0.875f, 0.859f, 0.824f, 1.0f);
 
-        float const title_x = window_buttons_.IsVisible()
-            ? static_cast<float>(geo.x + window_buttons_.GetContentWidth() + 6)
-            : static_cast<float>(geo.x + 12);
+        float const title_x
+            = window_buttons_.IsVisible()
+                  ? static_cast<float>(geo.x + window_buttons_.GetContentWidth() + 6)
+                  : static_cast<float>(geo.x + 12);
         GfxContext.DrawText(active_title_, title_x, text_y + 1.0f, text_shadow);
         GfxContext.DrawText(active_title_, title_x, text_y, text_color);
 
         std::string const clock_str = CurrentClockString();
-        float const clock_w = GfxContext.MeasureTextWidth(clock_str);
-        float const clock_x = static_cast<float>(geo.x + geo.width) - clock_w - 14.0f;
+        float const clock_w         = GfxContext.MeasureTextWidth(clock_str);
+        float const clock_x         = static_cast<float>(geo.x + geo.width) - clock_w - 14.0f;
 
         GfxContext.DrawText(clock_str, clock_x, text_y + 1.0f, text_shadow);
         GfxContext.DrawText(clock_str, clock_x, text_y, text_color);
 
         // Subtle Unity status indicator dots to the left of the clock
-        int dot_x = static_cast<int>(clock_x) - 20;
+        int dot_x       = static_cast<int>(clock_x) - 20;
         int const dot_y = geo.y + (bar_h - 6) / 2;
         for (int i = 0; i < 3; ++i) {
             GfxContext.QRP_RoundedRect(dot_x, dot_y + 1, 6, 6, 3.0f,

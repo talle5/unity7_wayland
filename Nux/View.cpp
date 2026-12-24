@@ -13,10 +13,7 @@
 namespace nux
 {
 
-View::View()
-    : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) 
-{
-}
+View::View() : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) {}
 
 View::~View()
 {

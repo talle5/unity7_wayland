@@ -62,10 +62,10 @@ class View : public InputArea
     bool AcceptKeyNavFocus() override;
 
     Area *FindAreaUnderMouse(const Point2D<float> &mouse_position,
-                                     NuxEventType event_type) override;
+                             NuxEventType event_type) override;
 
     Area *FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                                   unsigned long special_keys_state) override;
+                           unsigned long special_keys_state) override;
 
     protected:
     virtual void ChildViewQueuedDraw(Area *area);
@@ -105,7 +105,6 @@ class View : public InputArea
     bool full_view_draw_cmd_;
 
     private:
-
     friend class Layout;
     friend class Area;
     friend class LayeredLayout;

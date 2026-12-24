@@ -2,9 +2,9 @@
 
 #include "LayeredLayout.h"
 
+#include <cmath>
 #include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
-#include <cmath>
 
 namespace nux
 {
@@ -45,11 +45,11 @@ void LayeredLayout::GetCompositeList(std::list<Area *> *ViewList)
 
     for (it = _layout_element_list.begin(); it != _layout_element_list.end(); it++) {
         if ((*it)->IsView()) {
-        View *ic = static_cast<\1>(\2);
-        ViewList->push_back(ic);
+            View *ic = static_cast<\1>(\2);
+            ViewList->push_back(ic);
         } else if ((*it)->IsLayout()) {
-        Layout *layout = static_cast<\1>(\2);
-        layout->GetCompositeList(ViewList);
+            Layout *layout = static_cast<\1>(\2);
+            layout->GetCompositeList(ViewList);
         }
     }
 }
@@ -76,8 +76,6 @@ long LayeredLayout::ComputeContentSize()
 
         if (props && props->m_expand) {
             int max_width, max_height;
-
-
 
             max_width
                 = base.width >= area->GetMinimumWidth() ? base.width : area->GetMinimumWidth();
@@ -190,16 +188,12 @@ Area *LayeredLayout::FindAreaUnderMouse(const Point2D<float> &mouse_position,
     return nullptr;
 }
 
-void LayeredLayout::AddLayout(Layout *layout, unsigned int ,
-                              MinorDimensionPosition ,
-                              MinorDimensionSize , float ,
-                              LayoutPosition )
+void LayeredLayout::AddLayout(Layout *layout, unsigned int, MinorDimensionPosition,
+                              MinorDimensionSize, float, LayoutPosition)
 { AddLayer(layout); }
 
-void LayeredLayout::AddView(Area *view, unsigned int ,
-                            MinorDimensionPosition ,
-                            MinorDimensionSize , float ,
-                            LayoutPosition )
+void LayeredLayout::AddView(Area *view, unsigned int, MinorDimensionPosition, MinorDimensionSize,
+                            float, LayoutPosition)
 { AddLayer(view); }
 
 void LayeredLayout::RemoveChildObject(Area *area) { RemoveLayer(area); }
@@ -212,12 +206,9 @@ void LayeredLayout::Clear()
     Layout::Clear();
 }
 
-void LayeredLayout::ChildQueueDraw(Area * ) { m_child_draw_queued = true; }
+void LayeredLayout::ChildQueueDraw(Area *) { m_child_draw_queued = true; }
 
-void LayeredLayout::ChildVisibilityChanged(Area * , bool ) {}
-
-
-
+void LayeredLayout::ChildVisibilityChanged(Area *, bool) {}
 
 void LayeredLayout::AddLayer(Area *area, bool expand, int x, int y, int width, int height)
 {

@@ -47,8 +47,10 @@ GLuint LinkProgram(char const *vert_src, char const *frag_src, char const *label
     GLuint vs = CompileShader(GL_VERTEX_SHADER, vert_src, label);
     GLuint fs = CompileShader(GL_FRAGMENT_SHADER, frag_src, label);
     if (!vs || !fs) {
-        if (vs) glDeleteShader(vs);
-        if (fs) glDeleteShader(fs);
+        if (vs)
+            glDeleteShader(vs);
+        if (fs)
+            glDeleteShader(fs);
         return 0;
     }
 
@@ -90,9 +92,8 @@ bool HasSvgExtension(std::string const &path)
 
 } // namespace
 
-std::shared_ptr<IOpenGLTexture2D> IOpenGLTexture2D::LoadFromFile(std::string const &path,
-                                                                 int target_width,
-                                                                 int target_height)
+std::shared_ptr<IOpenGLTexture2D>
+IOpenGLTexture2D::LoadFromFile(std::string const &path, int target_width, int target_height)
 {
     if (HasSvgExtension(path)) {
         auto doc = lunasvg::Document::loadFromFile(path);
@@ -111,9 +112,9 @@ std::shared_ptr<IOpenGLTexture2D> IOpenGLTexture2D::LoadFromFile(std::string con
         return CreateFromRGBA(bitmap.width(), bitmap.height(), bitmap.data());
     }
 
-    int w = 0;
-    int h = 0;
-    int channels = 0;
+    int w                 = 0;
+    int h                 = 0;
+    int channels          = 0;
     unsigned char *pixels = stbi_load(path.c_str(), &w, &h, &channels, 4);
     if (!pixels) {
         std::cerr << "[Unity-Nux] Falha ao carregar imagem via stb_image: " << path << std::endl;
@@ -137,9 +138,8 @@ bool GraphicsEngine::InitializeGL()
 
     is_gles_ = !epoxy_is_desktop_gl();
 
-    std::string header = is_gles_
-        ? "#version 300 es\nprecision mediump float;\n"
-        : "#version 330 core\n";
+    std::string header
+        = is_gles_ ? "#version 300 es\nprecision mediump float;\n" : "#version 330 core\n";
 
     std::string rect_vert_src = header + R"(
 layout(location = 0) in vec2 a_pos;
@@ -240,34 +240,29 @@ void main()
 )";
 
     shader_program_ = LinkProgram(rect_vert_src.c_str(), rect_frag_src.c_str(), "rect");
-    tex_program_ = LinkProgram(tex_vert_src.c_str(), tex_frag_src.c_str(), "tex");
+    tex_program_    = LinkProgram(tex_vert_src.c_str(), tex_frag_src.c_str(), "tex");
     if (!shader_program_ || !tex_program_) {
         ShutdownGL();
         return false;
     }
 
-    u_viewport_ = glGetUniformLocation(shader_program_, "u_viewport");
-    u_rect_ = glGetUniformLocation(shader_program_, "u_rect");
-    u_radius_ = glGetUniformLocation(shader_program_, "u_radius");
-    u_border_width_ = glGetUniformLocation(shader_program_, "u_border_width");
-    u_fill_color_ = glGetUniformLocation(shader_program_, "u_fill_color");
+    u_viewport_          = glGetUniformLocation(shader_program_, "u_viewport");
+    u_rect_              = glGetUniformLocation(shader_program_, "u_rect");
+    u_radius_            = glGetUniformLocation(shader_program_, "u_radius");
+    u_border_width_      = glGetUniformLocation(shader_program_, "u_border_width");
+    u_fill_color_        = glGetUniformLocation(shader_program_, "u_fill_color");
     u_fill_color_bottom_ = glGetUniformLocation(shader_program_, "u_fill_color_bottom");
-    u_border_color_ = glGetUniformLocation(shader_program_, "u_border_color");
+    u_border_color_      = glGetUniformLocation(shader_program_, "u_border_color");
 
-    u_tex_viewport_ = glGetUniformLocation(tex_program_, "u_viewport");
-    u_tex_rect_ = glGetUniformLocation(tex_program_, "u_rect");
-    u_tex_uv_rect_ = glGetUniformLocation(tex_program_, "u_uv_rect");
-    u_tex_color_ = glGetUniformLocation(tex_program_, "u_color");
+    u_tex_viewport_   = glGetUniformLocation(tex_program_, "u_viewport");
+    u_tex_rect_       = glGetUniformLocation(tex_program_, "u_rect");
+    u_tex_uv_rect_    = glGetUniformLocation(tex_program_, "u_uv_rect");
+    u_tex_color_      = glGetUniformLocation(tex_program_, "u_color");
     u_tex_alpha_only_ = glGetUniformLocation(tex_program_, "u_alpha_only");
-    u_tex_sampler_ = glGetUniformLocation(tex_program_, "u_tex");
+    u_tex_sampler_    = glGetUniformLocation(tex_program_, "u_tex");
 
     static constexpr float kQuadVertices[] = {
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f,
     };
 
     glGenVertexArrays(1, &vao_);
@@ -340,17 +335,17 @@ void GraphicsEngine::UseProgram(GLuint program)
 
 void GraphicsEngine::SetViewport(int x, int y, int w, int h)
 {
-    viewport_width_ = w > 0 ? w : 1;
+    viewport_width_  = w > 0 ? w : 1;
     viewport_height_ = h > 0 ? h : 1;
-    scale_factor_ = 1;
+    scale_factor_    = 1;
     glViewport(x, y, viewport_width_, viewport_height_);
 }
 
 void GraphicsEngine::SetLogicalViewport(int logical_w, int logical_h, int scale_factor)
 {
-    viewport_width_ = logical_w > 0 ? logical_w : 1;
+    viewport_width_  = logical_w > 0 ? logical_w : 1;
     viewport_height_ = logical_h > 0 ? logical_h : 1;
-    scale_factor_ = scale_factor > 0 ? scale_factor : 1;
+    scale_factor_    = scale_factor > 0 ? scale_factor : 1;
     glViewport(0, 0, viewport_width_ * scale_factor_, viewport_height_ * scale_factor_);
 }
 
@@ -362,10 +357,10 @@ void GraphicsEngine::ApplyCurrentClip()
     }
 
     Geometry const &c = clip_stack_.back();
-    int const sx = c.x * scale_factor_;
-    int const sw = std::max(0, c.width * scale_factor_);
-    int const sh = std::max(0, c.height * scale_factor_);
-    int const sy = (viewport_height_ - (c.y + c.height)) * scale_factor_;
+    int const sx      = c.x * scale_factor_;
+    int const sw      = std::max(0, c.width * scale_factor_);
+    int const sh      = std::max(0, c.height * scale_factor_);
+    int const sy      = (viewport_height_ - (c.y + c.height)) * scale_factor_;
 
     glEnable(GL_SCISSOR_TEST);
     glScissor(sx, sy, sw, sh);
@@ -376,11 +371,11 @@ void GraphicsEngine::PushClippingRectangle(Geometry const &rect)
     Geometry clipped = rect;
     if (!clip_stack_.empty()) {
         Geometry const &prev = clip_stack_.back();
-        int const x0 = std::max(prev.x, rect.x);
-        int const y0 = std::max(prev.y, rect.y);
-        int const x1 = std::min(prev.x + prev.width, rect.x + rect.width);
-        int const y1 = std::min(prev.y + prev.height, rect.y + rect.height);
-        clipped = Geometry(x0, y0, std::max(0, x1 - x0), std::max(0, y1 - y0));
+        int const x0         = std::max(prev.x, rect.x);
+        int const y0         = std::max(prev.y, rect.y);
+        int const x1         = std::min(prev.x + prev.width, rect.x + rect.width);
+        int const y1         = std::min(prev.y + prev.height, rect.y + rect.height);
+        clipped              = Geometry(x0, y0, std::max(0, x1 - x0), std::max(0, y1 - y0));
     }
     clip_stack_.push_back(clipped);
     ApplyCurrentClip();
@@ -426,9 +421,7 @@ void GraphicsEngine::EndFrame()
 }
 
 void GraphicsEngine::QRP_Color(int x, int y, int w, int h, RGBA const &color)
-{
-    QRP_BorderRect(x, y, w, h, 0.0f, 0.0f, color, color);
-}
+{ QRP_BorderRect(x, y, w, h, 0.0f, 0.0f, color, color); }
 
 void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const &top_color,
                                         RGBA const &bottom_color)
@@ -438,8 +431,8 @@ void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const &
     }
 
     UseProgram(shader_program_);
-    glUniform4f(u_rect_, static_cast<float>(x), static_cast<float>(y),
-                static_cast<float>(w), static_cast<float>(h));
+    glUniform4f(u_rect_, static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+                static_cast<float>(h));
     glUniform1f(u_radius_, 0.0f);
     glUniform1f(u_border_width_, 0.0f);
     glUniform4f(u_fill_color_, top_color.r, top_color.g, top_color.b, top_color.a);
@@ -450,9 +443,7 @@ void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const &
 }
 
 void GraphicsEngine::QRP_RoundedRect(int x, int y, int w, int h, float radius, RGBA const &color)
-{
-    QRP_BorderRect(x, y, w, h, radius, 0.0f, color, color);
-}
+{ QRP_BorderRect(x, y, w, h, radius, 0.0f, color, color); }
 
 void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, float border_width,
                                     RGBA const &fill, RGBA const &border)
@@ -462,8 +453,8 @@ void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, fl
     }
 
     UseProgram(shader_program_);
-    glUniform4f(u_rect_, static_cast<float>(x), static_cast<float>(y),
-                static_cast<float>(w), static_cast<float>(h));
+    glUniform4f(u_rect_, static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+                static_cast<float>(h));
     glUniform1f(u_radius_, radius);
     glUniform1f(u_border_width_, border_width);
     glUniform4f(u_fill_color_, fill.r, fill.g, fill.b, fill.a);
@@ -478,9 +469,8 @@ void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture *te
     if (!tex) {
         return;
     }
-    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y),
-               static_cast<float>(w), static_cast<float>(h),
-               tex->GetID(), 0.0f, 0.0f, 1.0f, 1.0f, tint, false);
+    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+               static_cast<float>(h), tex->GetID(), 0.0f, 0.0f, 1.0f, 1.0f, tint, false);
 }
 
 void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture *tex,
@@ -492,14 +482,12 @@ void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTextur
     tex->SetWrap(GL_REPEAT, GL_REPEAT);
     float const u1 = static_cast<float>(w) / static_cast<float>(tex->GetWidth());
     float const v1 = static_cast<float>(h) / static_cast<float>(tex->GetHeight());
-    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y),
-               static_cast<float>(w), static_cast<float>(h),
-               tex->GetID(), 0.0f, 0.0f, u1, v1, tint, false);
+    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+               static_cast<float>(h), tex->GetID(), 0.0f, 0.0f, u1, v1, tint, false);
 }
 
-void GraphicsEngine::QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id,
-                                float u0, float v0, float u1, float v1,
-                                RGBA const &tint, bool alpha_only)
+void GraphicsEngine::QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0,
+                                float v0, float u1, float v1, RGBA const &tint, bool alpha_only)
 {
     if (!gl_initialized_ || !tex_id || w <= 0.0f || h <= 0.0f) {
         return;
@@ -533,7 +521,8 @@ bool GraphicsEngine::LoadFont(std::string const &ttf_path, float pixel_height)
         return false;
     }
 
-    std::vector<unsigned char> bitmap(static_cast<std::size_t>(kFontAtlasSize * kFontAtlasSize), 0);
+    std::vector<unsigned char> bitmap(static_cast<std::size_t>(kFontAtlasSize * kFontAtlasSize),
+                                      0);
     int const baked = stbtt_BakeFontBitmap(ttf_data.data(), 0, pixel_height, bitmap.data(),
                                            kFontAtlasSize, kFontAtlasSize, 32, 96, font_cdata_);
     if (baked <= 0) {
@@ -543,12 +532,12 @@ bool GraphicsEngine::LoadFont(std::string const &ttf_path, float pixel_height)
 
     stbtt_fontinfo info{};
     if (stbtt_InitFont(&info, ttf_data.data(), 0)) {
-        int ascent = 0;
-        int descent = 0;
+        int ascent   = 0;
+        int descent  = 0;
         int line_gap = 0;
         stbtt_GetFontVMetrics(&info, &ascent, &descent, &line_gap);
         float const scale = stbtt_ScaleForPixelHeight(&info, pixel_height);
-        font_ascent_ = static_cast<float>(ascent) * scale;
+        font_ascent_      = static_cast<float>(ascent) * scale;
     } else {
         font_ascent_ = pixel_height * 0.8f;
     }
@@ -569,7 +558,7 @@ bool GraphicsEngine::LoadFont(std::string const &ttf_path, float pixel_height)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     font_pixel_height_ = pixel_height;
-    font_loaded_ = true;
+    font_loaded_       = true;
     return true;
 }
 
@@ -587,10 +576,10 @@ void GraphicsEngine::DrawText(std::string const &text, float x, float y, RGBA co
             continue;
         }
         stbtt_aligned_quad q{};
-        stbtt_GetBakedQuad(font_cdata_, kFontAtlasSize, kFontAtlasSize,
-                           static_cast<int>(ch) - 32, &pen_x, &pen_y, &q, 1);
-        QRP_1TexUV(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0,
-                   font_texture_, q.s0, q.t0, q.s1, q.t1, color, true);
+        stbtt_GetBakedQuad(font_cdata_, kFontAtlasSize, kFontAtlasSize, static_cast<int>(ch) - 32,
+                           &pen_x, &pen_y, &q, 1);
+        QRP_1TexUV(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0, font_texture_, q.s0, q.t0, q.s1, q.t1,
+                   color, true);
     }
 }
 
@@ -607,8 +596,8 @@ float GraphicsEngine::MeasureTextWidth(std::string const &text) const
             continue;
         }
         stbtt_aligned_quad q{};
-        stbtt_GetBakedQuad(font_cdata_, kFontAtlasSize, kFontAtlasSize,
-                           static_cast<int>(ch) - 32, &pen_x, &pen_y, &q, 1);
+        stbtt_GetBakedQuad(font_cdata_, kFontAtlasSize, kFontAtlasSize, static_cast<int>(ch) - 32,
+                           &pen_x, &pen_y, &q, 1);
     }
     return pen_x;
 }

@@ -21,29 +21,27 @@ class Session;
 namespace unity::wm
 {
 
-struct WindowEntry
-{
+struct WindowEntry {
     uint64_t id = 0;
     std::string app_id;
     std::string title;
-    pid_t pid = 0;
-    bool active = false;
+    pid_t pid      = 0;
+    bool active    = false;
     bool minimized = false;
     bool maximized = false;
 };
 
-struct DesktopState
-{
+struct DesktopState {
     std::string active_title = "Unity Desktop";
     std::string active_app_id;
-    uint64_t active_window_id = 0;
+    uint64_t active_window_id    = 0;
     bool active_window_maximized = false;
     std::vector<WindowEntry> windows;
 };
 
 class UnityWindowManagerBridge
 {
-public:
+    public:
     void SetShellSession(std::weak_ptr<mir::scene::Session> session);
     [[nodiscard]] bool IsShellSession(miral::Application const &app) const;
 
@@ -53,8 +51,7 @@ public:
     void SetStateChangedCallback(std::function<void()> cb);
     void SetWindowActionCallbacks(
         std::function<void(std::vector<uint64_t> const &)> activate_or_toggle_cb,
-        std::function<void(uint64_t)> close_cb,
-        std::function<void(uint64_t)> minimize_cb,
+        std::function<void(uint64_t)> close_cb, std::function<void(uint64_t)> minimize_cb,
         std::function<void(uint64_t)> toggle_maximize_cb);
 
     void ActivateOrToggleAppWindows(std::vector<uint64_t> const &window_ids);
@@ -62,7 +59,7 @@ public:
     void MinimizeWindow(uint64_t window_id);
     void ToggleMaximizeWindow(uint64_t window_id);
 
-private:
+    private:
     mutable std::mutex session_mutex_;
     std::weak_ptr<mir::scene::Session> shell_session_;
 
@@ -79,7 +76,7 @@ private:
 
 class UnityWindowManager : public miral::FloatingWindowManager
 {
-public:
+    public:
     UnityWindowManager(miral::WindowManagerTools const &tools, UnityWindowManagerBridge &bridge);
     ~UnityWindowManager() override;
 
@@ -104,7 +101,7 @@ public:
     void advise_application_zone_update(miral::Zone const &updated,
                                         miral::Zone const &original) override;
 
-private:
+    private:
     [[nodiscard]] bool IsUserWindow(miral::WindowInfo const &info) const;
     [[nodiscard]] mir::geometry::Rectangle EffectiveWorkArea() const;
     void ClampWindowToWorkArea(miral::Window const &win);
@@ -116,7 +113,7 @@ private:
     void ToggleMaximizeTrackedWindow(uint64_t id);
 
     UnityWindowManagerBridge &bridge_;
-    std::vector<std::pair<uint64_t, miral::Window>> tracked_windows_;
+    std::vector<std::pair<uint64_t, miral::Window> > tracked_windows_;
     uint64_t next_id_ = 1;
     int cascade_step_ = 0;
 };

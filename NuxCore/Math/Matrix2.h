@@ -32,7 +32,6 @@ template <typename T> class Matrix2x2
     Vec2<T> operator*(const Vec2<T> &) const;
     Matrix2x2<T> operator-();
 
-
     T &operator()(unsigned int i, unsigned int j);
     T operator()(unsigned int i, unsigned int j) const;
 
@@ -47,7 +46,6 @@ template <typename T> class Matrix2x2
 
     T m[2][2];
 };
-
 
 template <typename T> Matrix2x2<T>::Matrix2x2() { Identity(); }
 
@@ -86,9 +84,7 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::GetInverse() const
     return Temp;
 }
 
-
 template <typename T> Matrix2x2<T>::~Matrix2x2() = default;
-
 
 template <typename T> Matrix2x2<T>::Matrix2x2(const Matrix2x2<T> &M)
 {
@@ -97,7 +93,6 @@ template <typename T> Matrix2x2<T>::Matrix2x2(const Matrix2x2<T> &M)
     m[1][0] = M.m[1][0];
     m[1][1] = M.m[1][1];
 }
-
 
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator=(const Matrix2x2<T> &M)
 {
@@ -120,7 +115,6 @@ template <typename T> bool Matrix2x2<T>::operator==(const Matrix2x2<T> &M)
     return true;
 }
 
-
 template <typename T> Matrix2x2<T> Matrix2x2<T>::operator*(const Matrix2x2<T> &iM) const
 {
     Matrix2x2<T> oM;
@@ -134,7 +128,6 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::operator*(const Matrix2x2<T> &i
     return oM;
 }
 
-
 template <typename T> Matrix2x2<T> Matrix2x2<T>::operator+(const Matrix2x2<T> &iM) const
 {
     Matrix2x2<T> oM;
@@ -147,7 +140,6 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::operator+(const Matrix2x2<T> &i
     return oM;
 }
 
-
 template <typename T> Matrix2x2<T> Matrix2x2<T>::operator-(const Matrix2x2<T> &iM) const
 {
     Matrix2x2<T> oM;
@@ -159,7 +151,6 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::operator-(const Matrix2x2<T> &i
 
     return oM;
 }
-
 
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator*=(const Matrix2x2<T> &iM) const
 {
@@ -175,7 +166,6 @@ template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator*=(const Matrix2x2<T> 
     return *this;
 }
 
-
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator+=(const Matrix2x2<T> &iM) const
 {
     Matrix2x2<T> oM;
@@ -188,7 +178,6 @@ template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator+=(const Matrix2x2<T> 
     *this = oM;
     return *this;
 }
-
 
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator-=(const Matrix2x2<T> &iM) const
 {
@@ -203,7 +192,6 @@ template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator-=(const Matrix2x2<T> 
     return *this;
 }
 
-
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator*=(const T &f) const
 {
     Matrix2x2<T> oM;
@@ -217,7 +205,6 @@ template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator*=(const T &f) const
     return *this;
 }
 
-
 template <typename T> Matrix2x2<T> Matrix2x2<T>::operator/(const T &f) const
 {
     Matrix2x2<T> oM;
@@ -229,7 +216,6 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::operator/(const T &f) const
 
     return oM;
 }
-
 
 template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator/=(const T &f) const
 {
@@ -244,7 +230,6 @@ template <typename T> Matrix2x2<T> &Matrix2x2<T>::operator/=(const T &f) const
     return *this;
 }
 
-
 template <typename T> Vec2<T> Matrix2x2<T>::operator*(const Vec2<T> &V) const
 {
     Vec2<T> oV;
@@ -254,7 +239,6 @@ template <typename T> Vec2<T> Matrix2x2<T>::operator*(const Vec2<T> &V) const
 
     return oV;
 }
-
 
 template <typename T> Matrix2x2<T> Matrix2x2<T>::operator-()
 {
@@ -274,17 +258,13 @@ template <typename T> T &Matrix2x2<T>::operator()(unsigned int i, unsigned int j
 template <typename T> T Matrix2x2<T>::operator()(unsigned int i, unsigned int j) const
 { return m[i][j]; }
 
-
 template <typename T> void Matrix2x2<T>::Zero()
 {
     m[0][0] = 0.0;
     m[0][1] = 0.0;
     m[1][0] = 0.0;
     m[1][1] = 0.0;
-
-
 }
-
 
 template <typename T> void Matrix2x2<T>::Identity()
 {
@@ -307,7 +287,6 @@ template <typename T> Matrix2x2<T> Matrix2x2<T>::ZERO()
     matrix.Zero();
     return matrix;
 }
-
 
 template <typename T> Matrix2x2<T> operator*(const T &lhs, const Matrix2x2<T> &rhs)
 {

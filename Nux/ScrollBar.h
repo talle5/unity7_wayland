@@ -22,36 +22,36 @@
 #ifndef SCROLLBAR_H
 #define SCROLLBAR_H
 
-namespace nux {
+namespace nux
+{
 class ScrollView;
 class ScrollBar : public View // public ValuatorAbstraction
 {
-public:
-  ScrollBar();
-  ~ScrollBar();
+    public:
+    ScrollBar();
+    ~ScrollBar();
 
-private:
-  virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw) = 0;
-  virtual void DrawContent(GraphicsEngine &graphics_engine,
-                           bool force_draw) = 0;
+    private:
+    virtual void Draw(GraphicsEngine &graphics_engine, bool force_draw)        = 0;
+    virtual void DrawContent(GraphicsEngine &graphics_engine, bool force_draw) = 0;
 
-public:
-  [[nodiscard]] int visible() const { return m_visible; }
-  void clear_visible() { m_visible = 0; }
-  void set_visible() { m_visible = 1; }
-  void resize(int x, int y, int w, int h) { SetGeometry(Geometry(x, y, w, h)); }
+    public:
+    [[nodiscard]] int visible() const { return m_visible; }
+    void clear_visible() { m_visible = 0; }
+    void set_visible() { m_visible = 1; }
+    void resize(int x, int y, int w, int h) { SetGeometry(Geometry(x, y, w, h)); }
 
-  void SetScrollUnit(int unit);
-  [[nodiscard]] int GetScrollUnit() const;
+    void SetScrollUnit(int unit);
+    [[nodiscard]] int GetScrollUnit() const;
 
-protected:
-  virtual bool AcceptKeyNavFocus();
+    protected:
+    virtual bool AcceptKeyNavFocus();
 
-  int m_ScrollUnit;
-  int m_visible;
-  float visibility_percentage_;
+    int m_ScrollUnit;
+    int m_visible;
+    float visibility_percentage_;
 
-  friend class ScrollView;
+    friend class ScrollView;
 };
 
 } // namespace nux

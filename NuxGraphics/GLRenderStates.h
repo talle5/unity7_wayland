@@ -10,7 +10,6 @@ class GLRenderStates
     public:
     GLRenderStates() {}
 
-
     void SetBlend(bool enable, GLenum src = GL_SRC_ALPHA, GLenum dst = GL_ONE_MINUS_SRC_ALPHA)
     {
         if (enable) {
@@ -22,9 +21,7 @@ class GLRenderStates
     }
 
     void EnableBlend(bool enable, GLenum src = GL_SRC_ALPHA, GLenum dst = GL_ONE_MINUS_SRC_ALPHA)
-    {
-        SetBlend(enable, src, dst);
-    }
+    { SetBlend(enable, src, dst); }
 
     void SetDepthTest(bool enable)
     {
