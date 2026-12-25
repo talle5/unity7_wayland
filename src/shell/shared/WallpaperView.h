@@ -1,0 +1,40 @@
+#ifndef UNITY_WALLPAPER_VIEW_H
+#define UNITY_WALLPAPER_VIEW_H
+
+#include <string>
+
+#include "nux/graphics/TextureManager.h"
+#include "nux/ui/core/View.h"
+#include "shared/MockableBaseWindow.h"
+
+namespace unity {
+
+class WallpaperView : public nux::View {
+public:
+    explicit WallpaperView(MockableBaseWindow* parent = nullptr);
+    ~WallpaperView() override;
+
+    WallpaperView(WallpaperView const&) = delete;
+    WallpaperView& operator=(WallpaperView const&) = delete;
+
+    void LoadTextures(std::string const& resources_dir);
+    void ReleaseTextures();
+
+    void Resize(int width, int height);
+    static constexpr char const* kName = "UnityWallpaper";
+
+protected:
+    void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+    void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
+
+private:
+    MockableBaseWindow* parent_ = nullptr;
+    nux::TextureId wallpaper_tex_ = nux::kInvalidTextureId;
+    nux::TextureId sheen_tex_ = nux::kInvalidTextureId;
+    nux::TextureId noise_tex_ = nux::kInvalidTextureId;
+    nux::TextureId pattern_tex_ = nux::kInvalidTextureId;
+};
+
+}  // namespace unity
+
+#endif  // UNITY_WALLPAPER_VIEW_H

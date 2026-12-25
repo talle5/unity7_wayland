@@ -63,20 +63,22 @@ add_custom_command(
 )
 
 # ==============================================================================
-# Nux Libraries (root NuxCore / NuxGraphics / Nux)
+# Nux Libraries (src/nux/{core, graphics, ui})
 # ==============================================================================
-file(GLOB_RECURSE NUX_CORE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore/*.cpp)
+set(NUX_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/nux)
 
-file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics/*.cpp)
+file(GLOB_RECURSE NUX_CORE_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/core/*.cpp)
+file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/graphics/*.cpp)
+list(APPEND NUX_GFX_SOURCES ${NUX_DIR}/third_party/StbImpl.cpp)
 
 set(NUX_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/Area.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/InputArea.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/View.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/BaseWindow.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/Layout.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/LinearLayout.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/PaintLayer.cpp
+    ${NUX_DIR}/ui/core/Area.cpp
+    ${NUX_DIR}/ui/core/InputArea.cpp
+    ${NUX_DIR}/ui/core/View.cpp
+    ${NUX_DIR}/ui/core/BaseWindow.cpp
+    ${NUX_DIR}/ui/core/PaintLayer.cpp
+    ${NUX_DIR}/ui/layout/Layout.cpp
+    ${NUX_DIR}/ui/layout/LinearLayout.cpp
 )
 
 add_library(nux-core SHARED ${NUX_CORE_SOURCES})
@@ -107,19 +109,22 @@ target_compile_definitions(nux PRIVATE
 )
 
 target_include_directories(nux-core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${NUX_DIR}/core
 )
 target_include_directories(nux-graphics PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${NUX_DIR}/core
+    ${NUX_DIR}/graphics
+    ${NUX_DIR}/third_party
 )
 target_include_directories(nux PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${NUX_DIR}/core
+    ${NUX_DIR}/graphics
+    ${NUX_DIR}/third_party
+    ${NUX_DIR}/ui/core
+    ${NUX_DIR}/ui/layout
 )
 
 target_link_libraries(nux-core PUBLIC pthread)
@@ -130,19 +135,22 @@ target_link_libraries(nux PUBLIC nux-core nux-graphics)
 # Unity Shell (Mir compositor + internal Wayland/EGL client + Nux)
 # ==============================================================================
 add_executable(unity_shell
-    main.cpp
-    UnityBlurRenderer.cpp
-    UnityWindowManager.cpp
-    NuxShellHost.cpp
-    unity-shared/WallpaperView.cpp
-    unity-shared/WindowButtons.cpp
-    launcher/LauncherOptions.cpp
-    launcher/LauncherModel.cpp
-    launcher/Launcher.cpp
-    dash/DashView.cpp
-    switcher/SwitcherModel.cpp
-    switcher/SwitcherView.cpp
-    switcher/SwitcherController.cpp
+    src/main.cpp
+    src/compositor/UnityBlurRenderer.cpp
+    src/compositor/UnityWindowManager.cpp
+    src/shell/NuxShellHost.cpp
+    src/shell/ShellWayland.cpp
+    src/shell/ShellRender.cpp
+    src/shell/ShellDesktopSync.cpp
+    src/shell/shared/WallpaperView.cpp
+    src/shell/shared/WindowButtons.cpp
+    src/shell/launcher/LauncherModel.cpp
+    src/shell/launcher/Launcher.cpp
+    src/shell/launcher/QuicklistView.cpp
+    src/shell/dash/DashView.cpp
+    src/shell/switcher/SwitcherModel.cpp
+    src/shell/switcher/SwitcherView.cpp
+    src/shell/switcher/SwitcherController.cpp
     ${XDG_SHELL_CODE}
     ${LAYER_SHELL_CODE}
     ${XDG_SHELL_HEADER}
@@ -150,16 +158,20 @@ add_executable(unity_shell
 )
 
 target_include_directories(unity_shell PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/compositor
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/launcher
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/panel
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/dash
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/switcher
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/shared
     ${GENERATED_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxCore
-    ${CMAKE_CURRENT_SOURCE_DIR}/NuxGraphics
-    ${CMAKE_CURRENT_SOURCE_DIR}/launcher
-    ${CMAKE_CURRENT_SOURCE_DIR}/panel
-    ${CMAKE_CURRENT_SOURCE_DIR}/dash
-    ${CMAKE_CURRENT_SOURCE_DIR}/switcher
-    ${CMAKE_CURRENT_SOURCE_DIR}/unity-shared
+    ${NUX_DIR}/core
+    ${NUX_DIR}/graphics
+    ${NUX_DIR}/third_party
+    ${NUX_DIR}/ui/core
+    ${NUX_DIR}/ui/layout
     ${MIRAL_INCLUDE_DIRS}
     ${MIRPLATFORM_INCLUDE_DIRS}
 )

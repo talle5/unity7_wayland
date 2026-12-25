@@ -1,0 +1,175 @@
+
+
+#ifndef INPUTAREA_H
+#define INPUTAREA_H
+
+#include "Area.h"
+#include "GraphicsEngine.h"
+#include "nux/core/Color.h"
+#include "nux/graphics/Events.h"
+
+namespace nux {
+class WindowCompositor;
+class InputArea;
+
+using CoreArea = InputArea;
+
+class InputArea : public Area {
+public:
+    InputArea();
+    ~InputArea() override;
+
+    virtual void OnDraw(GraphicsEngine& graphics_engine, bool force_draw);
+
+    virtual void OverlayDrawing(GraphicsEngine&) {}
+
+    bool HasKeyboardFocus();
+
+    void CaptureMouseDownAnyWhereElse(bool b);
+    [[nodiscard]] bool IsCaptureMouseDownAnyWhereElse() const;
+
+    Area* FindAreaUnderMouse(const glm::vec2& mouse_position, NuxEventType event_type) override;
+    Area* FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
+                           unsigned long special_keys_state) override;
+
+    [[nodiscard]] virtual bool AcceptKeyNavFocus() const;
+
+    void SetTrackChildMouseEvents(bool enable);
+
+    [[nodiscard]] bool IsTrackingChildMouseEvents() const;
+
+protected:
+private:
+    bool _dnd_enabled_as_source;
+    bool _dnd_enabled_as_target;
+
+public:
+    void SetKeyboardReceiverIgnoreMouseDownOutside(bool ignore_mouse_down_outside);
+
+    void SetAcceptKeyNavFocusOnMouseDown(bool accept);
+    void SetAcceptKeyNavFocusOnMouseEnter(bool accept);
+
+    bool KeyboardReceiverIgnoreMouseDownOutside();
+
+    [[nodiscard]] bool IsArea() const override {
+        return true;
+    }
+
+    bool IsMouseInside();
+
+    void EnableDoubleClick(bool double_click);
+
+    [[nodiscard]] bool DoubleClickEnabled() const;
+
+    bool mouse_in_;
+
+private:
+    long ProcessEventInExclusiveMode(Event& event, long TraverseInfo, long ProcessEventInfo);
+
+    void HandleDndMove(Event& event);
+    void HandleDndDrop(Event& event);
+
+    RGB area_color_;
+
+    int _dnd_safety_x;
+    int _dnd_safety_y;
+
+protected:
+    bool _capture_mouse_down_any_where_else;
+    bool _double_click;
+
+    bool _keyboard_receiver_ignore_mouse_down_outside;
+
+    bool accept_key_nav_focus_on_mouse_down_{true};
+    bool accept_key_nav_focus_on_mouse_enter_{false};
+
+    void SetDndEnabled(bool as_source, bool as_target);
+
+    void StartDragAsSource();
+
+public:
+    nux::Signal<void(int, int, int, int, unsigned long, unsigned long)> mouse_move;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_down;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_up;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_enter;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_leave;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_click;
+
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_double_click;
+
+    nux::Signal<void(int, int, int, int, unsigned long, unsigned long)> mouse_drag;
+
+    nux::Signal<void(int, int, int, unsigned long, unsigned long /* key state */)>
+        mouse_wheel;  // send(current X,
+                      // current Y,
+                      // delta X, delta
+                      // Y)
+
+    //! Signal emitted when the InputArea loses
+    //! ownership over a pressed mouse.
+    /*!
+      Any actions or changes caused by the previous
+      mouse_down should be reverted.
+     */
+    nux::Signal<void()> mouse_cancel;
+
+    //! Signal emitted when the InputArea receives a
+    //! key release event.
+    nux::Signal<void(unsigned int, unsigned long, unsigned long)> key_up;
+
+    //! Signal emitted when the area gets the
+    //! keyboard focus. The is a result of a mouse
+    //! down event or a call to ForceStartFocus.
+    nux::Signal<void()> begin_key_focus;
+    //! Signal emitted when the area looses the
+    //! keyboard focus.
+    nux::Signal<void()> end_key_focus;
+
+    nux::Signal<void(unsigned long,
+                     /*event type*/ unsigned long,
+                     /*event keysym*/ unsigned long,
+                     /*event state*/ const char*,
+                     /*character*/ unsigned short /*key repeat count*/)>
+        key_down;
+
+    //! Signal emitted when a mouse down event
+    //! occurs outside of this area
+    /*!
+        If this area is inside the main layout, then
+       the position is relative to the top left
+       corner of the window. If this area is a
+       BaseWindow, then the position is relative to
+       the top left corner of the window. If this
+       area is inside a BaseWindow, then the
+       position is relative to the top left corner
+       of the BaseWIndow.
+
+        @param int    Position of the mouse down
+       event.
+        @param int    Position of the mouse down
+       event.
+        @param ulong  Mouse button states.
+        @param ulong  Keyboard modifiers states.
+    */
+    nux::Signal<void(int, int, unsigned long, unsigned long)> mouse_down_outside_pointer_grab_area;
+
+    nux::Signal<void(InputArea*)> start_keyboard_grab;
+    nux::Signal<void(InputArea*)> end_keyboard_grab;
+
+protected:
+    virtual bool AcceptKeyNavFocus();
+    [[nodiscard]] virtual bool AcceptKeyNavFocusOnMouseDown() const;
+    [[nodiscard]] virtual bool AcceptKeyNavFocusOnMouseEnter() const;
+
+private:
+    bool is_tracking_child_mouse_events_{false};
+};
+
+}  // namespace nux
+
+#endif  // INPUTAREA_H
