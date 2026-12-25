@@ -647,8 +647,6 @@ Area *VLayout::KeyNavIteration(KeyNavDirection direction)
                        next_object_to_key_focus_area_);
 
         if (it == _layout_element_list.end()) {
-
-            nuxAssert(0);
             return nullptr;
         }
 

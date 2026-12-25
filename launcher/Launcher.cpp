@@ -57,17 +57,7 @@ void Launcher::SetOptions(Options::Ptr const &options)
     }
 }
 
-Options::Ptr Launcher::GetOptions() const { return options_; }
-
-void Launcher::SetMonitor(int monitor) { monitor_ = monitor; }
-
-int Launcher::GetMonitor() const { return monitor_; }
-
-int Launcher::GetIconSize() const { return options_ ? options_->icon_size() : 48; }
-
 int Launcher::GetTileSize() const { return options_ ? options_->tile_size() : 54; }
-
-std::string Launcher::GetName() const { return "Launcher"; }
 
 void Launcher::LoadTextures(std::string const &resources_dir)
 {
@@ -348,9 +338,9 @@ bool Launcher::HandleMouseClick(float x, float y)
         if (hit) {
             icon->Activate();
             if (icon->GetIconType() == IconType::HOME) {
-                bfb_clicked.emit();
+                if (bfb_clicked) bfb_clicked();
             } else {
-                icon_activated.emit(icon);
+                if (icon_activated) icon_activated(icon);
             }
             return true;
         }

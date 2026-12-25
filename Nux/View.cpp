@@ -7,7 +7,7 @@
 #include "InputArea.h"
 #include "Layout.h"
 #include "Math/Point.h"
-#include "NuxCore.h"
+
 #include "Rect.h"
 
 namespace nux
@@ -15,10 +15,7 @@ namespace nux
 
 View::View() : InputArea(), m_TextColor(1.0f, 1.0f, 1.0f, 1.0f) {}
 
-View::~View()
-{
-    RemoveLayout();
-}
+View::~View() { RemoveLayout(); }
 
 long View::ComputeContentSize()
 {

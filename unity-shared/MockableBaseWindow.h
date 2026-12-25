@@ -44,22 +44,6 @@ class MockableBaseWindow : public nux::BaseWindow
      * testing.
      */
     virtual void SetOpacity(float opacity) { BaseWindow::SetOpacity(opacity); }
-
-    virtual void InputWindowEnableStruts(bool enable)
-    {
-        struts_enabled_ = enable;
-        BaseWindow::InputWindowEnableStruts(enable);
-    }
-
-    virtual bool InputWindowStrutsEnabled()
-    {
-        if (!InputWindowEnabled())
-            return struts_enabled_;
-
-        return BaseWindow::InputWindowStrutsEnabled();
-    }
-
-    bool struts_enabled_{false};
 };
 
 } // namespace unity

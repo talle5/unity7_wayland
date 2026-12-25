@@ -544,8 +544,8 @@ void DashView::LaunchEntry(DashAppEntry const &entry)
         _exit(127);
     }
 
-    app_launched.emit(entry.name);
-    request_hide.emit();
+    if (app_launched) app_launched(entry.name);
+    if (request_hide) request_hide();
 }
 
 void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
@@ -564,8 +564,8 @@ void DashView::Draw(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
     //   39    : crisp 1px outer white border
     //   40..49: 10px soft outer drop shadow
     constexpr int kDashContentInset = 40;
-    int const content_w = std::max(0, geo.width - kDashContentInset);
-    int const content_h = std::max(0, geo.height - kDashContentInset);
+    int const content_w             = std::max(0, geo.width - kDashContentInset);
+    int const content_h             = std::max(0, geo.height - kDashContentInset);
 
     // Classic Unity 7 translucent aubergine vertical gradient (stops at inner edge of glass frame)
     gfx_context.QRP_ColorGradientV(geo.x, geo.y, content_w, content_h,
@@ -890,7 +890,7 @@ bool DashView::HandleScroll(double delta_y)
     constexpr int kDashContentInset = 40;
     int const content_h             = std::max(0, geo.height - kDashContentInset);
     int const grid_h                = std::max(0, content_h - kLensBarH - kGridTopY);
-    int const rows   = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
+    int const rows = (static_cast<int>(filtered_indices_.size()) + kColumns - 1) / kColumns;
     float const max_scroll = std::max(0.0f, static_cast<float>(rows * kRowH - grid_h));
 
     float const prev = scroll_y_;
@@ -901,7 +901,7 @@ bool DashView::HandleScroll(double delta_y)
 bool DashView::HandleKeyPress(uint32_t keyval, uint32_t unicode_char)
 {
     if (keyval == XKB_KEY_Escape) {
-        request_hide.emit();
+        if (request_hide) request_hide();
         return true;
     }
 

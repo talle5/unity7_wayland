@@ -10,7 +10,6 @@
 namespace nux
 {
 class HLayout;
-class PopUpWindow;
 
 using ConfigureNotifyCallback = void (*)(int, int, Geometry &, void *);
 
@@ -58,22 +57,7 @@ class BaseWindow : public View
     void SetOpacity(float opacity);
     float GetOpacity();
 
-    void EnableInputWindow(bool b, const char *title = "nux input window", bool take_focus = false,
-                           bool override_redirect = false);
-    bool InputWindowEnabled();
-
-    void InputWindowEnableStruts(bool enable);
-    bool InputWindowStrutsEnabled();
-
-    void InputWindowEnableOverlayStruts(bool enable);
-    bool InputWindowOverlayStrutsEnabled();
-
-    void SetInputFocus();
-    unsigned int GetInputWindowId();
-
     void SetEnterFocusInputArea(InputArea *input_area);
-
-    void *GetBackupTextureData(int &width, int &height, int &format);
 
     nux::Signal<void(BaseWindow *)> sigVisible;
 
@@ -85,8 +69,6 @@ class BaseWindow : public View
     void MarkPresentedInEmbeddedMode();
     [[nodiscard]] bool AllowPresentationInEmbeddedMode() const;
     [[nodiscard]] nux::Geometry const &LastPresentedGeometryInEmbeddedMode() const;
-
-    void PrepareParentRedirectedView();
 
     protected:
     void SetAcceptKeyNavFocus(bool accept);
@@ -104,8 +86,6 @@ class BaseWindow : public View
     void PreLayoutManagement() override;
     long PostLayoutManagement(long LayoutResult) override;
     void ComputeContentPosition(float offsetX, float offsetY) override;
-
-    virtual void LayoutWindowElements();
 
     virtual void NotifyConfigurationChange(int Width, int Height);
 
@@ -144,8 +124,6 @@ class BaseWindow : public View
     nux::Geometry _last_presented_geometry_in_embedded_mode;
 
     bool _contents_ready_for_presentation{false};
-
-    friend class PopUpWindow;
 };
 
 }

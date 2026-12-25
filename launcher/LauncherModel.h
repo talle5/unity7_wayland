@@ -21,8 +21,8 @@
 #define LAUNCHERMODEL_H
 
 #include "LauncherIcon.h"
-#include "NuxCore/ModernSignals.h"
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -31,11 +31,11 @@ namespace unity::launcher
 
 class LauncherModel
 {
-public:
-    using Ptr                    = std::shared_ptr<LauncherModel>;
-    using Base                   = std::vector<std::shared_ptr<LauncherIcon>>;
-    using iterator               = Base::iterator;
-    using reverse_iterator       = Base::reverse_iterator;
+    public:
+    using Ptr              = std::shared_ptr<LauncherModel>;
+    using Base             = std::vector<std::shared_ptr<LauncherIcon> >;
+    using iterator         = Base::iterator;
+    using reverse_iterator = Base::reverse_iterator;
 
     LauncherModel() = default;
 
@@ -52,11 +52,11 @@ public:
     reverse_iterator shelf_rbegin();
     reverse_iterator shelf_rend();
 
-    nux::SimpleSignal<void(std::shared_ptr<LauncherIcon> const &)> icon_added;
-    nux::SimpleSignal<void(std::shared_ptr<LauncherIcon> const &)> icon_removed;
-    nux::SimpleSignal<void()> order_changed;
+    std::function<void(std::shared_ptr<LauncherIcon> const &)> icon_added;
+    std::function<void(std::shared_ptr<LauncherIcon> const &)> icon_removed;
+    std::function<void()> order_changed;
 
-private:
+    private:
     bool Populate();
     void PopulatePart(iterator begin, iterator end);
     [[nodiscard]] bool IconShouldShelf(std::shared_ptr<LauncherIcon> const &icon) const;

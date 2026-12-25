@@ -52,9 +52,9 @@ void WindowButtons::LoadTextures(std::string const &resources_dir)
     };
 
     static constexpr Spec kSpecs[] = {
-        {kTexClose, "close_dash"},
-        {kTexMinimize, "minimize_dash"},
-        {kTexMaximize, "maximize_dash"},
+        {     kTexClose,      "close_dash"},
+        {  kTexMinimize,   "minimize_dash"},
+        {  kTexMaximize,   "maximize_dash"},
         {kTexUnmaximize, "unmaximize_dash"},
     };
 
@@ -68,10 +68,14 @@ void WindowButtons::LoadTextures(std::string const &resources_dir)
         set.pressed              = tm.Load(prefix + "_pressed.svg", kButtonSize, kButtonSize);
         set.disabled             = tm.Load(prefix + "_disabled.svg", kButtonSize, kButtonSize);
 
-        if (set.normal) ++loaded;
-        if (set.prelight) ++loaded;
-        if (set.pressed) ++loaded;
-        if (set.disabled) ++loaded;
+        if (set.normal)
+            ++loaded;
+        if (set.prelight)
+            ++loaded;
+        if (set.pressed)
+            ++loaded;
+        if (set.disabled)
+            ++loaded;
     }
 
     std::cout << "[Unity-WindowButtons] SVG textures loaded: " << loaded << "/16" << std::endl;
@@ -202,11 +206,11 @@ bool WindowButtons::HandleMouseButton(float x, float y, bool pressed, bool &cons
 
     if (hit == released_btn && IsButtonEnabled(released_btn)) {
         if (released_btn == BTN_CLOSE) {
-            close_clicked.emit();
+            if (close_clicked) close_clicked();
         } else if (released_btn == BTN_MINIMIZE) {
-            minimize_clicked.emit();
+            if (minimize_clicked) minimize_clicked();
         } else if (released_btn == BTN_MAXIMIZE) {
-            maximize_toggle_clicked.emit();
+            if (maximize_toggle_clicked) maximize_toggle_clicked();
         }
     }
 

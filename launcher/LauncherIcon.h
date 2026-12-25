@@ -18,7 +18,6 @@
 #define LAUNCHERICON_H
 
 #include "NuxCore/Math/Point.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxCore/Rect.h"
 #include "NuxCore/color/Color.h"
 #include "NuxGraphics/GraphicsEngine.h"
@@ -26,6 +25,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -157,12 +157,11 @@ class LauncherIcon
     [[nodiscard]] std::vector<uint64_t> const &GetWindowIds() const { return window_ids_; }
 
     void SetPinned(bool pinned) { pinned_ = pinned; }
-    [[nodiscard]] bool IsPinned() const { return pinned_; }
 
     virtual void Activate()
     {
         std::cout << "[Unity-Launcher] Activate icon: " << tooltip_text_ << std::endl;
-        activate_signal.emit();
+        if (activate_signal) activate_signal();
     }
 
     virtual void Draw(nux::GraphicsEngine &GfxContext, LauncherThemeTextures const &theme)
@@ -250,7 +249,7 @@ class LauncherIcon
         }
     }
 
-    nux::Signal<void()> activate_signal;
+    std::function<void()> activate_signal;
 
     private:
     IconType icon_type_ = IconType::APPLICATION;

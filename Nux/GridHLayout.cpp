@@ -474,8 +474,6 @@ Area *GridHLayout::KeyNavIterationRowOrder(KeyNavDirection direction)
         ++it_next;
 
         if (it == _layout_element_list.end()) {
-
-            nuxAssert(0);
             return nullptr;
         }
 
@@ -595,8 +593,6 @@ Area *GridHLayout::KeyNavIterationColumnOrder(KeyNavDirection direction)
         ++it_next;
 
         if (it == _layout_element_list.end()) {
-
-            nuxAssert(0);
             return nullptr;
         }
 

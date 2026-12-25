@@ -19,11 +19,11 @@
 #ifndef SWITCHERMODEL_H
 #define SWITCHERMODEL_H
 
-#include "NuxCore/ModernSignals.h"
 #include "launcher/LauncherIcon.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -70,42 +70,23 @@ class SwitcherModel
 
     [[nodiscard]] launcher::LauncherIcon::Ptr Selection() const;
     [[nodiscard]] int SelectionIndex() const { return static_cast<int>(index_); }
-    [[nodiscard]] bool SelectionIsActive() const;
-
-    [[nodiscard]] launcher::LauncherIcon::Ptr LastSelection() const;
-    [[nodiscard]] int LastSelectionIndex() const { return static_cast<int>(last_index_); }
-
     [[nodiscard]] std::vector<uint64_t> SelectionWindows() const;
-    [[nodiscard]] uint64_t DetailSelectionWindow() const;
 
     void Next();
     void Prev();
 
-    void NextDetail();
-    void PrevDetail();
-
-    void SetDetailSelection(bool detail);
-    [[nodiscard]] bool IsDetailSelection() const { return detail_selection_; }
-    [[nodiscard]] std::size_t DetailSelectionIndex() const { return detail_selection_index_; }
-
     void Select(launcher::LauncherIcon::Ptr const &selection);
     void Select(std::size_t index);
 
-    nux::SimpleSignal<void(launcher::LauncherIcon::Ptr const &)> selection_changed;
-    nux::SimpleSignal<void(bool)> detail_selection_changed;
-    nux::SimpleSignal<void(std::size_t)> detail_selection_index_changed;
-    nux::SimpleSignal<void()> updated;
+    std::function<void(launcher::LauncherIcon::Ptr const &)> selection_changed;
+    std::function<void()> updated;
 
     private:
     void NextIndex();
     void PrevIndex();
-    void UnsetDetailSelection();
 
     Applications applications_;
-    std::size_t index_                  = 0;
-    std::size_t last_index_             = 0;
-    bool detail_selection_              = false;
-    std::size_t detail_selection_index_ = 0;
+    std::size_t index_ = 0;
 };
 
 } // namespace unity::switcher

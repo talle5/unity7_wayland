@@ -32,36 +32,36 @@ void SwitcherController::AttachView(SwitcherView *view)
 
     view_->SetModel(model_);
 
-    view_->icon_hovered.connect([this](int idx) {
+    view_->icon_hovered = [this](int idx) {
         if (visible_ && idx >= 0) {
             Select(idx);
         }
-    });
+    };
 
-    view_->icon_clicked.connect([this](int idx) {
+    view_->icon_clicked = [this](int idx) {
         if (visible_ && idx >= 0) {
             Select(idx);
             Hide(true);
         }
-    });
+    };
 
-    view_->request_next.connect([this]() {
+    view_->request_next = [this]() {
         if (visible_) {
             Next();
         }
-    });
+    };
 
-    view_->request_prev.connect([this]() {
+    view_->request_prev = [this]() {
         if (visible_) {
             Prev();
         }
-    });
+    };
 
-    view_->request_cancel.connect([this]() {
+    view_->request_cancel = [this]() {
         if (visible_) {
             Hide(false);
         }
-    });
+    };
 }
 
 void SwitcherController::Show(bool select_next, SwitcherModel::Applications apps)
@@ -85,9 +85,9 @@ void SwitcherController::Show(bool select_next, SwitcherModel::Applications apps
 
     if (!visible_) {
         visible_ = true;
-        show_changed.emit(true);
+        if (show_changed) show_changed(true);
     }
-    redraw_requested.emit();
+    if (redraw_requested) redraw_requested();
 }
 
 void SwitcherController::Hide(bool accept_selection)
@@ -102,10 +102,10 @@ void SwitcherController::Hide(bool accept_selection)
     }
 
     visible_ = false;
-    show_changed.emit(false);
+    if (show_changed) show_changed(false);
 
-    if (accept_selection && !to_activate.empty()) {
-        activate_requested.emit(to_activate);
+    if (accept_selection && !to_activate.empty() && activate_requested) {
+        activate_requested(to_activate);
     }
 }
 
@@ -115,7 +115,7 @@ void SwitcherController::Next()
         return;
     }
     model_->Next();
-    redraw_requested.emit();
+    if (redraw_requested) redraw_requested();
 }
 
 void SwitcherController::Prev()
@@ -124,7 +124,7 @@ void SwitcherController::Prev()
         return;
     }
     model_->Prev();
-    redraw_requested.emit();
+    if (redraw_requested) redraw_requested();
 }
 
 void SwitcherController::Select(int index)
@@ -133,7 +133,7 @@ void SwitcherController::Select(int index)
         return;
     }
     model_->Select(static_cast<std::size_t>(index));
-    redraw_requested.emit();
+    if (redraw_requested) redraw_requested();
 }
 
 } // namespace unity::switcher

@@ -24,9 +24,10 @@
 #include "LauncherModel.h"
 #include "LauncherOptions.h"
 #include "Nux/View.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
+
+#include <functional>
 
 namespace unity::launcher
 {
@@ -44,10 +45,6 @@ class Launcher : public nux::View
     [[nodiscard]] LauncherModel::Ptr GetModel() const;
 
     void SetOptions(Options::Ptr const &options);
-    [[nodiscard]] Options::Ptr GetOptions() const;
-
-    void SetMonitor(int monitor);
-    [[nodiscard]] int GetMonitor() const;
 
     void LoadTextures(std::string const &resources_dir);
     void ReleaseTextures();
@@ -58,12 +55,11 @@ class Launcher : public nux::View
     bool HandleMouseLeave();
     bool HandleMouseClick(float x, float y);
 
-    [[nodiscard]] int GetIconSize() const;
     [[nodiscard]] int GetTileSize() const;
-    [[nodiscard]] std::string GetName() const;
+    static constexpr char const *kName = "Launcher";
 
-    nux::Signal<void()> bfb_clicked;
-    nux::Signal<void(LauncherIcon::Ptr const &)> icon_activated;
+    std::function<void()> bfb_clicked;
+    std::function<void(LauncherIcon::Ptr const &)> icon_activated;
 
     protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
@@ -76,7 +72,6 @@ class Launcher : public nux::View
     MockableBaseWindow *parent_ = nullptr;
     LauncherModel::Ptr model_;
     Options::Ptr options_;
-    int monitor_ = 0;
 
     LauncherThemeTextures theme_;
     nux::TextureId bfb_tex_   = nux::kInvalidTextureId;

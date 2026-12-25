@@ -28,8 +28,6 @@ bool InputArea::HasKeyboardFocus()
 
 bool InputArea::IsMouseInside() { return mouse_in_; }
 
-bool InputArea::MouseFocusOnOtherArea() { return false; }
-
 void InputArea::CaptureMouseDownAnyWhereElse(bool b) { _capture_mouse_down_any_where_else = b; }
 
 bool InputArea::IsCaptureMouseDownAnyWhereElse() const
@@ -80,36 +78,7 @@ void InputArea::SetTrackChildMouseEvents(bool enable) { is_tracking_child_mouse_
 
 bool InputArea::IsTrackingChildMouseEvents() const { return is_tracking_child_mouse_events_; }
 
-bool InputArea::ChildMouseEvent(const Event &event) { return false; }
-
 void InputArea::SetKeyboardReceiverIgnoreMouseDownOutside(bool ignore_mouse_down_outside)
 { _keyboard_receiver_ignore_mouse_down_outside = ignore_mouse_down_outside; }
 
-void InputArea::GrabPointer() {}
-void InputArea::UnGrabPointer() {}
-void InputArea::GrabKeyboard() {}
-void InputArea::UnGrabKeyboard() {}
-bool InputArea::OwnsPointerGrab() { return false; }
-bool InputArea::OwnsKeyboardGrab() { return false; }
-bool InputArea::IsMouseOwner() { return false; }
-void InputArea::ProcessDndMove(int, int, std::list<char *>) {}
-void InputArea::ProcessDndDrop(int, int) {}
-void InputArea::ProcessDndEnter() {}
-void InputArea::ProcessDndLeave() {}
-void InputArea::EmitMouseDownSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseUpSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseMoveSignal(int, int, int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseWheelSignal(int, int, int, unsigned long, unsigned long) {}
-void InputArea::EmitKeyDownSignal(unsigned int, unsigned long, unsigned long) {}
-void InputArea::EmitKeyUpSignal(unsigned int, unsigned long, unsigned long) {}
-void InputArea::EmitKeyEventSignal(unsigned long, unsigned int, unsigned long, const char *, int)
-{
-}
-void InputArea::EmitMouseDragSignal(int, int, int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseEnterSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseLeaveSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseClickSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseDoubleClickSignal(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseDownOutsideArea(int, int, unsigned long, unsigned long) {}
-void InputArea::EmitMouseCancelSignal() {}
 } // namespace nux

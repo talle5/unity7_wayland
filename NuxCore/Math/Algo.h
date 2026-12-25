@@ -3,7 +3,6 @@
 #ifndef NUX_ALGO_H
 #define NUX_ALGO_H
 
-#include "../NuxCore.h"
 #include "MathUtility.h"
 #include "Point.h"
 
@@ -12,7 +11,6 @@ namespace nux
 
 inline int PointInside2DPolygon(Point2 *polygon, int n, Point2 pt, const int onedge)
 {
-    nuxAssert(n > 3);
     if (n < 3)
         return 0;
 

@@ -28,7 +28,6 @@ class InputArea : public Area
 
     bool HasKeyboardFocus();
 
-    bool MouseFocusOnOtherArea();
     void CaptureMouseDownAnyWhereElse(bool b);
     [[nodiscard]] bool IsCaptureMouseDownAnyWhereElse() const;
 
@@ -42,8 +41,6 @@ class InputArea : public Area
     void SetTrackChildMouseEvents(bool enable);
 
     [[nodiscard]] bool IsTrackingChildMouseEvents() const;
-
-    virtual bool ChildMouseEvent(const Event &event);
 
     protected:
     private:
@@ -60,15 +57,6 @@ class InputArea : public Area
 
     [[nodiscard]] bool IsArea() const override { return true; }
 
-    void GrabPointer();
-    void GrabKeyboard();
-    void UnGrabPointer();
-    void UnGrabKeyboard();
-    bool OwnsPointerGrab();
-    bool OwnsKeyboardGrab();
-
-    bool IsMouseOwner();
-
     bool IsMouseInside();
 
     void EnableDoubleClick(bool double_click);
@@ -76,9 +64,6 @@ class InputArea : public Area
     [[nodiscard]] bool DoubleClickEnabled() const;
 
     bool mouse_in_;
-
-    void HandleDndEnter() { ProcessDndEnter(); }
-    void HandleDndLeave() { ProcessDndLeave(); }
 
     private:
     long ProcessEventInExclusiveMode(Event &event, long TraverseInfo, long ProcessEventInfo);
@@ -99,11 +84,6 @@ class InputArea : public Area
 
     bool accept_key_nav_focus_on_mouse_down_{true};
     bool accept_key_nav_focus_on_mouse_enter_{false};
-
-    virtual void ProcessDndMove(int x, int y, std::list<char *> mimes);
-    virtual void ProcessDndDrop(int x, int y);
-    virtual void ProcessDndEnter();
-    virtual void ProcessDndLeave();
 
     void SetDndEnabled(bool as_source, bool as_target);
 
@@ -171,46 +151,6 @@ class InputArea : public Area
     virtual bool AcceptKeyNavFocus();
     [[nodiscard]] virtual bool AcceptKeyNavFocusOnMouseDown() const;
     [[nodiscard]] virtual bool AcceptKeyNavFocusOnMouseEnter() const;
-
-    // == Signals with 1 to 1 mapping to input device ==
-    virtual void EmitMouseDownSignal(int x, int y, unsigned long mouse_button_state,
-                                     unsigned long special_keys_state);
-    virtual void EmitMouseUpSignal(int x, int y, unsigned long mouse_button_state,
-                                   unsigned long special_keys_state);
-    virtual void EmitMouseMoveSignal(int x, int y, int dx, int dy,
-                                     unsigned long mouse_button_state,
-                                     unsigned long special_keys_state);
-    virtual void EmitMouseWheelSignal(int x, int y, int wheel_delta,
-                                      unsigned long mouse_button_state,
-                                      unsigned long special_keys_state);
-    virtual void EmitKeyDownSignal(unsigned int key_symbol, unsigned long x11_key_code,
-                                   unsigned long special_keys_state);
-    virtual void EmitKeyUpSignal(unsigned int key_symbol, unsigned long x11_key_code,
-                                 unsigned long special_keys_state);
-    virtual void EmitKeyEventSignal(unsigned long event_type, unsigned int key_symbol,
-                                    unsigned long special_keys_state, const char *text,
-                                    int key_repeat_count);
-
-    // == Interpreted signals ==
-
-    // Mouse down + mouse move on an area
-    virtual void EmitMouseDragSignal(int x, int y, int dx, int dy,
-                                     unsigned long mouse_button_state,
-                                     unsigned long special_keys_state);
-    virtual void EmitMouseEnterSignal(int x, int y, unsigned long mouse_button_state,
-                                      unsigned long special_keys_state);
-    virtual void EmitMouseLeaveSignal(int x, int y, unsigned long mouse_button_state,
-                                      unsigned long special_keys_state);
-
-    virtual void EmitMouseClickSignal(int x, int y, unsigned long mouse_button_state,
-                                      unsigned long special_keys_state);
-    virtual void EmitMouseDoubleClickSignal(int x, int y, unsigned long mouse_button_state,
-                                            unsigned long special_keys_state);
-
-    virtual void EmitMouseDownOutsideArea(int x, int y, unsigned long mouse_button_state,
-                                          unsigned long special_keys_state);
-
-    virtual void EmitMouseCancelSignal();
 
     private:
     bool is_tracking_child_mouse_events_{false};

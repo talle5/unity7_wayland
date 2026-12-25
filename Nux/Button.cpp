@@ -7,14 +7,10 @@
 #include "GraphicsEngine.h"
 #include "LinearLayout.h"
 #include "Rect.h"
-
-#include "TextureArea.h"
 #include "Theme.h"
 #include "Utils.h"
 #include "View.h"
 #include "WidgetMetrics.h"
-
-#include <epoxy/gl.h>
 #include <epoxy/gl_generated.h>
 #include <string>
 
@@ -164,7 +160,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
 
     if (create_new_text) {
         if (static_text_) {
-            static_text_->nuxAssert(static_text_->GetReferenceCount() == 1);
             static_text_ = nullptr;
         }
 
@@ -204,9 +199,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
             layout->AddView(image_, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
             layout->SetVerticalInternalMargin(space_between_items_);
         }
-
-        nuxAssert(image_->GetReferenceCount() == 2);
-        nuxAssert(static_text_->GetReferenceCount() == 2);
     } else if (static_text_) {
         if (layout_type_ == HORIZONTAL) {
             layout = new HLayout();
@@ -217,7 +209,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
             layout->AddView(static_text_, 1, nux::MINOR_POSITION_CENTER,
                             nux::MINOR_SIZE_MATCHCONTENT);
         }
-        nuxAssert(static_text_->GetReferenceCount() == 2);
     } else if (image_) {
         if (layout_type_ == HORIZONTAL) {
             layout = new HLayout();
@@ -226,7 +217,6 @@ void Button::BuildLayout(const std::string &str, TextureArea *image)
             layout = new VLayout();
             layout->AddView(image_, 1, nux::MINOR_POSITION_CENTER, nux::MINOR_SIZE_MATCHCONTENT);
         }
-        nuxAssert(image_->GetReferenceCount() == 2);
     }
 
     if (static_text_) {

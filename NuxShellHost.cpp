@@ -180,10 +180,10 @@ struct NuxLayerSurface {
     struct wl_callback *frame_cb                = nullptr;
 
     std::unique_ptr<nux::BaseWindow> nux_window;
-    unity::WallpaperView *wallpaper_view     = nullptr;
-    unity::panel::PanelView *panel_view      = nullptr;
-    unity::launcher::Launcher *launcher_view = nullptr;
-    unity::dash::DashView *dash_view         = nullptr;
+    unity::WallpaperView *wallpaper_view         = nullptr;
+    unity::panel::PanelView *panel_view          = nullptr;
+    unity::launcher::Launcher *launcher_view     = nullptr;
+    unity::dash::DashView *dash_view             = nullptr;
     unity::switcher::SwitcherView *switcher_view = nullptr;
     nux::GraphicsEngine engine;
 
@@ -259,10 +259,10 @@ struct ShellClientState {
     std::vector<PinnedFavoriteSpec> pinned_favorites;
     std::unordered_map<std::string, unity::launcher::LauncherIcon::Ptr> dynamic_icons;
 
-    bool dash_visible                                 = false;
+    bool dash_visible = false;
     unity::switcher::SwitcherController switcher_controller;
-    unity::wm::UnityWindowManagerBridge *bridge       = nullptr;
-    unity::compositor::UnityBlurBridge *blur_bridge   = nullptr;
+    unity::wm::UnityWindowManagerBridge *bridge     = nullptr;
+    unity::compositor::UnityBlurBridge *blur_bridge = nullptr;
 
     NuxLayerSurface *FindSurface(struct wl_surface *wl_surf) const
     {
@@ -314,13 +314,13 @@ void UpdateBlurRegions(ShellClientState *state)
     if (state->dash_visible && state->dash && state->dash->mapped && state->dash->configured) {
         constexpr int kDashShadowMargin = 10;
         state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
-            .tag           = "UnityDash",
-            .match_x       = kLauncherWidth,
-            .match_y       = kTopPanelHeight,
-            .match_w       = state->dash->logical_width,
-            .match_h       = state->dash->logical_height,
-            .blur_x        = kLauncherWidth,
-            .blur_y        = kTopPanelHeight,
+            .tag                = "UnityDash",
+            .match_x            = kLauncherWidth,
+            .match_y            = kTopPanelHeight,
+            .match_w            = state->dash->logical_width,
+            .match_h            = state->dash->logical_height,
+            .blur_x             = kLauncherWidth,
+            .blur_y             = kTopPanelHeight,
             .blur_w             = std::max(0, state->dash->logical_width - kDashShadowMargin),
             .blur_h             = std::max(0, state->dash->logical_height - kDashShadowMargin),
             .overlay_alpha      = 0.22f,
@@ -1701,7 +1701,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
     state.switcher->logical_height = state.output_height;
 
     state.switcher_controller.AttachView(switcher_view);
-    state.switcher_controller.show_changed.connect([&state](bool visible) {
+    state.switcher_controller.show_changed = [&state](bool visible) {
         if (visible) {
             if (state.dash_visible) {
                 SetDashVisible(&state, false);
@@ -1711,57 +1711,55 @@ void NuxShellHost::RunOnDisplay(struct wl_display *display)
             UnmapLayerSurface(state.switcher.get());
         }
         UpdateBlurRegions(&state);
-    });
-    state.switcher_controller.redraw_requested.connect([&state]() {
+    };
+    state.switcher_controller.redraw_requested = [&state]() {
         if (state.switcher) {
             state.switcher->needs_redraw = true;
             UpdateBlurRegions(&state);
         }
-    });
-    state.switcher_controller.activate_requested.connect(
-        [&state](std::vector<uint64_t> const &ids) {
-            if (state.bridge && !ids.empty()) {
-                state.bridge->ActivateOrToggleAppWindows(ids);
-            }
-        });
+    };
+    state.switcher_controller.activate_requested
+        = [&state](std::vector<uint64_t> const &ids) {
+              if (state.bridge && !ids.empty()) {
+                  state.bridge->ActivateOrToggleAppWindows(ids);
+              }
+          };
 
-    panel_view->close_clicked.connect([&state, panel_view]() {
+    panel_view->close_clicked = [&state, panel_view]() {
         if (state.dash_visible) {
             SetDashVisible(&state, false);
         } else if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
             state.bridge->CloseWindow(id);
         }
-    });
-    panel_view->minimize_clicked.connect([&state, panel_view]() {
+    };
+    panel_view->minimize_clicked = [&state, panel_view]() {
         if (!state.dash_visible) {
             if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
                 state.bridge->MinimizeWindow(id);
             }
         }
-    });
-    panel_view->maximize_toggle_clicked.connect([&state, panel_view]() {
+    };
+    panel_view->maximize_toggle_clicked = [&state, panel_view]() {
         if (!state.dash_visible) {
             if (uint64_t const id = panel_view->GetActiveWindowId(); id != 0) {
                 state.bridge->ToggleMaximizeWindow(id);
             }
         }
-    });
+    };
 
-    launcher_view->bfb_clicked.connect(
-        [&state]() { SetDashVisible(&state, !state.dash_visible); });
-    launcher_view->icon_activated.connect(
-        [&state](unity::launcher::LauncherIcon::Ptr const &icon) {
-            if (!icon) {
-                return;
-            }
-            auto const &ids = icon->GetWindowIds();
-            if (!ids.empty()) {
-                state.bridge->ActivateOrToggleAppWindows(ids);
-            } else if (!icon->GetExecCommand().empty()) {
-                SpawnCommand(icon->GetExecCommand());
-            }
-        });
-    dash_view->request_hide.connect([&state]() { SetDashVisible(&state, false); });
+    launcher_view->bfb_clicked = [&state]() { SetDashVisible(&state, !state.dash_visible); };
+    launcher_view->icon_activated = [&state](unity::launcher::LauncherIcon::Ptr const &icon) {
+        if (!icon) {
+            return;
+        }
+        auto const &ids = icon->GetWindowIds();
+        if (!ids.empty()) {
+            state.bridge->ActivateOrToggleAppWindows(ids);
+        } else if (!icon->GetExecCommand().empty()) {
+            SpawnCommand(icon->GetExecCommand());
+        }
+    };
+    dash_view->request_hide = [&state]() { SetDashVisible(&state, false); };
 
     char const *show_dash_env      = std::getenv("UNITY_SHOW_DASH");
     bool const show_dash_initially = (show_dash_env && show_dash_env[0] == '1');

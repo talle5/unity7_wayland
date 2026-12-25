@@ -76,7 +76,6 @@ class GraphicsEngine
 
     bool InitializeGL();
     void ShutdownGL();
-    [[nodiscard]] bool IsGLInitialized() const { return gl_initialized_; }
 
     Point2D<float> GetMousePosition() const { return m_mouse_position; }
 
@@ -97,31 +96,13 @@ class GraphicsEngine
     std::list<InputArea *> keyboard_grab_stack_;
     std::list<InputAreaProximity *> area_proximities_;
 
-    void ComputeLayoutNow(Area *area)
-    {
-        if (area) {}
-    }
-
-    void RenderCompositor(Area *root_view)
-    {
-        if (!root_view) {
-            return;
-        }
-
-        BeginFrame();
-        EndFrame();
-    }
-
-    void SetViewport(int x, int y, int w, int h);
     void SetLogicalViewport(int logical_w, int logical_h, int scale_factor = 1);
-    [[nodiscard]] int GetViewportWidth() const { return viewport_width_; }
-    [[nodiscard]] int GetViewportHeight() const { return viewport_height_; }
 
     void PushClippingRectangle(Geometry const &rect);
     void PopClippingRectangle();
 
     GLRenderStates &GetRenderStates() { return render_states_; }
-    [[nodiscard]] bool UsingGLSLCodePath() const { return true; }
+    static constexpr bool kUsingGLSLCodePath = true;
 
     void Clear(float r, float g, float b, float a);
     void BeginFrame();
@@ -152,8 +133,8 @@ class GraphicsEngine
     [[nodiscard]] bool IsFontLoaded() const { return font_loaded_; }
 
     bool IsGLES2() const { return is_gles_; }
-    bool SupportNPOT() const { return true; }
-    bool SupportShaders() const { return true; }
+    static constexpr bool kSupportNPOT    = true;
+    static constexpr bool kSupportShaders = true;
 };
 
 } // namespace nux

@@ -12,7 +12,7 @@ namespace unity
 
 class WallpaperView : public nux::View
 {
-public:
+    public:
     explicit WallpaperView(MockableBaseWindow *parent = nullptr);
     ~WallpaperView() override;
 
@@ -23,14 +23,14 @@ public:
     void ReleaseTextures();
 
     void Resize(int width, int height);
-    [[nodiscard]] std::string GetName() const { return "UnityWallpaper"; }
+    static constexpr char const *kName = "UnityWallpaper";
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
-    MockableBaseWindow *parent_ = nullptr;
+    private:
+    MockableBaseWindow *parent_   = nullptr;
     nux::TextureId wallpaper_tex_ = nux::kInvalidTextureId;
     nux::TextureId sheen_tex_     = nux::kInvalidTextureId;
     nux::TextureId noise_tex_     = nux::kInvalidTextureId;

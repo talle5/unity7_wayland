@@ -21,10 +21,10 @@
 #define WINDOW_BUTTONS_H
 
 #include "Nux/View.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxGraphics/TextureManager.h"
 
 #include <array>
+#include <functional>
 #include <string>
 
 namespace unity
@@ -32,7 +32,7 @@ namespace unity
 
 class WindowButtons : public nux::View
 {
-public:
+    public:
     WindowButtons();
     ~WindowButtons() override;
 
@@ -57,15 +57,15 @@ public:
 
     void DrawButtons(nux::GraphicsEngine &gfx, int origin_x, int origin_y, int bar_height);
 
-    nux::Signal<void()> close_clicked;
-    nux::Signal<void()> minimize_clicked;
-    nux::Signal<void()> maximize_toggle_clicked;
+    std::function<void()> close_clicked;
+    std::function<void()> minimize_clicked;
+    std::function<void()> maximize_toggle_clicked;
 
-protected:
+    protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw) override;
 
-private:
+    private:
     enum ButtonIndex { BTN_CLOSE = 0, BTN_MINIMIZE = 1, BTN_MAXIMIZE = 2, BTN_COUNT = 3 };
 
     struct ButtonStateTextures {

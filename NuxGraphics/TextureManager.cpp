@@ -21,15 +21,13 @@ bool HasSvgExtension(std::string_view path)
     }
     auto const ext = path.substr(path.size() - 4);
     return std::tolower(static_cast<unsigned char>(ext[0])) == '.'
-        && std::tolower(static_cast<unsigned char>(ext[1])) == 's'
-        && std::tolower(static_cast<unsigned char>(ext[2])) == 'v'
-        && std::tolower(static_cast<unsigned char>(ext[3])) == 'g';
+           && std::tolower(static_cast<unsigned char>(ext[1])) == 's'
+           && std::tolower(static_cast<unsigned char>(ext[2])) == 'v'
+           && std::tolower(static_cast<unsigned char>(ext[3])) == 'g';
 }
 
 inline void HashCombine(std::size_t &seed, std::size_t val) noexcept
-{
-    seed ^= val + 0x9e3779b97f4a7c15ull + (seed << 6) + (seed >> 2);
-}
+{ seed ^= val + 0x9e3779b97f4a7c15ull + (seed << 6) + (seed >> 2); }
 
 } // namespace
 
@@ -70,8 +68,7 @@ TextureManager::AtlasPage *TextureManager::CreateAtlasPage()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    std::vector<unsigned char> zero_data(
-        static_cast<std::size_t>(kAtlasSize * kAtlasSize * 4), 0);
+    std::vector<unsigned char> zero_data(static_cast<std::size_t>(kAtlasSize * kAtlasSize * 4), 0);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, kAtlasSize, kAtlasSize, 0, GL_RGBA, GL_UNSIGNED_BYTE,
                  zero_data.data());
 
@@ -85,15 +82,15 @@ TextureManager::AtlasPage *TextureManager::AllocateInAtlas(int w, int h, int &ou
 {
     for (auto &page : atlas_pages_) {
         if (page.cursor_x + w + kAtlasPadding > kAtlasSize) {
-            page.cursor_x   = kAtlasPadding;
-            page.cursor_y  += page.row_height + kAtlasPadding;
-            page.row_height = 0;
+            page.cursor_x    = kAtlasPadding;
+            page.cursor_y   += page.row_height + kAtlasPadding;
+            page.row_height  = 0;
         }
         if (page.cursor_y + h + kAtlasPadding <= kAtlasSize) {
-            out_x           = page.cursor_x;
-            out_y           = page.cursor_y;
-            page.cursor_x  += w + kAtlasPadding;
-            page.row_height = std::max(page.row_height, h);
+            out_x            = page.cursor_x;
+            out_y            = page.cursor_y;
+            page.cursor_x   += w + kAtlasPadding;
+            page.row_height  = std::max(page.row_height, h);
             return &page;
         }
     }
@@ -103,10 +100,10 @@ TextureManager::AtlasPage *TextureManager::AllocateInAtlas(int w, int h, int &ou
         return nullptr;
     }
 
-    out_x           = page->cursor_x;
-    out_y           = page->cursor_y;
-    page->cursor_x += w + kAtlasPadding;
-    page->row_height = std::max(page->row_height, h);
+    out_x             = page->cursor_x;
+    out_y             = page->cursor_y;
+    page->cursor_x   += w + kAtlasPadding;
+    page->row_height  = std::max(page->row_height, h);
     return page;
 }
 
@@ -158,7 +155,7 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const *rgba, bo
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
             glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 
-            float const inv = 1.0f / static_cast<float>(kAtlasSize);
+            float const inv    = 1.0f / static_cast<float>(kAtlasSize);
             TextureId const id = static_cast<TextureId>(entries_.size());
             entries_.push_back(TextureEntry{
                 .gl_id    = page->gl_id,
@@ -181,9 +178,7 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const *rgba, bo
 
 TextureId TextureManager::CreateFromRGBA(int width, int height, unsigned char const *rgba,
                                          bool repeat)
-{
-    return UploadRGBA(width, height, rgba, repeat);
-}
+{ return UploadRGBA(width, height, rgba, repeat); }
 
 TextureId TextureManager::Load(std::string_view path, int target_w, int target_h, bool repeat)
 {
@@ -224,9 +219,9 @@ TextureId TextureManager::Load(std::string_view path, int target_w, int target_h
         bitmap.convertToRGBA();
         id = UploadRGBA(bitmap.width(), bitmap.height(), bitmap.data(), repeat);
     } else {
-        int w        = 0;
-        int h        = 0;
-        int channels = 0;
+        int w                 = 0;
+        int h                 = 0;
+        int channels          = 0;
         unsigned char *pixels = stbi_load(path_str.c_str(), &w, &h, &channels, 4);
         if (!pixels) {
             std::cerr << "[Unity-TexMgr] Falha ao carregar imagem via stb_image: " << path_str

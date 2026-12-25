@@ -189,36 +189,21 @@ void ScrollView::PreLayoutManagement()
     Geometry geo        = GetGeometry();
     int ScrollBarWidth  = _vscrollbar->GetBaseWidth();
     int ScrollBarHeight = _hscrollbar->GetBaseHeight();
-
-    nuxAssertMsg(ScrollBarWidth > 0,
-                 "[ScrollView::PreLayoutManagement] Invalid scrollbar width: %d", ScrollBarWidth);
-    nuxAssertMsg(ScrollBarHeight > 0,
-                 "[ScrollView::PreLayoutManagement] Invalid scrollbar height: %d",
-                 ScrollBarHeight);
-
-    m_ViewX = GetBaseX() + m_border + m_ViewContentLeftMargin;
-    m_ViewY = GetBaseY() + m_top_border + m_ViewContentTopMargin;
+    m_ViewX             = GetBaseX() + m_border + m_ViewContentLeftMargin;
+    m_ViewY             = GetBaseY() + m_top_border + m_ViewContentTopMargin;
 
     m_ViewWidth
         = GetBaseWidth() - 2 * m_border - m_ViewContentRightMargin - m_ViewContentLeftMargin;
-    nuxAssertMsg(m_ViewWidth > 0, "[ScrollView::PreLayoutManagement] Invalid view width: %d",
-                 m_ViewWidth);
-
     m_ViewHeight = GetBaseHeight() - m_top_border - m_border - m_ViewContentBottomMargin
                    - m_ViewContentTopMargin;
-    nuxAssertMsg(m_ViewHeight > 0, "[ScrollView::PreLayoutManagement] Invalid view height: %d",
-                 m_ViewHeight);
-
     if (m_ViewX + _delta_x + m_ViewContentWidth < m_ViewX + m_ViewWidth) {
 
         _delta_x = -(m_ViewContentWidth > m_ViewWidth ? m_ViewContentWidth - m_ViewWidth : 0);
-        nuxAssert(_delta_x <= 0);
     }
 
     if (m_ViewY + _delta_y + m_ViewContentHeight < m_ViewY + m_ViewHeight) {
 
         _delta_y = -(m_ViewContentHeight > m_ViewHeight ? m_ViewContentHeight - m_ViewHeight : 0);
-        nuxAssert(_delta_y <= 0);
     }
 
     if (view_layout_) {

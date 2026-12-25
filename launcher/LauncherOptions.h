@@ -20,8 +20,7 @@
 #ifndef LAUNCHEROPTIONS_H
 #define LAUNCHEROPTIONS_H
 
-#include "NuxCore/ModernSignals.h"
-
+#include <functional>
 #include <memory>
 
 namespace unity::launcher
@@ -29,20 +28,18 @@ namespace unity::launcher
 
 class Options
 {
-public:
+    public:
     using Ptr = std::shared_ptr<Options>;
 
     Options() = default;
 
     [[nodiscard]] float background_alpha() const { return background_alpha_; }
-    [[nodiscard]] int icon_size() const { return icon_size_; }
     [[nodiscard]] int tile_size() const { return tile_size_; }
 
-    nux::SimpleSignal<void()> option_changed;
+    std::function<void()> option_changed;
 
-private:
+    private:
     float background_alpha_ = 0.6667f;
-    int icon_size_          = 48;
     int tile_size_          = 54;
 };
 

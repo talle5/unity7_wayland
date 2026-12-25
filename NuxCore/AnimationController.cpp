@@ -2,8 +2,6 @@
 
 #include "AnimationController.h"
 #include "Animation.h"
-#include "NuxCore.h"
-
 #include "ModernSignals.h"
 #include <algorithm>
 #include <set>
@@ -21,9 +19,7 @@ na::Controller *na::Controller::Instance() { return controller_instance; }
 
 na::Controller::Controller()
 {
-    if (controller_instance) {
-        nuxDebugMsg("Multiple animation controllers created.");
-    } else {
+    if (!controller_instance) {
         controller_instance = this;
     }
 }

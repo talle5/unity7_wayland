@@ -6,7 +6,7 @@
 #include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
-#include "NuxCore.h"
+
 #include "PaintLayer.h"
 #include "View.h"
 #include <algorithm>
@@ -48,7 +48,6 @@ Area *BaseWindow::FindAreaUnderMouse(const Point2D<float> &mouse_position, NuxEv
         return nullptr;
 
     if (m_layout) {
-        nuxAssert(m_layout->IsLayout());
         Area *found_area = m_layout->FindAreaUnderMouse(mouse_position, event_type);
         if (found_area)
             return found_area;
@@ -135,25 +134,6 @@ long BaseWindow::PostLayoutManagement(long)
 
 void BaseWindow::ComputeContentPosition(float, float) {}
 
-void BaseWindow::EnableInputWindow(bool b, const char *title, bool take_focus,
-                                   bool override_redirect)
-{
-}
-
-bool BaseWindow::InputWindowEnabled() { return false; }
-
-void BaseWindow::InputWindowEnableStruts(bool enable) {}
-
-bool BaseWindow::InputWindowStrutsEnabled() { return false; }
-
-void BaseWindow::InputWindowEnableOverlayStruts(bool enable) {}
-
-bool BaseWindow::InputWindowOverlayStrutsEnabled() { return false; }
-
-void BaseWindow::SetInputFocus() {}
-
-unsigned int BaseWindow::GetInputWindowId() { return 0; }
-
 void BaseWindow::SetGeometry(const Geometry &geo)
 {
     Area::SetGeometry(geo);
@@ -161,8 +141,6 @@ void BaseWindow::SetGeometry(const Geometry &geo)
         m_layout->SetGeometry(Geometry(0, 0, geo.width, geo.height));
     }
 }
-
-void BaseWindow::LayoutWindowElements() {}
 
 void BaseWindow::SetBorder(int border)
 {
@@ -190,10 +168,7 @@ void BaseWindow::ShowWindow(bool b, bool modal)
     }
 }
 
-void BaseWindow::StopModal()
-{
-    _is_modal = false;
-}
+void BaseWindow::StopModal() { _is_modal = false; }
 
 bool BaseWindow::IsVisible() const { return _is_visible; }
 
@@ -210,8 +185,6 @@ void BaseWindow::SetBackgroundColor(const RGB &color)
 { _paint_layer.reset(new ColorLayer(color)); }
 
 bool BaseWindow::ChildNeedsRedraw() { return _child_need_redraw; }
-
-void *BaseWindow::GetBackupTextureData(int &width, int &height, int &format) { return nullptr; }
 
 void BaseWindow::SetEnterFocusInputArea(InputArea *input_area)
 {
@@ -253,7 +226,5 @@ nux::Geometry const &BaseWindow::LastPresentedGeometryInEmbeddedMode() const
 { return _last_presented_geometry_in_embedded_mode; }
 
 bool BaseWindow::AllowPresentationInEmbeddedMode() const { return _present_in_embedded_mode; }
-
-void BaseWindow::PrepareParentRedirectedView() {}
 
 }

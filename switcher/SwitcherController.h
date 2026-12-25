@@ -19,11 +19,11 @@
 #ifndef SWITCHERCONTROLLER_H
 #define SWITCHERCONTROLLER_H
 
-#include "NuxCore/ModernSignals.h"
 #include "SwitcherModel.h"
 #include "SwitcherView.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -58,11 +58,10 @@ class SwitcherController
 
     [[nodiscard]] bool Visible() const { return visible_; }
     [[nodiscard]] SwitcherModel::Ptr GetModel() const { return model_; }
-    [[nodiscard]] SwitcherView *GetView() const { return view_; }
 
-    nux::SimpleSignal<void(bool)> show_changed;
-    nux::SimpleSignal<void(std::vector<uint64_t> const &)> activate_requested;
-    nux::SimpleSignal<void()> redraw_requested;
+    std::function<void(bool)> show_changed;
+    std::function<void(std::vector<uint64_t> const &)> activate_requested;
+    std::function<void()> redraw_requested;
 
     private:
     bool visible_ = false;

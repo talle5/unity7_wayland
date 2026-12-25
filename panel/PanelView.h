@@ -21,12 +21,12 @@
 
 #include "Nux/PaintLayer.h"
 #include "Nux/View.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 #include "unity-shared/WindowButtons.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -47,10 +47,15 @@ class PanelView : public nux::View
 
         SetMinimumHeight(kDefaultPanelHeight);
 
-        window_buttons_.close_clicked.connect([this]() { close_clicked.emit(); });
-        window_buttons_.minimize_clicked.connect([this]() { minimize_clicked.emit(); });
-        window_buttons_.maximize_toggle_clicked.connect(
-            [this]() { maximize_toggle_clicked.emit(); });
+        window_buttons_.close_clicked = [this]() {
+            if (close_clicked) close_clicked();
+        };
+        window_buttons_.minimize_clicked = [this]() {
+            if (minimize_clicked) minimize_clicked();
+        };
+        window_buttons_.maximize_toggle_clicked = [this]() {
+            if (maximize_toggle_clicked) maximize_toggle_clicked();
+        };
         UpdateWindowButtonsState();
     }
 
@@ -58,11 +63,12 @@ class PanelView : public nux::View
 
     void LoadTextures(std::string const &resources_dir)
     {
-        auto &tm                     = nux::TextureManager::Instance();
-        panel_sheen_                 = tm.Load(resources_dir + "/dash_sheen.png");
-        panel_shadow_                = tm.Load(resources_dir + "/panel_shadow.png");
-        bg_refine_tex_               = tm.Load(resources_dir + "/refine_gradient_panel.png");
-        bg_refine_single_column_tex_ = tm.Load(resources_dir + "/refine_gradient_panel_single_column.png");
+        auto &tm       = nux::TextureManager::Instance();
+        panel_sheen_   = tm.Load(resources_dir + "/dash_sheen.png");
+        panel_shadow_  = tm.Load(resources_dir + "/panel_shadow.png");
+        bg_refine_tex_ = tm.Load(resources_dir + "/refine_gradient_panel.png");
+        bg_refine_single_column_tex_
+            = tm.Load(resources_dir + "/refine_gradient_panel_single_column.png");
         window_buttons_.LoadTextures(resources_dir);
 
         std::cout << "[Unity-PanelView] Textures loaded: "
@@ -91,7 +97,7 @@ class PanelView : public nux::View
         overlay_is_open_ = overlay_mode;
         UpdateWindowButtonsState();
         ForceUpdateBackground();
-        overlay_mode_changed.emit(overlay_is_open_);
+        if (overlay_mode_changed) overlay_mode_changed(overlay_is_open_);
     }
 
     void SetOverlayOpen(bool open, int dash_width)
@@ -102,8 +108,7 @@ class PanelView : public nux::View
 
     std::string const &GetActiveTitle() const { return active_title_; }
 
-    void SetActiveWindowState(uint64_t window_id, std::string const &title,
-                                         bool maximized)
+    void SetActiveWindowState(uint64_t window_id, std::string const &title, bool maximized)
     {
         active_window_id_        = window_id;
         active_window_maximized_ = maximized;
@@ -141,7 +146,7 @@ class PanelView : public nux::View
         if (pressed && !overlay_is_open_ && active_window_id_ != 0) {
             if (last_titlebar_click_ms_ != 0 && (time_ms - last_titlebar_click_ms_) <= 350) {
                 last_titlebar_click_ms_ = 0;
-                maximize_toggle_clicked.emit();
+                if (maximize_toggle_clicked) maximize_toggle_clicked();
                 return true;
             }
             last_titlebar_click_ms_ = time_ms;
@@ -150,7 +155,7 @@ class PanelView : public nux::View
         return changed;
     }
 
-    std::string GetName() const { return "UnityPanel"; }
+    static constexpr char const *kName = "UnityPanel";
 
     void Resize(int width, int height)
     {
@@ -166,10 +171,10 @@ class PanelView : public nux::View
         }
     }
 
-    nux::Signal<void(bool)> overlay_mode_changed;
-    nux::Signal<void()> close_clicked;
-    nux::Signal<void()> minimize_clicked;
-    nux::Signal<void()> maximize_toggle_clicked;
+    std::function<void(bool)> overlay_mode_changed;
+    std::function<void()> close_clicked;
+    std::function<void()> minimize_clicked;
+    std::function<void()> maximize_toggle_clicked;
 
     protected:
     void Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/) override

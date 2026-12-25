@@ -26,12 +26,9 @@ void LayeredLayout::LayeredChildProperties::Update(bool expand, int x, int y, in
     m_height = height;
 }
 
-(LayeredLayout);
-
-LayeredLayout::LayeredLayout())
-    : Layout(), m_active_index(0), m_active_area(nullptr),
-      m_paint_all(false), m_input_mode(LayeredLayout::INPUT_MODE_ACTIVE),
-      m_child_draw_queued(false)
+LayeredLayout::LayeredLayout()
+    : Layout(), m_active_index(0), m_active_area(nullptr), m_paint_all(false),
+      m_input_mode(LayeredLayout::INPUT_MODE_ACTIVE), m_child_draw_queued(false)
 {
     m_ContentStacking = eStackLeft;
     child_queue_draw.connect(nux::MemFun(this, &LayeredLayout::ChildQueueDraw));
@@ -341,9 +338,6 @@ void LayeredLayout::SetActiveLayer(Area *area)
         }
         i++;
     }
-    nuxDebugMsg("[LayeredLayout::LowerBottom] Area(%p) is not a child of "
-                "LayeredLayout(%p)",
-                area, this);
 }
 
 void LayeredLayout::OnLayerGeometryChanged(Area *area, Geometry geo)
@@ -395,11 +389,9 @@ void LayeredLayout::Raise(Area *area, Area *above)
     }
 
     if (area_it == eit) {
-        nuxDebugMsg("[LayeredLayout::Raise] Area %p is not a valid layer", area);
         return;
     }
     if (above_it == eit) {
-        nuxDebugMsg("[LayeredLayout::Raise] Area %p is not a valid layer", above);
         return;
     }
 
@@ -425,12 +417,7 @@ void LayeredLayout::Lower(Area *area, Area *below)
             area_it = it;
     }
 
-    if (area_it == eit) {
-        nuxDebugMsg("[LayeredLayout::Lower] Area %p is not a valid layer", area);
-        return;
-    }
-    if (below_it == eit) {
-        nuxDebugMsg("[LayeredLayout::Lower] Area %p is not a valid layer", below);
+    if (area_it == eit || below_it == eit) {
         return;
     }
 
@@ -452,7 +439,6 @@ void LayeredLayout::RaiseTop(Area *area)
     }
 
     if (area_it == eit) {
-        nuxDebugMsg("[LayeredLayout::RaiseTop] Area %p is not a valid layer", area);
         return;
     }
 
@@ -474,7 +460,6 @@ void LayeredLayout::LowerBottom(Area *area)
     }
 
     if (area_it == eit) {
-        nuxDebugMsg("[LayeredLayout::LowerBottom] Area %p is not a valid layer", area);
         return;
     }
 

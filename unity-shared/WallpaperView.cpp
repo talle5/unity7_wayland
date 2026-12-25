@@ -93,10 +93,9 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
                                    nux::RGBA(0.550f, 0.125f, 0.360f, 0.18f));
 
         // Lower-center subtle warm band
-        GfxContext.QRP_ColorGradientV(geo.x, geo.y + (geo.height * 2) / 5, geo.width,
-                                      (geo.height * 3) / 5,
-                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f),
-                                      nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
+        GfxContext.QRP_ColorGradientV(
+            geo.x, geo.y + (geo.height * 2) / 5, geo.width, (geo.height * 3) / 5,
+            nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f), nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
 
         // Diagonal Unity sheen
         if (sheen_tex_) {
@@ -119,8 +118,6 @@ void WallpaperView::Draw(nux::GraphicsEngine &GfxContext, bool /*force_draw*/)
 }
 
 void WallpaperView::DrawContent(nux::GraphicsEngine &GfxContext, bool force_draw)
-{
-    nux::View::DrawContent(GfxContext, force_draw);
-}
+{ nux::View::DrawContent(GfxContext, force_draw); }
 
 } // namespace unity

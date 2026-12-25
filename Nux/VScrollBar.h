@@ -3,8 +3,8 @@
 #ifndef VSCROLLBAR_H
 #define VSCROLLBAR_H
 
+#include "InputArea.h"
 #include "ScrollBar.h"
-#include "TimerProc.h"
 
 namespace nux
 {

@@ -27,21 +27,8 @@ class IOpenGLBaseTexture
 
     [[nodiscard]] int GetWidth() const { return _Width; }
     [[nodiscard]] int GetHeight() const { return _Height; }
-    [[nodiscard]] int GetDepth() const { return 1; }
+    static constexpr int kDepth = 1;
     [[nodiscard]] GLuint GetID() const { return _TextureID; }
-
-    void BindTexture(int unit = 0) const
-    {
-        glActiveTexture(GL_TEXTURE0 + unit);
-        glBindTexture(GL_TEXTURE_2D, _TextureID);
-    }
-
-    void SetFiltering(GLenum min_filter, GLenum mag_filter)
-    {
-        glBindTexture(GL_TEXTURE_2D, _TextureID);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, static_cast<GLint>(min_filter));
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, static_cast<GLint>(mag_filter));
-    }
 
     void SetWrap(GLenum wrap_s, GLenum wrap_t)
     {

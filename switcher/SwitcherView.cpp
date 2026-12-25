@@ -41,9 +41,7 @@ nux::TextureId LoadAsset(std::string const &dir, char const *name, int w = 0, in
 } // namespace
 
 SwitcherView::SwitcherView(MockableBaseWindow *parent) : nux::View(), parent_(parent)
-{
-    SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
-}
+{ SetGeometry(nux::Geometry(0, 0, view_width_, view_height_)); }
 
 SwitcherView::~SwitcherView() = default;
 
@@ -84,7 +82,8 @@ void SwitcherView::Resize(int width, int height)
     SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
 }
 
-void SwitcherView::ComputeLayout(nux::Geometry &bg_geo, std::vector<nux::Geometry> &tile_geos) const
+void SwitcherView::ComputeLayout(nux::Geometry &bg_geo,
+                                 std::vector<nux::Geometry> &tile_geos) const
 {
     tile_geos.clear();
     if (!model_ || model_->Empty()) {
@@ -155,7 +154,7 @@ bool SwitcherView::HandleMouseMove(float x, float y)
     }
     hovered_index_ = hit;
     if (hit >= 0) {
-        icon_hovered.emit(hit);
+        if (icon_hovered) icon_hovered(hit);
     }
     return true;
 }
@@ -173,7 +172,7 @@ bool SwitcherView::HandleMouseClick(float x, float y)
 {
     int const hit = IconIndexAt(x, y);
     if (hit >= 0) {
-        icon_clicked.emit(hit);
+        if (icon_clicked) icon_clicked(hit);
         return true;
     }
 
@@ -182,7 +181,7 @@ bool SwitcherView::HandleMouseClick(float x, float y)
         = x >= static_cast<float>(bg.x) && x <= static_cast<float>(bg.x + bg.width)
           && y >= static_cast<float>(bg.y) && y <= static_cast<float>(bg.y + bg.height);
     if (!inside_bg) {
-        request_cancel.emit();
+        if (request_cancel) request_cancel();
         return true;
     }
     return false;
@@ -191,11 +190,11 @@ bool SwitcherView::HandleMouseClick(float x, float y)
 bool SwitcherView::HandleScroll(double delta_y)
 {
     if (delta_y > 0.0) {
-        request_next.emit();
+        if (request_next) request_next();
         return true;
     }
     if (delta_y < 0.0) {
-        request_prev.emit();
+        if (request_prev) request_prev();
         return true;
     }
     return false;
@@ -239,9 +238,7 @@ std::string SwitcherView::TruncateText(nux::GraphicsEngine &gfx_context, std::st
 }
 
 void SwitcherView::Draw(nux::GraphicsEngine &gfx_context, bool force_draw)
-{
-    DrawContent(gfx_context, force_draw);
-}
+{ DrawContent(gfx_context, force_draw); }
 
 void SwitcherView::DrawContent(nux::GraphicsEngine &gfx_context, bool /*force_draw*/)
 {
@@ -315,8 +312,7 @@ void SwitcherView::DrawContent(nux::GraphicsEngine &gfx_context, bool /*force_dr
             gfx_context.QRP_1Tex(g.x, g.y, g.width, g.height, tile_back_tex_, tint);
         } else {
             gfx_context.QRP_BorderRect(g.x, g.y, g.width, g.height, 8.0f, is_sel ? 2.0f : 1.0f,
-                                       tint,
-                                       nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.85f : 0.25f));
+                                       tint, nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.85f : 0.25f));
         }
 
         // App icon or fallback short label
@@ -328,7 +324,7 @@ void SwitcherView::DrawContent(nux::GraphicsEngine &gfx_context, bool /*force_dr
             auto const &lbl = icon->GetShortLabel();
             float const tw  = gfx_context.MeasureTextWidth(lbl);
             float const tx  = static_cast<float>(g.x) + (static_cast<float>(g.width) - tw) * 0.5f;
-            float const ty  = static_cast<float>(g.y)
+            float const ty = static_cast<float>(g.y)
                              + (static_cast<float>(g.height) - gfx_context.GetFontHeight()) * 0.5f;
             gfx_context.DrawText(lbl, tx, ty + 1.0f, nux::RGBA(0.0f, 0.0f, 0.0f, 0.65f));
             gfx_context.DrawText(lbl, tx, ty, nux::RGBA(0.96f, 0.96f, 0.96f, 0.96f));
@@ -345,7 +341,8 @@ void SwitcherView::DrawContent(nux::GraphicsEngine &gfx_context, bool /*force_dr
         }
 
         // Window count pips below the tile (up to 3)
-        int const win_count = static_cast<int>(std::min<std::size_t>(3, icon->GetWindowIds().size()));
+        int const win_count
+            = static_cast<int>(std::min<std::size_t>(3, icon->GetWindowIds().size()));
         if (win_count > 1) {
             int const pip_w  = 5;
             int const pip_g  = 4;
@@ -353,7 +350,8 @@ void SwitcherView::DrawContent(nux::GraphicsEngine &gfx_context, bool /*force_dr
             int const startx = g.x + (g.width - total) / 2;
             int const pip_y  = g.y + g.height + 5;
             for (int p = 0; p < win_count; ++p) {
-                gfx_context.QRP_RoundedRect(startx + p * (pip_w + pip_g), pip_y, pip_w, pip_w, 2.5f,
+                gfx_context.QRP_RoundedRect(startx + p * (pip_w + pip_g), pip_y, pip_w, pip_w,
+                                            2.5f,
                                             nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.95f : 0.60f));
             }
         }

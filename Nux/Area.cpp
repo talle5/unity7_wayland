@@ -1,12 +1,9 @@
 #include "Area.h"
-
-#include "/home/talles/Documentos/code/c++/nux/NuxCore/Math/Point.h"
-#include "/home/talles/Documentos/code/c++/nux/NuxGraphics/Events.h"
 #include "BaseWindow.h"
 #include "GraphicsEngine.h"
 #include "InputArea.h"
 #include "Layout.h"
-#include "NuxCore.h"
+
 #include "WidgetMetrics.h"
 #include <string>
 
@@ -104,8 +101,7 @@ void Area::CheckMaxSize()
 
 void Area::SetMinimumSize(int w, int h)
 {
-    nuxAssert(w >= 0);
-    nuxAssert(h >= 0);
+
     min_size_ = Size(w, h);
 
     CheckMinSize();
@@ -115,8 +111,7 @@ void Area::SetMinimumSize(int w, int h)
 
 void Area::SetMaximumSize(int w, int h)
 {
-    nuxAssert(w >= 0);
-    nuxAssert(h >= 0);
+
     max_size_ = Size(w, h);
 
     CheckMaxSize();
@@ -126,8 +121,7 @@ void Area::SetMaximumSize(int w, int h)
 
 void Area::SetMinMaxSize(int w, int h)
 {
-    nuxAssert(w >= 0);
-    nuxAssert(h >= 0);
+
     SetMinimumSize(w, h);
     SetMaximumSize(w, h);
 }
@@ -166,7 +160,7 @@ Size Area::GetMaximumSize() const { return max_size_; }
 
 void Area::SetMinimumWidth(int w)
 {
-    nuxAssert(w >= 0);
+
     min_size_.width = w;
     CheckMinSize();
     ReconfigureParentLayout();
@@ -174,7 +168,7 @@ void Area::SetMinimumWidth(int w)
 
 void Area::SetMaximumWidth(int w)
 {
-    nuxAssert(w >= 0);
+
     max_size_.width = w;
     CheckMaxSize();
     ReconfigureParentLayout();
@@ -182,7 +176,7 @@ void Area::SetMaximumWidth(int w)
 
 void Area::SetMinimumHeight(int h)
 {
-    nuxAssert(h >= 0);
+
     min_size_.height = h;
     CheckMinSize();
     ReconfigureParentLayout();
@@ -190,7 +184,7 @@ void Area::SetMinimumHeight(int h)
 
 void Area::SetMaximumHeight(int h)
 {
-    nuxAssert(h >= 0);
+
     max_size_.height = h;
     CheckMaxSize();
     ReconfigureParentLayout();
@@ -211,13 +205,10 @@ void Area::SetScaleFactor(unsigned int sf) { scale_factor_ = sf; }
 bool Area::SetParentObject(Area *parent)
 {
     if (parent == nullptr) {
-        nuxAssertMsg(0, "[Area::SetParentObject] Invalid parent obejct.");
         return false;
     }
 
     if (parent_area_ && (parent_area_ != parent)) {
-        nuxAssertMsg(false, "[Area::SetParentObject] Object already has a parent. You "
-                            "must UnParent the object before you can parenting again.");
         return false;
     }
 
@@ -328,8 +319,7 @@ void Area::SetReconfigureParentLayoutOnGeometryChange(bool reconfigure_parent_la
 bool Area::ReconfigureParentLayoutOnGeometryChange()
 { return on_geometry_change_reconfigure_parent_layout_; }
 
-void Area::ReconfigureParentLayout(Area *area)
-{ nux::GraphicsEngine::GetPtr().ComputeLayoutNow(this); }
+void Area::ReconfigureParentLayout(Area *) {}
 
 void Area::RequestBottomUpLayoutComputation(Area *bo_initiator)
 {
@@ -633,7 +623,7 @@ bool Area::HasKeyFocus() const { return has_key_focus_; }
 
 bool Area::IsMousePointerInside() const
 {
-    Geometry geo = GetAbsoluteGeometry();
+    Geometry geo            = GetAbsoluteGeometry();
     Point2D<float> position = nux::GraphicsEngine::GetPtr().GetMousePosition();
 
     return geo.IsInside(position);

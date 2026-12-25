@@ -20,12 +20,12 @@
 #define SWITCHERVIEW_H
 
 #include "Nux/View.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxCore/Rect.h"
 #include "NuxGraphics/TextureManager.h"
 #include "SwitcherModel.h"
 #include "unity-shared/MockableBaseWindow.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -66,11 +66,11 @@ class SwitcherView : public nux::View
     bool HandleMouseClick(float x, float y);
     bool HandleScroll(double delta_y);
 
-    nux::SimpleSignal<void(int)> icon_hovered;
-    nux::SimpleSignal<void(int)> icon_clicked;
-    nux::SimpleSignal<void()> request_next;
-    nux::SimpleSignal<void()> request_prev;
-    nux::SimpleSignal<void()> request_cancel;
+    std::function<void(int)> icon_hovered;
+    std::function<void(int)> icon_clicked;
+    std::function<void()> request_next;
+    std::function<void()> request_prev;
+    std::function<void()> request_cancel;
 
     protected:
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;

@@ -4,7 +4,7 @@
 #include "Area.h"
 #include "Layout.h"
 #include "LinearLayout.h"
-#include "NuxCore.h"
+
 #include "Rect.h"
 #include "View.h"
 #include <string>
@@ -13,34 +13,12 @@ namespace nux
 {
 
 static const int HERROR = 0;
-(HLayout);
 
-HLayout::HLayout() : LinearLayout()
-{
-#if DEBUG_LAYOUT
-    space_between_children_ = 10;
-    left_padding_           = 10;
-    right_padding_          = 10;
-    m_v_in_margin           = 10;
-    top_padding_            = 10;
-    bottom_padding_         = 10;
-#endif
-
-    m_ContentStacking = eStackLeft;
-}
+HLayout::HLayout() : LinearLayout() { m_ContentStacking = eStackLeft; }
 
 HLayout::HLayout(std::string name) : LinearLayout()
 {
-    m_name = name;
-#if DEBUG_LAYOUT
-    space_between_children_ = 10;
-    left_padding_           = 10;
-    right_padding_          = 10;
-    m_v_in_margin           = 10;
-    top_padding_            = 10;
-    bottom_padding_         = 10;
-#endif
-
+    m_name            = name;
     m_ContentStacking = eStackLeft;
 }
 
@@ -375,27 +353,11 @@ long HLayout::ComputeContentSize()
 
     // The layout has been resized to tightly pack its content
     if (GetBaseHeight() > original_height + HERROR) {
-#if DEBUG_LAYOUT_COMPUTATION
-        // The layout has been resized larger in height to tightly pack its content.
-        // Or you can say that the layout refuse to be smaller than total HEIGHT of
-        // its elements.
-        std::cout << "ComputeContentSize: HLayout Height block at " << GetBaseHeight()
-                  << std::endl;
-#endif
         size_compliance |= eLargerHeight; // need scrollbar
     } else if (GetBaseHeight() + HERROR < original_height) {
-#if DEBUG_LAYOUT_COMPUTATION
-        // The layout is smaller.
-        std::cout << "ComputeContentSize: HLayout Height is smaller = " << GetBaseHeight()
-                  << std::endl;
-#endif
+
         size_compliance |= eSmallerHeight;
     } else {
-#if DEBUG_LAYOUT_COMPUTATION
-        // The layout and its content resized together without trouble.
-        std::cout << "ComputeContentSize: HLayout Height compliant = " << GetBaseHeight()
-                  << std::endl;
-#endif
         size_compliance |= eCompliantHeight;
     }
 
@@ -717,8 +679,6 @@ Area *HLayout::KeyNavIteration(KeyNavDirection direction)
                        next_object_to_key_focus_area_);
 
         if (it == _layout_element_list.end()) {
-            // Should never happen
-            nuxAssert(0);
             return nullptr;
         }
 

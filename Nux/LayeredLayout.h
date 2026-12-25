@@ -95,7 +95,6 @@ class LayeredLayout : public Layout
     void ChildVisibilityChanged(Area *area, bool visible);
 
     private:
-    using AreaPropertyMap = ;
     AreaPropertyMap area_property_map_;
     int m_active_index;
     Area *m_active_area;

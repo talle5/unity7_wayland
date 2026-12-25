@@ -20,11 +20,11 @@
 #define UNITY_DASH_VIEW_H_
 
 #include "Nux/View.h"
-#include "NuxCore/ModernSignals.h"
 #include "NuxGraphics/TextureManager.h"
 #include "unity-shared/MockableBaseWindow.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -72,8 +72,8 @@ class DashView : public nux::View
     bool HandleScroll(double delta_y);
     bool HandleKeyPress(uint32_t keyval, uint32_t unicode_char);
 
-    nux::Signal<void()> request_hide;
-    nux::Signal<void(std::string const &)> app_launched;
+    std::function<void()> request_hide;
+    std::function<void(std::string const &)> app_launched;
 
     protected:
     void Draw(nux::GraphicsEngine &gfx_context, bool force_draw) override;

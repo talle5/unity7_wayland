@@ -39,7 +39,6 @@ class ScrollBar : public View // public ValuatorAbstraction
 
     void ScrollBar::SetScrollUnit(int unit)
     {
-        nuxAssert(unit > 0);
         m_ScrollUnit = unit;
 
         if (m_ScrollUnit <= 0)

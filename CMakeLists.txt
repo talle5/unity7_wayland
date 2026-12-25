@@ -77,7 +77,6 @@ set(NUX_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/Layout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/LinearLayout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Nux/PaintLayer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/Nux/WidgetMetrics.cpp
 )
 
 add_library(nux-core SHARED ${NUX_CORE_SOURCES})

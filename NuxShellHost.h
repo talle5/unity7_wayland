@@ -19,7 +19,8 @@ class NuxShellHost
 {
     public:
     explicit NuxShellHost(unity::wm::UnityWindowManagerBridge &bridge,
-                          std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge = nullptr);
+                          std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge
+                          = nullptr);
     ~NuxShellHost();
 
     NuxShellHost(NuxShellHost const &)            = delete;

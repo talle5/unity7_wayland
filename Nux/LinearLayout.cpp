@@ -1,7 +1,6 @@
 
 
 #include "LinearLayout.h"
-#include "NuxCore/NuxCore.h"
 #include "View.h"
 
 namespace nux
@@ -15,24 +14,12 @@ void LinearLayout::AddLayout(Layout *layout, unsigned int stretchFactor,
                              MinorDimensionPosition minor_position, MinorDimensionSize minor_size,
                              float percentage, LayoutPosition index)
 {
-    nuxAssertMsg(layout != 0, "[Layout::AddView] Invalid parameter.");
     if (layout == 0)
         return;
 
-    nuxAssertMsg(layout != this, "[Layout::AddLayout] Error: Trying to add a layout to itself.");
-    if (!(layout != 0))
-        return;
-
     Area *parent = layout->GetParentObject();
-    nuxAssertMsg(parent == 0,
-                 "[Layout::AddLayout] Trying to add an object that already has a parent.");
     if (parent != 0)
         return;
-
-    nuxAssertMsg(
-        index >= 0,
-        "[Layout::AddLayout] Invalid index position. Adding at the beginning of the list..");
-
     layout->SetScaleFactor(stretchFactor);
     layout->SetPositioning(minor_position);
     layout->SetExtend(minor_size);
@@ -72,19 +59,12 @@ void LinearLayout::AddView(Area *bo, unsigned int stretchFactor,
                            MinorDimensionPosition minor_position, MinorDimensionSize minor_size,
                            float percentage, LayoutPosition index)
 {
-    nuxAssertMsg(bo != 0, "[Layout::AddView] Invalid parameter.");
     if (bo == 0)
         return;
 
     Area *parent = bo->GetParentObject();
-    nuxAssertMsg(parent == 0,
-                 "[Layout::AddView] Trying to add an object that already has a parent.");
     if (parent != 0)
         return;
-
-    nuxAssertMsg(
-        index >= 0,
-        "[Layout::AddView] Invalid index position. Adding at the beginning of the list..");
 
     bo->SetScaleFactor(stretchFactor);
     bo->SetPositioning(minor_position);

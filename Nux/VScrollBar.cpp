@@ -8,7 +8,7 @@ namespace nux
 const int VSCROLLBAR_WIDTH  = 5;
 const int VSCROLLBAR_HEIGHT = 10;
 
-VScrollBar::VScrollBar()) : ScrollBar()
+VScrollBar::VScrollBar() : ScrollBar()
 {
     content_width_     = 0;
     content_height_    = 0;

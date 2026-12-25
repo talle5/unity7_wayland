@@ -25,9 +25,7 @@ namespace unity::launcher
 {
 
 bool LauncherModel::IconShouldShelf(std::shared_ptr<LauncherIcon> const &icon) const
-{
-    return icon->GetPosition() == LauncherIcon::Position::END;
-}
+{ return icon->GetPosition() == LauncherIcon::Position::END; }
 
 bool LauncherModel::CompareIcons(std::shared_ptr<LauncherIcon> const &first,
                                  std::shared_ptr<LauncherIcon> const &second)
@@ -77,7 +75,7 @@ void LauncherModel::AddIcon(std::shared_ptr<LauncherIcon> const &icon)
         _inner_main.push_back(icon);
 
     Sort();
-    icon_added.emit(icon);
+    if (icon_added) icon_added(icon);
 }
 
 void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
@@ -88,8 +86,8 @@ void LauncherModel::RemoveIcon(std::shared_ptr<LauncherIcon> const &icon)
     std::size_t const size = _inner.size();
     std::erase(_inner, icon);
 
-    if (size != _inner.size()) {
-        icon_removed.emit(icon);
+    if (size != _inner.size() && icon_removed) {
+        icon_removed(icon);
     }
 }
 
@@ -98,8 +96,8 @@ void LauncherModel::Sort()
     std::stable_sort(_inner_shelf.begin(), _inner_shelf.end(), &LauncherModel::CompareIcons);
     std::stable_sort(_inner_main.begin(), _inner_main.end(), &LauncherModel::CompareIcons);
 
-    if (Populate()) {
-        order_changed.emit();
+    if (Populate() && order_changed) {
+        order_changed();
     }
 }
 

@@ -333,14 +333,6 @@ void GraphicsEngine::UseProgram(GLuint program)
     }
 }
 
-void GraphicsEngine::SetViewport(int x, int y, int w, int h)
-{
-    viewport_width_  = w > 0 ? w : 1;
-    viewport_height_ = h > 0 ? h : 1;
-    scale_factor_    = 1;
-    glViewport(x, y, viewport_width_, viewport_height_);
-}
-
 void GraphicsEngine::SetLogicalViewport(int logical_w, int logical_h, int scale_factor)
 {
     viewport_width_  = logical_w > 0 ? logical_w : 1;

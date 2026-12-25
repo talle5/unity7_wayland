@@ -1,8 +1,7 @@
 
 
-#include "../NuxCore.h"
-#include "Bezier.h"
 #include "MathFunctions.h"
+#include <cstdlib>
 
 namespace nux
 {

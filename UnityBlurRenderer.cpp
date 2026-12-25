@@ -438,26 +438,6 @@ bool UnityBlurRenderer::EnsureBackdropTex(int out_w, int out_h) const
     return true;
 }
 
-void UnityBlurRenderer::RestoreBackdropToOutput(int out_w, int out_h) const
-{
-    real_output_->bind();
-    glViewport(0, 0, out_w, out_h);
-    glDisable(GL_BLEND);
-    glDisable(GL_SCISSOR_TEST);
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_CULL_FACE);
-
-    glBindBuffer(GL_ARRAY_BUFFER, quad_vbo_);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(GLfloat), nullptr);
-    glUseProgram(copy_prog_);
-    glUniform4f(copy_u_uv_rect_, 0.0f, 0.0f, 1.0f, 1.0f);
-    glUniform1i(copy_u_tex_, 0);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, backdrop_tex_);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-}
-
 bool UnityBlurRenderer::BlurRegionIntoPing(BlurRegion const &region, int out_w, int out_h,
                                            float &u0, float &v0, float &u1, float &v1) const
 {
@@ -532,78 +512,6 @@ bool UnityBlurRenderer::BlurRegionIntoPing(BlurRegion const &region, int out_w, 
     v0 = static_cast<float>(blur_gl_y - cap_gl_y) / static_cast<float>(ch);
     v1 = static_cast<float>(blur_gl_y + bh - cap_gl_y) / static_cast<float>(ch);
     return true;
-}
-
-void UnityBlurRenderer::CompositeBlurredRegion(BlurRegion const &region, int out_w, int out_h,
-                                               float u0, float v0, float u1, float v1) const
-{
-    int const bx0 = std::clamp(region.blur_x, 0, out_w);
-    int const by0 = std::clamp(region.blur_y, 0, out_h);
-    int const bx1 = std::clamp(region.blur_x + region.blur_w, 0, out_w);
-    int const by1 = std::clamp(region.blur_y + region.blur_h, 0, out_h);
-    int const bw  = bx1 - bx0;
-    int const bh  = by1 - by0;
-    if (bw <= 0 || bh <= 0) {
-        return;
-    }
-
-    int const blur_gl_y = out_h - by1;
-    float const su0     = static_cast<float>(bx0) / static_cast<float>(out_w);
-    float const su1     = static_cast<float>(bx1) / static_cast<float>(out_w);
-    float const sv0     = static_cast<float>(blur_gl_y) / static_cast<float>(out_h);
-    float const sv1     = static_cast<float>(blur_gl_y + bh) / static_cast<float>(out_h);
-
-    real_output_->bind();
-    glViewport(bx0, blur_gl_y, bw, bh);
-    glDisable(GL_BLEND);
-    glDisable(GL_SCISSOR_TEST);
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_CULL_FACE);
-
-    glBindBuffer(GL_ARRAY_BUFFER, quad_vbo_);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(GLfloat), nullptr);
-
-    glUseProgram(comp_prog_);
-    glUniform4f(comp_u_blur_uv_, u0, v0, u1, v1);
-    glUniform4f(comp_u_shell_uv_, su0, sv0, su1, sv1);
-    glUniform1f(comp_u_alpha_, region.overlay_alpha);
-    glUniform2f(comp_u_rect_size_, static_cast<float>(bw), static_cast<float>(bh));
-    glUniform1f(comp_u_round_br_, region.round_bottom_right);
-
-    bool const need_blend = (region.round_bottom_right > 0.0f);
-    if (need_blend) {
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    }
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, ping_tex_);
-    glUniform1i(comp_u_blur_tex_, 0);
-
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, shell_tex_);
-    glUniform1i(comp_u_shell_tex_, 1);
-
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-
-    if (need_blend) {
-        glDisable(GL_BLEND);
-    }
-
-    // Unbind texture unit 1 so Mir's renderer only sees clean state
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, 0);
-
-    if (!first_blur_logged_) {
-        first_blur_logged_ = true;
-        GLenum const err   = glGetError();
-        std::cout << "[Unity-Blur] First backdrop blur pass: " << region.tag << " (" << bw << "x"
-                  << bh << " at " << bx0 << "," << by0 << ", glError=0x" << std::hex << err
-                  << std::dec << ")" << std::endl;
-    }
 }
 
 auto UnityBlurRenderer::render(mir::graphics::RenderableList const &renderables) const
