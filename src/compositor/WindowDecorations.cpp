@@ -37,14 +37,28 @@ bool UnityWindowManager::handle_pointer_event(MirPointerEvent const* event) {
     bool const left_up = (action == mir_pointer_action_button_up) &&
                          !mir_pointer_event_button_state(event, mir_pointer_button_primary);
 
+    miral::Window const top_win = tools.window_at({static_cast<int>(px), static_cast<int>(py)});
+    bool covered_by_shell = false;
+    if (static_cast<bool>(top_win)) {
+        auto const& top_info = tools.info_for(top_win);
+        covered_by_shell =
+            !IsUserWindow(top_info) && top_info.depth_layer() != mir_depth_layer_background;
+    }
+
     auto hit_test = [&](uint64_t& out_id, miral::Window& out_win, int& out_btn) -> bool {
         out_id = 0;
         out_win = {};
         out_btn = -1;
+        if (covered_by_shell) {
+            return false;
+        }
         auto const active_win = tools.active_window();
 
         auto check_one = [&](uint64_t id, miral::Window const& win) -> bool {
             if (!static_cast<bool>(win) || minimized_ids_.contains(id)) {
+                return false;
+            }
+            if (win != active_win && static_cast<bool>(top_win) && top_win == active_win) {
                 return false;
             }
             auto const& info = tools.info_for(win);
@@ -163,6 +177,10 @@ bool UnityWindowManager::handle_pointer_event(MirPointerEvent const* event) {
             }
         }
         PublishDecorations();
+        return true;
+    }
+
+    if (over_titlebar && (mir_pointer_event_buttons(event) == 0 || pressed_ssd_btn_ >= 0)) {
         return true;
     }
 

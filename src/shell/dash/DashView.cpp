@@ -22,7 +22,6 @@
 
 #include "DashView.h"
 
-#include <unistd.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #include <algorithm>
@@ -35,6 +34,7 @@
 #include <unordered_set>
 
 #include "gfx/GraphicsEngine.h"
+#include "shared/AppLauncher.h"
 
 namespace unity::dash {
 namespace {
@@ -548,18 +548,7 @@ void DashView::LaunchEntry(DashAppEntry const& entry) {
     std::cout << "[Unity-DashView] Launching: " << entry.name << " (" << args[0] << ")"
               << std::endl;
 
-    pid_t const pid = fork();
-    if (pid == 0) {
-        setsid();
-        std::vector<char*> argv;
-        argv.reserve(args.size() + 1);
-        for (auto const& arg : args) {
-            argv.push_back(const_cast<char*>(arg.c_str()));
-        }
-        argv.push_back(nullptr);
-        execvp(argv[0], argv.data());
-        _exit(127);
-    }
+    unity::shell::LaunchViaSystemd(args, entry.name);
 
     if (app_launched)
         app_launched(entry.name);

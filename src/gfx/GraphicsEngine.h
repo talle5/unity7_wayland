@@ -1,15 +1,15 @@
 #pragma once
 
-#include <epoxy/gl.h>
+#include <GLES3/gl3.h>
 
 #include <glm/glm.hpp>
 #include <string>
 #include <vector>
 
 #include "Color.h"
+#include "FontAtlas.h"
 #include "Geometry.h"
 #include "TextureManager.h"
-#include "stb_truetype.h"
 
 namespace nux {
 
@@ -44,10 +44,7 @@ private:
     GLint u_tex_sampler_ = -1;
 
     GLuint font_texture_ = 0;
-    stbtt_bakedchar font_cdata_[96]{};
-    float font_ascent_ = 0.0f;
-    float font_pixel_height_ = 0.0f;
-    bool font_loaded_ = false;
+    FontAtlas font_atlas_;
 
     std::vector<Geometry> clip_stack_;
 
@@ -100,10 +97,10 @@ public:
     void DrawText(std::string const& text, float x, float y, Color const& color);
     [[nodiscard]] float MeasureTextWidth(std::string const& text) const;
     [[nodiscard]] float GetFontHeight() const {
-        return font_pixel_height_;
+        return font_atlas_.PixelHeight();
     }
     [[nodiscard]] bool IsFontLoaded() const {
-        return font_loaded_;
+        return font_atlas_.IsLoaded();
     }
 
     bool IsGLES2() const {

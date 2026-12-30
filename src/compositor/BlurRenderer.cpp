@@ -7,17 +7,7 @@
 #include <cstdlib>
 #include <vector>
 
-// Mirror exact abstract interface from mir/graphics/platform.h to avoid pulling Boost headers
-namespace mir::graphics {
-class Framebuffer {
-public:
-    virtual ~Framebuffer() = default;
-    virtual auto size() const -> geometry::Size = 0;
-    Framebuffer() = default;
-    Framebuffer(Framebuffer const&) = delete;
-    auto operator=(Framebuffer const&) -> Framebuffer& = delete;
-};
-}  // namespace mir::graphics
+#include "MirGraphicsCompat.h"
 
 namespace unity::compositor {
 
@@ -123,10 +113,12 @@ UnityBlurRenderer::UnityBlurRenderer(
     std::unique_ptr<mir::graphics::gl::OutputSurface> output,
     std::shared_ptr<UnityBlurBridge> blur_bridge)
     : blur_bridge_(std::move(blur_bridge)),
-      inner_(std::move(gl_provider), MakeProxy(std::move(output), &proxy_, &real_output_)) {}
+      inner_(gl_provider, MakeProxy(std::move(output), &proxy_, &real_output_)),
+      surface_renderer_(std::move(gl_provider)) {}
 
 UnityBlurRenderer::~UnityBlurRenderer() {
     if (real_output_ && blur_pass_.IsReady()) {
+        surface_renderer_.ReleaseGLResources();
         ssd_renderer_.ReleaseGLResources();
         blur_pass_.ReleaseGLResources();
     }
@@ -142,29 +134,37 @@ void UnityBlurRenderer::set_output_transform(glm::mat2 const& transform) {
 }
 
 void UnityBlurRenderer::set_output_filter(MirOutputFilter filter) {
-    static_cast<mir::renderer::Renderer&>(inner_).set_output_filter(filter);
+    // Call through volatile base pointer so -O3 doesn't devirtualize to hidden symbols
+    mir::renderer::Renderer* const base = &inner_;
+    mir::renderer::Renderer* volatile vbase = base;
+    vbase->set_output_filter(filter);
 }
 
 void UnityBlurRenderer::suspend() {
-    static_cast<mir::renderer::Renderer&>(inner_).suspend();
+    mir::renderer::Renderer* const base = &inner_;
+    mir::renderer::Renderer* volatile vbase = base;
+    vbase->suspend();
 }
 
 void UnityBlurRenderer::RenderBackdropWithDecorations(
     mir::graphics::RenderableList const& backdrop_list,
     std::vector<WindowDecoration> const& decorations, int out_w, int out_h) const {
-    // Mir's GLRenderer::render() calls glClear() on every invocation, so render
-    // the entire backdrop list exactly once and overlay SSD frames afterwards.
-    inner_.render(backdrop_list);
-
     if (decorations.empty()) {
+        inner_.render(backdrop_list);
         return;
     }
 
-    GLint active_fbo = 0;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &active_fbo);
+    // Single back-to-front painter's-algorithm pass using Mir's exported
+    // GLRenderingProvider::as_texture() + ProgramFactory APIs so windows above
+    // an SSD window naturally cover both its surface and its Ambiance frame.
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    real_output_->bind();
     if (out_w > 0 && out_h > 0) {
         glViewport(0, 0, out_w, out_h);
     }
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
 
     std::vector<bool> matched(decorations.size(), false);
     for (auto const& r : backdrop_list) {
@@ -206,16 +206,19 @@ void UnityBlurRenderer::RenderBackdropWithDecorations(
             ssd_renderer_.Draw(decorations[static_cast<std::size_t>(match_idx)], rx, ry, rw, rh,
                                out_w, out_h, blur_pass_.QuadVbo());
         }
+
+        surface_renderer_.Draw(*r, out_w, out_h, blur_pass_.QuadVbo());
     }
 
-    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(active_fbo));
-    if (out_w > 0 && out_h > 0) {
-        glViewport(0, 0, out_w, out_h);
-    }
+    glDisable(GL_SCISSOR_TEST);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glUseProgram(0);
 }
 
 auto UnityBlurRenderer::render(mir::graphics::RenderableList const& renderables) const
-    -> std::unique_ptr<mir::graphics::Framebuffer> {
+    -> mir::graphics::FramebufferPtr {
     static bool const blur_disabled = []() {
         char const* env = std::getenv("UNITY_DISABLE_BLUR");
         return env && env[0] == '1';

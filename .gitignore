@@ -2,3 +2,22 @@
 cmake-build-debug
 CMakeFiles
 build
+mir
+
+# CMake generated files
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+
+# Compiled outputs
+*.o
+*.a
+*.so
+*.so.*
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store

@@ -1,9 +1,7 @@
 #pragma once
 
-// clang-format off
-#include "gfx/GraphicsEngine.h" // must precede <GLES2/gl2.h> via UnityBlurRenderer.h
 #include "BlurRenderer.h"
-// clang-format on
+#include "gfx/GraphicsEngine.h"
 #include "WindowManager.h"
 #include "dash/DashView.h"
 #include "launcher/Launcher.h"

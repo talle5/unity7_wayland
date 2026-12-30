@@ -13,6 +13,7 @@
 
 #include "DualKawasePass.h"
 #include "SsdRenderer.h"
+#include "SurfaceRenderer.h"
 
 namespace unity::compositor {
 
@@ -50,7 +51,7 @@ public:
     void set_output_transform(glm::mat2 const& transform) override;
     void set_output_filter(MirOutputFilter filter) override;
     auto render(mir::graphics::RenderableList const& renderables) const
-        -> std::unique_ptr<mir::graphics::Framebuffer> override;
+        -> mir::graphics::FramebufferPtr override;
     void suspend() override;
 
 private:
@@ -67,6 +68,7 @@ private:
 
     DualKawasePass blur_pass_;
     SsdRenderer ssd_renderer_;
+    SurfaceRenderer surface_renderer_;
 };
 
 }  // namespace unity::compositor

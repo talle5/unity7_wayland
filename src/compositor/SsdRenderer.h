@@ -7,7 +7,7 @@
 #include <string>
 
 #include "Color.h"
-#include "stb_truetype.h"
+#include "FontAtlas.h"
 
 namespace unity::compositor {
 
@@ -80,10 +80,8 @@ private:
     mutable GLint s_opacity_ = -1;
 
     mutable GLuint font_tex_ = 0;
-    mutable stbtt_bakedchar font_cdata_[96]{};
+    mutable nux::FontAtlas font_atlas_;
     mutable float font_height_ = 13.0f;
-    mutable float font_ascent_ = 10.0f;
-    mutable bool font_loaded_ = false;
 
     mutable std::array<std::array<GLuint, 4>, 3> btn_tex_{};
 };

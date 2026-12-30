@@ -1,6 +1,5 @@
+#include "SvgLoader.h"
 #include "TextureManager.h"
-
-#include <lunasvg.h>
 
 #include <algorithm>
 #include <cctype>
@@ -55,7 +54,7 @@ TextureManager::AtlasPage* TextureManager::CreateAtlasPage() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     std::vector<unsigned char> zero_data(static_cast<std::size_t>(kAtlasSize * kAtlasSize * 4), 0);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, kAtlasSize, kAtlasSize, 0, GL_Color, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, kAtlasSize, kAtlasSize, 0, GL_RGBA, GL_UNSIGNED_BYTE,
                  zero_data.data());
     atlas_pages_.push_back(AtlasPage{.gl_id = tex});
     std::cout << "[Unity-TexMgr] Created atlas "
@@ -88,7 +87,7 @@ TextureManager::AtlasPage* TextureManager::AllocateInAtlas(int w, int h, int& ou
     page->row_height = std::max(page->row_height, h);
     return page;
 }
-TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* Color, bool repeat) {
+TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* rgba, bool repeat) {
     GLuint tex = 0;
     glGenTextures(1, &tex);
     if (!tex) {
@@ -101,7 +100,7 @@ TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* Col
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, w, h, 0, GL_Color, GL_UNSIGNED_BYTE, Color);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     dedicated_textures_.push_back(tex);
     TextureId const id{static_cast<uint32_t>(entries_.size())};
     entries_.push_back(TextureEntry{
@@ -117,8 +116,8 @@ TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* Col
     });
     return id;
 }
-TextureId TextureManager::UploadColor(int w, int h, unsigned char const* Color, bool repeat) {
-    if (!Color || w <= 0 || h <= 0) {
+TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bool repeat) {
+    if (!rgba || w <= 0 || h <= 0) {
         return kInvalidTextureId;
     }
     if (!repeat && w <= kMaxAtlasItemSize && h <= kMaxAtlasItemSize) {
@@ -127,7 +126,7 @@ TextureId TextureManager::UploadColor(int w, int h, unsigned char const* Color, 
         if (auto page = AllocateInAtlas(w, h, ax, ay)) {
             glBindTexture(GL_TEXTURE_2D, page->gl_id);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_Color, GL_UNSIGNED_BYTE, Color);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
             float const inv = 1.0f / static_cast<float>(kAtlasSize);
             TextureId const id{static_cast<uint32_t>(entries_.size())};
             entries_.push_back(TextureEntry{
@@ -145,7 +144,11 @@ TextureId TextureManager::UploadColor(int w, int h, unsigned char const* Color, 
             return id;
         }
     }
-    return UploadDedicated(w, h, Color, repeat);
+    return UploadDedicated(w, h, rgba, repeat);
+}
+TextureId TextureManager::CreateFromRGBA(int width, int height, unsigned char const* rgba,
+                                         bool repeat) {
+    return UploadRGBA(width, height, rgba, repeat);
 }
 TextureId TextureManager::Load(std::string_view path, int target_w, int target_h, bool repeat) {
     if (path.empty()) {
@@ -164,24 +167,11 @@ TextureId TextureManager::Load(std::string_view path, int target_w, int target_h
     std::string const path_str(path);
     TextureId id = kInvalidTextureId;
     if (HasSvgExtension(path)) {
-        auto doc = lunasvg::Document::loadFromFile(path_str);
-        if (!doc) {
-            std::cerr << "[Unity-TexMgr] Falha "
-                         "ao carregar SVG via "
-                         "lunasvg: "
-                      << path_str << std::endl;
+        auto bitmap = LoadSvgBitmapRGBA(path_str, target_w, target_h);
+        if (bitmap.isNull()) {
             return kInvalidTextureId;
         }
-        auto bitmap = doc->renderToBitmap(target_w, target_h, 0x00000000);
-        if (bitmap.isNull() || bitmap.width() <= 0 || bitmap.height() <= 0) {
-            std::cerr << "[Unity-TexMgr] Falha "
-                         "ao rasterizar SVG "
-                         "via lunasvg: "
-                      << path_str << std::endl;
-            return kInvalidTextureId;
-        }
-        bitmap.convertToColor();
-        id = UploadColor(bitmap.width(), bitmap.height(), bitmap.data(), repeat);
+        id = UploadRGBA(bitmap.width(), bitmap.height(), bitmap.data(), repeat);
     } else {
         int w = 0;
         int h = 0;
@@ -194,7 +184,7 @@ TextureId TextureManager::Load(std::string_view path, int target_w, int target_h
                       << path_str << std::endl;
             return kInvalidTextureId;
         }
-        id = UploadColor(w, h, pixels, repeat);
+        id = UploadRGBA(w, h, pixels, repeat);
         stbi_image_free(pixels);
     }
     if (id != kInvalidTextureId) {

@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "ShellState.h"
+#include "shared/AppLauncher.h"
 
 namespace unity::shell {
 
@@ -15,46 +16,6 @@ std::string ToLower(std::string s) {
         ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
     }
     return s;
-}
-
-std::vector<std::string> SplitCommand(std::string const& cmd) {
-    std::vector<std::string> args;
-    std::string cur;
-    bool in_single = false;
-    bool in_double = false;
-    bool escaped = false;
-
-    for (char ch : cmd) {
-        if (escaped) {
-            cur.push_back(ch);
-            escaped = false;
-            continue;
-        }
-        if (ch == '\\' && !in_single) {
-            escaped = true;
-            continue;
-        }
-        if (ch == '\'' && !in_double) {
-            in_single = !in_single;
-            continue;
-        }
-        if (ch == '"' && !in_single) {
-            in_double = !in_double;
-            continue;
-        }
-        if (std::isspace(static_cast<unsigned char>(ch)) && !in_single && !in_double) {
-            if (!cur.empty()) {
-                args.push_back(std::move(cur));
-                cur.clear();
-            }
-            continue;
-        }
-        cur.push_back(ch);
-    }
-    if (!cur.empty()) {
-        args.push_back(std::move(cur));
-    }
-    return args;
 }
 
 bool MatchesPinnedTokens(std::string const& app_id_l, std::string const& title_l,
@@ -87,24 +48,7 @@ nux::Color ColorForAppKey(std::string const& key) {
 }  // namespace
 
 void SpawnCommand(std::string const& cmd) {
-    auto const args = SplitCommand(cmd);
-    if (args.empty()) {
-        return;
-    }
-
-    std::cout << "[Unity-Launcher] Launching: " << cmd << std::endl;
-    pid_t const pid = fork();
-    if (pid == 0) {
-        setsid();
-        std::vector<char*> argv;
-        argv.reserve(args.size() + 1);
-        for (auto const& arg : args) {
-            argv.push_back(const_cast<char*>(arg.c_str()));
-        }
-        argv.push_back(nullptr);
-        execvp(argv[0], argv.data());
-        _exit(127);
-    }
+    unity::shell::LaunchCommandViaSystemd(cmd);
 }
 
 void DrainFd(int fd) {

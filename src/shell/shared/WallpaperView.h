@@ -18,13 +18,11 @@ public:
 
     void LoadTextures(std::string const& resources_dir) override;
     void ReleaseTextures() override;
-
     void Resize(int width, int height) override;
     static constexpr char const* kName = "UnityWallpaper";
 
 protected:
     void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
-    void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
 private:
     nux::TextureId wallpaper_tex_ = nux::kInvalidTextureId;

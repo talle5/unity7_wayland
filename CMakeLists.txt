@@ -6,21 +6,33 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 include(GNUInstallDirs)
 
 find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 
+set(LOCAL_MIR_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/mir/install")
+if(EXISTS "${LOCAL_MIR_PREFIX}/lib64/pkgconfig/miral.pc")
+    set(ENV{PKG_CONFIG_PATH} "${LOCAL_MIR_PREFIX}/lib64/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+    set(LOCAL_MIR_LIBDIR "${LOCAL_MIR_PREFIX}/lib64")
+    message(STATUS "Using local minimal Mir from ${LOCAL_MIR_PREFIX}")
+endif()
+
 pkg_check_modules(MIRAL REQUIRED miral)
 pkg_check_modules(MIRPLATFORM REQUIRED mirplatform glesv2)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(WAYLAND_CURSOR REQUIRED IMPORTED_TARGET wayland-cursor)
+pkg_check_modules(SYSTEMD REQUIRED IMPORTED_TARGET libsystemd)
 pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 
 pkg_check_modules(NUX_GFX_DEPS REQUIRED IMPORTED_TARGET
-    epoxy lunasvg wayland-client wayland-egl egl
+    glesv2 freetype2 lunasvg wayland-client wayland-egl egl
 )
 
 # ==============================================================================
@@ -72,8 +84,16 @@ add_library(unity-gfx STATIC
     src/third_party/StbImpl.cpp
 )
 
-target_compile_options(unity-gfx PRIVATE -fno-permissive)
-target_compile_definitions(unity-gfx PUBLIC NO_X11 NUX_OPENGLES_20)
+target_compile_options(unity-gfx PRIVATE
+    -fno-permissive
+    -ffunction-sections
+    -fdata-sections
+)
+target_compile_definitions(unity-gfx PUBLIC
+    NO_X11
+    NUX_OPENGLES_20
+    UNITY_SHADERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders"
+)
 target_compile_definitions(unity-gfx PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
@@ -97,6 +117,7 @@ add_executable(unity_shell
     src/compositor/BlurRenderer.cpp
     src/compositor/DualKawasePass.cpp
     src/compositor/SsdRenderer.cpp
+    src/compositor/SurfaceRenderer.cpp
     src/compositor/WindowManager.cpp
     src/compositor/WindowManagerBridge.cpp
     src/compositor/WindowPlacement.cpp
@@ -136,15 +157,77 @@ target_include_directories(unity_shell PRIVATE
     ${MIRPLATFORM_INCLUDE_DIRS}
 )
 
-target_link_libraries(unity_shell PRIVATE
-    unity-gfx
-    ${MIRAL_LIBRARIES}
-    ${MIRPLATFORM_LIBRARIES}
-    PkgConfig::XKBCOMMON
-    PkgConfig::WAYLAND_CURSOR
-    pthread
-    dl
-)
+set(LOCAL_MIR_STATIC_DIR "${LOCAL_MIR_PREFIX}/lib-static")
+if(LOCAL_MIR_LIBDIR AND EXISTS "${LOCAL_MIR_STATIC_DIR}/libmiral.a")
+    message(STATUS "Linking miral, mirserver, and mirwayland statically from ${LOCAL_MIR_STATIC_DIR}")
+    target_link_libraries(unity_shell PRIVATE
+        unity-gfx
+        "-Wl,--start-group"
+        "${LOCAL_MIR_STATIC_DIR}/libmiral.a"
+        "${LOCAL_MIR_STATIC_DIR}/libmiral-internal.a"
+        "${LOCAL_MIR_STATIC_DIR}/libprotocols.a"
+        "${LOCAL_MIR_STATIC_DIR}/libmirserver.a"
+        "${LOCAL_MIR_STATIC_DIR}/libmirwayland.a"
+        "${LOCAL_MIR_STATIC_DIR}/libmirwayland_rs-cxxbridge.a"
+        "${LOCAL_MIR_STATIC_DIR}/libwayland_rs.a"
+        "-Wl,--end-group"
+        mirplatform
+        mircommon
+        mircore
+        gio-2.0
+        gobject-2.0
+        glib-2.0
+        wayland-server
+        uuid
+        yaml-cpp
+        drm
+        boost_iostreams
+        boost_program_options
+        boost_container
+        boost_random
+        boost_regex
+        PkgConfig::XKBCOMMON
+        PkgConfig::WAYLAND_CURSOR
+        PkgConfig::SYSTEMD
+        pthread
+        dl
+    )
+    target_link_directories(unity_shell PRIVATE "${LOCAL_MIR_LIBDIR}")
+    target_link_options(unity_shell PRIVATE
+        -Wl,--disable-new-dtags
+        -Wl,--export-dynamic
+        -Wl,--gc-sections
+        -Wl,--as-needed
+    )
+    set_target_properties(unity_shell PROPERTIES
+        BUILD_RPATH "${LOCAL_MIR_LIBDIR}"
+        INSTALL_RPATH "${LOCAL_MIR_LIBDIR}"
+    )
+else()
+    target_link_libraries(unity_shell PRIVATE
+        unity-gfx
+        ${MIRAL_LIBRARIES}
+        ${MIRPLATFORM_LIBRARIES}
+        PkgConfig::XKBCOMMON
+        PkgConfig::WAYLAND_CURSOR
+        PkgConfig::SYSTEMD
+        pthread
+        dl
+    )
+
+    target_link_options(unity_shell PRIVATE
+        -Wl,--gc-sections
+        -Wl,--as-needed
+    )
+    if(LOCAL_MIR_LIBDIR)
+        target_link_directories(unity_shell PRIVATE "${LOCAL_MIR_LIBDIR}")
+        target_link_options(unity_shell PRIVATE -Wl,--disable-new-dtags)
+        set_target_properties(unity_shell PROPERTIES
+            BUILD_RPATH "${LOCAL_MIR_LIBDIR}"
+            INSTALL_RPATH "${LOCAL_MIR_LIBDIR}"
+        )
+    endif()
+endif()
 
 target_compile_definitions(unity_shell PRIVATE
     GETTEXT_PACKAGE="unity"
@@ -154,5 +237,7 @@ target_compile_definitions(unity_shell PRIVATE
 
 target_compile_options(unity_shell PRIVATE
     -Wno-deprecated-declarations
+    -ffunction-sections
+    -fdata-sections
     ${MIRAL_CFLAGS_OTHER}
 )

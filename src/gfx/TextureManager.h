@@ -1,6 +1,6 @@
 #pragma once
 
-#include <epoxy/gl.h>
+#include <GLES3/gl3.h>
 
 #include <cstdint>
 #include <functional>
@@ -54,8 +54,7 @@ public:
     // packed into a shared 2048x2048 atlas.
     TextureId Load(std::string_view path, int target_w = 0, int target_h = 0, bool repeat = false);
 
-    TextureId CreateFromColor(int width, int height, unsigned char const* Color,
-                              bool repeat = false);
+    TextureId CreateFromRGBA(int width, int height, unsigned char const* rgba, bool repeat = false);
 
     // Hot path: O(1) direct array lookup, zero
     // hashing, zero refcounting.
@@ -137,8 +136,8 @@ private:
 
     AtlasPage* AllocateInAtlas(int w, int h, int& out_x, int& out_y);
     AtlasPage* CreateAtlasPage();
-    TextureId UploadDedicated(int w, int h, unsigned char const* Color, bool repeat);
-    TextureId UploadColor(int w, int h, unsigned char const* Color, bool repeat);
+    TextureId UploadDedicated(int w, int h, unsigned char const* rgba, bool repeat);
+    TextureId UploadRGBA(int w, int h, unsigned char const* rgba, bool repeat);
 
     std::vector<TextureEntry> entries_;
     std::vector<AtlasPage> atlas_pages_;

@@ -1,14 +1,13 @@
 #include "SsdRenderer.h"
 
-#include <lunasvg.h>
-
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <iostream>
 #include <vector>
 
 #include "CompositorGL.h"
+#include "ShaderLoader.h"
+#include "SvgLoader.h"
 
 #ifndef UNITY_RESOURCES_DIR
 #define UNITY_RESOURCES_DIR "resources"
@@ -41,7 +40,6 @@ void SsdRenderer::ReleaseGLResources() const {
             }
         }
     }
-    font_loaded_ = false;
     ready_ = false;
 }
 
@@ -54,150 +52,20 @@ bool SsdRenderer::EnsureResources() const {
     }
     init_attempted_ = true;
 
-    static constexpr char const* kDecoRectVS = R"(
-attribute vec2 a_pos;
-uniform vec2 u_viewport;
-uniform vec4 u_rect;
-varying mediump vec2 v_local;
-varying mediump vec2 v_size;
-void main()
-{
-    vec2 px = u_rect.xy + a_pos * u_rect.zw;
-    v_local = a_pos * u_rect.zw;
-    v_size = u_rect.zw;
-    vec2 ndc = (px / u_viewport) * 2.0 - 1.0;
-    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
-}
-)";
-
-    static constexpr char const* kDecoRectFS = R"(
-precision mediump float;
-uniform vec4 u_color_top;
-uniform vec4 u_color_bot;
-uniform float u_top_radius;
-uniform float u_border_w;
-uniform vec4 u_border_color;
-varying vec2 v_local;
-varying vec2 v_size;
-void main()
-{
-    vec2 size = v_size;
-    float alpha = 1.0;
-    float border_mask = 0.0;
-
-    if (u_top_radius > 0.0) {
-        if (v_local.y < u_top_radius) {
-            float dx = min(v_local.x, size.x - v_local.x);
-            if (dx < u_top_radius) {
-                vec2 corner = vec2(u_top_radius - dx, u_top_radius - v_local.y);
-                float dist = length(corner);
-                alpha = clamp(u_top_radius + 0.5 - dist, 0.0, 1.0);
-                if (u_border_w > 0.0) {
-                    float inner = u_top_radius - u_border_w;
-                    border_mask = clamp(dist - inner + 0.5, 0.0, 1.0);
-                }
-            }
-        }
+    std::string const rect_vs = nux::LoadShaderSource("compositor/ssd_rect.vert");
+    std::string const rect_fs = nux::LoadShaderSource("compositor/ssd_rect.frag");
+    std::string const tex_vs = nux::LoadShaderSource("compositor/ssd_tex.vert");
+    std::string const tex_fs = nux::LoadShaderSource("compositor/ssd_tex.frag");
+    std::string const shadow_vs = nux::LoadShaderSource("compositor/ssd_shadow.vert");
+    std::string const shadow_fs = nux::LoadShaderSource("compositor/ssd_shadow.frag");
+    if (rect_vs.empty() || rect_fs.empty() || tex_vs.empty() || tex_fs.empty() ||
+        shadow_vs.empty() || shadow_fs.empty()) {
+        return false;
     }
 
-    if (u_border_w > 0.0) {
-        if (v_local.x < u_border_w || v_local.x > size.x - u_border_w ||
-            v_local.y < u_border_w || v_local.y > size.y - u_border_w) {
-            border_mask = 1.0;
-        }
-    }
-
-    float t = clamp(v_local.y / max(size.y, 1.0), 0.0, 1.0);
-    vec4 fill = mix(u_color_top, u_color_bot, t);
-    vec4 col = mix(fill, u_border_color, border_mask);
-    col.a *= alpha;
-    if (col.a <= 0.002) {
-        discard;
-    }
-    gl_FragColor = col;
-}
-)";
-
-    static constexpr char const* kDecoTexVS = R"(
-attribute vec2 a_pos;
-uniform vec2 u_viewport;
-uniform vec4 u_rect;
-uniform vec4 u_uv_rect;
-varying vec2 v_uv;
-void main()
-{
-    vec2 px = u_rect.xy + a_pos * u_rect.zw;
-    v_uv = mix(u_uv_rect.xy, u_uv_rect.zw, a_pos);
-    vec2 ndc = (px / u_viewport) * 2.0 - 1.0;
-    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
-}
-)";
-
-    static constexpr char const* kDecoTexFS = R"(
-precision mediump float;
-uniform sampler2D u_tex;
-uniform vec4 u_color;
-uniform float u_alpha_only;
-varying vec2 v_uv;
-void main()
-{
-    vec4 s = texture2D(u_tex, v_uv);
-    vec4 col = mix(s * u_color, vec4(u_color.rgb, s.a * u_color.a), u_alpha_only);
-    if (col.a <= 0.002) {
-        discard;
-    }
-    gl_FragColor = col;
-}
-)";
-
-    static constexpr char const* kDecoShadowVS = R"(
-attribute vec2 a_pos;
-uniform vec2 u_viewport;
-uniform vec4 u_rect;
-uniform vec2 u_inner_center;
-varying mediump vec2 v_rel;
-void main()
-{
-    vec2 px = u_rect.xy + a_pos * u_rect.zw;
-    v_rel = px - u_inner_center;
-    vec2 ndc = (px / u_viewport) * 2.0 - 1.0;
-    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
-}
-)";
-
-    static constexpr char const* kDecoShadowFS = R"(
-precision mediump float;
-uniform vec2 u_half_size;
-uniform float u_top_radius;
-uniform float u_blur;
-uniform float u_y_offset;
-uniform float u_opacity;
-varying vec2 v_rel;
-float sdTopRoundedBox(vec2 p, vec2 b, float r_top)
-{
-    float r = (p.y < 0.0) ? r_top : 0.0;
-    vec2 q = abs(p) - b + vec2(r);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
-void main()
-{
-    float d_win = sdTopRoundedBox(v_rel, u_half_size, u_top_radius);
-    if (d_win <= 0.0) {
-        discard;
-    }
-    float d_sh = max(sdTopRoundedBox(v_rel - vec2(0.0, u_y_offset), u_half_size, u_top_radius), 0.0);
-    float t = d_sh / max(u_blur, 1.0);
-    float alpha = u_opacity * exp(-t * t * 3.2);
-    if (alpha <= 0.002) {
-        discard;
-    }
-    gl_FragColor = vec4(0.0, 0.0, 0.0, alpha);
-}
-)";
-
-    rect_prog_ = gl_util::LinkProgram(kDecoRectVS, kDecoRectFS, "ssd_rect");
-    tex_prog_ = gl_util::LinkProgram(kDecoTexVS, kDecoTexFS, "ssd_tex");
-    shadow_prog_ = gl_util::LinkProgram(kDecoShadowVS, kDecoShadowFS, "ssd_shadow");
+    rect_prog_ = gl_util::LinkProgram(rect_vs.c_str(), rect_fs.c_str(), "ssd_rect");
+    tex_prog_ = gl_util::LinkProgram(tex_vs.c_str(), tex_fs.c_str(), "ssd_tex");
+    shadow_prog_ = gl_util::LinkProgram(shadow_vs.c_str(), shadow_fs.c_str(), "ssd_shadow");
     if (!rect_prog_ || !tex_prog_ || !shadow_prog_) {
         ReleaseGLResources();
         return false;
@@ -227,49 +95,22 @@ void main()
     s_y_offset_ = glGetUniformLocation(shadow_prog_, "u_y_offset");
     s_opacity_ = glGetUniformLocation(shadow_prog_, "u_opacity");
 
-    // Load Ubuntu-Regular.ttf at 13px into an Color texture (255,255,255,alpha)
+    // Load Ubuntu-Regular.ttf at 13px via shared FreeType2 FontAtlas
     std::string const font_path = std::string(UNITY_RESOURCES_DIR) + "/Ubuntu-Regular.ttf";
-    std::ifstream file(font_path, std::ios::binary | std::ios::ate);
-    if (file) {
-        std::streamsize const sz = file.tellg();
-        file.seekg(0, std::ios::beg);
-        std::vector<unsigned char> ttf(static_cast<std::size_t>(sz));
-        if (sz > 0 && file.read(reinterpret_cast<char*>(ttf.data()), sz)) {
-            constexpr int kAtlas = 512;
-            std::vector<unsigned char> gray(static_cast<std::size_t>(kAtlas * kAtlas), 0);
-            int const bake = stbtt_BakeFontBitmap(ttf.data(), 0, font_height_, gray.data(), kAtlas,
-                                                  kAtlas, 32, 96, font_cdata_);
-            if (bake > 0) {
-                std::vector<unsigned char> Color(static_cast<std::size_t>(kAtlas * kAtlas * 4),
-                                                 255);
-                for (std::size_t i = 0; i < gray.size(); ++i) {
-                    Color[i * 4 + 3] = gray[i];
-                }
-                glGenTextures(1, &font_tex_);
-                glBindTexture(GL_TEXTURE_2D, font_tex_);
-                glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, kAtlas, kAtlas, 0, GL_Color,
-                             GL_UNSIGNED_BYTE, Color.data());
-
-                stbtt_fontinfo finfo{};
-                if (stbtt_InitFont(&finfo, ttf.data(), 0)) {
-                    int asc = 0;
-                    int desc = 0;
-                    int line_gap = 0;
-                    stbtt_GetFontVMetrics(&finfo, &asc, &desc, &line_gap);
-                    float const scale = stbtt_ScaleForPixelHeight(&finfo, font_height_);
-                    font_ascent_ = static_cast<float>(asc) * scale;
-                }
-                font_loaded_ = true;
-            }
-        }
+    std::vector<unsigned char> rgba;
+    if (font_atlas_.Load(font_path, font_height_, true, rgba)) {
+        glGenTextures(1, &font_tex_);
+        glBindTexture(GL_TEXTURE_2D, font_tex_);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, nux::FontAtlas::kAtlasSize,
+                     nux::FontAtlas::kAtlasSize, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     }
 
-    // Load official Unity 7 SVG window buttons at 18x18
+    // Load official Unity 7 SVG window buttons at 18x18 via shared SvgLoader
     static constexpr char const* kBtnFiles[3][4] = {
         {"close_dash.svg", "close_dash_prelight.svg", "close_dash_pressed.svg",
          "close_dash_disabled.svg"},
@@ -282,15 +123,10 @@ void main()
     for (int b = 0; b < 3; ++b) {
         for (int s = 0; s < 4; ++s) {
             std::string const path = std::string(UNITY_RESOURCES_DIR) + "/" + kBtnFiles[b][s];
-            auto doc = lunasvg::Document::loadFromFile(path);
-            if (!doc) {
+            auto bmp = nux::LoadSvgBitmapRGBA(path, kSsdButtonSize, kSsdButtonSize);
+            if (bmp.isNull()) {
                 continue;
             }
-            auto bmp = doc->renderToBitmap(kSsdButtonSize, kSsdButtonSize, 0x00000000);
-            if (bmp.isNull() || bmp.width() <= 0 || bmp.height() <= 0) {
-                continue;
-            }
-            bmp.convertToColor();
             GLuint tex = 0;
             glGenTextures(1, &tex);
             glBindTexture(GL_TEXTURE_2D, tex);
@@ -299,7 +135,7 @@ void main()
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, bmp.width(), bmp.height(), 0, GL_Color,
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, bmp.width(), bmp.height(), 0, GL_RGBA,
                          GL_UNSIGNED_BYTE, bmp.data());
             btn_tex_[b][s] = tex;
             ++loaded;
@@ -307,7 +143,8 @@ void main()
     }
 
     std::cout << "[Unity-SSD] Ambiance decorations initialized (font="
-              << (font_loaded_ ? "OK" : "FALHA") << ", buttons=" << loaded << "/12)" << std::endl;
+              << (font_atlas_.IsLoaded() ? "OK" : "FALHA") << ", buttons=" << loaded << "/12)"
+              << std::endl;
     ready_ = true;
     return true;
 }
@@ -348,19 +185,7 @@ void SsdRenderer::DrawTex(float x, float y, float w, float h, int out_w, int out
 }
 
 float SsdRenderer::MeasureText(std::string const& text) const {
-    if (!font_loaded_) {
-        return 0.0f;
-    }
-    float x = 0.0f;
-    float y = 0.0f;
-    for (unsigned char c : text) {
-        if (c < 32 || c >= 128) {
-            c = '?';
-        }
-        stbtt_aligned_quad q{};
-        stbtt_GetBakedQuad(font_cdata_, 512, 512, static_cast<int>(c) - 32, &x, &y, &q, 1);
-    }
-    return x;
+    return font_atlas_.MeasureWidth(text);
 }
 
 void SsdRenderer::DrawShadow(float ix, float iy, float iw, float ih, int out_w, int out_h,
@@ -452,7 +277,7 @@ void SsdRenderer::Draw(WindowDecoration const& d, int wx, int wy, int ww, int wh
     }
 
     // 5. Window title (Ubuntu-Regular 13px, Ambiance off-white + 1px shadow)
-    if (font_loaded_ && !d.title.empty()) {
+    if (font_atlas_.IsLoaded() && !d.title.empty()) {
         float const text_left = tx + 78.0f;
         float const max_w = std::max(0.0f, tw - 90.0f);
         if (max_w > 10.0f) {
@@ -464,22 +289,26 @@ void SsdRenderer::Draw(WindowDecoration const& d, int wx, int wy, int ww, int wh
                 title += "...";
             }
 
-            float const baseline = ty + (th - font_height_) * 0.5f + font_ascent_ - 1.0f;
+            float const baseline = ty + (th - font_height_) * 0.5f + font_atlas_.Ascent() - 1.0f;
             nux::Color const text_col =
                 d.active ? nux::colors::AmbianceText : nux::colors::AmbianceTextInactive;
 
             auto draw_str = [&](float ox, float oy, nux::Color const& col) {
                 float cx = ox;
-                float cy = oy;
-                for (unsigned char c : title) {
-                    if (c < 32 || c >= 128) {
-                        c = '?';
+                std::size_t i = 0;
+                while (i < title.size()) {
+                    char32_t const cp = nux::FontAtlas::NextUtf8(title, i);
+                    auto const* g = font_atlas_.GetGlyph(cp);
+                    if (!g) {
+                        continue;
                     }
-                    stbtt_aligned_quad q{};
-                    stbtt_GetBakedQuad(font_cdata_, 512, 512, static_cast<int>(c) - 32, &cx, &cy,
-                                       &q, 1);
-                    DrawTex(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0, out_w, out_h, font_tex_, q.s0,
-                            q.t0, q.s1, q.t1, col, true);
+                    float const gw = g->x1 - g->x0;
+                    float const gh = g->y1 - g->y0;
+                    if (gw > 0.0f && gh > 0.0f) {
+                        DrawTex(cx + g->x0, oy + g->y0, gw, gh, out_w, out_h, font_tex_, g->u0,
+                                g->v0, g->u1, g->v1, col, true);
+                    }
+                    cx += g->advance;
                 }
             };
 

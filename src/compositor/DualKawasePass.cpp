@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "CompositorGL.h"
+#include "ShaderLoader.h"
 
 namespace unity::compositor {
 namespace {
@@ -65,116 +66,21 @@ bool DualKawasePass::EnsureInitialized() const {
     }
     gl_init_attempted_ = true;
 
-    static constexpr char const* kFullscreenVS = R"(
-attribute vec2 a_pos;
-varying vec2 v_uv;
-void main()
-{
-    v_uv = a_pos;
-    gl_Position = vec4(a_pos * 2.0 - 1.0, 0.0, 1.0);
-}
-)";
-
-    static constexpr char const* kCopyFS = R"(
-precision mediump float;
-uniform sampler2D u_tex;
-varying vec2 v_uv;
-void main()
-{
-    gl_FragColor = texture2D(u_tex, v_uv);
-}
-)";
-
-    // ARM Dual Kawase Downsample (5 hardware-bilinear taps)
-    static constexpr char const* kKawaseDownFS = R"(
-precision mediump float;
-uniform sampler2D u_tex;
-uniform vec2 u_halfpixel;
-uniform float u_offset;
-varying vec2 v_uv;
-void main()
-{
-    vec2 o = u_halfpixel * u_offset;
-    vec4 sum = texture2D(u_tex, v_uv) * 4.0;
-    sum += texture2D(u_tex, v_uv - o);
-    sum += texture2D(u_tex, v_uv + o);
-    sum += texture2D(u_tex, v_uv + vec2( o.x, -o.y));
-    sum += texture2D(u_tex, v_uv + vec2(-o.x,  o.y));
-    gl_FragColor = sum * 0.125;
-}
-)";
-
-    // ARM Dual Kawase Upsample (8 hardware-bilinear tent-filter taps)
-    static constexpr char const* kKawaseUpFS = R"(
-precision mediump float;
-uniform sampler2D u_tex;
-uniform vec2 u_halfpixel;
-uniform float u_offset;
-varying vec2 v_uv;
-void main()
-{
-    vec2 o = u_halfpixel * u_offset;
-    vec4 sum = texture2D(u_tex, v_uv + vec2(-o.x * 2.0, 0.0));
-    sum += texture2D(u_tex, v_uv + vec2(-o.x,  o.y)) * 2.0;
-    sum += texture2D(u_tex, v_uv + vec2(0.0,   o.y * 2.0));
-    sum += texture2D(u_tex, v_uv + vec2( o.x,  o.y)) * 2.0;
-    sum += texture2D(u_tex, v_uv + vec2( o.x * 2.0, 0.0));
-    sum += texture2D(u_tex, v_uv + vec2( o.x, -o.y)) * 2.0;
-    sum += texture2D(u_tex, v_uv + vec2(0.0,  -o.y * 2.0));
-    sum += texture2D(u_tex, v_uv + vec2(-o.x, -o.y)) * 2.0;
-    gl_FragColor = sum / 12.0;
-}
-)";
-
-    static constexpr char const* kCompVS = R"(
-attribute vec2 a_pos;
-uniform vec4 u_uv_rect;
-varying vec2 v_uv;
-varying vec2 v_local;
-void main()
-{
-    v_uv = mix(u_uv_rect.xy, u_uv_rect.zw, a_pos);
-    v_local = a_pos;
-    gl_Position = vec4(a_pos * 2.0 - 1.0, 0.0, 1.0);
-}
-)";
-
-    static constexpr char const* kCompFS = R"(
-precision mediump float;
-uniform sampler2D u_blur_tex;
-uniform sampler2D u_shell_tex;
-uniform float u_alpha;
-uniform vec2 u_rect_size;
-uniform float u_round_br;
-varying vec2 v_uv;
-varying vec2 v_local;
-void main()
-{
-    float corner_alpha = 1.0;
-    if (u_round_br > 0.0) {
-        vec2 px = v_local * u_rect_size;
-        vec2 c = vec2(u_rect_size.x - u_round_br, u_round_br);
-        if (px.x > c.x && px.y < c.y) {
-            float d = length(px - c);
-            corner_alpha = clamp(u_round_br + 0.5 - d, 0.0, 1.0);
-            if (corner_alpha <= 0.001) {
-                discard;
-            }
-        }
+    std::string const fullscreen_vs = nux::LoadShaderSource("compositor/fullscreen.vert");
+    std::string const copy_fs = nux::LoadShaderSource("compositor/copy.frag");
+    std::string const kawase_down_fs = nux::LoadShaderSource("compositor/kawase_down.frag");
+    std::string const kawase_up_fs = nux::LoadShaderSource("compositor/kawase_up.frag");
+    std::string const comp_vs = nux::LoadShaderSource("compositor/composite.vert");
+    std::string const comp_fs = nux::LoadShaderSource("compositor/composite.frag");
+    if (fullscreen_vs.empty() || copy_fs.empty() || kawase_down_fs.empty() ||
+        kawase_up_fs.empty() || comp_vs.empty() || comp_fs.empty()) {
+        return false;
     }
 
-    vec3 blurred  = texture2D(u_blur_tex, v_uv).rgb;
-    vec3 shell_pm = texture2D(u_shell_tex, v_uv).rgb;
-    float lum     = dot(shell_pm, vec3(0.299, 0.587, 0.114));
-    float eff_a   = clamp(u_alpha + lum * 0.85, 0.0, 1.0);
-    gl_FragColor  = vec4(blurred * (1.0 - eff_a) + shell_pm, corner_alpha);
-}
-)";
-
-    copy_prog_ = gl_util::LinkProgram(kFullscreenVS, kCopyFS, "copy");
-    down_prog_ = gl_util::LinkProgram(kFullscreenVS, kKawaseDownFS, "kawase_down");
-    up_prog_ = gl_util::LinkProgram(kFullscreenVS, kKawaseUpFS, "kawase_up");
-    comp_prog_ = gl_util::LinkProgram(kCompVS, kCompFS, "comp");
+    copy_prog_ = gl_util::LinkProgram(fullscreen_vs.c_str(), copy_fs.c_str(), "copy");
+    down_prog_ = gl_util::LinkProgram(fullscreen_vs.c_str(), kawase_down_fs.c_str(), "kawase_down");
+    up_prog_ = gl_util::LinkProgram(fullscreen_vs.c_str(), kawase_up_fs.c_str(), "kawase_up");
+    comp_prog_ = gl_util::LinkProgram(comp_vs.c_str(), comp_fs.c_str(), "comp");
     if (!copy_prog_ || !down_prog_ || !up_prog_ || !comp_prog_) {
         ReleaseGLResources();
         return false;
