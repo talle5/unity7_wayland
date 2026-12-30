@@ -29,16 +29,15 @@
 #include <string>
 #include <vector>
 
-#include "nux/core/BaseWindow.h"
-#include "nux/core/View.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/TextureManager.h"
+#include "gfx/View.h"
 #include "shared/WindowButtons.h"
 
 namespace unity::panel {
 
 class PanelView : public nux::View {
 public:
-    PanelView(nux::BaseWindow* parent) : parent_(parent) {
+    PanelView() {
         SetMinimumHeight(kDefaultPanelHeight);
 
         window_buttons_.close_clicked = [this]() {
@@ -167,10 +166,6 @@ public:
         SetMinimumSize(safe_w, safe_h);
         SetMaximumSize(safe_w, safe_h);
         SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-
-        if (parent_) {
-            parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-        }
     }
 
     std::function<void(bool)> overlay_mode_changed;
@@ -198,26 +193,26 @@ protected:
             // textures)
             float const ov_alpha = std::min(opacity_, 0.80f);
             GfxContext.QRP_ColorGradientV(bar_geo.x, bar_geo.y, bar_geo.width, bar_geo.height,
-                                          nux::RGBA(0.20f, 0.08f, 0.16f, ov_alpha),
-                                          nux::RGBA(0.11f, 0.04f, 0.09f, ov_alpha));
+                                          nux::colors::PanelOverlayTop.WithAlpha(ov_alpha),
+                                          nux::colors::PanelOverlayBottom.WithAlpha(ov_alpha));
 
             GfxContext.QRP_Color(bar_geo.x, bar_geo.y, bar_geo.width, bar_geo.height,
-                                 nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f));
+                                 nux::colors::PanelOverlayFallback);
         } else {
             // Authentic Unity 7 Ambiance
             // metallic vertical gradient
             // (#59574F -> #3C3B37)
             GfxContext.QRP_ColorGradientV(bar_geo.x, bar_geo.y, bar_geo.width, bar_h,
-                                          nux::RGBA(0.35f, 0.34f, 0.31f, opacity_),
-                                          nux::RGBA(0.235f, 0.231f, 0.216f, opacity_));
+                                          nux::colors::AmbianceTop.WithAlpha(opacity_),
+                                          nux::colors::AmbianceBottom.WithAlpha(opacity_));
         }
 
         // Subtle top highlight + crisp 1px dark
         // bottom border
         GfxContext.QRP_Color(bar_geo.x, bar_geo.y, bar_geo.width, 1,
-                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.12f));
+                             nux::colors::White.WithAlpha(0.12f));
         GfxContext.QRP_Color(bar_geo.x, bar_geo.y + bar_h - 1, bar_geo.width, 1,
-                             nux::RGBA(0.0f, 0.0f, 0.0f, 0.55f));
+                             nux::colors::Black.WithAlpha(0.55f));
 
         // Authentic drop shadow below the 24px
         // bar
@@ -225,7 +220,7 @@ protected:
             sh && geo.height > bar_h) {
             int const shadow_h = std::min(geo.height - bar_h, static_cast<int>(sh->height));
             GfxContext.QRP_1Tex(geo.x, geo.y + bar_h, geo.width, shadow_h, panel_shadow_,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.85f));
+                                nux::colors::White.WithAlpha(0.85f));
         }
 
         GfxContext.PopClippingRectangle();
@@ -251,8 +246,8 @@ protected:
                                  (static_cast<float>(bar_h) - GfxContext.GetFontHeight()) * 0.5f;
             // Warm Ambiance off-white (#DFDBD2)
             // with classic 1px dark drop shadow
-            nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
-            nux::RGBA const text_color(0.875f, 0.859f, 0.824f, 1.0f);
+            nux::Color const text_shadow = nux::colors::TextShadow;
+            nux::Color const text_color = nux::colors::AmbianceText;
 
             float const title_x =
                 window_buttons_.IsVisible()
@@ -281,9 +276,9 @@ protected:
             int const dot_y = geo.y + (bar_h - 6) / 2;
             for (int i = 0; i < 3; ++i) {
                 GfxContext.QRP_RoundedRect(dot_x, dot_y + 1, 6, 6, 3.0f,
-                                           nux::RGBA(0.0f, 0.0f, 0.0f, 0.45f));
+                                           nux::colors::Black.WithAlpha(0.45f));
                 GfxContext.QRP_RoundedRect(dot_x, dot_y, 6, 6, 3.0f,
-                                           nux::RGBA(0.875f, 0.859f, 0.824f, 0.80f));
+                                           nux::colors::AmbianceText.WithAlpha(0.80f));
                 dot_x -= 14;
             }
         }
@@ -298,8 +293,6 @@ private:
         window_buttons_.SetMaximized(active_window_maximized_);
         window_buttons_.SetVisible(overlay_is_open_ || active_window_id_ != 0);
     }
-
-    nux::BaseWindow* parent_ = nullptr;
 
     unity::WindowButtons window_buttons_;
 

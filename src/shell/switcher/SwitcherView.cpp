@@ -24,7 +24,7 @@
 #include <algorithm>
 #include <filesystem>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity::switcher {
 
@@ -40,7 +40,7 @@ nux::TextureId LoadAsset(std::string const& dir, char const* name, int w = 0, in
 
 }  // namespace
 
-SwitcherView::SwitcherView(nux::BaseWindow* parent) : nux::View(), parent_(parent) {
+SwitcherView::SwitcherView() : nux::View() {
     SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
 }
 
@@ -251,24 +251,22 @@ void SwitcherView::DrawContent(nux::GraphicsEngine& gfx_context, bool /*force_dr
     }
 
     // 1. Subtle screen dim behind the switcher box
-    gfx_context.QRP_Color(0, 0, view_width_, view_height_, nux::RGBA(0.0f, 0.0f, 0.0f, 0.22f));
+    gfx_context.QRP_Color(0, 0, view_width_, view_height_, nux::colors::Black.WithAlpha(0.22f));
 
     // 2. Soft drop shadow + translucent Unity 7
     // aubergine glass box
     gfx_context.QRP_RoundedRect(bg_geo.x + 2, bg_geo.y + 6, bg_geo.width, bg_geo.height, 10.0f,
-                                nux::RGBA(0.0f, 0.0f, 0.0f, 0.42f));
+                                nux::colors::Black.WithAlpha(0.42f));
 
     if (bg_tex_) {
         gfx_context.QRP_1Tex(bg_geo.x, bg_geo.y, bg_geo.width, bg_geo.height, bg_tex_,
-                             nux::RGBA(0.18f, 0.07f, 0.16f, 0.72f));
+                             nux::colors::SwitcherTint);
     } else {
         gfx_context.QRP_BorderRect(bg_geo.x, bg_geo.y, bg_geo.width, bg_geo.height, 8.0f, 1.0f,
-                                   nux::RGBA(0.14f, 0.05f, 0.12f, 0.74f),
-                                   nux::RGBA(1.0f, 1.0f, 1.0f, 0.18f));
+                                   nux::colors::SwitcherFill, nux::colors::White.WithAlpha(0.18f));
     }
     gfx_context.QRP_BorderRect(bg_geo.x, bg_geo.y, bg_geo.width, bg_geo.height, 8.0f, 1.0f,
-                               nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f),
-                               nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
+                               nux::colors::Transparent, nux::colors::White.WithAlpha(0.20f));
 
     int const selected_idx = model_->SelectionIndex();
 
@@ -287,55 +285,55 @@ void SwitcherView::DrawContent(nux::GraphicsEngine& gfx_context, bool /*force_dr
         // Shadow
         if (tile_shadow_tex_) {
             gfx_context.QRP_1Tex(g.x - 10, g.y - 10, g.width + 20, g.height + 20, tile_shadow_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.95f : 0.65f));
+                                 nux::colors::White.WithAlpha(is_sel ? 0.95f : 0.65f));
         }
 
         // Glow for selected / hovered item
         if ((is_sel || is_hovered) && tile_glow_tex_) {
             gfx_context.QRP_1Tex(g.x - 12, g.y - 12, g.width + 24, g.height + 24, tile_glow_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.92f : 0.55f));
+                                 nux::colors::White.WithAlpha(is_sel ? 0.92f : 0.55f));
         }
 
         // Tile background (selected highlight or
         // app-tinted squircle)
-        nux::RGBA const base = icon->GetBgColor();
+        nux::Color const base = icon->GetBgColor();
         float const boost = is_sel ? 0.16f : (is_hovered ? 0.08f : 0.0f);
-        nux::RGBA const tint(std::min(1.0f, base.r + boost), std::min(1.0f, base.g + boost),
-                             std::min(1.0f, base.b + boost), is_sel ? 1.0f : 0.90f);
+        nux::Color const tint(std::min(1.0f, base.r + boost), std::min(1.0f, base.g + boost),
+                              std::min(1.0f, base.b + boost), is_sel ? 1.0f : 0.90f);
 
         if (is_sel && tile_selected_tex_) {
             gfx_context.QRP_1Tex(g.x, g.y, g.width, g.height, tile_selected_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, 0.98f));
+                                 nux::colors::White.WithAlpha(0.98f));
         } else if (tile_back_tex_) {
             gfx_context.QRP_1Tex(g.x, g.y, g.width, g.height, tile_back_tex_, tint);
         } else {
             gfx_context.QRP_BorderRect(g.x, g.y, g.width, g.height, 8.0f, is_sel ? 2.0f : 1.0f,
-                                       tint, nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.85f : 0.25f));
+                                       tint, nux::colors::White.WithAlpha(is_sel ? 0.85f : 0.25f));
         }
 
         // App icon or fallback short label
         int const pad = std::max(8, g.width / 7);
         if (auto const tex = icon->IconTexture()) {
             gfx_context.QRP_1Tex(g.x + pad, g.y + pad, g.width - pad * 2, g.height - pad * 2, tex,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 1.0f : 0.88f));
+                                 nux::colors::White.WithAlpha(is_sel ? 1.0f : 0.88f));
         } else if (gfx_context.IsFontLoaded() && !icon->GetShortLabel().empty()) {
             auto const& lbl = icon->GetShortLabel();
             float const tw = gfx_context.MeasureTextWidth(lbl);
             float const tx = static_cast<float>(g.x) + (static_cast<float>(g.width) - tw) * 0.5f;
             float const ty = static_cast<float>(g.y) +
                              (static_cast<float>(g.height) - gfx_context.GetFontHeight()) * 0.5f;
-            gfx_context.DrawText(lbl, tx, ty + 1.0f, nux::RGBA(0.0f, 0.0f, 0.0f, 0.65f));
-            gfx_context.DrawText(lbl, tx, ty, nux::RGBA(0.96f, 0.96f, 0.96f, 0.96f));
+            gfx_context.DrawText(lbl, tx, ty + 1.0f, nux::colors::TextShadow);
+            gfx_context.DrawText(lbl, tx, ty, nux::colors::White.WithAlpha(0.96f));
         }
 
         // Glass bevel edge & shine
         if (tile_edge_tex_) {
             gfx_context.QRP_1Tex(g.x, g.y, g.width, g.height, tile_edge_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.95f : 0.65f));
+                                 nux::colors::White.WithAlpha(is_sel ? 0.95f : 0.65f));
         }
         if (tile_shine_tex_) {
             gfx_context.QRP_1Tex(g.x, g.y, g.width, g.height, tile_shine_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.88f : 0.55f));
+                                 nux::colors::White.WithAlpha(is_sel ? 0.88f : 0.55f));
         }
 
         // Window count pips below the tile (up to
@@ -350,7 +348,7 @@ void SwitcherView::DrawContent(nux::GraphicsEngine& gfx_context, bool /*force_dr
             int const pip_y = g.y + g.height + 5;
             for (int p = 0; p < win_count; ++p) {
                 gfx_context.QRP_RoundedRect(startx + p * (pip_w + pip_g), pip_y, pip_w, pip_w, 2.5f,
-                                            nux::RGBA(1.0f, 1.0f, 1.0f, is_sel ? 0.95f : 0.60f));
+                                            nux::colors::White.WithAlpha(is_sel ? 0.95f : 0.60f));
             }
         }
     }
@@ -369,8 +367,8 @@ void SwitcherView::DrawContent(nux::GraphicsEngine& gfx_context, bool /*force_dr
             float const tx =
                 static_cast<float>(bg_geo.x) + (static_cast<float>(bg_geo.width) - tw) * 0.5f;
             float const ty = static_cast<float>(bg_geo.y + bg_geo.height - padding_bot_ - 18);
-            gfx_context.DrawText(label, tx, ty + 1.0f, nux::RGBA(0.0f, 0.0f, 0.0f, 0.70f));
-            gfx_context.DrawText(label, tx, ty, nux::RGBA(0.98f, 0.98f, 0.98f, 0.98f));
+            gfx_context.DrawText(label, tx, ty + 1.0f, nux::colors::Black.WithAlpha(0.70f));
+            gfx_context.DrawText(label, tx, ty, nux::colors::White.WithAlpha(0.98f));
         }
     }
 }

@@ -55,7 +55,7 @@ TextureManager::AtlasPage* TextureManager::CreateAtlasPage() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     std::vector<unsigned char> zero_data(static_cast<std::size_t>(kAtlasSize * kAtlasSize * 4), 0);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, kAtlasSize, kAtlasSize, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, kAtlasSize, kAtlasSize, 0, GL_Color, GL_UNSIGNED_BYTE,
                  zero_data.data());
     atlas_pages_.push_back(AtlasPage{.gl_id = tex});
     std::cout << "[Unity-TexMgr] Created atlas "
@@ -88,7 +88,7 @@ TextureManager::AtlasPage* TextureManager::AllocateInAtlas(int w, int h, int& ou
     page->row_height = std::max(page->row_height, h);
     return page;
 }
-TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* rgba, bool repeat) {
+TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* Color, bool repeat) {
     GLuint tex = 0;
     glGenTextures(1, &tex);
     if (!tex) {
@@ -101,7 +101,7 @@ TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* rgb
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_Color, w, h, 0, GL_Color, GL_UNSIGNED_BYTE, Color);
     dedicated_textures_.push_back(tex);
     TextureId const id{static_cast<uint32_t>(entries_.size())};
     entries_.push_back(TextureEntry{
@@ -117,8 +117,8 @@ TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* rgb
     });
     return id;
 }
-TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bool repeat) {
-    if (!rgba || w <= 0 || h <= 0) {
+TextureId TextureManager::UploadColor(int w, int h, unsigned char const* Color, bool repeat) {
+    if (!Color || w <= 0 || h <= 0) {
         return kInvalidTextureId;
     }
     if (!repeat && w <= kMaxAtlasItemSize && h <= kMaxAtlasItemSize) {
@@ -127,7 +127,7 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bo
         if (auto page = AllocateInAtlas(w, h, ax, ay)) {
             glBindTexture(GL_TEXTURE_2D, page->gl_id);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_Color, GL_UNSIGNED_BYTE, Color);
             float const inv = 1.0f / static_cast<float>(kAtlasSize);
             TextureId const id{static_cast<uint32_t>(entries_.size())};
             entries_.push_back(TextureEntry{
@@ -145,7 +145,7 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bo
             return id;
         }
     }
-    return UploadDedicated(w, h, rgba, repeat);
+    return UploadDedicated(w, h, Color, repeat);
 }
 TextureId TextureManager::Load(std::string_view path, int target_w, int target_h, bool repeat) {
     if (path.empty()) {
@@ -180,8 +180,8 @@ TextureId TextureManager::Load(std::string_view path, int target_w, int target_h
                       << path_str << std::endl;
             return kInvalidTextureId;
         }
-        bitmap.convertToRGBA();
-        id = UploadRGBA(bitmap.width(), bitmap.height(), bitmap.data(), repeat);
+        bitmap.convertToColor();
+        id = UploadColor(bitmap.width(), bitmap.height(), bitmap.data(), repeat);
     } else {
         int w = 0;
         int h = 0;
@@ -194,7 +194,7 @@ TextureId TextureManager::Load(std::string_view path, int target_w, int target_h
                       << path_str << std::endl;
             return kInvalidTextureId;
         }
-        id = UploadRGBA(w, h, pixels, repeat);
+        id = UploadColor(w, h, pixels, repeat);
         stbi_image_free(pixels);
     }
     if (id != kInvalidTextureId) {

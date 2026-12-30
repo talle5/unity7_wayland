@@ -27,9 +27,8 @@
 #include <vector>
 
 #include "QuicklistMenuItem.h"
-#include "nux/core/BaseWindow.h"
-#include "nux/core/Geometry.h"
-#include "nux/core/View.h"
+#include "gfx/Geometry.h"
+#include "gfx/View.h"
 
 namespace unity {
 
@@ -49,7 +48,7 @@ namespace unity {
  */
 class QuicklistView : public nux::View {
 public:
-    explicit QuicklistView(nux::BaseWindow* parent = nullptr);
+    QuicklistView();
     ~QuicklistView() override;
 
     QuicklistView(QuicklistView const&) = delete;
@@ -91,7 +90,6 @@ private:
     [[nodiscard]] int HitTestItem(float x, float y) const;
     [[nodiscard]] bool IsMenuItemSelectable(int index) const;
 
-    nux::BaseWindow* parent_ = nullptr;
     std::vector<QuicklistMenuItem> item_list_;
     std::vector<nux::Geometry> item_geos_;
 

@@ -3,15 +3,14 @@
 
 #include <string>
 
-#include "nux/core/BaseWindow.h"
-#include "nux/core/View.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/TextureManager.h"
+#include "gfx/View.h"
 
 namespace unity {
 
 class WallpaperView : public nux::View {
 public:
-    explicit WallpaperView(nux::BaseWindow* parent = nullptr);
+    WallpaperView();
     ~WallpaperView() override;
 
     WallpaperView(WallpaperView const&) = delete;
@@ -28,7 +27,6 @@ protected:
     void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
 private:
-    nux::BaseWindow* parent_ = nullptr;
     nux::TextureId wallpaper_tex_ = nux::kInvalidTextureId;
     nux::TextureId sheen_tex_ = nux::kInvalidTextureId;
     nux::TextureId noise_tex_ = nux::kInvalidTextureId;

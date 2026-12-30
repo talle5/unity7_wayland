@@ -26,7 +26,7 @@
 #include <iostream>
 #include <string>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity::launcher {
 namespace {
@@ -36,8 +36,7 @@ constexpr int kSpaceBetweenIcons = 6;
 
 }  // namespace
 
-Launcher::Launcher(nux::BaseWindow* parent)
-    : parent_(parent), options_(std::make_shared<Options>()) {}
+Launcher::Launcher() : options_(std::make_shared<Options>()) {}
 
 Launcher::~Launcher() {
     ReleaseTextures();
@@ -170,10 +169,6 @@ void Launcher::Resize(int width, int height) {
     SetMaximumSize(safe_w, safe_h);
     SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
 
-    if (parent_) {
-        parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-    }
-
     ComputeIconGeometries();
 }
 
@@ -246,14 +241,14 @@ void Launcher::Draw(nux::GraphicsEngine& GfxContext, bool /*force_draw*/) {
     // Classic Unity 7 translucent aubergine
     // vertical gradient (lets compositor blur shine
     // through)
-    nux::RGBA const top_bg(0.20f, 0.06f, 0.15f, alpha);
-    nux::RGBA const bot_bg(0.10f, 0.03f, 0.08f, std::min(1.0f, alpha + 0.06f));
+    nux::Color const top_bg = nux::colors::LauncherTop.WithAlpha(alpha);
+    nux::Color const bot_bg = nux::colors::LauncherBottom.WithAlpha(std::min(1.0f, alpha + 0.06f));
     GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height, top_bg, bot_bg);
 
     // Subtle frosted noise grain
     if (noise_tex_) {
         GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
-                                 nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f));
+                                 nux::colors::White.WithAlpha(0.07f));
     }
 
     // Classic diagonal sheen across the upper
@@ -261,15 +256,15 @@ void Launcher::Draw(nux::GraphicsEngine& GfxContext, bool /*force_draw*/) {
     if (auto const* sh = nux::TextureManager::Instance().Get(sheen_tex_)) {
         int const sheen_h = std::min(geo.height, static_cast<int>(sh->height));
         GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, sheen_h, sheen_tex_,
-                            nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
+                            nux::colors::White.WithAlpha(0.20f));
     }
 
     // Authentic Unity 7 double right border: inner
     // highlight + outer shadow
     GfxContext.QRP_Color(geo.x + geo.width - 2, geo.y, 1, geo.height,
-                         nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+                         nux::colors::White.WithAlpha(0.14f));
     GfxContext.QRP_Color(geo.x + geo.width - 1, geo.y, 1, geo.height,
-                         nux::RGBA(0.0f, 0.0f, 0.0f, 0.45f));
+                         nux::colors::Black.WithAlpha(0.45f));
 
     GfxContext.PopClippingRectangle();
 }

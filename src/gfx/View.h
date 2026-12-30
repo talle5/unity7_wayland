@@ -12,7 +12,12 @@ class GraphicsEngine;
 class View {
 public:
     View() = default;
-    virtual ~View();
+    virtual ~View() = default;
+
+    virtual void ProcessDraw(GraphicsEngine& graphics_engine, bool force_draw) {
+        Draw(graphics_engine, force_draw);
+        DrawContent(graphics_engine, force_draw);
+    }
 
     [[nodiscard]] Geometry const& GetGeometry() const {
         return geometry_;
@@ -45,8 +50,6 @@ public:
     [[nodiscard]] bool IsVisible() const {
         return visible_;
     }
-
-    virtual void ProcessDraw(GraphicsEngine& graphics_engine, bool force_draw);
 
     virtual void LoadTextures(std::string const& /*resources_dir*/) {}
     virtual void ReleaseTextures() {}

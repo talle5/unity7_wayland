@@ -357,12 +357,12 @@ void GraphicsEngine::EndFrame() {
     active_program_ = 0;
 }
 
-void GraphicsEngine::QRP_Color(int x, int y, int w, int h, RGBA const& color) {
+void GraphicsEngine::QRP_Color(int x, int y, int w, int h, Color const& color) {
     QRP_BorderRect(x, y, w, h, 0.0f, 0.0f, color, color);
 }
 
-void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const& top_color,
-                                        RGBA const& bottom_color) {
+void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, Color const& top_color,
+                                        Color const& bottom_color) {
     if (!gl_initialized_ || w <= 0 || h <= 0) {
         return;
     }
@@ -379,12 +379,12 @@ void GraphicsEngine::QRP_ColorGradientV(int x, int y, int w, int h, RGBA const& 
     glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
-void GraphicsEngine::QRP_RoundedRect(int x, int y, int w, int h, float radius, RGBA const& color) {
+void GraphicsEngine::QRP_RoundedRect(int x, int y, int w, int h, float radius, Color const& color) {
     QRP_BorderRect(x, y, w, h, radius, 0.0f, color, color);
 }
 
 void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, float border_width,
-                                    RGBA const& fill, RGBA const& border) {
+                                    Color const& fill, Color const& border) {
     if (!gl_initialized_ || w <= 0 || h <= 0) {
         return;
     }
@@ -400,7 +400,7 @@ void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, fl
     glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
-void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, RGBA const& tint) {
+void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, Color const& tint) {
     auto const* entry = TextureManager::Instance().Get(tex_id);
     if (!entry || !entry->gl_id || w <= 0 || h <= 0) {
         return;
@@ -410,7 +410,8 @@ void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, RGBA
                tint, false);
 }
 
-void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id, RGBA const& tint) {
+void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id,
+                                   Color const& tint) {
     auto const* entry = TextureManager::Instance().Get(tex_id);
     if (!entry || !entry->gl_id || w <= 0 || h <= 0 || entry->width == 0 || entry->height == 0) {
         return;
@@ -422,7 +423,7 @@ void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id,
 }
 
 void GraphicsEngine::QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0,
-                                float v0, float u1, float v1, RGBA const& tint, bool alpha_only) {
+                                float v0, float u1, float v1, Color const& tint, bool alpha_only) {
     if (!gl_initialized_ || !tex_id || w <= 0.0f || h <= 0.0f) {
         return;
     }
@@ -499,7 +500,7 @@ bool GraphicsEngine::LoadFont(std::string const& ttf_path, float pixel_height) {
     return true;
 }
 
-void GraphicsEngine::DrawText(std::string const& text, float x, float y, RGBA const& color) {
+void GraphicsEngine::DrawText(std::string const& text, float x, float y, Color const& color) {
     if (!gl_initialized_ || !font_loaded_ || !font_texture_) {
         return;
     }

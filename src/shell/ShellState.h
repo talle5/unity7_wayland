@@ -1,16 +1,15 @@
 #pragma once
 
 // clang-format off
-#include "nux/graphics/GraphicsEngine.h" // must precede <GLES2/gl2.h> via UnityBlurRenderer.h
-#include "UnityBlurRenderer.h"
+#include "gfx/GraphicsEngine.h" // must precede <GLES2/gl2.h> via UnityBlurRenderer.h
+#include "BlurRenderer.h"
 // clang-format on
-#include "UnityWindowManager.h"
+#include "WindowManager.h"
 #include "dash/DashView.h"
 #include "launcher/Launcher.h"
 #include "launcher/LauncherModel.h"
 #include "launcher/LauncherOptions.h"
 #include "launcher/QuicklistView.h"
-#include "nux/core/BaseWindow.h"
 #include "panel/PanelView.h"
 #include "shared/WallpaperView.h"
 #include "switcher/SwitcherController.h"
@@ -139,7 +138,7 @@ enum class SurfaceKind { WALLPAPER, PANEL, LAUNCHER, DASH, SWITCHER, CONTEXT_MEN
 
 struct ShellClientState;
 
-struct NuxLayerSurface {
+struct LayerSurface {
     ShellClientState* client = nullptr;
     std::string name;
     SurfaceKind kind = SurfaceKind::PANEL;
@@ -150,7 +149,6 @@ struct NuxLayerSurface {
     EGLSurface egl_surface = EGL_NO_SURFACE;
     struct wl_callback* frame_cb = nullptr;
 
-    std::unique_ptr<nux::BaseWindow> nux_window;
     std::unique_ptr<nux::View> view;
     nux::GraphicsEngine engine;
 
@@ -208,15 +206,15 @@ struct ShellClientState {
     int output_height = 768;
     int output_scale = 1;
 
-    std::unique_ptr<NuxLayerSurface> wallpaper;
-    std::unique_ptr<NuxLayerSurface> panel;
-    std::unique_ptr<NuxLayerSurface> launcher;
-    std::unique_ptr<NuxLayerSurface> dash;
-    std::unique_ptr<NuxLayerSurface> switcher;
-    std::unique_ptr<NuxLayerSurface> context_menu;
+    std::unique_ptr<LayerSurface> wallpaper;
+    std::unique_ptr<LayerSurface> panel;
+    std::unique_ptr<LayerSurface> launcher;
+    std::unique_ptr<LayerSurface> dash;
+    std::unique_ptr<LayerSurface> switcher;
+    std::unique_ptr<LayerSurface> context_menu;
 
-    NuxLayerSurface* pointer_focus = nullptr;
-    NuxLayerSurface* keyboard_focus = nullptr;
+    LayerSurface* pointer_focus = nullptr;
+    LayerSurface* keyboard_focus = nullptr;
     double pointer_x = 0.0;
     double pointer_y = 0.0;
 
@@ -236,12 +234,12 @@ struct ShellClientState {
     unity::wm::UnityWindowManagerBridge* bridge = nullptr;
     unity::compositor::UnityBlurBridge* blur_bridge = nullptr;
 
-    std::array<NuxLayerSurface*, 6> AllSurfaces() const {
+    std::array<LayerSurface*, 6> AllSurfaces() const {
         return {wallpaper.get(), panel.get(),    launcher.get(),
                 dash.get(),      switcher.get(), context_menu.get()};
     }
 
-    NuxLayerSurface* FindSurface(struct wl_surface* wl_surf) const {
+    LayerSurface* FindSurface(struct wl_surface* wl_surf) const {
         if (!wl_surf) {
             return nullptr;
         }
@@ -262,8 +260,8 @@ void DrainFd(int fd);
 extern struct wl_callback_listener const kFrameListener;
 extern struct wl_registry_listener const kRegistryListener;
 bool InitEGL(ShellClientState* state);
-void MapLayerSurface(NuxLayerSurface* surf);
-void UnmapLayerSurface(NuxLayerSurface* surf);
+void MapLayerSurface(LayerSurface* surf);
+void UnmapLayerSurface(LayerSurface* surf);
 
 // ShellRender.cpp
 void UpdateBlurRegions(ShellClientState* state);
@@ -272,7 +270,7 @@ void SetDashVisible(ShellClientState* state, bool visible);
 void ShowQuicklist(ShellClientState* state, int x, int y,
                    std::vector<unity::QuicklistMenuItem> items, bool left_anchor);
 void HideQuicklist(ShellClientState* state);
-void RenderSurface(NuxLayerSurface* surf);
+void RenderSurface(LayerSurface* surf);
 
 // ShellDesktopSync.cpp
 void SyncDesktopState(ShellClientState* state);

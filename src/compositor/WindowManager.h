@@ -5,6 +5,7 @@
 #include <miral/window.h>
 #include <sys/types.h>
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -19,7 +20,29 @@ namespace mir::scene {
 class Session;
 }
 
+namespace unity::compositor {
+class UnityBlurBridge;
+}
+
 namespace unity::wm {
+
+namespace detail {
+inline constexpr int kFallbackLauncherWidth = 64;
+inline constexpr int kFallbackTopPanelHeight = 24;
+
+struct WindowMeta {
+    bool ssd = false;
+};
+
+inline bool IsMaximizedState(MirWindowState state) {
+    return state == mir_window_state_maximized || state == mir_window_state_horizmaximized ||
+           state == mir_window_state_vertmaximized;
+}
+
+inline bool IsMinimizedState(MirWindowState state) {
+    return state == mir_window_state_minimized || state == mir_window_state_hidden;
+}
+}  // namespace detail
 
 struct WindowEntry {
     uint64_t id = 0;
@@ -75,7 +98,8 @@ private:
 
 class UnityWindowManager : public miral::FloatingWindowManager {
 public:
-    UnityWindowManager(miral::WindowManagerTools const& tools, UnityWindowManagerBridge& bridge);
+    UnityWindowManager(miral::WindowManagerTools const& tools, UnityWindowManagerBridge& bridge,
+                       std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge = nullptr);
     ~UnityWindowManager() override;
 
     auto place_new_window(miral::ApplicationInfo const& app_info,
@@ -101,6 +125,8 @@ public:
 
 private:
     [[nodiscard]] bool IsUserWindow(miral::WindowInfo const& info) const;
+    [[nodiscard]] bool IsSsdWindow(miral::WindowInfo const& info) const;
+    void MarkSsdWindow(miral::WindowInfo& info);
     [[nodiscard]] mir::geometry::Rectangle EffectiveWorkArea() const;
     void ClampWindowToWorkArea(miral::Window const& win);
     void EnsureTracked(miral::WindowInfo const& info, bool log_new);
@@ -111,17 +137,26 @@ private:
     void MinimizeWindowLocked(miral::WindowInfo& info, uint64_t id);
     void RestoreWindowLocked(miral::WindowInfo& info, uint64_t id);
     void PublishSnapshot();
+    void PublishDecorations();
     void ActivateOrToggleWindows(std::vector<uint64_t> const& ids);
     void CloseTrackedWindow(uint64_t id);
     void MinimizeTrackedWindow(uint64_t id);
     void ToggleMaximizeTrackedWindow(uint64_t id);
 
     UnityWindowManagerBridge& bridge_;
+    std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge_;
     std::vector<std::pair<uint64_t, miral::Window>> tracked_windows_;
     std::unordered_map<uint64_t, MirWindowState> pre_minimize_states_;
     std::unordered_set<uint64_t> minimized_ids_;
     uint64_t next_id_ = 1;
     int cascade_step_ = 0;
+
+    uint64_t hovered_ssd_id_ = 0;
+    int hovered_ssd_btn_ = -1;
+    uint64_t pressed_ssd_id_ = 0;
+    int pressed_ssd_btn_ = -1;
+    uint64_t last_titlebar_click_id_ = 0;
+    std::chrono::steady_clock::time_point last_titlebar_click_time_{};
 };
 
 }  // namespace unity::wm

@@ -2,6 +2,7 @@
 #include <miral/append_keyboard_event_filter.h>
 #include <miral/cursor_theme.h>
 #include <miral/custom_renderer.h>
+#include <miral/decorations.h>
 #include <miral/internal_client.h>
 #include <miral/runner.h>
 #include <miral/set_window_management_policy.h>
@@ -15,9 +16,9 @@
 #include <memory>
 #include <string>
 
-#include "NuxShellHost.h"
-#include "UnityBlurRenderer.h"
-#include "UnityWindowManager.h"
+#include "BlurRenderer.h"
+#include "ShellHost.h"
+#include "WindowManager.h"
 
 static void configure_nested_wayland() {
     const char* host_display = std::getenv("WAYLAND_DISPLAY");
@@ -53,7 +54,7 @@ int main(int argc, char const* argv[]) {
     miral::MirRunner runner(argc, argv);
     unity::wm::UnityWindowManagerBridge wm_bridge;
     auto blur_bridge = std::make_shared<unity::compositor::UnityBlurBridge>();
-    NuxShellHost shell_host(wm_bridge, blur_bridge);
+    ShellHost shell_host(wm_bridge, blur_bridge);
 
     miral::CustomRenderer blur_renderer(
         [blur_bridge](std::unique_ptr<mir::graphics::gl::OutputSurface> output,
@@ -155,9 +156,9 @@ int main(int argc, char const* argv[]) {
     }
 
     int const exit_code = runner.run_with(
-        {wayland_extensions, miral::CursorTheme{cursor_theme_list}, shell_shortcuts_filter,
-         blur_renderer,
-         miral::set_window_management_policy<unity::wm::UnityWindowManager>(wm_bridge),
+        {wayland_extensions, miral::Decorations::prefer_ssd(),
+         miral::CursorTheme{cursor_theme_list}, shell_shortcuts_filter, blur_renderer,
+         miral::set_window_management_policy<unity::wm::UnityWindowManager>(wm_bridge, blur_bridge),
          unity_internal_client, miral::AddInitCallback([&runner] {
              std::cout << "========"
                           "========"

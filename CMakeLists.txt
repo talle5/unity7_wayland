@@ -64,73 +64,44 @@ add_custom_command(
 )
 
 # ==============================================================================
-# Nux Libraries (src/nux/{core, graphics, ui})
+# Graphics Engine (src/gfx + src/third_party)
 # ==============================================================================
-set(NUX_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/nux)
-
-file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/graphics/*.cpp)
-list(APPEND NUX_GFX_SOURCES ${NUX_DIR}/third_party/StbImpl.cpp)
-
-set(NUX_SOURCES
-    ${NUX_DIR}/core/View.cpp
-    ${NUX_DIR}/core/BaseWindow.cpp
-    ${NUX_DIR}/layout/Layout.cpp
+add_library(unity-gfx STATIC
+    src/gfx/GraphicsEngine.cpp
+    src/gfx/TextureManager.cpp
+    src/third_party/StbImpl.cpp
 )
 
-add_library(nux-core INTERFACE)
-add_library(nux-graphics SHARED ${NUX_GFX_SOURCES})
-add_library(nux SHARED ${NUX_SOURCES})
-
-target_compile_definitions(nux-core INTERFACE NO_X11 NUX_OPENGLES_20)
-
-foreach(TARGET nux-graphics nux)
-    target_compile_options(${TARGET} PRIVATE -fno-permissive)
-    target_compile_definitions(${TARGET} PUBLIC NO_X11 NUX_OPENGLES_20)
-endforeach()
-
-target_compile_definitions(nux-graphics PRIVATE
-    PREFIX="${CMAKE_INSTALL_PREFIX}"
-    LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
-    DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
-    PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}"
-)
-target_compile_definitions(nux PRIVATE
+target_compile_options(unity-gfx PRIVATE -fno-permissive)
+target_compile_definitions(unity-gfx PUBLIC NO_X11 NUX_OPENGLES_20)
+target_compile_definitions(unity-gfx PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
     DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
     PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}"
 )
 
-target_include_directories(nux-core INTERFACE
+target_include_directories(unity-gfx PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${NUX_DIR}/core
-)
-target_include_directories(nux-graphics PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${NUX_DIR}/core
-    ${NUX_DIR}/graphics
-    ${NUX_DIR}/third_party
-)
-target_include_directories(nux PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${NUX_DIR}/core
-    ${NUX_DIR}/graphics
-    ${NUX_DIR}/third_party
-    ${NUX_DIR}/layout
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/gfx
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party
 )
 
-target_link_libraries(nux-core INTERFACE pthread)
-target_link_libraries(nux-graphics PUBLIC nux-core PkgConfig::NUX_GFX_DEPS OpenGL::GL)
-target_link_libraries(nux PUBLIC nux-core nux-graphics)
+target_link_libraries(unity-gfx PUBLIC PkgConfig::NUX_GFX_DEPS pthread)
 
 # ==============================================================================
-# Unity Shell (Mir compositor + internal Wayland/EGL client + Nux)
+# Unity Shell (Mir compositor + internal Wayland/EGL client)
 # ==============================================================================
 add_executable(unity_shell
     src/main.cpp
-    src/compositor/UnityBlurRenderer.cpp
-    src/compositor/UnityWindowManager.cpp
-    src/shell/NuxShellHost.cpp
+    src/compositor/BlurRenderer.cpp
+    src/compositor/DualKawasePass.cpp
+    src/compositor/SsdRenderer.cpp
+    src/compositor/WindowManager.cpp
+    src/compositor/WindowManagerBridge.cpp
+    src/compositor/WindowPlacement.cpp
+    src/compositor/WindowDecorations.cpp
+    src/shell/ShellHost.cpp
     src/shell/ShellWayland.cpp
     src/shell/ShellRender.cpp
     src/shell/ShellDesktopSync.cpp
@@ -152,6 +123,8 @@ add_executable(unity_shell
 target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/compositor
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/gfx
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/launcher
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/panel
@@ -159,18 +132,12 @@ target_include_directories(unity_shell PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/switcher
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell/shared
     ${GENERATED_DIR}
-    ${NUX_DIR}/core
-    ${NUX_DIR}/graphics
-    ${NUX_DIR}/third_party
-    ${NUX_DIR}/layout
     ${MIRAL_INCLUDE_DIRS}
     ${MIRPLATFORM_INCLUDE_DIRS}
 )
 
 target_link_libraries(unity_shell PRIVATE
-    nux
-    nux-graphics
-    nux-core
+    unity-gfx
     ${MIRAL_LIBRARIES}
     ${MIRPLATFORM_LIBRARIES}
     PkgConfig::XKBCOMMON

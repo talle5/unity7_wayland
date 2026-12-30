@@ -257,7 +257,7 @@ void HideQuicklist(ShellClientState* state) {
     UpdateBlurRegions(state);
 }
 
-void EnsureGLResources(NuxLayerSurface* surf) {
+void EnsureGLResources(LayerSurface* surf) {
     if (surf->gl_resources_loaded) {
         return;
     }
@@ -290,7 +290,7 @@ void EnsureGLResources(NuxLayerSurface* surf) {
     surf->gl_resources_loaded = true;
 }
 
-void RenderSurface(NuxLayerSurface* surf) {
+void RenderSurface(LayerSurface* surf) {
     if (!surf || !surf->client || !surf->mapped || !surf->configured ||
         surf->egl_surface == EGL_NO_SURFACE || !surf->needs_redraw || surf->frame_pending) {
         return;
@@ -322,11 +322,9 @@ void RenderSurface(NuxLayerSurface* surf) {
         surf->view->Resize(surf->logical_width, surf->logical_height);
     }
 
-    if (surf->nux_window) {
-        surf->nux_window->SetGeometry(
-            nux::Geometry(0, 0, surf->logical_width, surf->logical_height));
+    if (surf->view) {
         surf->engine.BeginFrame();
-        surf->nux_window->ProcessDraw(surf->engine, true);
+        surf->view->ProcessDraw(surf->engine, true);
         surf->engine.EndFrame();
     }
 

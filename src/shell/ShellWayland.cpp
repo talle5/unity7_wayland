@@ -13,7 +13,7 @@ namespace unity::shell {
 namespace {
 
 void OnFrameDone(void* data, struct wl_callback* cb, uint32_t /*time*/) {
-    auto* surf = static_cast<NuxLayerSurface*>(data);
+    auto* surf = static_cast<LayerSurface*>(data);
     if (surf && surf->frame_cb == cb) {
         surf->frame_cb = nullptr;
         surf->frame_pending = false;
@@ -26,7 +26,7 @@ void OnFrameDone(void* data, struct wl_callback* cb, uint32_t /*time*/) {
 // ============================================================================
 void OnLayerSurfaceConfigure(void* data, struct zwlr_layer_surface_v1* layer_surface,
                              uint32_t serial, uint32_t width, uint32_t height) {
-    auto* surf = static_cast<NuxLayerSurface*>(data);
+    auto* surf = static_cast<LayerSurface*>(data);
     zwlr_layer_surface_v1_ack_configure(layer_surface, serial);
 
     if (!surf || !surf->client || !surf->mapped) {
@@ -90,7 +90,7 @@ void OnLayerSurfaceConfigure(void* data, struct zwlr_layer_surface_v1* layer_sur
 }
 
 void OnLayerSurfaceClosed(void* data, struct zwlr_layer_surface_v1* /*layer_surface*/) {
-    auto* surf = static_cast<NuxLayerSurface*>(data);
+    auto* surf = static_cast<LayerSurface*>(data);
     if (!surf || !surf->client) {
         return;
     }
@@ -631,7 +631,7 @@ bool InitEGL(ShellClientState* state) {
 // ============================================================================
 // Layer Surface lifecycle
 // ============================================================================
-void MapLayerSurface(NuxLayerSurface* surf) {
+void MapLayerSurface(LayerSurface* surf) {
     if (!surf || !surf->client || surf->mapped) {
         return;
     }
@@ -736,7 +736,7 @@ void MapLayerSurface(NuxLayerSurface* surf) {
     surf->frame_pending = false;
 }
 
-void UnmapLayerSurface(NuxLayerSurface* surf) {
+void UnmapLayerSurface(LayerSurface* surf) {
     if (!surf || !surf->client) {
         return;
     }

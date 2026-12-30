@@ -7,9 +7,9 @@
 #include <variant>
 #include <vector>
 
-#include "nux/core/Color.h"
-#include "nux/core/Geometry.h"
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/Color.h"
+#include "gfx/Geometry.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity {
 
@@ -83,19 +83,20 @@ struct QuicklistMenuItem {
     void Draw(nux::GraphicsEngine& gfx, nux::Geometry const& geo, bool selected) const {
         if (IsSeparator()) {
             gfx.QRP_Color(geo.x + 6, geo.y + geo.height / 2, geo.width - 12, 1,
-                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
+                          nux::colors::White.WithAlpha(0.20f));
             return;
         }
 
         bool const enabled = IsEnabled();
         if (selected && enabled) {
             gfx.QRP_RoundedRect(geo.x, geo.y, geo.width, geo.height, kCornerRadius,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
+                                nux::colors::White.WithAlpha(0.96f));
         }
 
-        nux::RGBA const fg = (selected && enabled) ? nux::RGBA(0.08f, 0.08f, 0.08f, 0.98f)
-                                                   : (enabled ? nux::RGBA(1.0f, 1.0f, 1.0f, 0.98f)
-                                                              : nux::RGBA(1.0f, 1.0f, 1.0f, 0.42f));
+        nux::Color const fg = (selected && enabled)
+                                  ? nux::colors::TextDark
+                                  : (enabled ? nux::colors::White.WithAlpha(0.98f)
+                                             : nux::colors::White.WithAlpha(0.42f));
 
         std::visit(Overloaded{
                        [&](QuicklistCheck const& check) {

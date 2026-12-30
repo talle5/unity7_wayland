@@ -27,10 +27,9 @@
 #include <vector>
 
 #include "SwitcherModel.h"
-#include "nux/core/BaseWindow.h"
-#include "nux/core/Geometry.h"
-#include "nux/core/View.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/Geometry.h"
+#include "gfx/TextureManager.h"
+#include "gfx/View.h"
 
 namespace unity::switcher {
 
@@ -45,7 +44,7 @@ class SwitcherView : public nux::View {
 public:
     using Ptr = std::shared_ptr<SwitcherView>;
 
-    explicit SwitcherView(nux::BaseWindow* parent = nullptr);
+    SwitcherView();
     ~SwitcherView() override;
 
     SwitcherView(SwitcherView const&) = delete;
@@ -87,7 +86,6 @@ private:
     std::string TruncateText(nux::GraphicsEngine& gfx_context, std::string const& text,
                              float max_width) const;
 
-    nux::BaseWindow* parent_ = nullptr;
     SwitcherModel::Ptr model_;
 
     int view_width_ = 1366;

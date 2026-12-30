@@ -1,4 +1,4 @@
-#include "NuxShellHost.h"
+#include "ShellHost.h"
 
 #include <poll.h>
 #include <sys/eventfd.h>
@@ -12,19 +12,18 @@
 #include <memory>
 
 #include "ShellState.h"
-#include "nux/layout/Layout.h"
 
 using namespace unity::shell;
 
-NuxShellHost::NuxShellHost(unity::wm::UnityWindowManagerBridge& bridge,
-                           std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge)
+ShellHost::ShellHost(unity::wm::UnityWindowManagerBridge& bridge,
+                     std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge)
     : bridge_(bridge), blur_bridge_(std::move(blur_bridge)) {}
 
-NuxShellHost::~NuxShellHost() {
+ShellHost::~ShellHost() {
     Stop();
 }
 
-void NuxShellHost::SignalWakeup() {
+void ShellHost::SignalWakeup() {
     int const fd = wakeup_fd_.load();
     if (fd >= 0) {
         uint64_t const one = 1;
@@ -32,12 +31,12 @@ void NuxShellHost::SignalWakeup() {
     }
 }
 
-void NuxShellHost::Stop() {
+void ShellHost::Stop() {
     stop_requested_.store(true);
     SignalWakeup();
 }
 
-void NuxShellHost::PostCommand(Command cmd) {
+void ShellHost::PostCommand(Command cmd) {
     {
         std::lock_guard lock(cmd_mutex_);
         cmd_queue_.push_back(std::move(cmd));
@@ -45,11 +44,11 @@ void NuxShellHost::PostCommand(Command cmd) {
     SignalWakeup();
 }
 
-void NuxShellHost::ToggleDash() {
+void ShellHost::ToggleDash() {
     PostCommand([](ShellClientState& state) { SetDashVisible(&state, !state.dash_visible); });
 }
 
-void NuxShellHost::SwitcherStep(bool forward) {
+void ShellHost::SwitcherStep(bool forward) {
     PostCommand([forward](ShellClientState& state) {
         if (state.switcher_controller.Visible()) {
             if (forward) {
@@ -71,19 +70,19 @@ void NuxShellHost::SwitcherStep(bool forward) {
     });
 }
 
-void NuxShellHost::SwitcherCommit() {
+void ShellHost::SwitcherCommit() {
     PostCommand([](ShellClientState& state) { state.switcher_controller.Hide(true); });
 }
 
-void NuxShellHost::SwitcherCancel() {
+void ShellHost::SwitcherCancel() {
     PostCommand([](ShellClientState& state) { state.switcher_controller.Hide(false); });
 }
 
-void NuxShellHost::NotifyDesktopStateChanged() {
+void ShellHost::NotifyDesktopStateChanged() {
     PostCommand([](ShellClientState& state) { SyncDesktopState(&state); });
 }
 
-void NuxShellHost::RunOnDisplay(struct wl_display* display) {
+void ShellHost::RunOnDisplay(struct wl_display* display) {
     if (!display) {
         std::cerr << "[Unity-Nux] wl_display nulo em "
                      "RunOnDisplay."
@@ -150,59 +149,40 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 0. Classic Ubuntu Unity 7 Wallpaper background
     // layer
-    auto wallpaper_win = std::make_unique<nux::BaseWindow>("UnityWallpaper");
-    auto* wallpaper_layout = new nux::Layout();
-    wallpaper_win->SetLayout(wallpaper_layout);
-    auto wallpaper_view = std::make_unique<unity::WallpaperView>(wallpaper_win.get());
-    wallpaper_layout->AddView(wallpaper_view.get());
-    wallpaper_win->ShowWindow(true);
-
-    state.wallpaper = std::make_unique<NuxLayerSurface>();
+    state.wallpaper = std::make_unique<LayerSurface>();
     state.wallpaper->client = &state;
     state.wallpaper->name = "UnityWallpaper";
     state.wallpaper->kind = SurfaceKind::WALLPAPER;
-    state.wallpaper->nux_window = std::move(wallpaper_win);
-    state.wallpaper->view = std::move(wallpaper_view);
+    state.wallpaper->view = std::make_unique<unity::WallpaperView>();
     state.wallpaper->logical_width = state.output_width;
     state.wallpaper->logical_height = state.output_height;
 
     // 1. Real Unity panel::PanelView
-    auto panel_win = std::make_unique<nux::BaseWindow>("UnityPanel");
-    auto* panel_layout = new nux::Layout();
-    panel_win->SetLayout(panel_layout);
-    auto panel_view_owner = std::make_unique<unity::panel::PanelView>(panel_win.get());
+    auto panel_view_owner = std::make_unique<unity::panel::PanelView>();
     auto* panel_view = panel_view_owner.get();
-    panel_layout->AddView(panel_view);
-    panel_win->ShowWindow(true);
 
-    state.panel = std::make_unique<NuxLayerSurface>();
+    state.panel = std::make_unique<LayerSurface>();
     state.panel->client = &state;
     state.panel->name = "UnityTopPanel";
     state.panel->kind = SurfaceKind::PANEL;
-    state.panel->nux_window = std::move(panel_win);
     state.panel->view = std::move(panel_view_owner);
     state.panel->logical_width = state.output_width;
     state.panel->logical_height = kTopPanelHeight + kPanelShadowHeight;
 
     // 2. Real Unity launcher::Launcher + LauncherModel +
     // Options
-    auto launcher_win = std::make_unique<nux::BaseWindow>("UnityLauncher");
-    auto* launcher_layout = new nux::Layout();
-    launcher_win->SetLayout(launcher_layout);
-
     auto launcher_options = std::make_shared<unity::launcher::Options>();
     state.launcher_model = std::make_shared<unity::launcher::LauncherModel>();
 
     auto bfb_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::HOME, "Dash (BFB)", "", nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f),
+        unity::launcher::IconType::HOME, "Dash (BFB)", "", nux::colors::UbuntuOrange,
         unity::launcher::LauncherIcon::Position::BEGIN, 0);
     bfb_icon->SetPinned(true);
     state.launcher_model->AddIcon(bfb_icon);
 
     auto files_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::FAVORITE, "Files", "Files",
-        nux::RGBA(0.86f, 0.56f, 0.24f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING,
-        1);
+        unity::launcher::IconType::FAVORITE, "Files", "Files", nux::colors::IconFilesBg,
+        unity::launcher::LauncherIcon::Position::FLOATING, 1);
     files_icon->SetIconPath(
         "/usr/share/icons/AdwaitaLegacy/48x48/"
         "legacy/system-file-manager.png");
@@ -212,9 +192,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.launcher_model->AddIcon(files_icon);
 
     auto term_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::FAVORITE, "Terminal", "Term",
-        nux::RGBA(0.28f, 0.09f, 0.22f, 0.95f), unity::launcher::LauncherIcon::Position::FLOATING,
-        2);
+        unity::launcher::IconType::FAVORITE, "Terminal", "Term", nux::colors::IconTerminalBg,
+        unity::launcher::LauncherIcon::Position::FLOATING, 2);
     term_icon->SetIconPath(
         "/usr/share/icons/AdwaitaLegacy/48x48/"
         "legacy/utilities-terminal.png");
@@ -224,9 +203,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.launcher_model->AddIcon(term_icon);
 
     auto settings_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::FAVORITE, "Settings", "Cfg",
-        nux::RGBA(0.42f, 0.45f, 0.50f, 0.92f), unity::launcher::LauncherIcon::Position::FLOATING,
-        3);
+        unity::launcher::IconType::FAVORITE, "Settings", "Cfg", nux::colors::IconSettingsBg,
+        unity::launcher::LauncherIcon::Position::FLOATING, 3);
     settings_icon->SetIconPath(
         "/usr/share/icons/AdwaitaLegacy/48x48/"
         "legacy/preferences-system.png");
@@ -236,7 +214,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.launcher_model->AddIcon(settings_icon);
 
     auto trash_icon = std::make_shared<unity::launcher::LauncherIcon>(
-        unity::launcher::IconType::TRASH, "Trash", "Trash", nux::RGBA(0.32f, 0.31f, 0.34f, 0.90f),
+        unity::launcher::IconType::TRASH, "Trash", "Trash", nux::colors::IconTrashBg,
         unity::launcher::LauncherIcon::Position::END, 100);
     trash_icon->SetIconPath(
         "/usr/share/icons/AdwaitaLegacy/48x48/"
@@ -255,36 +233,27 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
          {"gnome-control-center", "org.gnome.settings", "settings", "systemsettings"}},
     };
 
-    auto launcher_view_owner = std::make_unique<unity::launcher::Launcher>(launcher_win.get());
+    auto launcher_view_owner = std::make_unique<unity::launcher::Launcher>();
     auto* launcher_view = launcher_view_owner.get();
     launcher_view->SetOptions(launcher_options);
     launcher_view->SetModel(state.launcher_model);
-    launcher_layout->AddView(launcher_view);
-    launcher_win->ShowWindow(true);
 
-    state.launcher = std::make_unique<NuxLayerSurface>();
+    state.launcher = std::make_unique<LayerSurface>();
     state.launcher->client = &state;
     state.launcher->name = "UnityLauncher";
     state.launcher->kind = SurfaceKind::LAUNCHER;
-    state.launcher->nux_window = std::move(launcher_win);
     state.launcher->view = std::move(launcher_view_owner);
     state.launcher->logical_width = kLauncherWidth;
     state.launcher->logical_height = std::max(1, state.output_height - kTopPanelHeight);
 
     // 3. Real Unity dash::DashView
-    auto dash_win = std::make_unique<nux::BaseWindow>("UnityDash");
-    auto* dash_layout = new nux::Layout();
-    dash_win->SetLayout(dash_layout);
-    auto dash_view_owner = std::make_unique<unity::dash::DashView>(dash_win.get());
+    auto dash_view_owner = std::make_unique<unity::dash::DashView>();
     auto* dash_view = dash_view_owner.get();
-    dash_layout->AddView(dash_view);
-    dash_win->ShowWindow(true);
 
-    state.dash = std::make_unique<NuxLayerSurface>();
+    state.dash = std::make_unique<LayerSurface>();
     state.dash->client = &state;
     state.dash->name = "UnityDash";
     state.dash->kind = SurfaceKind::DASH;
-    state.dash->nux_window = std::move(dash_win);
     state.dash->view = std::move(dash_view_owner);
     state.dash->logical_width =
         std::min(kDashDefaultWidth, std::max(320, state.output_width - kLauncherWidth));
@@ -293,38 +262,26 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 4. Real Unity switcher::SwitcherView +
     // SwitcherController
-    auto switcher_win = std::make_unique<nux::BaseWindow>("UnitySwitcher");
-    auto* switcher_layout = new nux::Layout();
-    switcher_win->SetLayout(switcher_layout);
-    auto switcher_view_owner = std::make_unique<unity::switcher::SwitcherView>(switcher_win.get());
+    auto switcher_view_owner = std::make_unique<unity::switcher::SwitcherView>();
     auto* switcher_view = switcher_view_owner.get();
-    switcher_layout->AddView(switcher_view);
-    switcher_win->ShowWindow(true);
 
-    state.switcher = std::make_unique<NuxLayerSurface>();
+    state.switcher = std::make_unique<LayerSurface>();
     state.switcher->client = &state;
     state.switcher->name = "UnitySwitcher";
     state.switcher->kind = SurfaceKind::SWITCHER;
-    state.switcher->nux_window = std::move(switcher_win);
     state.switcher->view = std::move(switcher_view_owner);
     state.switcher->logical_width = state.output_width;
     state.switcher->logical_height = state.output_height;
 
     // 5. Original Unity 7 QuicklistView (modernized
     // C++23)
-    auto menu_win = std::make_unique<nux::BaseWindow>("UnityContextMenu");
-    auto* menu_layout = new nux::Layout();
-    menu_win->SetLayout(menu_layout);
-    auto ql_view_owner = std::make_unique<unity::QuicklistView>(menu_win.get());
+    auto ql_view_owner = std::make_unique<unity::QuicklistView>();
     auto* ql_view = ql_view_owner.get();
-    menu_layout->AddView(ql_view);
-    menu_win->ShowWindow(true);
 
-    state.context_menu = std::make_unique<NuxLayerSurface>();
+    state.context_menu = std::make_unique<LayerSurface>();
     state.context_menu->client = &state;
     state.context_menu->name = "UnityContextMenu";
     state.context_menu->kind = SurfaceKind::CONTEXT_MENU;
-    state.context_menu->nux_window = std::move(menu_win);
     state.context_menu->view = std::move(ql_view_owner);
     state.context_menu->logical_width = state.output_width;
     state.context_menu->logical_height = state.output_height;
@@ -526,7 +483,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // Release GL resources while shared EGLContext can be
     // made current
-    NuxLayerSurface* live = nullptr;
+    LayerSurface* live = nullptr;
     for (auto* surf : state.AllSurfaces()) {
         if (surf && surf->egl_surface != EGL_NO_SURFACE) {
             live = surf;

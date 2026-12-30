@@ -4,11 +4,11 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity {
 
-WallpaperView::WallpaperView(nux::BaseWindow* parent) : parent_(parent) {}
+WallpaperView::WallpaperView() = default;
 
 WallpaperView::~WallpaperView() {
     ReleaseTextures();
@@ -48,10 +48,6 @@ void WallpaperView::Resize(int width, int height) {
     SetMinimumSize(safe_w, safe_h);
     SetMaximumSize(safe_w, safe_h);
     SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-
-    if (parent_) {
-        parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-    }
 }
 
 void WallpaperView::Draw(nux::GraphicsEngine& GfxContext, bool /*force_draw*/) {
@@ -77,43 +73,42 @@ void WallpaperView::Draw(nux::GraphicsEngine& GfxContext, bool /*force_draw*/) {
         // Authentic nostalgic Ubuntu Unity 7
         // aubergine-to-warm-orange backdrop
         GfxContext.QRP_ColorGradientV(geo.x, geo.y, geo.width, geo.height,
-                                      nux::RGBA(0.294f, 0.078f, 0.239f,
-                                                1.0f),  // #4B143D
-                                      nux::RGBA(0.173f, 0.000f, 0.118f,
-                                                1.0f));  // #2C001E
+                                      nux::colors::WallpaperTop,      // #4B143D
+                                      nux::colors::WallpaperBottom);  // #2C001E
 
         // Upper-right warm Ubuntu orange glow
         int const glow1_d = std::max(geo.width, geo.height);
         GfxContext.QRP_RoundedRect(geo.x + geo.width - (glow1_d * 3) / 5, geo.y - glow1_d / 3,
                                    glow1_d, glow1_d, static_cast<float>(glow1_d) * 0.5f,
-                                   nux::RGBA(0.867f, 0.282f, 0.078f, 0.16f));
+                                   nux::colors::WallpaperWarmGlow.WithAlpha(0.16f));
 
         // Mid-left soft magenta-aubergine glow
         int const glow2_d = (std::max(geo.width, geo.height) * 3) / 4;
         GfxContext.QRP_RoundedRect(geo.x - glow2_d / 3, geo.y + geo.height / 5, glow2_d, glow2_d,
                                    static_cast<float>(glow2_d) * 0.5f,
-                                   nux::RGBA(0.550f, 0.125f, 0.360f, 0.18f));
+                                   nux::colors::WallpaperMagentaGlow);
 
         // Lower-center subtle warm band
-        GfxContext.QRP_ColorGradientV(
-            geo.x, geo.y + (geo.height * 2) / 5, geo.width, (geo.height * 3) / 5,
-            nux::RGBA(0.867f, 0.282f, 0.078f, 0.00f), nux::RGBA(0.867f, 0.282f, 0.078f, 0.10f));
+        GfxContext.QRP_ColorGradientV(geo.x, geo.y + (geo.height * 2) / 5, geo.width,
+                                      (geo.height * 3) / 5,
+                                      nux::colors::WallpaperWarmGlow.WithAlpha(0.00f),
+                                      nux::colors::WallpaperWarmGlow.WithAlpha(0.10f));
 
         // Diagonal Unity sheen
         if (sheen_tex_) {
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, sheen_tex_,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.24f));
+                                nux::colors::White.WithAlpha(0.24f));
         }
 
         // Subtle tiled micro-pattern & grain to
         // prevent flat banding
         if (pattern_tex_) {
             GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, pattern_tex_,
-                                     nux::RGBA(1.0f, 1.0f, 1.0f, 0.05f));
+                                     nux::colors::White.WithAlpha(0.05f));
         }
         if (noise_tex_) {
             GfxContext.QRP_1TexTiled(geo.x, geo.y, geo.width, geo.height, noise_tex_,
-                                     nux::RGBA(1.0f, 1.0f, 1.0f, 0.06f));
+                                     nux::colors::White.WithAlpha(0.06f));
         }
     }
 

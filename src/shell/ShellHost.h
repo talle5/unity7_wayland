@@ -20,15 +20,14 @@ namespace unity::shell {
 struct ShellClientState;
 }
 
-class NuxShellHost {
+class ShellHost {
 public:
-    explicit NuxShellHost(
-        unity::wm::UnityWindowManagerBridge& bridge,
-        std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge = nullptr);
-    ~NuxShellHost();
+    explicit ShellHost(unity::wm::UnityWindowManagerBridge& bridge,
+                       std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge = nullptr);
+    ~ShellHost();
 
-    NuxShellHost(NuxShellHost const&) = delete;
-    NuxShellHost& operator=(NuxShellHost const&) = delete;
+    ShellHost(ShellHost const&) = delete;
+    ShellHost& operator=(ShellHost const&) = delete;
 
     void RunOnDisplay(struct wl_display* display);
     void Stop();

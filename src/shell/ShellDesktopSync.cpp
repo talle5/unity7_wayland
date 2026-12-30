@@ -75,18 +75,13 @@ bool MatchesPinnedTokens(std::string const& app_id_l, std::string const& title_l
     return false;
 }
 
-nux::RGBA ColorForAppKey(std::string const& key) {
+nux::Color ColorForAppKey(std::string const& key) {
     std::size_t h = 2166136261u;
     for (unsigned char c : key) {
         h ^= c;
         h *= 16777619u;
     }
-    static nux::RGBA const kPalette[] = {
-        nux::RGBA(0.24f, 0.36f, 0.56f, 0.92f), nux::RGBA(0.56f, 0.28f, 0.20f, 0.92f),
-        nux::RGBA(0.22f, 0.45f, 0.36f, 0.92f), nux::RGBA(0.46f, 0.24f, 0.44f, 0.92f),
-        nux::RGBA(0.50f, 0.38f, 0.18f, 0.92f),
-    };
-    return kPalette[h % (sizeof(kPalette) / sizeof(kPalette[0]))];
+    return nux::colors::kAppIconPalette[h % nux::colors::kAppIconPalette.size()];
 }
 
 }  // namespace

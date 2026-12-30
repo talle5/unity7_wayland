@@ -83,22 +83,21 @@ public:
     void BeginFrame();
     void EndFrame();
 
-    void QRP_Color(int x, int y, int w, int h, RGBA const& color);
-    void QRP_ColorGradientV(int x, int y, int w, int h, RGBA const& top_color,
-                            RGBA const& bottom_color);
-    void QRP_RoundedRect(int x, int y, int w, int h, float radius, RGBA const& color);
+    void QRP_Color(int x, int y, int w, int h, Color const& color);
+    void QRP_ColorGradientV(int x, int y, int w, int h, Color const& top_color,
+                            Color const& bottom_color);
+    void QRP_RoundedRect(int x, int y, int w, int h, float radius, Color const& color);
     void QRP_BorderRect(int x, int y, int w, int h, float radius, float border_width,
-                        RGBA const& fill, RGBA const& border);
+                        Color const& fill, Color const& border);
 
-    void QRP_1Tex(int x, int y, int w, int h, TextureId tex_id,
-                  RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+    void QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, Color const& tint = colors::White);
     void QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id,
-                       RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
+                       Color const& tint = colors::White);
     void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0, float v0, float u1,
-                    float v1, RGBA const& tint, bool alpha_only = false);
+                    float v1, Color const& tint, bool alpha_only = false);
 
     bool LoadFont(std::string const& ttf_path, float pixel_height);
-    void DrawText(std::string const& text, float x, float y, RGBA const& color);
+    void DrawText(std::string const& text, float x, float y, Color const& color);
     [[nodiscard]] float MeasureTextWidth(std::string const& text) const;
     [[nodiscard]] float GetFontHeight() const {
         return font_pixel_height_;

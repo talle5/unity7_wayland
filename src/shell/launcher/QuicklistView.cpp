@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity {
 
@@ -47,7 +47,7 @@ constexpr int SEP_HEIGHT = 9;
 
 }  // namespace
 
-QuicklistView::QuicklistView(nux::BaseWindow* parent) : nux::View(), parent_(parent) {
+QuicklistView::QuicklistView() : nux::View() {
     SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
 }
 
@@ -277,15 +277,15 @@ void QuicklistView::DrawContent(nux::GraphicsEngine& gfxContext, bool /*forceDra
     //   tint_color(0, 0, 0, 0.56)
     //   hl_color(1, 1, 1, 0.22)
     //   outline_color(1, 1, 1, 0.38)
-    nux::RGBA const tint_color(0.06f, 0.03f, 0.04f, 0.58f);
-    nux::RGBA const outline_color(1.0f, 1.0f, 1.0f, 0.38f);
+    nux::Color const tint_color = nux::colors::QuicklistTint;
+    nux::Color const outline_color = nux::colors::White.WithAlpha(0.38f);
 
     // 1. Multi-layer soft ActiveShadow
     // (approximates Cairo Gaussian drop shadow)
     for (int s = 4; s >= 1; --s) {
         gfxContext.QRP_RoundedRect(m.x - s + 1, m.y - s + 3, m.width + s * 2, m.height + s * 2,
                                    static_cast<float>(CORNER_RADIUS + s),
-                                   nux::RGBA(0.0f, 0.0f, 0.0f, 0.09f));
+                                   nux::colors::Black.WithAlpha(0.09f));
     }
 
     // 2. Frosted dark Quicklist body + crisp 1px
@@ -296,8 +296,7 @@ void QuicklistView::DrawContent(nux::GraphicsEngine& gfxContext, bool /*forceDra
     // Subtle top-left glass sheen highlight
     // (approximates original Cairo radial hl_color)
     gfxContext.QRP_ColorGradientV(m.x + 1, m.y + 1, m.width - 2, std::min(48, m.height / 2),
-                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f),
-                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.0f));
+                                  nux::colors::White.WithAlpha(0.14f), nux::colors::Transparent);
 
     // 3. Seamless 10x18 pointed left anchor arrow
     // (no vertical border seam at base)

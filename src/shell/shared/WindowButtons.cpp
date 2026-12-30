@@ -25,7 +25,7 @@
 
 #include <iostream>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity {
 namespace {

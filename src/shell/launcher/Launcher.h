@@ -26,15 +26,14 @@
 #include "LauncherIcon.h"
 #include "LauncherModel.h"
 #include "LauncherOptions.h"
-#include "nux/core/BaseWindow.h"
-#include "nux/core/View.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/TextureManager.h"
+#include "gfx/View.h"
 
 namespace unity::launcher {
 
 class Launcher : public nux::View {
 public:
-    explicit Launcher(nux::BaseWindow* parent = nullptr);
+    Launcher();
     ~Launcher() override;
 
     Launcher(Launcher const&) = delete;
@@ -70,7 +69,6 @@ private:
     void ComputeIconGeometries();
     void ApplyIconTextures();
 
-    nux::BaseWindow* parent_ = nullptr;
     LauncherModel::Ptr model_;
     Options::Ptr options_;
 

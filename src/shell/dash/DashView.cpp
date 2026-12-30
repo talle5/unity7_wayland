@@ -34,7 +34,7 @@
 #include <iostream>
 #include <unordered_set>
 
-#include "nux/graphics/GraphicsEngine.h"
+#include "gfx/GraphicsEngine.h"
 
 namespace unity::dash {
 namespace {
@@ -226,22 +226,17 @@ bool MatchesLens(DashAppEntry const& entry, DashLens lens) {
     }
 }
 
-nux::RGBA TileTintForName(std::string const& name) {
-    static std::array<nux::RGBA, 6> const kPalette = {
-        nux::RGBA(0.42f, 0.24f, 0.36f, 0.85f), nux::RGBA(0.32f, 0.36f, 0.44f, 0.85f),
-        nux::RGBA(0.56f, 0.30f, 0.18f, 0.85f), nux::RGBA(0.28f, 0.40f, 0.36f, 0.85f),
-        nux::RGBA(0.46f, 0.34f, 0.22f, 0.85f), nux::RGBA(0.36f, 0.26f, 0.42f, 0.85f),
-    };
+nux::Color TileTintForName(std::string const& name) {
     std::size_t h = 0;
     for (unsigned char const c : name) {
         h = h * 31 + c;
     }
-    return kPalette[h % kPalette.size()];
+    return nux::colors::kDashTilePalette[h % nux::colors::kDashTilePalette.size()];
 }
 
 }  // namespace
 
-DashView::DashView(nux::BaseWindow* parent) : parent_(parent) {
+DashView::DashView() {
     RefreshApplications();
 }
 
@@ -529,10 +524,6 @@ void DashView::Resize(int width, int height) {
     SetMinimumSize(safe_w, safe_h);
     SetMaximumSize(safe_w, safe_h);
     SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-
-    if (parent_) {
-        parent_->SetGeometry(nux::Geometry(0, 0, safe_w, safe_h));
-    }
 }
 
 std::string DashView::TruncateText(nux::GraphicsEngine& gfx_context, std::string const& text,
@@ -606,13 +597,13 @@ void DashView::Draw(nux::GraphicsEngine& gfx_context, bool /*force_draw*/) {
     // vertical gradient (stops at inner edge of
     // glass frame)
     gfx_context.QRP_ColorGradientV(slide_x, geo.y, content_w, content_h,
-                                   nux::RGBA(0.19f, 0.05f, 0.14f, 0.78f * p),
-                                   nux::RGBA(0.10f, 0.03f, 0.08f, 0.84f * p));
+                                   nux::colors::DashTop.WithAlpha(0.78f * p),
+                                   nux::colors::DashBottom.WithAlpha(0.84f * p));
 
     // Subtle frosted grain
     if (noise_tex_) {
         gfx_context.QRP_1TexTiled(slide_x, geo.y, content_w, content_h, noise_tex_,
-                                  nux::RGBA(1.0f, 1.0f, 1.0f, 0.07f * p));
+                                  nux::colors::White.WithAlpha(0.07f * p));
     }
 
     // Iconic diagonal Unity sheen
@@ -620,16 +611,16 @@ void DashView::Draw(nux::GraphicsEngine& gfx_context, bool /*force_draw*/) {
     if (auto const* sh = tm.Get(sheen_tex_)) {
         int const sheen_h = std::min(content_h, static_cast<int>(sh->height));
         gfx_context.QRP_1Tex(slide_x, geo.y, content_w, sheen_h, sheen_tex_,
-                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.22f * p));
+                             nux::colors::White.WithAlpha(0.22f * p));
     }
 
     // Subtle top inner highlight (right/bottom
     // inner & outer borders come from the official
     // PNGs)
-    gfx_context.QRP_Color(slide_x, geo.y, content_w, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f * p));
+    gfx_context.QRP_Color(slide_x, geo.y, content_w, 1, nux::colors::White.WithAlpha(0.14f * p));
 
     auto const* corner = tm.Get(bottom_right_corner_tex_);
-    nux::RGBA const frame_tint(1.0f, 0.90f, 0.82f, 0.95f * p);
+    nux::Color const frame_tint = nux::colors::DashFrameTint.WithAlpha(0.95f * p);
     if (auto const* rb = tm.Get(right_border_tex_)) {
         int const bw = rb->width;
         int const bh = corner ? corner->height : 0;
@@ -652,11 +643,11 @@ void DashView::Draw(nux::GraphicsEngine& gfx_context, bool /*force_draw*/) {
     // Continuous warm Ubuntu orange 1px outer
     // accent curving seamlessly around the 14px
     // corner
-    nux::RGBA const orange_edge(0.91f, 0.33f, 0.13f, 0.50f * p);
+    nux::Color const orange_edge = nux::colors::UbuntuOrange.WithAlpha(0.50f * p);
     int const outer_w = std::max(0, geo.width - 10);
     int const outer_h = std::max(0, geo.height - 10);
     gfx_context.QRP_BorderRect(slide_x - 16, geo.y - 16, outer_w + 16, outer_h + 16, 14.0f, 1.0f,
-                               nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f), orange_edge);
+                               nux::colors::Transparent, orange_edge);
 
     gfx_context.PopClippingRectangle();
 }
@@ -670,9 +661,9 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
     float const p = open_progress_;
     gfx_context.PushClippingRectangle(geo);
 
-    nux::RGBA const text_white(0.95f, 0.94f, 0.92f, 0.98f * p);
-    nux::RGBA const text_muted(0.82f, 0.76f, 0.80f, 0.65f * p);
-    nux::RGBA const text_shadow(0.0f, 0.0f, 0.0f, 0.65f);
+    nux::Color const text_white = nux::colors::TextLight.WithAlpha(0.98f * p);
+    nux::Color const text_muted = nux::colors::TextMuted.WithAlpha(0.65f * p);
+    nux::Color const text_shadow = nux::colors::TextShadow;
 
     constexpr int kDashContentInset = 40;
     int const content_w = std::max(0, geo.width - kDashContentInset);
@@ -684,12 +675,12 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
     int const sb_w = std::max(120, content_w - kPadX * 2);
 
     gfx_context.QRP_BorderRect(sb_x, sb_y, sb_w, kSearchBarH, 4.0f, 1.0f,
-                               nux::RGBA(0.0f, 0.0f, 0.0f, 0.28f),
-                               nux::RGBA(1.0f, 1.0f, 1.0f, 0.34f));
+                               nux::colors::Black.WithAlpha(0.28f),
+                               nux::colors::White.WithAlpha(0.34f));
 
     if (search_magnify_tex_) {
         gfx_context.QRP_1Tex(sb_x + 12, sb_y + (kSearchBarH - 22) / 2, 22, 22, search_magnify_tex_,
-                             nux::RGBA(1.0f, 1.0f, 1.0f, 0.88f));
+                             nux::colors::White.WithAlpha(0.88f));
     }
 
     if (gfx_context.IsFontLoaded()) {
@@ -707,7 +698,7 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
     if (!search_query_.empty() && search_close_tex_) {
         gfx_context.QRP_1Tex(sb_x + sb_w - 32, sb_y + (kSearchBarH - 20) / 2, 20, 20,
                              search_close_tex_,
-                             nux::RGBA(1.0f, 1.0f, 1.0f, close_hovered_ ? 1.0f : 0.72f));
+                             nux::colors::White.WithAlpha(close_hovered_ ? 1.0f : 0.72f));
     }
 
     // 2. Category header
@@ -719,7 +710,8 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
         gfx_context.DrawText(header_text, static_cast<float>(sb_x),
                              static_cast<float>(geo.y + kHeaderY), text_white);
     }
-    gfx_context.QRP_Color(sb_x, geo.y + kGridTopY - 6, sb_w, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+    gfx_context.QRP_Color(sb_x, geo.y + kGridTopY - 6, sb_w, 1,
+                          nux::colors::White.WithAlpha(0.14f));
 
     // 3. 6-column Application Grid (clipped between
     // header and bottom lens bar)
@@ -747,11 +739,11 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
         if (is_selected || is_hovered) {
             if (glow_tex_) {
                 gfx_context.QRP_1Tex(cx + (cell_w - 68) / 2, cy + 2, 68, 68, glow_tex_,
-                                     nux::RGBA(1.0f, 1.0f, 1.0f, is_hovered ? 0.55f : 0.35f));
+                                     nux::colors::White.WithAlpha(is_hovered ? 0.55f : 0.35f));
             }
             gfx_context.QRP_BorderRect(cx + 4, cy + 2, cell_w - 8, kRowH - 8, 6.0f, 1.0f,
-                                       nux::RGBA(1.0f, 1.0f, 1.0f, is_hovered ? 0.18f : 0.12f),
-                                       nux::RGBA(1.0f, 1.0f, 1.0f, is_selected ? 0.55f : 0.30f));
+                                       nux::colors::White.WithAlpha(is_hovered ? 0.18f : 0.12f),
+                                       nux::colors::White.WithAlpha(is_selected ? 0.55f : 0.30f));
         }
 
         // Lazy-load app icon texture when tile
@@ -771,7 +763,7 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
         } else {
             gfx_context.QRP_BorderRect(ix, iy, kIconSize, kIconSize, 8.0f, 1.0f,
                                        TileTintForName(entry.name),
-                                       nux::RGBA(1.0f, 1.0f, 1.0f, 0.25f));
+                                       nux::colors::White.WithAlpha(0.25f));
             if (gfx_context.IsFontLoaded() && !entry.name.empty()) {
                 std::string const mono(
                     1, static_cast<char>(std::toupper(static_cast<unsigned char>(entry.name[0]))));
@@ -809,8 +801,8 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
     // match rounded Dash border)
     int const lens_bar_y = geo.y + content_h - kLensBarH;
     gfx_context.QRP_Color(geo.x, lens_bar_y, content_w, kLensBarH,
-                          nux::RGBA(0.0f, 0.0f, 0.0f, 0.30f));
-    gfx_context.QRP_Color(geo.x, lens_bar_y, content_w, 1, nux::RGBA(1.0f, 1.0f, 1.0f, 0.14f));
+                          nux::colors::Black.WithAlpha(0.30f));
+    gfx_context.QRP_Color(geo.x, lens_bar_y, content_w, 1, nux::colors::White.WithAlpha(0.14f));
 
     int const total_lens_w = kLensCount * kLensBtnW;
     int const lens_start_x = geo.x + (content_w - total_lens_w) / 2;
@@ -823,19 +815,19 @@ void DashView::DrawContent(nux::GraphicsEngine& gfx_context, bool force_draw) {
         if (is_active || is_hov) {
             gfx_context.QRP_RoundedRect(bx + 6, lens_bar_y + 5, kLensBtnW - 12, kLensBarH - 10,
                                         4.0f,
-                                        nux::RGBA(1.0f, 1.0f, 1.0f, is_active ? 0.14f : 0.08f));
+                                        nux::colors::White.WithAlpha(is_active ? 0.14f : 0.08f));
         }
 
         if (i < static_cast<int>(lens_textures_.size()) && lens_textures_[i]) {
             gfx_context.QRP_1Tex(
                 bx + (kLensBtnW - 24) / 2, lens_bar_y + (kLensBarH - 24) / 2, 24, 24,
                 lens_textures_[i],
-                nux::RGBA(1.0f, 1.0f, 1.0f, is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
+                nux::colors::White.WithAlpha(is_active ? 1.0f : (is_hov ? 0.85f : 0.45f)));
         }
 
         if (is_active) {
             gfx_context.QRP_RoundedRect(bx + 14, lens_bar_y + kLensBarH - 4, kLensBtnW - 28, 3,
-                                        1.5f, nux::RGBA(0.91f, 0.33f, 0.13f, 1.0f));
+                                        1.5f, nux::colors::UbuntuOrange);
         }
     }
 

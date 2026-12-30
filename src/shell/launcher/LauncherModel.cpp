@@ -33,12 +33,9 @@ bool LauncherModel::IconShouldShelf(std::shared_ptr<LauncherIcon> const& icon) c
 
 bool LauncherModel::CompareIcons(std::shared_ptr<LauncherIcon> const& first,
                                  std::shared_ptr<LauncherIcon> const& second) {
-    if (first->GetPosition() < second->GetPosition())
-        return true;
-    if (first->GetPosition() > second->GetPosition())
-        return false;
-
-    return first->SortPriority() < second->SortPriority();
+    return first->GetPosition() < second->GetPosition() ||
+           (first->GetPosition() == second->GetPosition() &&
+            first->SortPriority() < second->SortPriority());
 }
 
 void LauncherModel::PopulatePart(iterator begin, iterator end) {

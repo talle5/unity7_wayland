@@ -30,10 +30,10 @@
 #include <utility>
 #include <vector>
 
-#include "nux/core/Color.h"
-#include "nux/core/Geometry.h"
-#include "nux/graphics/GraphicsEngine.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/Color.h"
+#include "gfx/Geometry.h"
+#include "gfx/GraphicsEngine.h"
+#include "gfx/TextureManager.h"
 
 namespace unity::launcher {
 
@@ -80,8 +80,7 @@ public:
     enum class Position { BEGIN, FLOATING, END };
 
     LauncherIcon(IconType type = IconType::APPLICATION, std::string tooltip = "",
-                 std::string short_label = "",
-                 nux::RGBA bg_color = nux::RGBA(0.24f, 0.20f, 0.26f, 0.92f),
+                 std::string short_label = "", nux::Color bg_color = nux::colors::IconDefaultBg,
                  Position pos = Position::FLOATING, int sort_priority = 0)
         : icon_type_(type),
           sort_priority_(sort_priority),
@@ -138,7 +137,7 @@ public:
     [[nodiscard]] std::string const& GetShortLabel() const {
         return short_label_;
     }
-    [[nodiscard]] nux::RGBA const& GetBgColor() const {
+    [[nodiscard]] nux::Color const& GetBgColor() const {
         return bg_color_;
     }
 
@@ -225,20 +224,20 @@ public:
 
         bool const is_bfb = (icon_type_ == IconType::HOME);
         float const boost = hovered_ ? 0.12f : 0.0f;
-        nux::RGBA const tint(std::min(1.0f, bg_color_.r + boost),
-                             std::min(1.0f, bg_color_.g + boost),
-                             std::min(1.0f, bg_color_.b + boost), hovered_ ? 1.0f : bg_color_.a);
+        nux::Color const tint(std::min(1.0f, bg_color_.r + boost),
+                              std::min(1.0f, bg_color_.g + boost),
+                              std::min(1.0f, bg_color_.b + boost), hovered_ ? 1.0f : bg_color_.a);
 
         // 1. Soft external shadow
         if (theme.shadow) {
             GfxContext.QRP_1Tex(geo.x - 4, geo.y - 4, geo.width + 8, geo.height + 8, theme.shadow,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.85f));
+                                nux::colors::White.WithAlpha(0.85f));
         }
 
         // 2. Hover / active outer glow
         if ((hovered_ || active_) && theme.glow) {
             GfxContext.QRP_1Tex(geo.x - 5, geo.y - 5, geo.width + 10, geo.height + 10, theme.glow,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.72f : 0.42f));
+                                nux::colors::White.WithAlpha(hovered_ ? 0.72f : 0.42f));
         }
 
         // 3. Tinted Unity 7 squircle tile
@@ -247,7 +246,7 @@ public:
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.back, tint);
         } else {
             GfxContext.QRP_BorderRect(geo.x, geo.y, geo.width, geo.height, 4.0f, 1.0f, tint,
-                                      nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.50f : 0.20f));
+                                      nux::colors::White.WithAlpha(hovered_ ? 0.50f : 0.20f));
         }
 
         // 4. App icon (or fallback label/ring)
@@ -258,27 +257,27 @@ public:
         } else if (is_bfb) {
             GfxContext.QRP_BorderRect(geo.x + 12, geo.y + 12, geo.width - 24, geo.height - 24,
                                       static_cast<float>(geo.width - 24) * 0.5f, 3.0f,
-                                      nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f),
-                                      nux::RGBA(1.0f, 1.0f, 1.0f, 0.92f));
+                                      nux::colors::Transparent,
+                                      nux::colors::White.WithAlpha(0.92f));
         } else if (GfxContext.IsFontLoaded() && !short_label_.empty()) {
             float const tw = GfxContext.MeasureTextWidth(short_label_);
             float const tx =
                 static_cast<float>(geo.x) + (static_cast<float>(geo.width) - tw) * 0.5f;
             float const ty = static_cast<float>(geo.y) +
                              (static_cast<float>(geo.height) - GfxContext.GetFontHeight()) * 0.5f;
-            GfxContext.DrawText(short_label_, tx, ty + 1.0f, nux::RGBA(0.0f, 0.0f, 0.0f, 0.60f));
-            GfxContext.DrawText(short_label_, tx, ty, nux::RGBA(0.95f, 0.95f, 0.95f, 0.95f));
+            GfxContext.DrawText(short_label_, tx, ty + 1.0f, nux::colors::Black.WithAlpha(0.60f));
+            GfxContext.DrawText(short_label_, tx, ty, nux::colors::TextLight.WithAlpha(0.95f));
         }
 
         // 5. Glass bevel edge + iconic diagonal
         // gloss shine
         if (theme.edge) {
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.edge,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.95f : 0.72f));
+                                nux::colors::White.WithAlpha(hovered_ ? 0.95f : 0.72f));
         }
         if (theme.shine) {
             GfxContext.QRP_1Tex(geo.x, geo.y, geo.width, geo.height, theme.shine,
-                                nux::RGBA(1.0f, 1.0f, 1.0f, hovered_ ? 0.92f : 0.65f));
+                                nux::colors::White.WithAlpha(hovered_ ? 0.92f : 0.65f));
         }
 
         // 6. Authentic Unity 7 white left-edge
@@ -290,16 +289,16 @@ public:
             int const ind_y = geo.y + (geo.height - ind_h) / 2;
             if (indicator_tex) {
                 GfxContext.QRP_1Tex(0, ind_y, ind_w, ind_h, indicator_tex,
-                                    nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
+                                    nux::colors::White.WithAlpha(0.96f));
             } else {
                 GfxContext.QRP_RoundedRect(1, geo.y + (geo.height / 2) - 4, 4, 8, 2.0f,
-                                           nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
+                                           nux::colors::White.WithAlpha(0.96f));
             }
         }
 
         if (active_) {
             GfxContext.QRP_RoundedRect(geo.x + geo.width + 2, geo.y + (geo.height / 2) - 3, 3, 6,
-                                       1.5f, nux::RGBA(1.0f, 1.0f, 1.0f, 0.90f));
+                                       1.5f, nux::colors::White.WithAlpha(0.90f));
         }
     }
 
@@ -321,7 +320,7 @@ private:
     std::vector<uint64_t> window_ids_;
     bool pinned_ = false;
     bool texture_attempted_ = false;
-    nux::RGBA bg_color_;
+    nux::Color bg_color_;
     nux::Geometry geometry_;
     glm::vec2 center_{};
     nux::TextureId icon_tex_ = nux::kInvalidTextureId;

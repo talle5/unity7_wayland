@@ -29,9 +29,8 @@
 #include <string>
 #include <vector>
 
-#include "nux/core/BaseWindow.h"
-#include "nux/core/View.h"
-#include "nux/graphics/TextureManager.h"
+#include "gfx/TextureManager.h"
+#include "gfx/View.h"
 
 namespace unity::dash {
 
@@ -51,7 +50,7 @@ struct DashAppEntry {
 
 class DashView : public nux::View {
 public:
-    explicit DashView(nux::BaseWindow* parent = nullptr);
+    DashView();
     ~DashView() override;
 
     DashView(DashView const&) = delete;
@@ -88,8 +87,6 @@ private:
     void LaunchEntry(DashAppEntry const& entry);
     std::string TruncateText(nux::GraphicsEngine& gfx_context, std::string const& text,
                              float max_width) const;
-
-    nux::BaseWindow* parent_ = nullptr;
 
     std::vector<DashAppEntry> all_apps_;
     std::vector<std::size_t> filtered_indices_;
