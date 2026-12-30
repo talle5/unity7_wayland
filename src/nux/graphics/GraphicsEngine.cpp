@@ -1,15 +1,10 @@
 #include "GraphicsEngine.h"
 
-#include <lunasvg.h>
-
 #include <algorithm>
-#include <cctype>
 #include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
-
-#include "stb_image.h"
 
 namespace nux {
 namespace {
@@ -81,61 +76,7 @@ GLuint LinkProgram(char const* vert_src, char const* frag_src, char const* label
     return program;
 }
 
-bool HasSvgExtension(std::string const& path) {
-    if (path.size() < 4) {
-        return false;
-    }
-    std::string ext = path.substr(path.size() - 4);
-    for (char& ch : ext) {
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    }
-    return ext == ".svg";
-}
-
 }  // namespace
-
-std::shared_ptr<IOpenGLTexture2D> IOpenGLTexture2D::LoadFromFile(std::string const& path,
-                                                                 int target_width,
-                                                                 int target_height) {
-    if (HasSvgExtension(path)) {
-        auto doc = lunasvg::Document::loadFromFile(path);
-        if (!doc) {
-            std::cerr << "[Unity-Nux] Falha ao "
-                         "carregar SVG via "
-                         "lunasvg: "
-                      << path << std::endl;
-            return nullptr;
-        }
-
-        auto bitmap = doc->renderToBitmap(target_width, target_height, 0x00000000);
-        if (bitmap.isNull() || bitmap.width() <= 0 || bitmap.height() <= 0) {
-            std::cerr << "[Unity-Nux] Falha ao "
-                         "rasterizar SVG via "
-                         "lunasvg: "
-                      << path << std::endl;
-            return nullptr;
-        }
-
-        bitmap.convertToRGBA();
-        return CreateFromRGBA(bitmap.width(), bitmap.height(), bitmap.data());
-    }
-
-    int w = 0;
-    int h = 0;
-    int channels = 0;
-    unsigned char* pixels = stbi_load(path.c_str(), &w, &h, &channels, 4);
-    if (!pixels) {
-        std::cerr << "[Unity-Nux] Falha ao "
-                     "carregar imagem via "
-                     "stb_image: "
-                  << path << std::endl;
-        return nullptr;
-    }
-
-    auto tex = CreateFromRGBA(w, h, pixels);
-    stbi_image_free(pixels);
-    return tex;
-}
 
 GraphicsEngine::GraphicsEngine() = default;
 
@@ -457,27 +398,6 @@ void GraphicsEngine::QRP_BorderRect(int x, int y, int w, int h, float radius, fl
     glUniform4f(u_fill_color_bottom_, fill.r, fill.g, fill.b, fill.a);
     glUniform4f(u_border_color_, border.r, border.g, border.b, border.a);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-}
-
-void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture* tex,
-                              RGBA const& tint) {
-    if (!tex) {
-        return;
-    }
-    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
-               static_cast<float>(h), tex->GetID(), 0.0f, 0.0f, 1.0f, 1.0f, tint, false);
-}
-
-void GraphicsEngine::QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture* tex,
-                                   RGBA const& tint) {
-    if (!tex || tex->GetWidth() <= 0 || tex->GetHeight() <= 0) {
-        return;
-    }
-    tex->SetWrap(GL_REPEAT, GL_REPEAT);
-    float const u1 = static_cast<float>(w) / static_cast<float>(tex->GetWidth());
-    float const v1 = static_cast<float>(h) / static_cast<float>(tex->GetHeight());
-    QRP_1TexUV(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
-               static_cast<float>(h), tex->GetID(), 0.0f, 0.0f, u1, v1, tint, false);
 }
 
 void GraphicsEngine::QRP_1Tex(int x, int y, int w, int h, TextureId tex_id, RGBA const& tint) {

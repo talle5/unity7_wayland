@@ -1,7 +1,9 @@
 #pragma once
 
-#include "nux/core/Rect.h"
-#include "nux/core/Size.h"
+#include <cstdint>
+#include <string>
+
+#include "Geometry.h"
 
 namespace nux {
 
@@ -36,14 +38,6 @@ public:
         min_size_.height = h;
     }
 
-    [[nodiscard]] Size GetMinimumSize() const {
-        return min_size_;
-    }
-
-    [[nodiscard]] Size GetMaximumSize() const {
-        return max_size_;
-    }
-
     void SetVisible(bool visible) {
         visible_ = visible;
     }
@@ -53,6 +47,32 @@ public:
     }
 
     virtual void ProcessDraw(GraphicsEngine& graphics_engine, bool force_draw);
+
+    virtual void LoadTextures(std::string const& /*resources_dir*/) {}
+    virtual void ReleaseTextures() {}
+    virtual void Resize(int /*width*/, int /*height*/) {}
+
+    virtual bool HandleMouseMove(float /*x*/, float /*y*/) {
+        return false;
+    }
+    virtual bool HandleMouseLeave() {
+        return false;
+    }
+    virtual bool HandleMouseClick(float /*x*/, float /*y*/) {
+        return false;
+    }
+    virtual bool HandleMouseButton(float /*x*/, float /*y*/, bool /*pressed*/, uint32_t /*time*/) {
+        return false;
+    }
+    virtual bool HandleRightClick(float /*x*/, float /*y*/) {
+        return false;
+    }
+    virtual bool HandleScroll(double /*delta_y*/) {
+        return false;
+    }
+    virtual bool HandleKeyPress(uint32_t /*keyval*/, uint32_t /*unicode*/) {
+        return false;
+    }
 
 protected:
     virtual void Draw(GraphicsEngine& graphics_engine, bool force_draw) {}

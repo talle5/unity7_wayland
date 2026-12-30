@@ -1,120 +1,171 @@
-/*
- * Copyright (C) 2010-2012 Canonical Ltd
- *
- * This program is free software: you can redistribute it
- * and/or modify it under the terms of the GNU General
- * Public License version 3 as published by the Free
- * Software Foundation.
- *
- * This program is distributed in the hope that it will be
- * useful, but WITHOUT ANY WARRANTY; without even the
- * implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE.  See the GNU General Public License
- * for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program.  If not, see
- * <http://www.gnu.org/licenses/>.
- *
- * Authored by: Mirco Müller <mirco.mueller@canonical.com>
- *              Jay Taoko <jay.taoko@canonical.com>
- *              Marco Trevisan
- * <marco.trevisan@canonical.com>
- */
-
-#ifndef QUICKLISTMENUITEM_H
-#define QUICKLISTMENUITEM_H
+#pragma once
 
 #include <functional>
-#include <memory>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
 
-#include "nux/core/Rect.h"
-
-namespace nux {
-class GraphicsEngine;
-}  // namespace nux
+#include "nux/core/Color.h"
+#include "nux/core/Geometry.h"
+#include "nux/graphics/GraphicsEngine.h"
 
 namespace unity {
 
-enum class QuicklistMenuItemType { UNKNOWN = 0, LABEL, SEPARATOR, CHECK, RADIO };
+template <class... Ts>
+struct Overloaded : Ts... {
+    using Ts::operator()...;
+};
 
-/**
- * Base class for Unity 7 Quicklist menu items.
- *
- * Modernized C++23 port: zero
- * Cairo/Pango/GLib/Dbusmenu/sigc++.
- */
-class QuicklistMenuItem {
-public:
-    using Ptr = std::shared_ptr<QuicklistMenuItem>;
+struct QuicklistLabel {
+    std::string text;
+    bool enabled = true;
+};
 
-    explicit QuicklistMenuItem(QuicklistMenuItemType type, std::string label = "",
-                               bool enabled = true, bool active = false)
-        : item_type_(type),
-          label_(std::move(label)),
-          enabled_(enabled),
-          active_(active) {}
+struct QuicklistCheck {
+    std::string text;
+    bool checked = false;
+    bool enabled = true;
+};
 
-    virtual ~QuicklistMenuItem() = default;
+struct QuicklistRadio {
+    std::string text;
+    bool active = false;
+    bool enabled = true;
+};
 
-    QuicklistMenuItem(QuicklistMenuItem const&) = delete;
-    QuicklistMenuItem& operator=(QuicklistMenuItem const&) = delete;
+struct QuicklistSeparator {};
 
-    [[nodiscard]] QuicklistMenuItemType GetItemType() const {
-        return item_type_;
-    }
-    [[nodiscard]] virtual std::string const& GetLabel() const {
-        return label_;
-    }
-    [[nodiscard]] virtual bool GetEnabled() const {
-        return enabled_;
-    }
-    [[nodiscard]] virtual bool GetActive() const {
-        return active_;
-    }
-    [[nodiscard]] virtual bool GetVisible() const {
-        return visible_;
-    }
-    [[nodiscard]] virtual bool GetSelectable() const {
-        return enabled_ && visible_ && item_type_ != QuicklistMenuItemType::SEPARATOR;
+struct QuicklistMenuItem {
+    using Variant =
+        std::variant<QuicklistLabel, QuicklistCheck, QuicklistRadio, QuicklistSeparator>;
+
+    Variant data = QuicklistSeparator{};
+    bool visible = true;
+    std::function<void()> activated;
+
+    [[nodiscard]] bool IsSeparator() const {
+        return std::holds_alternative<QuicklistSeparator>(data);
     }
 
-    void SetActive(bool active) {
-        active_ = active;
-    }
-    void SetVisible(bool visible) {
-        visible_ = visible;
+    [[nodiscard]] bool IsEnabled() const {
+        return std::visit(Overloaded{
+                              [](QuicklistSeparator const&) { return false; },
+                              [](auto const& item) { return item.enabled; },
+                          },
+                          data);
     }
 
-    void Select(bool select = true) {
-        prelight_ = select;
+    [[nodiscard]] bool IsSelectable() const {
+        return visible && IsEnabled();
+    }
+
+    [[nodiscard]] std::string_view Label() const {
+        return std::visit(Overloaded{
+                              [](QuicklistSeparator const&) -> std::string_view { return {}; },
+                              [](auto const& item) -> std::string_view { return item.text; },
+                          },
+                          data);
+    }
+
+    [[nodiscard]] bool HasIndicator() const {
+        return std::holds_alternative<QuicklistCheck>(data) ||
+               std::holds_alternative<QuicklistRadio>(data);
     }
 
     void Activate() const {
-        if (enabled_ && activated) {
+        if (IsEnabled() && activated) {
             activated();
         }
     }
 
-    virtual void DrawItem(nux::GraphicsEngine& gfx, nux::Geometry const& geo,
-                          bool selected) const = 0;
+    void Draw(nux::GraphicsEngine& gfx, nux::Geometry const& geo, bool selected) const {
+        if (IsSeparator()) {
+            gfx.QRP_Color(geo.x + 6, geo.y + geo.height / 2, geo.width - 12, 1,
+                          nux::RGBA(1.0f, 1.0f, 1.0f, 0.20f));
+            return;
+        }
 
-    std::function<void()> activated;
+        bool const enabled = IsEnabled();
+        if (selected && enabled) {
+            gfx.QRP_RoundedRect(geo.x, geo.y, geo.width, geo.height, kCornerRadius,
+                                nux::RGBA(1.0f, 1.0f, 1.0f, 0.96f));
+        }
 
-protected:
-    static constexpr int ITEM_INDENT_ABS = 16;
-    static constexpr int ITEM_CORNER_RADIUS_ABS = 3;
-    static constexpr int ITEM_MARGIN = 4;
+        nux::RGBA const fg = (selected && enabled) ? nux::RGBA(0.08f, 0.08f, 0.08f, 0.98f)
+                                                   : (enabled ? nux::RGBA(1.0f, 1.0f, 1.0f, 0.98f)
+                                                              : nux::RGBA(1.0f, 1.0f, 1.0f, 0.42f));
 
-    QuicklistMenuItemType item_type_ = QuicklistMenuItemType::UNKNOWN;
-    std::string label_;
-    bool enabled_ = true;
-    bool active_ = false;
-    bool visible_ = true;
-    bool prelight_ = false;
+        std::visit(Overloaded{
+                       [&](QuicklistCheck const& check) {
+                           if (!check.checked) {
+                               return;
+                           }
+                           int const cx = geo.x + 8;
+                           int const cy = geo.y + geo.height / 2;
+                           gfx.QRP_Color(cx - 2, cy, 2, 2, fg);
+                           gfx.QRP_Color(cx, cy + 1, 2, 2, fg);
+                           gfx.QRP_Color(cx + 2, cy - 2, 2, 4, fg);
+                       },
+                       [&](QuicklistRadio const& radio) {
+                           if (!radio.active) {
+                               return;
+                           }
+                           gfx.QRP_RoundedRect(geo.x + 7, geo.y + (geo.height - 6) / 2, 6, 6, 3.0f,
+                                               fg);
+                       },
+                       [](auto const&) {},
+                   },
+                   data);
+
+        std::string_view const label = Label();
+        if (gfx.IsFontLoaded() && !label.empty()) {
+            float const tx = static_cast<float>(geo.x + (HasIndicator() ? kIndentWithMark : 14));
+            float const ty = static_cast<float>(geo.y) +
+                             (static_cast<float>(geo.height) - gfx.GetFontHeight()) * 0.5f;
+            gfx.DrawText(std::string(label), tx, ty, fg);
+        }
+    }
+
+private:
+    static constexpr float kCornerRadius = 3.0f;
+    static constexpr int kIndentWithMark = 20;
+};
+
+class QuicklistBuilder {
+public:
+    QuicklistBuilder& Label(std::string text, std::function<void()> on_activate = {},
+                            bool enabled = true) {
+        items_.push_back({QuicklistLabel{std::move(text), enabled}, true, std::move(on_activate)});
+        return *this;
+    }
+
+    QuicklistBuilder& Check(std::string text, bool checked, std::function<void()> on_activate = {},
+                            bool enabled = true) {
+        items_.push_back(
+            {QuicklistCheck{std::move(text), checked, enabled}, true, std::move(on_activate)});
+        return *this;
+    }
+
+    QuicklistBuilder& Radio(std::string text, bool active, std::function<void()> on_activate = {},
+                            bool enabled = true) {
+        items_.push_back(
+            {QuicklistRadio{std::move(text), active, enabled}, true, std::move(on_activate)});
+        return *this;
+    }
+
+    QuicklistBuilder& Separator() {
+        items_.push_back({QuicklistSeparator{}, true, {}});
+        return *this;
+    }
+
+    [[nodiscard]] std::vector<QuicklistMenuItem> Build() {
+        return std::move(items_);
+    }
+
+private:
+    std::vector<QuicklistMenuItem> items_;
 };
 
 }  // namespace unity
-
-#endif  // QUICKLISTMENUITEM_H

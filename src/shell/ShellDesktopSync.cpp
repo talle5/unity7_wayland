@@ -127,8 +127,7 @@ void SyncDesktopState(ShellClientState* state) {
 
     // 1. Update Panel active window state (id,
     // title, maximized)
-    if (state->panel && state->panel->panel_view) {
-        auto* pv = state->panel->panel_view;
+    if (auto* pv = state->panel ? state->panel->ViewAs<unity::panel::PanelView>() : nullptr) {
         if (pv->GetActiveTitle() != desktop.active_title ||
             pv->GetActiveWindowId() != desktop.active_window_id ||
             pv->IsActiveWindowMaximized() != desktop.active_window_maximized) {
@@ -224,9 +223,8 @@ void SyncDesktopState(ShellClientState* state) {
             icon->SetActive(g.active);
             icon->SetWindowIds(g.ids);
 
-            if (state->dash && state->dash->dash_view) {
-                if (auto const* entry =
-                        state->dash->dash_view->FindAppByIdOrTitle(g.app_id, g.title)) {
+            if (auto* dv = state->dash ? state->dash->ViewAs<unity::dash::DashView>() : nullptr) {
+                if (auto const* entry = dv->FindAppByIdOrTitle(g.app_id, g.title)) {
                     if (!entry->icon_path.empty()) {
                         icon->SetIconPath(entry->icon_path);
                     }

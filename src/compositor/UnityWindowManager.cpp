@@ -19,6 +19,10 @@ bool IsMaximizedState(MirWindowState state) {
            state == mir_window_state_vertmaximized;
 }
 
+bool IsMinimizedState(MirWindowState state) {
+    return state == mir_window_state_minimized || state == mir_window_state_hidden;
+}
+
 }  // namespace
 
 void UnityWindowManagerBridge::SetShellSession(std::weak_ptr<mir::scene::Session> session) {
@@ -325,6 +329,13 @@ void UnityWindowManager::advise_new_window(miral::WindowInfo const& window_info)
 }
 
 void UnityWindowManager::handle_window_ready(miral::WindowInfo& window_info) {
+    if (IsUserWindow(window_info)) {
+        uint64_t const id = FindTrackedId(window_info.window());
+        if (id != 0 && minimized_ids_.contains(id)) {
+            ApplyClipRecursive(window_info, mir::geometry::Rectangle{{0, 0}, {0, 0}});
+            return;
+        }
+    }
     miral::FloatingWindowManager::handle_window_ready(window_info);
     ClampWindowToWorkArea(window_info.window());
     EnsureTracked(window_info, true);
@@ -333,6 +344,26 @@ void UnityWindowManager::handle_window_ready(miral::WindowInfo& window_info) {
 
 void UnityWindowManager::handle_modify_window(miral::WindowInfo& window_info,
                                               miral::WindowSpecification const& modifications) {
+    if (IsUserWindow(window_info)) {
+        if (modifications.state().has_value() && IsMinimizedState(*modifications.state())) {
+            EnsureTracked(window_info, false);
+            MinimizeWindowLocked(window_info, FindTrackedId(window_info.window()));
+            PublishSnapshot();
+            return;
+        }
+
+        uint64_t const id = FindTrackedId(window_info.window());
+        if (id != 0 && minimized_ids_.contains(id)) {
+            miral::WindowSpecification clamped = modifications;
+            clamped.state() = mir_window_state_hidden;
+            clamped.focus_mode() = mir_focus_mode_disabled;
+            miral::FloatingWindowManager::handle_modify_window(window_info, clamped);
+            ApplyClipRecursive(window_info, mir::geometry::Rectangle{{0, 0}, {0, 0}});
+            PublishSnapshot();
+            return;
+        }
+    }
+
     miral::FloatingWindowManager::handle_modify_window(window_info, modifications);
     if (modifications.name().has_value() || modifications.application_id().has_value() ||
         modifications.state().has_value()) {
@@ -342,6 +373,14 @@ void UnityWindowManager::handle_modify_window(miral::WindowInfo& window_info,
 }
 
 void UnityWindowManager::advise_focus_gained(miral::WindowInfo const& window_info) {
+    if (IsUserWindow(window_info)) {
+        uint64_t const id = FindTrackedId(window_info.window());
+        if (id != 0 && minimized_ids_.contains(id)) {
+            FocusNextVisibleWindow(window_info.window());
+            PublishSnapshot();
+            return;
+        }
+    }
     miral::FloatingWindowManager::advise_focus_gained(window_info);
     PublishSnapshot();
 }
@@ -370,6 +409,8 @@ void UnityWindowManager::advise_delete_window(miral::WindowInfo const& window_in
                      "id="
                   << it->first << " app_id=\"" << app_id << "\" title=\"" << window_info.name()
                   << "\"" << std::endl;
+        pre_minimize_states_.erase(it->first);
+        minimized_ids_.erase(it->first);
         tracked_windows_.erase(it);
     }
 
@@ -384,6 +425,81 @@ void UnityWindowManager::advise_application_zone_update(miral::Zone const& updat
         (void)id;
         ClampWindowToWorkArea(win);
     }
+}
+
+uint64_t UnityWindowManager::FindTrackedId(miral::Window const& win) const {
+    auto it = std::find_if(tracked_windows_.begin(), tracked_windows_.end(),
+                           [&win](auto const& entry) { return entry.second == win; });
+    return (it != tracked_windows_.end()) ? it->first : 0;
+}
+
+void UnityWindowManager::ApplyClipRecursive(miral::WindowInfo& info,
+                                            std::optional<mir::geometry::Rectangle> const& clip) {
+    info.clip_area(clip);
+    for (miral::Window const& child : info.children()) {
+        if (static_cast<bool>(child)) {
+            ApplyClipRecursive(tools.info_for(child), clip);
+        }
+    }
+}
+
+void UnityWindowManager::FocusNextVisibleWindow(miral::Window const& excluding) {
+    for (auto it = tracked_windows_.rbegin(); it != tracked_windows_.rend(); ++it) {
+        uint64_t const id = it->first;
+        miral::Window const& candidate = it->second;
+        if (!static_cast<bool>(candidate) || candidate == excluding) {
+            continue;
+        }
+        if (minimized_ids_.contains(id)) {
+            continue;
+        }
+        auto const& cinfo = tools.info_for(candidate);
+        if (!IsUserWindow(cinfo) || IsMinimizedState(cinfo.state())) {
+            continue;
+        }
+        tools.select_active_window(candidate);
+        tools.raise_tree(candidate);
+        return;
+    }
+    tools.select_active_window({});
+}
+
+void UnityWindowManager::MinimizeWindowLocked(miral::WindowInfo& info, uint64_t id) {
+    MirWindowState const cur = info.state();
+    if (id != 0) {
+        if (!minimized_ids_.contains(id) && !IsMinimizedState(cur)) {
+            pre_minimize_states_[id] = IsMaximizedState(cur) ? cur : mir_window_state_restored;
+        }
+        minimized_ids_.insert(id);
+    }
+
+    ApplyClipRecursive(info, mir::geometry::Rectangle{{0, 0}, {0, 0}});
+
+    miral::WindowSpecification spec;
+    spec.state() = mir_window_state_hidden;
+    spec.focus_mode() = mir_focus_mode_disabled;
+    tools.modify_window(info, spec);
+    tools.send_tree_to_back(info.window());
+    FocusNextVisibleWindow(info.window());
+}
+
+void UnityWindowManager::RestoreWindowLocked(miral::WindowInfo& info, uint64_t id) {
+    minimized_ids_.erase(id);
+    MirWindowState target_state = mir_window_state_restored;
+    if (auto it = pre_minimize_states_.find(id); it != pre_minimize_states_.end()) {
+        target_state = it->second;
+        pre_minimize_states_.erase(it);
+    }
+
+    ApplyClipRecursive(info, std::nullopt);
+
+    miral::WindowSpecification spec;
+    spec.focus_mode() = mir_focus_mode_focusable;
+    spec.state() = target_state;
+    tools.place_and_size_for_state(spec, info);
+    tools.modify_window(info, spec);
+    tools.select_active_window(info.window());
+    tools.raise_tree(info.window());
 }
 
 void UnityWindowManager::PublishSnapshot() {
@@ -410,10 +526,9 @@ void UnityWindowManager::PublishSnapshot() {
             title = !app_id.empty() ? app_id : "Application";
         }
 
-        bool const is_active = (win == active_win);
         MirWindowState const win_state = info.state();
-        bool const is_minimized =
-            (win_state == mir_window_state_minimized || win_state == mir_window_state_hidden);
+        bool const is_minimized = minimized_ids_.contains(id) || IsMinimizedState(win_state);
+        bool const is_active = (win == active_win) && !is_minimized;
         bool const is_maximized = IsMaximizedState(win_state);
 
         state.windows.push_back(WindowEntry{
@@ -447,14 +562,14 @@ void UnityWindowManager::ActivateOrToggleWindows(std::vector<uint64_t> const& id
     }
 
     tools.invoke_under_lock([this, ids]() {
-        std::vector<miral::Window> targets;
+        std::vector<std::pair<uint64_t, miral::Window>> targets;
         targets.reserve(ids.size());
 
         for (uint64_t id : ids) {
             auto it = std::find_if(tracked_windows_.begin(), tracked_windows_.end(),
                                    [id](auto const& entry) { return entry.first == id; });
             if (it != tracked_windows_.end() && static_cast<bool>(it->second)) {
-                targets.push_back(it->second);
+                targets.emplace_back(it->first, it->second);
             }
         }
 
@@ -465,40 +580,33 @@ void UnityWindowManager::ActivateOrToggleWindows(std::vector<uint64_t> const& id
         miral::Window const active_win = tools.active_window();
         int active_idx = -1;
         for (std::size_t i = 0; i < targets.size(); ++i) {
-            if (targets[i] == active_win) {
+            if (targets[i].second == active_win) {
                 active_idx = static_cast<int>(i);
                 break;
             }
         }
 
         if (targets.size() == 1 && active_idx == 0) {
-            auto& info = tools.info_for(targets[0]);
-            MirWindowState const win_state = info.state();
-            if (win_state != mir_window_state_minimized && win_state != mir_window_state_hidden) {
-                miral::WindowSpecification spec;
-                spec.state() = mir_window_state_minimized;
-                tools.modify_window(info, spec);
-                tools.focus_next_application();
+            auto& info = tools.info_for(targets[0].second);
+            if (!minimized_ids_.contains(targets[0].first) && !IsMinimizedState(info.state())) {
+                MinimizeWindowLocked(info, targets[0].first);
                 PublishSnapshot();
                 return;
             }
         }
 
-        miral::Window target = targets[0];
+        auto target = targets[0];
         if (targets.size() > 1 && active_idx >= 0) {
             target = targets[(static_cast<std::size_t>(active_idx) + 1) % targets.size()];
         }
 
-        auto& info = tools.info_for(target);
-        MirWindowState const win_state = info.state();
-        if (win_state == mir_window_state_minimized || win_state == mir_window_state_hidden) {
-            miral::WindowSpecification spec;
-            spec.state() = mir_window_state_restored;
-            tools.modify_window(info, spec);
+        auto& info = tools.info_for(target.second);
+        if (minimized_ids_.contains(target.first) || IsMinimizedState(info.state())) {
+            RestoreWindowLocked(info, target.first);
+        } else {
+            tools.select_active_window(target.second);
+            tools.raise_tree(target.second);
         }
-
-        tools.select_active_window(target);
-        tools.raise_tree(target);
         PublishSnapshot();
     });
 }
@@ -519,10 +627,7 @@ void UnityWindowManager::MinimizeTrackedWindow(uint64_t id) {
                                [id](auto const& entry) { return entry.first == id; });
         if (it != tracked_windows_.end() && static_cast<bool>(it->second)) {
             auto& info = tools.info_for(it->second);
-            miral::WindowSpecification spec;
-            spec.state() = mir_window_state_minimized;
-            tools.modify_window(info, spec);
-            tools.focus_next_application();
+            MinimizeWindowLocked(info, it->first);
             PublishSnapshot();
         }
     });

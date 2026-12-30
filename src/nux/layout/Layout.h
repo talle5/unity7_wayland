@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "nux/core/Rect.h"
+#include "nux/core/Geometry.h"
 
 namespace nux {
 

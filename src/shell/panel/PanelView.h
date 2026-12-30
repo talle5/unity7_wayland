@@ -29,10 +29,9 @@
 #include <string>
 #include <vector>
 
+#include "nux/core/BaseWindow.h"
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/PaintLayer.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
 #include "shared/WindowButtons.h"
 
 namespace unity::panel {
@@ -40,13 +39,6 @@ namespace unity::panel {
 class PanelView : public nux::View {
 public:
     PanelView(nux::BaseWindow* parent) : parent_(parent) {
-        // Authentic Unity 7 Ambiance top-panel
-        // charcoal
-        bg_layer_ =
-            std::make_unique<nux::ColorLayer>(nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
-        bg_darken_layer_ =
-            std::make_unique<nux::ColorLayer>(nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f), false);
-
         SetMinimumHeight(kDefaultPanelHeight);
 
         window_buttons_.close_clicked = [this]() {
@@ -66,7 +58,7 @@ public:
 
     ~PanelView() = default;
 
-    void LoadTextures(std::string const& resources_dir) {
+    void LoadTextures(std::string const& resources_dir) override {
         auto& tm = nux::TextureManager::Instance();
         panel_sheen_ = tm.Load(resources_dir + "/dash_sheen.png");
         panel_shadow_ = tm.Load(resources_dir + "/panel_shadow.png");
@@ -87,7 +79,7 @@ public:
                   << (bg_refine_single_column_tex_ ? "OK" : "FALHA") << std::endl;
     }
 
-    void ReleaseTextures() {
+    void ReleaseTextures() override {
         window_buttons_.ReleaseTextures();
         panel_sheen_ = nux::kInvalidTextureId;
         panel_shadow_ = nux::kInvalidTextureId;
@@ -102,7 +94,6 @@ public:
 
         overlay_is_open_ = overlay_mode;
         UpdateWindowButtonsState();
-        ForceUpdateBackground();
         if (overlay_mode_changed)
             overlay_mode_changed(overlay_is_open_);
     }
@@ -131,18 +122,18 @@ public:
         return active_window_maximized_;
     }
 
-    bool HandleMouseMove(float x, float y) {
+    bool HandleMouseMove(float x, float y) override {
         if (y >= static_cast<float>(kDefaultPanelHeight)) {
             return window_buttons_.HandleMouseLeave();
         }
         return window_buttons_.HandleMouseMove(x, y);
     }
 
-    bool HandleMouseLeave() {
+    bool HandleMouseLeave() override {
         return window_buttons_.HandleMouseLeave();
     }
 
-    bool HandleMouseButton(float x, float y, bool pressed, uint32_t time_ms) {
+    bool HandleMouseButton(float x, float y, bool pressed, uint32_t time_ms) override {
         if (y >= static_cast<float>(kDefaultPanelHeight)) {
             return false;
         }
@@ -169,7 +160,7 @@ public:
 
     static constexpr char const* kName = "UnityPanel";
 
-    void Resize(int width, int height) {
+    void Resize(int width, int height) override {
         int const safe_w = width > 0 ? width : 1;
         int const safe_h = height > 0 ? height : kDefaultPanelHeight;
 
@@ -197,7 +188,6 @@ protected:
         int const bar_h = std::min(geo.height, kDefaultPanelHeight);
         nux::Geometry const bar_geo(geo.x, geo.y, geo.width, bar_h);
 
-        UpdateBackground();
         GfxContext.PushClippingRectangle(geo);
 
         if (overlay_is_open_) {
@@ -211,10 +201,8 @@ protected:
                                           nux::RGBA(0.20f, 0.08f, 0.16f, ov_alpha),
                                           nux::RGBA(0.11f, 0.04f, 0.09f, ov_alpha));
 
-            if (bg_darken_layer_) {
-                bg_darken_layer_->SetGeometry(bar_geo);
-                bg_darken_layer_->Renderlayer(GfxContext);
-            }
+            GfxContext.QRP_Color(bar_geo.x, bar_geo.y, bar_geo.width, bar_geo.height,
+                                 nux::RGBA(0.08f, 0.06f, 0.09f, 0.45f));
         } else {
             // Authentic Unity 7 Ambiance
             // metallic vertical gradient
@@ -311,44 +299,15 @@ private:
         window_buttons_.SetVisible(overlay_is_open_ || active_window_id_ != 0);
     }
 
-    void UpdateBackground() {
-        if (!is_dirty_) {
-            return;
-        }
-
-        is_dirty_ = false;
-
-        if (overlay_is_open_) {
-            // Aubergine-tinted translucent bar
-            // when Dash/overlay is active
-            bg_layer_ = std::make_unique<nux::ColorLayer>(
-                nux::RGBA(0.17f, 0.09f, 0.14f, std::min(opacity_, 0.85f)), true);
-        } else {
-            // Authentic Unity 7 Ambiance
-            // charcoal bar
-            bg_layer_ =
-                std::make_unique<nux::ColorLayer>(nux::RGBA(0.22f, 0.21f, 0.20f, opacity_), true);
-        }
-    }
-
-    void ForceUpdateBackground() {
-        is_dirty_ = true;
-        UpdateBackground();
-    }
-
     nux::BaseWindow* parent_ = nullptr;
 
     unity::WindowButtons window_buttons_;
-
-    std::unique_ptr<nux::ColorLayer> bg_layer_;
-    std::unique_ptr<nux::ColorLayer> bg_darken_layer_;
 
     nux::TextureId panel_sheen_ = nux::kInvalidTextureId;
     nux::TextureId panel_shadow_ = nux::kInvalidTextureId;
     nux::TextureId bg_refine_tex_ = nux::kInvalidTextureId;
     nux::TextureId bg_refine_single_column_tex_ = nux::kInvalidTextureId;
 
-    bool is_dirty_ = true;
     bool overlay_is_open_ = false;
     float opacity_ = 0.94f;
     int stored_dash_width_ = 0;

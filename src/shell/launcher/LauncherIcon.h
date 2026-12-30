@@ -31,7 +31,7 @@
 #include <vector>
 
 #include "nux/core/Color.h"
-#include "nux/core/Rect.h"
+#include "nux/core/Geometry.h"
 #include "nux/graphics/GraphicsEngine.h"
 #include "nux/graphics/TextureManager.h"
 

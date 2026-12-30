@@ -28,8 +28,8 @@
 #include <functional>
 #include <string>
 
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/View.h"
 
 namespace unity {
 

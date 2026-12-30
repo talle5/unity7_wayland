@@ -23,14 +23,12 @@
 #ifndef UNITY_LAUNCHER_H
 #define UNITY_LAUNCHER_H
 
-#include <functional>
-
 #include "LauncherIcon.h"
 #include "LauncherModel.h"
 #include "LauncherOptions.h"
+#include "nux/core/BaseWindow.h"
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::launcher {
 
@@ -47,15 +45,15 @@ public:
 
     void SetOptions(Options::Ptr const& options);
 
-    void LoadTextures(std::string const& resources_dir);
-    void ReleaseTextures();
+    void LoadTextures(std::string const& resources_dir) override;
+    void ReleaseTextures() override;
 
-    void Resize(int width, int height);
+    void Resize(int width, int height) override;
 
-    bool HandleMouseMove(float x, float y);
-    bool HandleMouseLeave();
-    bool HandleMouseClick(float x, float y);
-    bool HandleRightClick(float x, float y);
+    bool HandleMouseMove(float x, float y) override;
+    bool HandleMouseLeave() override;
+    bool HandleMouseClick(float x, float y) override;
+    bool HandleRightClick(float x, float y) override;
 
     [[nodiscard]] int GetTileSize() const;
     static constexpr char const* kName = "Launcher";

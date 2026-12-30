@@ -27,9 +27,9 @@
 #include <vector>
 
 #include "QuicklistMenuItem.h"
-#include "nux/core/Rect.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
+#include "nux/core/BaseWindow.h"
+#include "nux/core/Geometry.h"
+#include "nux/core/View.h"
 
 namespace unity {
 
@@ -56,7 +56,7 @@ public:
     QuicklistView& operator=(QuicklistView const&) = delete;
 
     void RemoveAllMenuItem();
-    void AddMenuItem(QuicklistMenuItem::Ptr item);
+    void AddMenuItem(QuicklistMenuItem item);
 
     void ShowQuicklistWithTipAt(int x, int y, bool left_anchor = true);
     void Hide();
@@ -64,7 +64,7 @@ public:
         return open_;
     }
 
-    void Resize(int width, int height);
+    void Resize(int width, int height) override;
     [[nodiscard]] nux::Geometry const& GetMenuGeometry() const {
         return menu_geo_;
     }
@@ -72,15 +72,12 @@ public:
     [[nodiscard]] int GetNumItems() const {
         return static_cast<int>(item_list_.size());
     }
-    [[nodiscard]] QuicklistMenuItem* GetNthItems(int index) const;
-    [[nodiscard]] std::vector<QuicklistMenuItem::Ptr> const& GetChildren() const {
-        return item_list_;
-    }
+    [[nodiscard]] QuicklistMenuItem const* GetNthItems(int index) const;
 
-    bool HandleMouseMove(float x, float y);
-    bool HandleMouseLeave();
-    bool HandleMouseClick(float x, float y);
-    bool HandleKeyPress(uint32_t keyval);
+    bool HandleMouseMove(float x, float y) override;
+    bool HandleMouseLeave() override;
+    bool HandleMouseClick(float x, float y) override;
+    bool HandleKeyPress(uint32_t keyval, uint32_t unicode = 0) override;
 
     std::function<void()> request_hide;
     std::function<void()> selection_change;
@@ -95,7 +92,7 @@ private:
     [[nodiscard]] bool IsMenuItemSelectable(int index) const;
 
     nux::BaseWindow* parent_ = nullptr;
-    std::vector<QuicklistMenuItem::Ptr> item_list_;
+    std::vector<QuicklistMenuItem> item_list_;
     std::vector<nux::Geometry> item_geos_;
 
     int anchor_x_ = 0;

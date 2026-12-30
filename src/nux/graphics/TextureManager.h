@@ -11,8 +11,16 @@
 
 namespace nux {
 
-using TextureId = uint32_t;
-inline constexpr TextureId kInvalidTextureId = 0;
+struct TextureId {
+    uint32_t value = 0;
+
+    [[nodiscard]] explicit constexpr operator bool() const noexcept {
+        return value != 0;
+    }
+
+    constexpr bool operator==(TextureId const&) const noexcept = default;
+};
+inline constexpr TextureId kInvalidTextureId{0};
 
 struct TextureEntry {
     GLuint gl_id = 0;
@@ -51,10 +59,10 @@ public:
     // Hot path: O(1) direct array lookup, zero
     // hashing, zero refcounting.
     [[nodiscard]] TextureEntry const* Get(TextureId id) const {
-        if (id == kInvalidTextureId || id >= entries_.size()) {
+        if (id.value == 0 || id.value >= entries_.size()) {
             return nullptr;
         }
-        return &entries_[id];
+        return &entries_[id.value];
     }
 
     // Frees all atlas pages, dedicated GL textures,

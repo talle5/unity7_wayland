@@ -77,7 +77,7 @@ void OnLayerSurfaceConfigure(void* data, struct zwlr_layer_surface_v1* layer_sur
     // strictly to the top 24px bar (shadow
     // passes clicks through)
     if (surf->kind == SurfaceKind::PANEL && surf->client->compositor) {
-        if (auto* region = wl_compositor_create_region(surf->client->compositor)) {
+        if (auto* region = wl_compositor_create_region(surf->client->compositor.get())) {
             wl_region_add(region, 0, 0, surf->logical_width, kTopPanelHeight);
             wl_surface_set_input_region(surf->wl_surface, region);
             wl_region_destroy(region);
@@ -152,11 +152,8 @@ void ApplyDefaultCursor(ShellClientState* state, struct wl_pointer* pointer, uin
 
     int const scale = std::max(1, state->output_scale);
     if (!state->cursor_theme || state->cursor_scale != scale) {
-        if (state->cursor_theme) {
-            wl_cursor_theme_destroy(state->cursor_theme);
-            state->cursor_theme = nullptr;
-            state->default_cursor = nullptr;
-        }
+        state->cursor_theme.reset();
+        state->default_cursor = nullptr;
 
         int base_size = 24;
         if (char const* env_size = std::getenv("XCURSOR_SIZE"); env_size && *env_size) {
@@ -165,26 +162,28 @@ void ApplyDefaultCursor(ShellClientState* state, struct wl_pointer* pointer, uin
         int const pixel_size = base_size * scale;
 
         if (char const* env_theme = std::getenv("XCURSOR_THEME"); env_theme && *env_theme) {
-            state->cursor_theme = wl_cursor_theme_load(env_theme, pixel_size, state->shm);
+            state->cursor_theme.reset(
+                wl_cursor_theme_load(env_theme, pixel_size, state->shm.get()));
         }
         if (!state->cursor_theme) {
-            state->cursor_theme = wl_cursor_theme_load("Adwaita", pixel_size, state->shm);
-        }
-        if (!state->cursor_theme) {
-            state->cursor_theme = wl_cursor_theme_load(nullptr, pixel_size, state->shm);
+            state->cursor_theme.reset(
+                wl_cursor_theme_load("Adwaita", pixel_size, state->shm.get()));
+            state->cursor_theme.reset(wl_cursor_theme_load(nullptr, pixel_size, state->shm.get()));
         }
 
         if (state->cursor_theme) {
-            state->default_cursor = wl_cursor_theme_get_cursor(state->cursor_theme, "left_ptr");
+            state->default_cursor =
+                wl_cursor_theme_get_cursor(state->cursor_theme.get(), "left_ptr");
             if (!state->default_cursor) {
-                state->default_cursor = wl_cursor_theme_get_cursor(state->cursor_theme, "default");
+                state->default_cursor =
+                    wl_cursor_theme_get_cursor(state->cursor_theme.get(), "default");
             }
         }
         state->cursor_scale = scale;
     }
 
     if (!state->cursor_surface) {
-        state->cursor_surface = wl_compositor_create_surface(state->compositor);
+        state->cursor_surface.reset(wl_compositor_create_surface(state->compositor.get()));
     }
     if (!state->default_cursor || state->default_cursor->image_count == 0 ||
         !state->cursor_surface) {
@@ -197,12 +196,12 @@ void ApplyDefaultCursor(ShellClientState* state, struct wl_pointer* pointer, uin
         return;
     }
 
-    wl_surface_set_buffer_scale(state->cursor_surface, scale);
-    wl_surface_attach(state->cursor_surface, buffer, 0, 0);
-    wl_surface_damage(state->cursor_surface, 0, 0, static_cast<int32_t>(image->width),
+    wl_surface_set_buffer_scale(state->cursor_surface.get(), scale);
+    wl_surface_attach(state->cursor_surface.get(), buffer, 0, 0);
+    wl_surface_damage(state->cursor_surface.get(), 0, 0, static_cast<int32_t>(image->width),
                       static_cast<int32_t>(image->height));
-    wl_surface_commit(state->cursor_surface);
-    wl_pointer_set_cursor(pointer, serial, state->cursor_surface,
+    wl_surface_commit(state->cursor_surface.get());
+    wl_pointer_set_cursor(pointer, serial, state->cursor_surface.get(),
                           static_cast<int32_t>(image->hotspot_x) / scale,
                           static_cast<int32_t>(image->hotspot_y) / scale);
 }
@@ -223,28 +222,8 @@ void OnPointerEnter(void* data, struct wl_pointer* pointer, uint32_t serial,
 
     surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
                                   static_cast<float>(state->pointer_y));
-    if (surf->panel_view &&
-        surf->panel_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                          static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->launcher_view &&
-        surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                             static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->dash_view && surf->dash_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                                            static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->switcher_view &&
-        surf->switcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                             static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->quicklist_view &&
-        surf->quicklist_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                              static_cast<float>(state->pointer_y))) {
+    if (surf->view && surf->view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                  static_cast<float>(state->pointer_y))) {
         surf->needs_redraw = true;
     }
 }
@@ -253,22 +232,8 @@ void OnPointerLeave(void* data, struct wl_pointer*, uint32_t /*serial*/,
                     struct wl_surface* wl_surf) {
     auto* state = static_cast<ShellClientState*>(data);
     auto* surf = state->FindSurface(wl_surf);
-    if (surf) {
-        if (surf->panel_view && surf->panel_view->HandleMouseLeave()) {
-            surf->needs_redraw = true;
-        }
-        if (surf->launcher_view && surf->launcher_view->HandleMouseLeave()) {
-            surf->needs_redraw = true;
-        }
-        if (surf->dash_view && surf->dash_view->HandleMouseLeave()) {
-            surf->needs_redraw = true;
-        }
-        if (surf->switcher_view && surf->switcher_view->HandleMouseLeave()) {
-            surf->needs_redraw = true;
-        }
-        if (surf->quicklist_view && surf->quicklist_view->HandleMouseLeave()) {
-            surf->needs_redraw = true;
-        }
+    if (surf && surf->view && surf->view->HandleMouseLeave()) {
+        surf->needs_redraw = true;
     }
     if (state->pointer_focus == surf) {
         state->pointer_focus = nullptr;
@@ -288,28 +253,8 @@ void OnPointerMotion(void* data, struct wl_pointer*, uint32_t /*time*/, wl_fixed
 
     surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
                                   static_cast<float>(state->pointer_y));
-    if (surf->panel_view &&
-        surf->panel_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                          static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->launcher_view &&
-        surf->launcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                             static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->dash_view && surf->dash_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                                            static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->switcher_view &&
-        surf->switcher_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                             static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->quicklist_view &&
-        surf->quicklist_view->HandleMouseMove(static_cast<float>(state->pointer_x),
-                                              static_cast<float>(state->pointer_y))) {
+    if (surf->view && surf->view->HandleMouseMove(static_cast<float>(state->pointer_x),
+                                                  static_cast<float>(state->pointer_y))) {
         surf->needs_redraw = true;
     }
 }
@@ -323,8 +268,9 @@ void OnPointerButton(void* data, struct wl_pointer*, uint32_t /*serial*/, uint32
     }
 
     bool const pressed = (btn_state == WL_POINTER_BUTTON_STATE_PRESSED);
-    surf->engine.SetMousePosition(static_cast<float>(state->pointer_x),
-                                  static_cast<float>(state->pointer_y));
+    float const px = static_cast<float>(state->pointer_x);
+    float const py = static_cast<float>(state->pointer_y);
+    surf->engine.SetMousePosition(px, py);
 
     if (button == BTN_RIGHT) {
         if (!pressed) {
@@ -334,41 +280,21 @@ void OnPointerButton(void* data, struct wl_pointer*, uint32_t /*serial*/, uint32
             HideQuicklist(state);
             return;
         }
-        if (surf->kind == SurfaceKind::LAUNCHER && surf->launcher_view) {
-            surf->launcher_view->HandleRightClick(static_cast<float>(state->pointer_x),
-                                                  static_cast<float>(state->pointer_y));
-            return;
-        }
         if (surf->kind == SurfaceKind::WALLPAPER) {
-            std::vector<unity::QuicklistMenuItem::Ptr> items;
-            auto term = std::make_shared<unity::QuicklistMenuItemLabel>("Open Terminal");
-            term->activated = []() { SpawnCommand("foot"); };
-            items.push_back(term);
-
-            auto files = std::make_shared<unity::QuicklistMenuItemLabel>("Open Files");
-            files->activated = []() { SpawnCommand("nautilus"); };
-            items.push_back(files);
-
-            items.push_back(std::make_shared<unity::QuicklistMenuItemSeparator>());
-
-            auto dash = std::make_shared<unity::QuicklistMenuItemLabel>("Open Dash");
-            dash->activated = [state]() { SetDashVisible(state, true); };
-            items.push_back(dash);
-
-            auto settings = std::make_shared<unity::QuicklistMenuItemLabel>(
-                "System "
-                "Settings");
-            settings->activated = []() {
-                SpawnCommand(
-                    "gnome-"
-                    "control-"
-                    "center");
-            };
-            items.push_back(settings);
+            auto items = unity::QuicklistBuilder()
+                             .Label("Open Terminal", [] { SpawnCommand("foot"); })
+                             .Label("Open Files", [] { SpawnCommand("nautilus"); })
+                             .Separator()
+                             .Label("Open Dash", [state] { SetDashVisible(state, true); })
+                             .Label("System Settings", [] { SpawnCommand("gnome-control-center"); })
+                             .Build();
 
             ShowQuicklist(state, static_cast<int>(state->pointer_x),
                           static_cast<int>(state->pointer_y), std::move(items), false);
             return;
+        }
+        if (surf->view && surf->view->HandleRightClick(px, py)) {
+            surf->needs_redraw = true;
         }
         return;
     }
@@ -377,17 +303,14 @@ void OnPointerButton(void* data, struct wl_pointer*, uint32_t /*serial*/, uint32
         return;
     }
 
-    if (surf->quicklist_view && pressed) {
-        if (surf->quicklist_view->HandleMouseClick(static_cast<float>(state->pointer_x),
-                                                   static_cast<float>(state->pointer_y))) {
+    if (surf->kind == SurfaceKind::CONTEXT_MENU) {
+        if (pressed && surf->view && surf->view->HandleMouseClick(px, py)) {
             surf->needs_redraw = true;
         }
         return;
     }
 
-    if (surf->panel_view &&
-        surf->panel_view->HandleMouseButton(static_cast<float>(state->pointer_x),
-                                            static_cast<float>(state->pointer_y), pressed, time)) {
+    if (surf->view && surf->view->HandleMouseButton(px, py, pressed, time)) {
         surf->needs_redraw = true;
     }
 
@@ -400,19 +323,7 @@ void OnPointerButton(void* data, struct wl_pointer*, uint32_t /*serial*/, uint32
         return;
     }
 
-    if (surf->launcher_view &&
-        surf->launcher_view->HandleMouseClick(static_cast<float>(state->pointer_x),
-                                              static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->dash_view &&
-        surf->dash_view->HandleMouseClick(static_cast<float>(state->pointer_x),
-                                          static_cast<float>(state->pointer_y))) {
-        surf->needs_redraw = true;
-    }
-    if (surf->switcher_view &&
-        surf->switcher_view->HandleMouseClick(static_cast<float>(state->pointer_x),
-                                              static_cast<float>(state->pointer_y))) {
+    if (surf->view && surf->view->HandleMouseClick(px, py)) {
         surf->needs_redraw = true;
     }
 }
@@ -426,10 +337,7 @@ void OnPointerAxis(void* data, struct wl_pointer*, uint32_t /*time*/, uint32_t a
     }
 
     double const dy = wl_fixed_to_double(value) / 15.0;
-    if (surf->dash_view && surf->dash_view->HandleScroll(dy)) {
-        surf->needs_redraw = true;
-    }
-    if (surf->switcher_view && surf->switcher_view->HandleScroll(dy)) {
+    if (surf->view && surf->view->HandleScroll(dy)) {
         surf->needs_redraw = true;
     }
 }
@@ -469,7 +377,7 @@ void OnKeyboardKeymap(void* data, struct wl_keyboard*, uint32_t format, int32_t 
     }
 
     struct xkb_keymap* keymap = xkb_keymap_new_from_string(
-        state->xkb_ctx, map_shm, XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
+        state->xkb_ctx.get(), map_shm, XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
     munmap(map_shm, size);
     close(fd);
 
@@ -483,14 +391,8 @@ void OnKeyboardKeymap(void* data, struct wl_keyboard*, uint32_t format, int32_t 
         return;
     }
 
-    if (state->xkb_state) {
-        xkb_state_unref(state->xkb_state);
-    }
-    if (state->xkb_keymap) {
-        xkb_keymap_unref(state->xkb_keymap);
-    }
-    state->xkb_keymap = keymap;
-    state->xkb_state = xstate;
+    state->xkb_keymap.reset(keymap);
+    state->xkb_state.reset(xstate);
 }
 
 void OnKeyboardEnter(void* data, struct wl_keyboard*, uint32_t /*serial*/,
@@ -516,22 +418,15 @@ void OnKeyboardKey(void* data, struct wl_keyboard*, uint32_t /*serial*/, uint32_
     }
 
     auto* surf = state->keyboard_focus;
-    if (!surf || !surf->dash_view) {
-        if (!surf || surf->kind != SurfaceKind::CONTEXT_MENU) {
-            return;
-        }
-    }
-
-    xkb_keycode_t const kc = key + 8;
-    xkb_keysym_t const sym = xkb_state_key_get_one_sym(state->xkb_state, kc);
-    uint32_t const uni = xkb_state_key_get_utf32(state->xkb_state, kc);
-
-    if (surf->quicklist_view && surf->quicklist_view->HandleKeyPress(static_cast<uint32_t>(sym))) {
-        surf->needs_redraw = true;
+    if (!surf || !surf->view) {
         return;
     }
 
-    if (surf->dash_view && surf->dash_view->HandleKeyPress(static_cast<uint32_t>(sym), uni)) {
+    xkb_keycode_t const kc = key + 8;
+    xkb_keysym_t const sym = xkb_state_key_get_one_sym(state->xkb_state.get(), kc);
+    uint32_t const uni = xkb_state_key_get_utf32(state->xkb_state.get(), kc);
+
+    if (surf->view->HandleKeyPress(static_cast<uint32_t>(sym), uni)) {
         surf->needs_redraw = true;
     }
 }
@@ -541,8 +436,8 @@ void OnKeyboardModifiers(void* data, struct wl_keyboard*, uint32_t /*serial*/,
                          uint32_t group) {
     auto* state = static_cast<ShellClientState*>(data);
     if (state->xkb_state) {
-        xkb_state_update_mask(state->xkb_state, mods_depressed, mods_latched, mods_locked, 0, 0,
-                              group);
+        xkb_state_update_mask(state->xkb_state.get(), mods_depressed, mods_latched, mods_locked, 0,
+                              0, group);
     }
 }
 
@@ -565,21 +460,19 @@ void OnSeatCapabilities(void* data, struct wl_seat* seat, uint32_t caps) {
 
     bool const has_pointer = (caps & WL_SEAT_CAPABILITY_POINTER) != 0;
     if (has_pointer && !state->pointer) {
-        state->pointer = wl_seat_get_pointer(seat);
-        wl_pointer_add_listener(state->pointer, &kPointerListener, state);
+        state->pointer.reset(wl_seat_get_pointer(seat));
+        wl_pointer_add_listener(state->pointer.get(), &kPointerListener, state);
     } else if (!has_pointer && state->pointer) {
-        wl_pointer_destroy(state->pointer);
-        state->pointer = nullptr;
+        state->pointer.reset();
         state->pointer_focus = nullptr;
     }
 
     bool const has_keyboard = (caps & WL_SEAT_CAPABILITY_KEYBOARD) != 0;
     if (has_keyboard && !state->keyboard) {
-        state->keyboard = wl_seat_get_keyboard(seat);
-        wl_keyboard_add_listener(state->keyboard, &kKeyboardListener, state);
+        state->keyboard.reset(wl_seat_get_keyboard(seat));
+        wl_keyboard_add_listener(state->keyboard.get(), &kKeyboardListener, state);
     } else if (!has_keyboard && state->keyboard) {
-        wl_keyboard_destroy(state->keyboard);
-        state->keyboard = nullptr;
+        state->keyboard.reset();
         state->keyboard_focus = nullptr;
     }
 }
@@ -599,23 +492,23 @@ void OnRegistryGlobal(void* data, struct wl_registry* registry, uint32_t name,
     auto* state = static_cast<ShellClientState*>(data);
 
     if (std::strcmp(interface, wl_compositor_interface.name) == 0 && !state->compositor) {
-        state->compositor = static_cast<struct wl_compositor*>(
-            wl_registry_bind(registry, name, &wl_compositor_interface, std::min(version, 4u)));
+        state->compositor.reset(static_cast<struct wl_compositor*>(
+            wl_registry_bind(registry, name, &wl_compositor_interface, std::min(version, 4u))));
     } else if (std::strcmp(interface, wl_shm_interface.name) == 0 && !state->shm) {
-        state->shm = static_cast<struct wl_shm*>(
-            wl_registry_bind(registry, name, &wl_shm_interface, std::min(version, 1u)));
+        state->shm.reset(static_cast<struct wl_shm*>(
+            wl_registry_bind(registry, name, &wl_shm_interface, std::min(version, 1u))));
     } else if (std::strcmp(interface, zwlr_layer_shell_v1_interface.name) == 0 &&
                !state->layer_shell) {
-        state->layer_shell = static_cast<struct zwlr_layer_shell_v1*>(wl_registry_bind(
-            registry, name, &zwlr_layer_shell_v1_interface, std::min(version, 4u)));
+        state->layer_shell.reset(static_cast<struct zwlr_layer_shell_v1*>(wl_registry_bind(
+            registry, name, &zwlr_layer_shell_v1_interface, std::min(version, 4u))));
     } else if (std::strcmp(interface, wl_seat_interface.name) == 0 && !state->seat) {
-        state->seat = static_cast<struct wl_seat*>(
-            wl_registry_bind(registry, name, &wl_seat_interface, std::min(version, 5u)));
-        wl_seat_add_listener(state->seat, &kSeatListener, state);
+        state->seat.reset(static_cast<struct wl_seat*>(
+            wl_registry_bind(registry, name, &wl_seat_interface, std::min(version, 5u))));
+        wl_seat_add_listener(state->seat.get(), &kSeatListener, state);
     } else if (std::strcmp(interface, wl_output_interface.name) == 0 && !state->output) {
-        state->output = static_cast<struct wl_output*>(
-            wl_registry_bind(registry, name, &wl_output_interface, std::min(version, 3u)));
-        wl_output_add_listener(state->output, &kOutputListener, state);
+        state->output.reset(static_cast<struct wl_output*>(
+            wl_registry_bind(registry, name, &wl_output_interface, std::min(version, 3u))));
+        wl_output_add_listener(state->output.get(), &kOutputListener, state);
     }
 }
 
@@ -748,7 +641,7 @@ void MapLayerSurface(NuxLayerSurface* surf) {
         return;
     }
 
-    surf->wl_surface = wl_compositor_create_surface(state->compositor);
+    surf->wl_surface = wl_compositor_create_surface(state->compositor.get());
     if (!surf->wl_surface) {
         std::cerr << "[Unity-Nux] Falha ao criar "
                      "wl_surface para "
@@ -817,7 +710,7 @@ void MapLayerSurface(NuxLayerSurface* surf) {
     }
 
     surf->layer_surface = zwlr_layer_shell_v1_get_layer_surface(
-        state->layer_shell, surf->wl_surface, nullptr, layer, surf->name.c_str());
+        state->layer_shell.get(), surf->wl_surface, nullptr, layer, surf->name.c_str());
     if (!surf->layer_surface) {
         std::cerr << "[Unity-Nux] Falha ao criar "
                      "zwlr_layer_surface_v1 para "

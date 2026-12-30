@@ -10,6 +10,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -102,6 +104,12 @@ private:
     [[nodiscard]] mir::geometry::Rectangle EffectiveWorkArea() const;
     void ClampWindowToWorkArea(miral::Window const& win);
     void EnsureTracked(miral::WindowInfo const& info, bool log_new);
+    [[nodiscard]] uint64_t FindTrackedId(miral::Window const& win) const;
+    void ApplyClipRecursive(miral::WindowInfo& info,
+                            std::optional<mir::geometry::Rectangle> const& clip);
+    void FocusNextVisibleWindow(miral::Window const& excluding);
+    void MinimizeWindowLocked(miral::WindowInfo& info, uint64_t id);
+    void RestoreWindowLocked(miral::WindowInfo& info, uint64_t id);
     void PublishSnapshot();
     void ActivateOrToggleWindows(std::vector<uint64_t> const& ids);
     void CloseTrackedWindow(uint64_t id);
@@ -110,6 +118,8 @@ private:
 
     UnityWindowManagerBridge& bridge_;
     std::vector<std::pair<uint64_t, miral::Window>> tracked_windows_;
+    std::unordered_map<uint64_t, MirWindowState> pre_minimize_states_;
+    std::unordered_set<uint64_t> minimized_ids_;
     uint64_t next_id_ = 1;
     int cascade_step_ = 0;
 };

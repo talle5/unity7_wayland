@@ -1,7 +1,10 @@
 #pragma once
 
 #include <atomic>
+#include <functional>
 #include <memory>
+#include <mutex>
+#include <vector>
 
 struct wl_display;
 
@@ -11,6 +14,10 @@ class UnityBlurBridge;
 
 namespace unity::wm {
 class UnityWindowManagerBridge;
+}
+
+namespace unity::shell {
+struct ShellClientState;
 }
 
 class NuxShellHost {
@@ -32,15 +39,16 @@ public:
     void NotifyDesktopStateChanged();
 
 private:
+    using Command = std::function<void(unity::shell::ShellClientState&)>;
+
+    void PostCommand(Command cmd);
     void SignalWakeup();
 
     unity::wm::UnityWindowManagerBridge& bridge_;
     std::shared_ptr<unity::compositor::UnityBlurBridge> blur_bridge_;
     std::atomic<bool> stop_requested_{false};
-    std::atomic<bool> toggle_dash_pending_{false};
-    std::atomic<int> switcher_step_pending_{0};  // +1 next, -1 prev
-    std::atomic<bool> switcher_commit_pending_{false};
-    std::atomic<bool> switcher_cancel_pending_{false};
-    std::atomic<bool> desktop_state_dirty_{false};
     std::atomic<int> wakeup_fd_{-1};
+
+    std::mutex cmd_mutex_;
+    std::vector<Command> cmd_queue_;
 };

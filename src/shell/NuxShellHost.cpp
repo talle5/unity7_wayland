@@ -12,8 +12,7 @@
 #include <memory>
 
 #include "ShellState.h"
-#include "nux/ui/core/PaintLayer.h"
-#include "nux/ui/layout/Layout.h"
+#include "nux/layout/Layout.h"
 
 using namespace unity::shell;
 
@@ -38,29 +37,50 @@ void NuxShellHost::Stop() {
     SignalWakeup();
 }
 
-void NuxShellHost::ToggleDash() {
-    toggle_dash_pending_.store(true);
+void NuxShellHost::PostCommand(Command cmd) {
+    {
+        std::lock_guard lock(cmd_mutex_);
+        cmd_queue_.push_back(std::move(cmd));
+    }
     SignalWakeup();
+}
+
+void NuxShellHost::ToggleDash() {
+    PostCommand([](ShellClientState& state) { SetDashVisible(&state, !state.dash_visible); });
 }
 
 void NuxShellHost::SwitcherStep(bool forward) {
-    switcher_step_pending_.store(forward ? 1 : -1);
-    SignalWakeup();
+    PostCommand([forward](ShellClientState& state) {
+        if (state.switcher_controller.Visible()) {
+            if (forward) {
+                state.switcher_controller.Next();
+            } else {
+                state.switcher_controller.Prev();
+            }
+        } else if (state.launcher_model) {
+            unity::switcher::SwitcherModel::Applications running_apps;
+            for (auto const& icon : *state.launcher_model) {
+                if (icon && icon->IsRunning() && !icon->GetWindowIds().empty()) {
+                    running_apps.push_back(icon);
+                }
+            }
+            if (!running_apps.empty()) {
+                state.switcher_controller.Show(forward, std::move(running_apps));
+            }
+        }
+    });
 }
 
 void NuxShellHost::SwitcherCommit() {
-    switcher_commit_pending_.store(true);
-    SignalWakeup();
+    PostCommand([](ShellClientState& state) { state.switcher_controller.Hide(true); });
 }
 
 void NuxShellHost::SwitcherCancel() {
-    switcher_cancel_pending_.store(true);
-    SignalWakeup();
+    PostCommand([](ShellClientState& state) { state.switcher_controller.Hide(false); });
 }
 
 void NuxShellHost::NotifyDesktopStateChanged() {
-    desktop_state_dirty_.store(true);
-    SignalWakeup();
+    PostCommand([](ShellClientState& state) { SyncDesktopState(&state); });
 }
 
 void NuxShellHost::RunOnDisplay(struct wl_display* display) {
@@ -72,26 +92,32 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     }
 
     stop_requested_.store(false);
-    int const wfd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
-    wakeup_fd_.store(wfd);
+    UniqueFd wfd(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC));
+    wakeup_fd_.store(wfd.Get());
+    struct WakeupReset {
+        std::atomic<int>& fd;
+        ~WakeupReset() {
+            fd.store(-1);
+        }
+    } wakeup_reset{wakeup_fd_};
 
-    int const clock_fd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
-    if (clock_fd >= 0) {
+    UniqueFd clock_fd(timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC));
+    if (clock_fd) {
         struct itimerspec ts{};
         ts.it_value.tv_sec = 1;
         ts.it_interval.tv_sec = 1;
-        timerfd_settime(clock_fd, 0, &ts, nullptr);
+        timerfd_settime(clock_fd.Get(), 0, &ts, nullptr);
     }
 
     ShellClientState state;
     state.display = display;
     state.bridge = &bridge_;
     state.blur_bridge = blur_bridge_.get();
-    state.xkb_ctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-    state.anim_fd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
+    state.xkb_ctx.reset(xkb_context_new(XKB_CONTEXT_NO_FLAGS));
+    state.anim_fd.Reset(timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC));
 
-    state.registry = wl_display_get_registry(display);
-    wl_registry_add_listener(state.registry, &kRegistryListener, &state);
+    state.registry.reset(wl_display_get_registry(display));
+    wl_registry_add_listener(state.registry.get(), &kRegistryListener, &state);
     wl_display_roundtrip(display);
     wl_display_roundtrip(display);
 
@@ -101,13 +127,11 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
               << ", wl_seat=" << (state.seat ? "OK" : "FALHA") << ", output=" << state.output_width
               << "x" << state.output_height << "@" << state.output_scale << "x)" << std::endl;
 
-    auto cleanup_wayland = [&]() {
-        UnmapLayerSurface(state.context_menu.get());
-        UnmapLayerSurface(state.switcher.get());
-        UnmapLayerSurface(state.dash.get());
-        UnmapLayerSurface(state.launcher.get());
-        UnmapLayerSurface(state.panel.get());
-        UnmapLayerSurface(state.wallpaper.get());
+    auto cleanup_egl_and_surfaces = [&]() {
+        for (auto* surf : {state.context_menu.get(), state.switcher.get(), state.dash.get(),
+                           state.launcher.get(), state.panel.get(), state.wallpaper.get()}) {
+            UnmapLayerSurface(surf);
+        }
 
         if (state.egl_display != EGL_NO_DISPLAY) {
             if (state.egl_context != EGL_NO_CONTEXT) {
@@ -117,59 +141,20 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
             eglTerminate(state.egl_display);
             state.egl_display = EGL_NO_DISPLAY;
         }
-
-        if (state.xkb_state)
-            xkb_state_unref(state.xkb_state);
-        if (state.xkb_keymap)
-            xkb_keymap_unref(state.xkb_keymap);
-        if (state.xkb_ctx)
-            xkb_context_unref(state.xkb_ctx);
-
-        if (state.pointer)
-            wl_pointer_destroy(state.pointer);
-        if (state.keyboard)
-            wl_keyboard_destroy(state.keyboard);
-        if (state.seat)
-            wl_seat_destroy(state.seat);
-        if (state.output)
-            wl_output_destroy(state.output);
-        if (state.layer_shell)
-            zwlr_layer_shell_v1_destroy(state.layer_shell);
-        if (state.cursor_surface)
-            wl_surface_destroy(state.cursor_surface);
-        if (state.cursor_theme)
-            wl_cursor_theme_destroy(state.cursor_theme);
-        if (state.shm)
-            wl_shm_destroy(state.shm);
-        if (state.compositor)
-            wl_compositor_destroy(state.compositor);
-        if (state.registry)
-            wl_registry_destroy(state.registry);
-
-        if (clock_fd >= 0)
-            close(clock_fd);
-        if (state.anim_fd >= 0)
-            close(state.anim_fd);
-        wakeup_fd_.store(-1);
-        if (wfd >= 0)
-            close(wfd);
     };
 
     if (!state.compositor || !state.layer_shell || !InitEGL(&state)) {
-        cleanup_wayland();
+        cleanup_egl_and_surfaces();
         return;
     }
-
-    nux::ColorLayer transparent_bg(nux::RGBA(0.0f, 0.0f, 0.0f, 0.0f), true);
 
     // 0. Classic Ubuntu Unity 7 Wallpaper background
     // layer
     auto wallpaper_win = std::make_unique<nux::BaseWindow>("UnityWallpaper");
-    wallpaper_win->SetBackgroundLayer(&transparent_bg);
     auto* wallpaper_layout = new nux::Layout();
     wallpaper_win->SetLayout(wallpaper_layout);
-    auto* wallpaper_view = new unity::WallpaperView(wallpaper_win.get());
-    wallpaper_layout->AddView(wallpaper_view);
+    auto wallpaper_view = std::make_unique<unity::WallpaperView>(wallpaper_win.get());
+    wallpaper_layout->AddView(wallpaper_view.get());
     wallpaper_win->ShowWindow(true);
 
     state.wallpaper = std::make_unique<NuxLayerSurface>();
@@ -177,16 +162,16 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.wallpaper->name = "UnityWallpaper";
     state.wallpaper->kind = SurfaceKind::WALLPAPER;
     state.wallpaper->nux_window = std::move(wallpaper_win);
-    state.wallpaper->wallpaper_view = wallpaper_view;
+    state.wallpaper->view = std::move(wallpaper_view);
     state.wallpaper->logical_width = state.output_width;
     state.wallpaper->logical_height = state.output_height;
 
     // 1. Real Unity panel::PanelView
     auto panel_win = std::make_unique<nux::BaseWindow>("UnityPanel");
-    panel_win->SetBackgroundLayer(&transparent_bg);
     auto* panel_layout = new nux::Layout();
     panel_win->SetLayout(panel_layout);
-    auto* panel_view = new unity::panel::PanelView(panel_win.get());
+    auto panel_view_owner = std::make_unique<unity::panel::PanelView>(panel_win.get());
+    auto* panel_view = panel_view_owner.get();
     panel_layout->AddView(panel_view);
     panel_win->ShowWindow(true);
 
@@ -195,14 +180,13 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.panel->name = "UnityTopPanel";
     state.panel->kind = SurfaceKind::PANEL;
     state.panel->nux_window = std::move(panel_win);
-    state.panel->panel_view = panel_view;
+    state.panel->view = std::move(panel_view_owner);
     state.panel->logical_width = state.output_width;
     state.panel->logical_height = kTopPanelHeight + kPanelShadowHeight;
 
     // 2. Real Unity launcher::Launcher + LauncherModel +
     // Options
     auto launcher_win = std::make_unique<nux::BaseWindow>("UnityLauncher");
-    launcher_win->SetBackgroundLayer(&transparent_bg);
     auto* launcher_layout = new nux::Layout();
     launcher_win->SetLayout(launcher_layout);
 
@@ -271,7 +255,8 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
          {"gnome-control-center", "org.gnome.settings", "settings", "systemsettings"}},
     };
 
-    auto* launcher_view = new unity::launcher::Launcher(launcher_win.get());
+    auto launcher_view_owner = std::make_unique<unity::launcher::Launcher>(launcher_win.get());
+    auto* launcher_view = launcher_view_owner.get();
     launcher_view->SetOptions(launcher_options);
     launcher_view->SetModel(state.launcher_model);
     launcher_layout->AddView(launcher_view);
@@ -282,16 +267,16 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.launcher->name = "UnityLauncher";
     state.launcher->kind = SurfaceKind::LAUNCHER;
     state.launcher->nux_window = std::move(launcher_win);
-    state.launcher->launcher_view = launcher_view;
+    state.launcher->view = std::move(launcher_view_owner);
     state.launcher->logical_width = kLauncherWidth;
     state.launcher->logical_height = std::max(1, state.output_height - kTopPanelHeight);
 
     // 3. Real Unity dash::DashView
     auto dash_win = std::make_unique<nux::BaseWindow>("UnityDash");
-    dash_win->SetBackgroundLayer(&transparent_bg);
     auto* dash_layout = new nux::Layout();
     dash_win->SetLayout(dash_layout);
-    auto* dash_view = new unity::dash::DashView(dash_win.get());
+    auto dash_view_owner = std::make_unique<unity::dash::DashView>(dash_win.get());
+    auto* dash_view = dash_view_owner.get();
     dash_layout->AddView(dash_view);
     dash_win->ShowWindow(true);
 
@@ -300,7 +285,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.dash->name = "UnityDash";
     state.dash->kind = SurfaceKind::DASH;
     state.dash->nux_window = std::move(dash_win);
-    state.dash->dash_view = dash_view;
+    state.dash->view = std::move(dash_view_owner);
     state.dash->logical_width =
         std::min(kDashDefaultWidth, std::max(320, state.output_width - kLauncherWidth));
     state.dash->logical_height =
@@ -309,10 +294,10 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     // 4. Real Unity switcher::SwitcherView +
     // SwitcherController
     auto switcher_win = std::make_unique<nux::BaseWindow>("UnitySwitcher");
-    switcher_win->SetBackgroundLayer(&transparent_bg);
     auto* switcher_layout = new nux::Layout();
     switcher_win->SetLayout(switcher_layout);
-    auto* switcher_view = new unity::switcher::SwitcherView(switcher_win.get());
+    auto switcher_view_owner = std::make_unique<unity::switcher::SwitcherView>(switcher_win.get());
+    auto* switcher_view = switcher_view_owner.get();
     switcher_layout->AddView(switcher_view);
     switcher_win->ShowWindow(true);
 
@@ -321,17 +306,17 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.switcher->name = "UnitySwitcher";
     state.switcher->kind = SurfaceKind::SWITCHER;
     state.switcher->nux_window = std::move(switcher_win);
-    state.switcher->switcher_view = switcher_view;
+    state.switcher->view = std::move(switcher_view_owner);
     state.switcher->logical_width = state.output_width;
     state.switcher->logical_height = state.output_height;
 
     // 5. Original Unity 7 QuicklistView (modernized
     // C++23)
     auto menu_win = std::make_unique<nux::BaseWindow>("UnityContextMenu");
-    menu_win->SetBackgroundLayer(&transparent_bg);
     auto* menu_layout = new nux::Layout();
     menu_win->SetLayout(menu_layout);
-    auto* ql_view = new unity::QuicklistView(menu_win.get());
+    auto ql_view_owner = std::make_unique<unity::QuicklistView>(menu_win.get());
+    auto* ql_view = ql_view_owner.get();
     menu_layout->AddView(ql_view);
     menu_win->ShowWindow(true);
 
@@ -340,7 +325,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.context_menu->name = "UnityContextMenu";
     state.context_menu->kind = SurfaceKind::CONTEXT_MENU;
     state.context_menu->nux_window = std::move(menu_win);
-    state.context_menu->quicklist_view = ql_view;
+    state.context_menu->view = std::move(ql_view_owner);
     state.context_menu->logical_width = state.output_width;
     state.context_menu->logical_height = state.output_height;
     ql_view->request_hide = [&state]() { HideQuicklist(&state); };
@@ -408,48 +393,51 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
         if (!icon) {
             return;
         }
-        std::vector<unity::QuicklistMenuItem::Ptr> items;
+        unity::QuicklistBuilder builder;
         std::string title = icon->GetTooltipText();
         if (title.empty()) {
             title = "Application";
         }
 
         if (icon->GetIconType() == unity::launcher::IconType::HOME) {
-            auto dash = std::make_shared<unity::QuicklistMenuItemLabel>("Open Dash");
-            dash->activated = [&state]() { SetDashVisible(&state, true); };
-            items.push_back(dash);
+            builder.Label("Open Dash", [&state] { SetDashVisible(&state, true); });
         } else {
             if (!icon->GetExecCommand().empty()) {
                 std::string const cmd = icon->GetExecCommand();
-                std::string const label = icon->IsRunning() ? ("New "
-                                                               "Window "
-                                                               "- " +
-                                                               title)
-                                                            : title;
-                auto launch = std::make_shared<unity::QuicklistMenuItemLabel>(label);
-                launch->activated = [cmd]() { SpawnCommand(cmd); };
-                items.push_back(launch);
+                std::string const label = icon->IsRunning() ? ("New Window - " + title) : title;
+                builder.Label(label, [cmd] { SpawnCommand(cmd); });
             } else {
-                items.push_back(std::make_shared<unity::QuicklistMenuItemLabel>(title, false));
+                builder.Label(title, {}, false);
             }
 
             if (icon->IsRunning() && !icon->GetWindowIds().empty()) {
                 auto const ids = icon->GetWindowIds();
-                items.push_back(std::make_shared<unity::QuicklistMenuItemSeparator>());
-                auto quit = std::make_shared<unity::QuicklistMenuItemLabel>("Quit");
-                quit->activated = [&state, ids]() {
+                builder.Separator();
+                if (icon->IsActive()) {
+                    builder.Label("Minimize", [&state, ids] {
+                        if (state.bridge && !ids.empty()) {
+                            state.bridge->MinimizeWindow(ids.front());
+                        }
+                    });
+                } else {
+                    builder.Label("Restore", [&state, ids] {
+                        if (state.bridge) {
+                            state.bridge->ActivateOrToggleAppWindows(ids);
+                        }
+                    });
+                }
+                builder.Label("Quit", [&state, ids] {
                     if (state.bridge) {
                         for (uint64_t const id : ids) {
                             state.bridge->CloseWindow(id);
                         }
                     }
-                };
-                items.push_back(quit);
+                });
             }
         }
 
         ShowQuicklist(&state, kLauncherWidth + 4, kTopPanelHeight + static_cast<int>(anchor_y),
-                      std::move(items), true);
+                      builder.Build(), true);
     };
     dash_view->request_hide = [&state]() { SetDashVisible(&state, false); };
 
@@ -470,53 +458,26 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     struct pollfd fds[4]{};
     fds[0].fd = wl_fd;
     fds[0].events = POLLIN;
-    fds[1].fd = wfd;
+    fds[1].fd = wfd.Get();
     fds[1].events = POLLIN;
-    fds[2].fd = clock_fd;
+    fds[2].fd = clock_fd.Get();
     fds[2].events = POLLIN;
-    fds[3].fd = state.anim_fd;
+    fds[3].fd = state.anim_fd.Get();
     fds[3].events = POLLIN;
 
     while (!stop_requested_.load()) {
-        if (toggle_dash_pending_.exchange(false)) {
-            SetDashVisible(&state, !state.dash_visible);
+        std::vector<Command> pending;
+        {
+            std::lock_guard lock(cmd_mutex_);
+            pending.swap(cmd_queue_);
         }
-        if (int const step = switcher_step_pending_.exchange(0); step != 0) {
-            bool const forward = (step > 0);
-            if (state.switcher_controller.Visible()) {
-                if (forward) {
-                    state.switcher_controller.Next();
-                } else {
-                    state.switcher_controller.Prev();
-                }
-            } else if (state.launcher_model) {
-                unity::switcher::SwitcherModel::Applications running_apps;
-                for (auto const& icon : *state.launcher_model) {
-                    if (icon && icon->IsRunning() && !icon->GetWindowIds().empty()) {
-                        running_apps.push_back(icon);
-                    }
-                }
-                if (!running_apps.empty()) {
-                    state.switcher_controller.Show(forward, std::move(running_apps));
-                }
-            }
-        }
-        if (switcher_commit_pending_.exchange(false)) {
-            state.switcher_controller.Hide(true);
-        }
-        if (switcher_cancel_pending_.exchange(false)) {
-            state.switcher_controller.Hide(false);
-        }
-        if (desktop_state_dirty_.exchange(false)) {
-            SyncDesktopState(&state);
+        for (auto& cmd : pending) {
+            cmd(state);
         }
 
-        RenderSurface(state.wallpaper.get());
-        RenderSurface(state.panel.get());
-        RenderSurface(state.launcher.get());
-        RenderSurface(state.dash.get());
-        RenderSurface(state.switcher.get());
-        RenderSurface(state.context_menu.get());
+        for (auto* surf : state.AllSurfaces()) {
+            RenderSurface(surf);
+        }
 
         while (wl_display_prepare_read(display) != 0) {
             wl_display_dispatch_pending(display);
@@ -546,17 +507,17 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
         if (fds[0].revents & (POLLERR | POLLHUP)) {
             break;
         }
-        if (wfd >= 0 && (fds[1].revents & POLLIN)) {
-            DrainFd(wfd);
+        if (wfd && (fds[1].revents & POLLIN)) {
+            DrainFd(wfd.Get());
         }
-        if (clock_fd >= 0 && (fds[2].revents & POLLIN)) {
-            DrainFd(clock_fd);
+        if (clock_fd && (fds[2].revents & POLLIN)) {
+            DrainFd(clock_fd.Get());
             if (state.panel) {
                 state.panel->needs_redraw = true;
             }
         }
-        if (state.anim_fd >= 0 && (fds[3].revents & POLLIN)) {
-            DrainFd(state.anim_fd);
+        if (state.anim_fd && (fds[3].revents & POLLIN)) {
+            DrainFd(state.anim_fd.Get());
             StepAnimations(&state);
         }
 
@@ -566,29 +527,20 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     // Release GL resources while shared EGLContext can be
     // made current
     NuxLayerSurface* live = nullptr;
-    if (state.panel && state.panel->egl_surface != EGL_NO_SURFACE)
-        live = state.panel.get();
-    else if (state.wallpaper && state.wallpaper->egl_surface != EGL_NO_SURFACE)
-        live = state.wallpaper.get();
-    else if (state.launcher && state.launcher->egl_surface != EGL_NO_SURFACE)
-        live = state.launcher.get();
-    else if (state.dash && state.dash->egl_surface != EGL_NO_SURFACE)
-        live = state.dash.get();
-    else if (state.switcher && state.switcher->egl_surface != EGL_NO_SURFACE)
-        live = state.switcher.get();
+    for (auto* surf : state.AllSurfaces()) {
+        if (surf && surf->egl_surface != EGL_NO_SURFACE) {
+            live = surf;
+            break;
+        }
+    }
 
     if (live && eglMakeCurrent(state.egl_display, live->egl_surface, live->egl_surface,
                                state.egl_context)) {
-        if (state.wallpaper && state.wallpaper->wallpaper_view)
-            state.wallpaper->wallpaper_view->ReleaseTextures();
-        if (state.panel && state.panel->panel_view)
-            state.panel->panel_view->ReleaseTextures();
-        if (state.launcher && state.launcher->launcher_view)
-            state.launcher->launcher_view->ReleaseTextures();
-        if (state.dash && state.dash->dash_view)
-            state.dash->dash_view->ReleaseTextures();
-        if (state.switcher && state.switcher->switcher_view)
-            state.switcher->switcher_view->ReleaseTextures();
+        for (auto* surf : state.AllSurfaces()) {
+            if (surf && surf->view) {
+                surf->view->ReleaseTextures();
+            }
+        }
         auto& tm = nux::TextureManager::Instance();
         std::cout << "[Unity-TexMgr] Stats: textures=" << tm.GetTextureCount()
                   << ", atlas_items=" << tm.GetAtlasItemCount()
@@ -596,22 +548,16 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
                   << ", dedicated=" << tm.GetDedicatedTextureCount()
                   << ", cache_hits=" << tm.GetCacheHits() << std::endl;
         tm.ShutdownGL();
-        if (state.wallpaper)
-            state.wallpaper->engine.ShutdownGL();
-        if (state.panel)
-            state.panel->engine.ShutdownGL();
-        if (state.launcher)
-            state.launcher->engine.ShutdownGL();
-        if (state.dash)
-            state.dash->engine.ShutdownGL();
-        if (state.switcher)
-            state.switcher->engine.ShutdownGL();
-        if (state.context_menu)
-            state.context_menu->engine.ShutdownGL();
+        for (auto* surf : state.AllSurfaces()) {
+            if (surf) {
+                surf->engine.ShutdownGL();
+            }
+        }
         eglMakeCurrent(state.egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     }
 
-    cleanup_wayland();
+    cleanup_egl_and_surfaces();
+    // Wayland/XKB/FDs are cleaned up automatically by RAII.
     // Do NOT call wl_display_disconnect(display):
     // miral::StartupInternalClient owns it.
 }

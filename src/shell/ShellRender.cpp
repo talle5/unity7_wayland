@@ -70,9 +70,11 @@ void UpdateBlurRegions(ShellClientState* state) {
         state->blur_bridge->ClearRegion("UnityTopPanel");
     }
 
-    if (state->switcher_controller.Visible() && state->switcher && state->switcher->mapped &&
-        state->switcher->configured && state->switcher->switcher_view) {
-        auto const bg = state->switcher->switcher_view->GetBackgroundGeometry();
+    if (auto* sv =
+            state->switcher ? state->switcher->ViewAs<unity::switcher::SwitcherView>() : nullptr;
+        state->switcher_controller.Visible() && state->switcher->mapped &&
+        state->switcher->configured && sv) {
+        auto const bg = sv->GetBackgroundGeometry();
         if (bg.width > 0 && bg.height > 0) {
             state->blur_bridge->SetRegion(unity::compositor::BlurRegion{
                 .tag = "UnitySwitcher",
@@ -94,9 +96,11 @@ void UpdateBlurRegions(ShellClientState* state) {
         state->blur_bridge->ClearRegion("UnitySwitcher");
     }
 
-    if (state->context_menu && state->context_menu->mapped && state->context_menu->configured &&
-        state->context_menu->quicklist_view && state->context_menu->quicklist_view->IsOpen()) {
-        auto const mg = state->context_menu->quicklist_view->GetMenuGeometry();
+    if (auto* ql =
+            state->context_menu ? state->context_menu->ViewAs<unity::QuicklistView>() : nullptr;
+        state->context_menu && state->context_menu->mapped && state->context_menu->configured &&
+        ql && ql->IsOpen()) {
+        auto const mg = ql->GetMenuGeometry();
         if (mg.width > 0 && mg.height > 0) {
             // Include the 10px left anchor
             // arrow + soft drop shadow so
@@ -136,7 +140,7 @@ void UpdateBlurRegions(ShellClientState* state) {
 // ============================================================================
 
 void SetAnimTimerArmed(ShellClientState* state, bool armed) {
-    if (!state || state->anim_fd < 0) {
+    if (!state || !state->anim_fd) {
         return;
     }
     struct itimerspec ts{};
@@ -144,7 +148,7 @@ void SetAnimTimerArmed(ShellClientState* state, bool armed) {
         ts.it_value.tv_nsec = 16000000;  // ~60 Hz
         ts.it_interval.tv_nsec = 16000000;
     }
-    timerfd_settime(state->anim_fd, 0, &ts, nullptr);
+    timerfd_settime(state->anim_fd.Get(), 0, &ts, nullptr);
 }
 
 void StepAnimations(ShellClientState* state) {
@@ -165,8 +169,8 @@ void StepAnimations(ShellClientState* state) {
     state->dash_anim_progress =
         state->dash_anim_from + (state->dash_anim_target - state->dash_anim_from) * eased;
 
-    if (state->dash && state->dash->dash_view) {
-        state->dash->dash_view->SetOpenProgress(state->dash_anim_progress);
+    if (auto* dv = state->dash ? state->dash->ViewAs<unity::dash::DashView>() : nullptr) {
+        dv->SetOpenProgress(state->dash_anim_progress);
         state->dash->needs_redraw = true;
     }
 
@@ -175,8 +179,8 @@ void StepAnimations(ShellClientState* state) {
         state->dash_anim_progress = state->dash_anim_target;
         SetAnimTimerArmed(state, false);
         if (state->dash_anim_target <= 0.0f && state->dash) {
-            if (state->dash->dash_view) {
-                state->dash->dash_view->AboutToHide();
+            if (auto* dv = state->dash->ViewAs<unity::dash::DashView>()) {
+                dv->AboutToHide();
             }
             UnmapLayerSurface(state->dash.get());
         }
@@ -201,20 +205,20 @@ void SetDashVisible(ShellClientState* state, bool visible) {
     state->dash_anim_active = true;
 
     if (visible) {
-        if (state->dash->dash_view) {
-            state->dash->dash_view->AboutToShow();
-            state->dash->dash_view->SetOpenProgress(state->dash_anim_progress);
+        if (auto* dv = state->dash->ViewAs<unity::dash::DashView>()) {
+            dv->AboutToShow();
+            dv->SetOpenProgress(state->dash_anim_progress);
         }
         if (!state->dash->mapped) {
             MapLayerSurface(state->dash.get());
         }
-        if (state->panel && state->panel->panel_view) {
-            state->panel->panel_view->SetOverlayOpen(true, state->dash->logical_width);
+        if (auto* pv = state->panel ? state->panel->ViewAs<unity::panel::PanelView>() : nullptr) {
+            pv->SetOverlayOpen(true, state->dash->logical_width);
             state->panel->needs_redraw = true;
         }
     } else {
-        if (state->panel && state->panel->panel_view) {
-            state->panel->panel_view->SetOverlayOpen(false, 0);
+        if (auto* pv = state->panel ? state->panel->ViewAs<unity::panel::PanelView>() : nullptr) {
+            pv->SetOverlayOpen(false, 0);
             state->panel->needs_redraw = true;
         }
     }
@@ -224,11 +228,12 @@ void SetDashVisible(ShellClientState* state, bool visible) {
 }
 
 void ShowQuicklist(ShellClientState* state, int x, int y,
-                   std::vector<unity::QuicklistMenuItem::Ptr> items, bool left_anchor) {
-    if (!state || !state->context_menu || !state->context_menu->quicklist_view) {
+                   std::vector<unity::QuicklistMenuItem> items, bool left_anchor) {
+    auto* ql = (state && state->context_menu) ? state->context_menu->ViewAs<unity::QuicklistView>()
+                                              : nullptr;
+    if (!ql) {
         return;
     }
-    auto* ql = state->context_menu->quicklist_view;
     ql->RemoveAllMenuItem();
     for (auto& item : items) {
         ql->AddMenuItem(std::move(item));
@@ -245,8 +250,8 @@ void HideQuicklist(ShellClientState* state) {
     if (!state || !state->context_menu) {
         return;
     }
-    if (state->context_menu->quicklist_view) {
-        state->context_menu->quicklist_view->Hide();
+    if (auto* ql = state->context_menu->ViewAs<unity::QuicklistView>()) {
+        ql->Hide();
     }
     UnmapLayerSurface(state->context_menu.get());
     UpdateBlurRegions(state);
@@ -278,20 +283,8 @@ void EnsureGLResources(NuxLayerSurface* surf) {
                   << "px): " << (font_ok ? "OK" : "FALHA") << std::endl;
     }
 
-    if (surf->wallpaper_view) {
-        surf->wallpaper_view->LoadTextures(UNITY_RESOURCES_DIR);
-    }
-    if (surf->panel_view) {
-        surf->panel_view->LoadTextures(UNITY_RESOURCES_DIR);
-    }
-    if (surf->launcher_view) {
-        surf->launcher_view->LoadTextures(UNITY_RESOURCES_DIR);
-    }
-    if (surf->dash_view) {
-        surf->dash_view->LoadTextures(UNITY_RESOURCES_DIR);
-    }
-    if (surf->switcher_view) {
-        surf->switcher_view->LoadTextures(UNITY_RESOURCES_DIR);
+    if (surf->view) {
+        surf->view->LoadTextures(UNITY_RESOURCES_DIR);
     }
 
     surf->gl_resources_loaded = true;
@@ -325,23 +318,8 @@ void RenderSurface(NuxLayerSurface* surf) {
     surf->engine.SetLogicalViewport(surf->logical_width, surf->logical_height, safe_scale);
     surf->engine.Clear(0.0f, 0.0f, 0.0f, 0.0f);
 
-    if (surf->wallpaper_view) {
-        surf->wallpaper_view->Resize(surf->logical_width, surf->logical_height);
-    }
-    if (surf->panel_view) {
-        surf->panel_view->Resize(surf->logical_width, surf->logical_height);
-    }
-    if (surf->launcher_view) {
-        surf->launcher_view->Resize(surf->logical_width, surf->logical_height);
-    }
-    if (surf->dash_view) {
-        surf->dash_view->Resize(surf->logical_width, surf->logical_height);
-    }
-    if (surf->switcher_view) {
-        surf->switcher_view->Resize(surf->logical_width, surf->logical_height);
-    }
-    if (surf->quicklist_view) {
-        surf->quicklist_view->Resize(surf->logical_width, surf->logical_height);
+    if (surf->view) {
+        surf->view->Resize(surf->logical_width, surf->logical_height);
     }
 
     if (surf->nux_window) {

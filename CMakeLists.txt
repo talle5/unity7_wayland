@@ -72,10 +72,9 @@ file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/graphics/*.cpp)
 list(APPEND NUX_GFX_SOURCES ${NUX_DIR}/third_party/StbImpl.cpp)
 
 set(NUX_SOURCES
-    ${NUX_DIR}/ui/core/View.cpp
-    ${NUX_DIR}/ui/core/BaseWindow.cpp
-    ${NUX_DIR}/ui/core/PaintLayer.cpp
-    ${NUX_DIR}/ui/layout/Layout.cpp
+    ${NUX_DIR}/core/View.cpp
+    ${NUX_DIR}/core/BaseWindow.cpp
+    ${NUX_DIR}/layout/Layout.cpp
 )
 
 add_library(nux-core INTERFACE)
@@ -117,8 +116,7 @@ target_include_directories(nux PUBLIC
     ${NUX_DIR}/core
     ${NUX_DIR}/graphics
     ${NUX_DIR}/third_party
-    ${NUX_DIR}/ui/core
-    ${NUX_DIR}/ui/layout
+    ${NUX_DIR}/layout
 )
 
 target_link_libraries(nux-core INTERFACE pthread)
@@ -164,8 +162,7 @@ target_include_directories(unity_shell PRIVATE
     ${NUX_DIR}/core
     ${NUX_DIR}/graphics
     ${NUX_DIR}/third_party
-    ${NUX_DIR}/ui/core
-    ${NUX_DIR}/ui/layout
+    ${NUX_DIR}/layout
     ${MIRAL_INCLUDE_DIRS}
     ${MIRPLATFORM_INCLUDE_DIRS}
 )

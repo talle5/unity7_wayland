@@ -29,9 +29,9 @@
 #include <string>
 #include <vector>
 
+#include "nux/core/BaseWindow.h"
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::dash {
 
@@ -57,8 +57,8 @@ public:
     DashView(DashView const&) = delete;
     DashView& operator=(DashView const&) = delete;
 
-    void LoadTextures(std::string const& resources_dir);
-    void ReleaseTextures();
+    void LoadTextures(std::string const& resources_dir) override;
+    void ReleaseTextures() override;
 
     void RefreshApplications();
     [[nodiscard]] DashAppEntry const* FindAppByIdOrTitle(std::string const& app_id,
@@ -66,14 +66,14 @@ public:
 
     void AboutToShow();
     void AboutToHide();
-    void Resize(int width, int height);
+    void Resize(int width, int height) override;
     void SetOpenProgress(float progress);
 
-    bool HandleMouseMove(float x, float y);
-    bool HandleMouseLeave();
-    bool HandleMouseClick(float x, float y);
-    bool HandleScroll(double delta_y);
-    bool HandleKeyPress(uint32_t keyval, uint32_t unicode_char);
+    bool HandleMouseMove(float x, float y) override;
+    bool HandleMouseLeave() override;
+    bool HandleMouseClick(float x, float y) override;
+    bool HandleScroll(double delta_y) override;
+    bool HandleKeyPress(uint32_t keyval, uint32_t unicode_char) override;
 
     std::function<void()> request_hide;
     std::function<void(std::string const&)> app_launched;

@@ -59,10 +59,8 @@ void QuicklistView::RemoveAllMenuItem() {
     current_item_index_ = -1;
 }
 
-void QuicklistView::AddMenuItem(QuicklistMenuItem::Ptr item) {
-    if (item) {
-        item_list_.push_back(std::move(item));
-    }
+void QuicklistView::AddMenuItem(QuicklistMenuItem item) {
+    item_list_.push_back(std::move(item));
 }
 
 void QuicklistView::ShowQuicklistWithTipAt(int x, int y, bool left_anchor) {
@@ -93,11 +91,11 @@ void QuicklistView::Resize(int width, int height) {
     }
 }
 
-QuicklistMenuItem* QuicklistView::GetNthItems(int index) const {
+QuicklistMenuItem const* QuicklistView::GetNthItems(int index) const {
     if (index < 0 || static_cast<std::size_t>(index) >= item_list_.size()) {
         return nullptr;
     }
-    return item_list_[static_cast<std::size_t>(index)].get();
+    return &item_list_[static_cast<std::size_t>(index)];
 }
 
 void QuicklistView::ComputeLayout() {
@@ -107,18 +105,15 @@ void QuicklistView::ComputeLayout() {
     int max_chars = 0;
     int total_h = PAD_Y * 2;
     for (auto const& item : item_list_) {
-        if (!item || !item->GetVisible()) {
+        if (!item.visible) {
             continue;
         }
-        if (item->GetItemType() == QuicklistMenuItemType::SEPARATOR) {
+        if (item.IsSeparator()) {
             total_h += SEP_HEIGHT;
         } else {
             total_h += ITEM_HEIGHT;
-            int const extra = (item->GetItemType() == QuicklistMenuItemType::CHECK ||
-                               item->GetItemType() == QuicklistMenuItemType::RADIO)
-                                  ? 20
-                                  : 0;
-            max_chars = std::max(max_chars, static_cast<int>(item->GetLabel().size()) + extra / 8);
+            int const extra = item.HasIndicator() ? 20 : 0;
+            max_chars = std::max(max_chars, static_cast<int>(item.Label().size()) + extra / 8);
         }
     }
 
@@ -142,38 +137,26 @@ void QuicklistView::ComputeLayout() {
 
     int cy = y + PAD_Y;
     for (auto const& item : item_list_) {
-        if (!item || !item->GetVisible()) {
+        if (!item.visible) {
             item_geos_.emplace_back(0, 0, 0, 0);
             continue;
         }
-        int const h =
-            (item->GetItemType() == QuicklistMenuItemType::SEPARATOR) ? SEP_HEIGHT : ITEM_HEIGHT;
-        nux::Geometry const g(x + 4, cy, est_w - 8, h);
-        item_geos_.push_back(g);
+        int const h = item.IsSeparator() ? SEP_HEIGHT : ITEM_HEIGHT;
+        item_geos_.emplace_back(x + 4, cy, est_w - 8, h);
         cy += h;
     }
 }
 
 bool QuicklistView::IsMenuItemSelectable(int index) const {
-    auto* item = GetNthItems(index);
-    return item && item->GetSelectable();
+    auto const* item = GetNthItems(index);
+    return item && item->IsSelectable();
 }
 
 void QuicklistView::SelectItem(int index) {
     if (index == current_item_index_) {
         return;
     }
-    if (current_item_index_ >= 0) {
-        if (auto* prev = GetNthItems(current_item_index_)) {
-            prev->Select(false);
-        }
-    }
     current_item_index_ = index;
-    if (current_item_index_ >= 0) {
-        if (auto* cur = GetNthItems(current_item_index_)) {
-            cur->Select(true);
-        }
-    }
     if (selection_change)
         selection_change();
 }
@@ -223,8 +206,7 @@ bool QuicklistView::HandleMouseClick(float x, float y) {
         Hide();
         if (request_hide)
             request_hide();
-        if (item)
-            item->Activate();
+        item.Activate();
         return true;
     }
 
@@ -241,7 +223,7 @@ bool QuicklistView::HandleMouseClick(float x, float y) {
     return false;
 }
 
-bool QuicklistView::HandleKeyPress(uint32_t keyval) {
+bool QuicklistView::HandleKeyPress(uint32_t keyval, uint32_t /*unicode*/) {
     if (!open_) {
         return false;
     }
@@ -259,8 +241,7 @@ bool QuicklistView::HandleKeyPress(uint32_t keyval) {
             Hide();
             if (request_hide)
                 request_hide();
-            if (item)
-                item->Activate();
+            item.Activate();
             return true;
         }
         return false;
@@ -339,8 +320,8 @@ void QuicklistView::DrawContent(nux::GraphicsEngine& gfxContext, bool /*forceDra
     // 4. Draw each QuicklistMenuItem
     for (std::size_t i = 0; i < item_list_.size() && i < item_geos_.size(); ++i) {
         auto const& item = item_list_[i];
-        if (item && item->GetVisible()) {
-            item->DrawItem(gfxContext, item_geos_[i], static_cast<int>(i) == current_item_index_);
+        if (item.visible) {
+            item.Draw(gfxContext, item_geos_[i], static_cast<int>(i) == current_item_index_);
         }
     }
 }

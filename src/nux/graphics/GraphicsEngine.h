@@ -7,8 +7,7 @@
 #include <vector>
 
 #include "Color.h"
-#include "IOpenGLTexture.h"
-#include "Rect.h"
+#include "Geometry.h"
 #include "TextureManager.h"
 #include "stb_truetype.h"
 
@@ -68,18 +67,9 @@ public:
     bool InitializeGL();
     void ShutdownGL();
 
-    glm::vec2 GetMousePosition() const {
-        return m_mouse_position;
-    }
-
     void SetMousePosition(float x, float y) {
         m_mouse_position.x = x;
         m_mouse_position.y = y;
-    }
-
-    static GraphicsEngine& GetPtr() {
-        static GraphicsEngine instance;
-        return instance;
     }
 
     void SetLogicalViewport(int logical_w, int logical_h, int scale_factor = 1);
@@ -100,12 +90,8 @@ public:
     void QRP_BorderRect(int x, int y, int w, int h, float radius, float border_width,
                         RGBA const& fill, RGBA const& border);
 
-    void QRP_1Tex(int x, int y, int w, int h, IOpenGLBaseTexture* tex,
-                  RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1Tex(int x, int y, int w, int h, TextureId tex_id,
                   RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
-    void QRP_1TexTiled(int x, int y, int w, int h, IOpenGLBaseTexture* tex,
-                       RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexTiled(int x, int y, int w, int h, TextureId tex_id,
                        RGBA const& tint = RGBA(1.0f, 1.0f, 1.0f, 1.0f));
     void QRP_1TexUV(float x, float y, float w, float h, GLuint tex_id, float u0, float v0, float u1,

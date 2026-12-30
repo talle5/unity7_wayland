@@ -3,9 +3,9 @@
 
 #include <string>
 
+#include "nux/core/BaseWindow.h"
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
 
 namespace unity {
 
@@ -17,10 +17,10 @@ public:
     WallpaperView(WallpaperView const&) = delete;
     WallpaperView& operator=(WallpaperView const&) = delete;
 
-    void LoadTextures(std::string const& resources_dir);
-    void ReleaseTextures();
+    void LoadTextures(std::string const& resources_dir) override;
+    void ReleaseTextures() override;
 
-    void Resize(int width, int height);
+    void Resize(int width, int height) override;
     static constexpr char const* kName = "UnityWallpaper";
 
 protected:

@@ -103,7 +103,7 @@ TextureId TextureManager::UploadDedicated(int w, int h, unsigned char const* rgb
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     dedicated_textures_.push_back(tex);
-    TextureId const id = static_cast<TextureId>(entries_.size());
+    TextureId const id{static_cast<uint32_t>(entries_.size())};
     entries_.push_back(TextureEntry{
         .gl_id = tex,
         .width = static_cast<uint16_t>(w),
@@ -129,7 +129,7 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bo
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
             glTexSubImage2D(GL_TEXTURE_2D, 0, ax, ay, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
             float const inv = 1.0f / static_cast<float>(kAtlasSize);
-            TextureId const id = static_cast<TextureId>(entries_.size());
+            TextureId const id{static_cast<uint32_t>(entries_.size())};
             entries_.push_back(TextureEntry{
                 .gl_id = page->gl_id,
                 .width = static_cast<uint16_t>(w),
@@ -146,10 +146,6 @@ TextureId TextureManager::UploadRGBA(int w, int h, unsigned char const* rgba, bo
         }
     }
     return UploadDedicated(w, h, rgba, repeat);
-}
-TextureId TextureManager::CreateFromRGBA(int width, int height, unsigned char const* rgba,
-                                         bool repeat) {
-    return UploadRGBA(width, height, rgba, repeat);
 }
 TextureId TextureManager::Load(std::string_view path, int target_w, int target_h, bool repeat) {
     if (path.empty()) {

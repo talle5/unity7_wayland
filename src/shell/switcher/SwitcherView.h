@@ -27,10 +27,10 @@
 #include <vector>
 
 #include "SwitcherModel.h"
-#include "nux/core/Rect.h"
+#include "nux/core/BaseWindow.h"
+#include "nux/core/Geometry.h"
+#include "nux/core/View.h"
 #include "nux/graphics/TextureManager.h"
-#include "nux/ui/core/View.h"
-#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::switcher {
 
@@ -51,25 +51,25 @@ public:
     SwitcherView(SwitcherView const&) = delete;
     SwitcherView& operator=(SwitcherView const&) = delete;
 
-    void LoadTextures(std::string const& resources_dir);
-    void ReleaseTextures();
+    void LoadTextures(std::string const& resources_dir) override;
+    void ReleaseTextures() override;
 
     void SetModel(SwitcherModel::Ptr model);
     [[nodiscard]] SwitcherModel::Ptr GetModel() const {
         return model_;
     }
 
-    void Resize(int width, int height);
+    void Resize(int width, int height) override;
     [[nodiscard]] nux::Geometry GetBackgroundGeometry() const;
 
     // Returns the index of the icon at (x, y) in
     // view coordinates, or -1 if none.
     [[nodiscard]] int IconIndexAt(float x, float y) const;
 
-    bool HandleMouseMove(float x, float y);
-    bool HandleMouseLeave();
-    bool HandleMouseClick(float x, float y);
-    bool HandleScroll(double delta_y);
+    bool HandleMouseMove(float x, float y) override;
+    bool HandleMouseLeave() override;
+    bool HandleMouseClick(float x, float y) override;
+    bool HandleScroll(double delta_y) override;
 
     std::function<void(int)> icon_hovered;
     std::function<void(int)> icon_clicked;
