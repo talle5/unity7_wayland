@@ -29,7 +29,7 @@
 #include "QuicklistMenuItem.h"
 #include "nux/core/Rect.h"
 #include "nux/ui/core/View.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 
 namespace unity {
 
@@ -49,7 +49,7 @@ namespace unity {
  */
 class QuicklistView : public nux::View {
 public:
-    explicit QuicklistView(MockableBaseWindow* parent = nullptr);
+    explicit QuicklistView(nux::BaseWindow* parent = nullptr);
     ~QuicklistView() override;
 
     QuicklistView(QuicklistView const&) = delete;
@@ -86,7 +86,6 @@ public:
     std::function<void()> selection_change;
 
 protected:
-    void Draw(nux::GraphicsEngine& gfxContext, bool forceDraw) override;
     void DrawContent(nux::GraphicsEngine& gfxContext, bool forceDraw) override;
 
 private:
@@ -95,7 +94,7 @@ private:
     [[nodiscard]] int HitTestItem(float x, float y) const;
     [[nodiscard]] bool IsMenuItemSelectable(int index) const;
 
-    MockableBaseWindow* parent_ = nullptr;
+    nux::BaseWindow* parent_ = nullptr;
     std::vector<QuicklistMenuItem::Ptr> item_list_;
     std::vector<nux::Geometry> item_geos_;
 

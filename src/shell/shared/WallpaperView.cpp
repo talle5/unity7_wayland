@@ -8,7 +8,7 @@
 
 namespace unity {
 
-WallpaperView::WallpaperView(MockableBaseWindow* parent) : parent_(parent) {}
+WallpaperView::WallpaperView(nux::BaseWindow* parent) : parent_(parent) {}
 
 WallpaperView::~WallpaperView() {
     ReleaseTextures();

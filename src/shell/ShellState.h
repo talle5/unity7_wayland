@@ -15,7 +15,7 @@
 #include "launcher/QuicklistMenuItemSeparator.h"
 #include "launcher/QuicklistView.h"
 #include "panel/PanelView.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 #include "shared/WallpaperView.h"
 #include "switcher/SwitcherController.h"
 #include "switcher/SwitcherView.h"
@@ -27,6 +27,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <wayland-client.h>
+#include <wayland-cursor.h>
 #include <wayland-egl.h>
 #include <xkbcommon/xkbcommon.h>
 
@@ -112,11 +113,17 @@ struct ShellClientState {
     struct wl_display* display = nullptr;
     struct wl_registry* registry = nullptr;
     struct wl_compositor* compositor = nullptr;
+    struct wl_shm* shm = nullptr;
     struct zwlr_layer_shell_v1* layer_shell = nullptr;
     struct wl_seat* seat = nullptr;
     struct wl_pointer* pointer = nullptr;
     struct wl_keyboard* keyboard = nullptr;
     struct wl_output* output = nullptr;
+
+    struct wl_cursor_theme* cursor_theme = nullptr;
+    struct wl_cursor* default_cursor = nullptr;
+    struct wl_surface* cursor_surface = nullptr;
+    int cursor_scale = 0;
 
     EGLDisplay egl_display = EGL_NO_DISPLAY;
     EGLConfig egl_config = nullptr;

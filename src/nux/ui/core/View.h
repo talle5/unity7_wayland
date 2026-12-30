@@ -1,115 +1,68 @@
+#pragma once
 
-
-#ifndef ABSTRACTOBJECTBASE_H
-#define ABSTRACTOBJECTBASE_H
-
-#include "Area.h"
-#include "InputArea.h"
-#include "nux/core/Color.h"
+#include "nux/core/Rect.h"
+#include "nux/core/Size.h"
 
 namespace nux {
-class Layout;
 
-class View : public InputArea {
+class GraphicsEngine;
+
+class View {
 public:
-    View();
-    ~View() override;
+    View() = default;
+    virtual ~View();
 
-public:
-    long ComputeContentSize() override;
-    void ComputeContentPosition(float offsetX, float offsetY) override;
+    [[nodiscard]] Geometry const& GetGeometry() const {
+        return geometry_;
+    }
 
-    virtual void EnableView();
+    virtual void SetGeometry(Geometry const& geo) {
+        geometry_ = geo;
+    }
 
-    virtual void DisableView();
+    void SetGeometry(int x, int y, int w, int h) {
+        SetGeometry(Geometry(x, y, w, h));
+    }
 
-    virtual void SetEnableView(bool enable);
+    void SetMinimumSize(int w, int h) {
+        min_size_ = Size(w, h);
+    }
 
-    [[nodiscard]] bool IsViewEnabled() const;
+    void SetMaximumSize(int w, int h) {
+        max_size_ = Size(w, h);
+    }
+
+    void SetMinimumHeight(int h) {
+        min_size_.height = h;
+    }
+
+    [[nodiscard]] Size GetMinimumSize() const {
+        return min_size_;
+    }
+
+    [[nodiscard]] Size GetMaximumSize() const {
+        return max_size_;
+    }
+
+    void SetVisible(bool visible) {
+        visible_ = visible;
+    }
+
+    [[nodiscard]] bool IsVisible() const {
+        return visible_;
+    }
 
     virtual void ProcessDraw(GraphicsEngine& graphics_engine, bool force_draw);
 
-    virtual void NeedSoftRedraw();
-    virtual bool IsRedrawNeeded();
-    virtual void DoneRedraw();
-
-    void OverlayDrawing(GraphicsEngine&) override {}
-
-    bool SearchInAllSubNodes(Area* bo);
-    bool SearchInFirstSubNodes(Area* bo);
-
-    virtual void SetGeometry(const Geometry& geo);
-
-    virtual bool CanBreakLayout() {
-        return false;
-    }
-
-    virtual void SetTextColor(const RGBA& color);
-    [[nodiscard]] virtual RGBA GetTextColor() const;
-
-    virtual Layout* GetLayout();
-
-    virtual bool SetLayout(Layout* layout);
-
-    nux::Signal<void(View*, Layout*)> LayoutAdded;
-    nux::Signal<void(View*, Layout*)> LayoutRemoved;
-
-    nux::Signal<void(View*)> queue_draw;
-    nux::Signal<void(Area*)> child_queue_draw;
-
-    Area* KeyNavIteration(KeyNavDirection direction) override;
-    bool AcceptKeyNavFocus() override;
-
-    Area* FindAreaUnderMouse(const glm::vec2& mouse_position, NuxEventType event_type) override;
-
-    Area* FindKeyFocusArea(unsigned int key_symbol, unsigned long x11_key_code,
-                           unsigned long special_keys_state) override;
-
 protected:
-    virtual void ChildViewQueuedDraw(Area* area);
-
-    void OnChildFocusChanged(Area* child);
-    nux::Connection _on_focus_changed_handler;
-
-    virtual void Draw(GraphicsEngine& graphics_engine, bool force_draw) = 0;
-    virtual void DrawContent(GraphicsEngine& graphics_engine, bool force_draw);
-    virtual void PreLayoutManagement();
-    virtual long PostLayoutManagement(long LayoutResult);
-    virtual void PreResizeGeometry();
-    virtual void PostResizeGeometry();
-
-    void InitializeWidgets();
-    void InitializeLayout();
-
-    RGBA m_TextColor;
-
-    virtual Layout* GetCompositionLayout();
-
-    virtual bool SetCompositionLayout(Layout* layout);
-
-    void RemoveLayout();
-    void RemoveCompositionLayout();
-
-    [[nodiscard]] bool IsFullRedraw() const;
-
-    void GeometryChangePending(bool position_about_to_change, bool size_about_to_change) override;
-    void GeometryChanged(bool position_has_changed, bool size_has_changed) override;
-
-    Layout* view_layout_{nullptr};
-
-    bool draw_cmd_queued_{false};
-    bool child_draw_cmd_queued_{false};
-
-    bool full_view_draw_cmd_;
+    virtual void Draw(GraphicsEngine& graphics_engine, bool force_draw) {}
+    virtual void DrawContent(GraphicsEngine& graphics_engine, bool force_draw) {}
 
 private:
-    friend class Layout;
-    friend class Area;
-    friend class LayeredLayout;
-    friend class Canvas;
-    friend class VSplitter;
-    friend class HSplitter;
+    Geometry geometry_{0, 0, 1, 1};
+    Size min_size_{1, 1};
+    Size max_size_{32767, 32767};
+    bool visible_{true};
 };
-}  // namespace nux
 
-#endif
+}  // namespace nux

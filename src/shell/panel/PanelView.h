@@ -32,14 +32,14 @@
 #include "nux/graphics/TextureManager.h"
 #include "nux/ui/core/PaintLayer.h"
 #include "nux/ui/core/View.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 #include "shared/WindowButtons.h"
 
 namespace unity::panel {
 
 class PanelView : public nux::View {
 public:
-    PanelView(MockableBaseWindow* parent) : parent_(parent) {
+    PanelView(nux::BaseWindow* parent) : parent_(parent) {
         // Authentic Unity 7 Ambiance top-panel
         // charcoal
         bg_layer_ =
@@ -336,7 +336,7 @@ private:
         UpdateBackground();
     }
 
-    MockableBaseWindow* parent_ = nullptr;
+    nux::BaseWindow* parent_ = nullptr;
 
     unity::WindowButtons window_buttons_;
 

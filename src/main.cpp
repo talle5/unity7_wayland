@@ -1,5 +1,6 @@
 #include <miral/add_init_callback.h>
 #include <miral/append_keyboard_event_filter.h>
+#include <miral/cursor_theme.h>
 #include <miral/custom_renderer.h>
 #include <miral/internal_client.h>
 #include <miral/runner.h>
@@ -148,8 +149,14 @@ int main(int argc, char const* argv[]) {
             return false;
         });
 
+    std::string cursor_theme_list = "Adwaita:default";
+    if (const char* env_theme = std::getenv("XCURSOR_THEME"); env_theme && *env_theme) {
+        cursor_theme_list = std::string(env_theme) + ":" + cursor_theme_list;
+    }
+
     int const exit_code = runner.run_with(
-        {wayland_extensions, shell_shortcuts_filter, blur_renderer,
+        {wayland_extensions, miral::CursorTheme{cursor_theme_list}, shell_shortcuts_filter,
+         blur_renderer,
          miral::set_window_management_policy<unity::wm::UnityWindowManager>(wm_bridge),
          unity_internal_client, miral::AddInitCallback([&runner] {
              std::cout << "========"

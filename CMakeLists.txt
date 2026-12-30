@@ -14,6 +14,7 @@ find_package(OpenGL REQUIRED)
 pkg_check_modules(MIRAL REQUIRED miral)
 pkg_check_modules(MIRPLATFORM REQUIRED mirplatform glesv2)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
+pkg_check_modules(WAYLAND_CURSOR REQUIRED IMPORTED_TARGET wayland-cursor)
 pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
@@ -67,34 +68,27 @@ add_custom_command(
 # ==============================================================================
 set(NUX_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/nux)
 
-file(GLOB_RECURSE NUX_CORE_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/core/*.cpp)
 file(GLOB_RECURSE NUX_GFX_SOURCES CONFIGURE_DEPENDS ${NUX_DIR}/graphics/*.cpp)
 list(APPEND NUX_GFX_SOURCES ${NUX_DIR}/third_party/StbImpl.cpp)
 
 set(NUX_SOURCES
-    ${NUX_DIR}/ui/core/Area.cpp
-    ${NUX_DIR}/ui/core/InputArea.cpp
     ${NUX_DIR}/ui/core/View.cpp
     ${NUX_DIR}/ui/core/BaseWindow.cpp
     ${NUX_DIR}/ui/core/PaintLayer.cpp
     ${NUX_DIR}/ui/layout/Layout.cpp
-    ${NUX_DIR}/ui/layout/LinearLayout.cpp
 )
 
-add_library(nux-core SHARED ${NUX_CORE_SOURCES})
+add_library(nux-core INTERFACE)
 add_library(nux-graphics SHARED ${NUX_GFX_SOURCES})
 add_library(nux SHARED ${NUX_SOURCES})
 
-foreach(TARGET nux-core nux-graphics nux)
+target_compile_definitions(nux-core INTERFACE NO_X11 NUX_OPENGLES_20)
+
+foreach(TARGET nux-graphics nux)
     target_compile_options(${TARGET} PRIVATE -fno-permissive)
     target_compile_definitions(${TARGET} PUBLIC NO_X11 NUX_OPENGLES_20)
 endforeach()
 
-target_compile_definitions(nux-core PRIVATE
-    PREFIX="${CMAKE_INSTALL_PREFIX}"
-    LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
-    DATADIR="${CMAKE_INSTALL_FULL_DATADIR}"
-)
 target_compile_definitions(nux-graphics PRIVATE
     PREFIX="${CMAKE_INSTALL_PREFIX}"
     LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}"
@@ -108,7 +102,7 @@ target_compile_definitions(nux PRIVATE
     PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}"
 )
 
-target_include_directories(nux-core PUBLIC
+target_include_directories(nux-core INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${NUX_DIR}/core
 )
@@ -127,7 +121,7 @@ target_include_directories(nux PUBLIC
     ${NUX_DIR}/ui/layout
 )
 
-target_link_libraries(nux-core PUBLIC pthread)
+target_link_libraries(nux-core INTERFACE pthread)
 target_link_libraries(nux-graphics PUBLIC nux-core PkgConfig::NUX_GFX_DEPS OpenGL::GL)
 target_link_libraries(nux PUBLIC nux-core nux-graphics)
 
@@ -183,6 +177,7 @@ target_link_libraries(unity_shell PRIVATE
     ${MIRAL_LIBRARIES}
     ${MIRPLATFORM_LIBRARIES}
     PkgConfig::XKBCOMMON
+    PkgConfig::WAYLAND_CURSOR
     pthread
     dl
 )

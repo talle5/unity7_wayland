@@ -3,23 +3,16 @@
 #include <epoxy/gl.h>
 
 #include <glm/glm.hpp>
-#include <list>
 #include <string>
 #include <vector>
 
 #include "Color.h"
-#include "GLRenderStates.h"
 #include "IOpenGLTexture.h"
 #include "Rect.h"
 #include "TextureManager.h"
 #include "stb_truetype.h"
 
 namespace nux {
-
-class Area;
-class InputArea;
-class InputAreaProximity;
-class BaseWindow;
 
 class GraphicsEngine {
 private:
@@ -58,7 +51,6 @@ private:
     bool font_loaded_ = false;
 
     std::vector<Geometry> clip_stack_;
-    GLRenderStates render_states_;
 
     bool gl_initialized_ = false;
     bool is_gles_ = false;
@@ -90,19 +82,11 @@ public:
         return instance;
     }
 
-    InputArea* keyboard_focus_ = nullptr;
-    InputArea* mouse_focus_ = nullptr;
-    std::list<InputArea*> keyboard_grab_stack_;
-    std::list<InputAreaProximity*> area_proximities_;
-
     void SetLogicalViewport(int logical_w, int logical_h, int scale_factor = 1);
 
     void PushClippingRectangle(Geometry const& rect);
     void PopClippingRectangle();
 
-    GLRenderStates& GetRenderStates() {
-        return render_states_;
-    }
     static constexpr bool kUsingGLSLCodePath = true;
 
     void Clear(float r, float g, float b, float a);

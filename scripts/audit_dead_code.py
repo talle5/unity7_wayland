@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
-Aggressive C/C++ dead/stub function auditor for unity-shell-wayland.
+Aggressive C/C++ dead code auditor for unity-shell-wayland.
 
 Reports (read-only):
-  1. Empty functions / methods (body is empty or comments only)
-  2. Constant-returning functions / methods (candidates for constexpr constants)
-  3. Possibly uncalled functions / methods (name appears <= 1 time across repo)
+  1. Unincluded header files (.h/.hpp never referenced by #include)
+  2. Uncompiled source files (.cpp not present in build/compile_commands.json)
+  3. Possibly unused classes / structs (type name appears only once)
+  4. Empty functions / methods (body is empty or comments only)
+  5. Constant-returning functions / methods (candidates for constexpr constants)
+  6. Possibly uncalled functions / methods (no callers found across repo)
 
 Usage:
-  ./audit_dead_code.py
-  ./audit_dead_code.py --dir Nux
-  ./audit_dead_code.py --include-overrides
-  ./audit_dead_code.py --json
+  ./scripts/audit_dead_code.py
+  ./scripts/audit_dead_code.py --dir src/shell
+  ./scripts/audit_dead_code.py --include-overrides
+  ./scripts/audit_dead_code.py --json
 """
 
 from __future__ import annotations
@@ -24,11 +27,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 SOURCE_EXTS = {".h", ".hpp", ".cpp", ".cc", ".cxx"}
-EXCLUDE_DIRS = {".git", "build", "CMakeFiles", "resources", "protocols"}
+HEADER_EXTS = {".h", ".hpp"}
+IMPL_EXTS = {".cpp", ".cc", ".cxx"}
+EXCLUDE_DIRS = {".git", "build", "CMakeFiles", "resources", "protocols", ".vscode"}
 EXCLUDE_FILES = {"stb_image.h", "stb_truetype.h", "StbImpl.cpp"}
 
-# Matches a C++ function/method definition opening brace:
-#   [qualifiers/return] [Class::]Name(params) [const] [noexcept] [override] {
+INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.MULTILINE)
+TYPE_DECL_RE = re.compile(r"\b(?:class|struct)\s+([A-Za-z_]\w*)\s*(?:final\s*)?(?::|{)")
+
 FUNC_DEF_RE = re.compile(
     r"""
     (?P<prefix>[^\n;{}]*?)
@@ -60,7 +66,7 @@ CONST_RETURN_RE = re.compile(
 
 @dataclass
 class Finding:
-    kind: str  # "empty" | "constant" | "uncalled"
+    kind: str  # "unincluded" | "uncompiled" | "unused_type" | "empty" | "constant" | "uncalled"
     file: str
     line: int
     name: str
@@ -71,7 +77,6 @@ class Finding:
 
 
 def strip_comments(src: str) -> str:
-    # Preserve newlines so line numbers stay accurate
     def repl(match: re.Match[str]) -> str:
         text = match.group(0)
         if text.startswith('"') or text.startswith("'"):
@@ -121,9 +126,20 @@ def iter_source_files(root: Path, sub_dir: str | None) -> list[Path]:
     return files
 
 
+def load_compiled_files(root: Path) -> set[Path] | None:
+    cc_path = root / "build" / "compile_commands.json"
+    if not cc_path.is_file():
+        return None
+    try:
+        entries = json.loads(cc_path.read_text(encoding="utf-8"))
+        return {Path(e["file"]).resolve() for e in entries if "file" in e}
+    except Exception:
+        return None
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit empty, constant, and uncalled C++ functions.")
-    parser.add_argument("--dir", help="Limit reporting to a subdirectory (e.g. Nux, dash, launcher)")
+    parser = argparse.ArgumentParser(description="Audit unused files, types, and functions in C++.")
+    parser.add_argument("--dir", help="Limit reporting to a subdirectory (e.g. src/nux, src/shell)")
     parser.add_argument("--include-overrides", action="store_true", help="Include override/virtual methods")
     parser.add_argument("--include-ctor-dtor", action="store_true", help="Include empty ctors/dtors")
     parser.add_argument("--json", action="store_true", help="Emit findings as JSON")
@@ -132,9 +148,12 @@ def main() -> int:
     root = Path(__file__).resolve().parent.parent
     all_files = iter_source_files(root, None)
     report_files = set(iter_source_files(root, args.dir))
+    compiled_files = load_compiled_files(root)
 
-    # Build global identifier occurrence count for uncalled check
     id_counts: dict[str, int] = {}
+    decl_counts: dict[str, int] = {}
+    included_basenames: set[str] = set()
+    included_suffixes: list[str] = []
     cleaned_cache: dict[Path, str] = {}
     word_re = re.compile(r"\b[A-Za-z_]\w*\b")
 
@@ -142,16 +161,16 @@ def main() -> int:
         raw = path.read_text(encoding="utf-8", errors="ignore")
         cleaned = strip_comments(raw)
         cleaned_cache[path] = cleaned
+
+        for inc in INCLUDE_RE.findall(raw):
+            norm = inc.replace("\\", "/")
+            included_basenames.add(Path(norm).name)
+            included_suffixes.append(norm)
+
         for m in word_re.finditer(cleaned):
             w = m.group(0)
             id_counts[w] = id_counts.get(w, 0) + 1
-
-    # Also count header declarations for .cpp definitions
-    decl_counts: dict[str, int] = {}
-    for path in all_files:
-        if path.suffix in {".h", ".hpp"}:
-            for m in word_re.finditer(cleaned_cache[path]):
-                w = m.group(0)
+            if path.suffix in HEADER_EXTS:
                 decl_counts[w] = decl_counts.get(w, 0) + 1
 
     findings: list[Finding] = []
@@ -160,6 +179,53 @@ def main() -> int:
         text = cleaned_cache[path]
         rel = str(path.relative_to(root))
 
+        # 1. Unincluded headers
+        if path.suffix in HEADER_EXTS:
+            is_included = path.name in included_basenames or any(
+                rel.endswith(suf) for suf in included_suffixes
+            )
+            if not is_included:
+                findings.append(
+                    Finding(
+                        kind="unincluded",
+                        file=rel,
+                        line=1,
+                        name=path.name,
+                        detail="never referenced by #include",
+                    )
+                )
+
+        # 2. Uncompiled .cpp files
+        if path.suffix in IMPL_EXTS and compiled_files is not None:
+            if path.resolve() not in compiled_files:
+                findings.append(
+                    Finding(
+                        kind="uncompiled",
+                        file=rel,
+                        line=1,
+                        name=path.name,
+                        detail="not found in build/compile_commands.json",
+                    )
+                )
+
+        # 3. Possibly unused classes / structs
+        for m in TYPE_DECL_RE.finditer(text):
+            tname = m.group(1)
+            if tname in {"Impl", "State"}:
+                continue
+            if id_counts.get(tname, 0) <= 1:
+                line = text.count("\n", 0, m.start(1)) + 1
+                findings.append(
+                    Finding(
+                        kind="unused_type",
+                        file=rel,
+                        line=line,
+                        name=tname,
+                        detail="class/struct name appears only 1x",
+                    )
+                )
+
+        # 4-6. Empty, constant-returning, and uncalled functions
         for m in FUNC_DEF_RE.finditer(text):
             full_name = m.group("name")
             short_name = full_name.split("::")[-1]
@@ -170,7 +236,6 @@ def main() -> int:
                 continue
             if prefix.startswith("#") or "class " in prefix or "struct " in prefix or "namespace " in prefix:
                 continue
-            # Skip constructor member initializer lists like `: a_(1), b_(2) {}`
             if prefix.rstrip().endswith(",") or re.search(r"(?<!:):(?!:)", prefix):
                 continue
             if "=" in prefix and "default" not in prefix:
@@ -190,7 +255,6 @@ def main() -> int:
                 "::" in full_name and short_name == full_name.split("::")[0]
             )
             if not is_ctor_dtor and prefix == "" and "::" not in full_name:
-                # Likely an inline ctor or control block
                 is_ctor_dtor = True
 
             is_override = "override" in quals
@@ -201,7 +265,6 @@ def main() -> int:
             if is_ctor_dtor and not args.include_ctor_dtor:
                 continue
 
-            # 1. Empty function
             if body == "":
                 findings.append(
                     Finding(
@@ -217,17 +280,15 @@ def main() -> int:
                 )
                 continue
 
-            # 2. Constant-returning function
             cm = CONST_RETURN_RE.match(body)
             if cm:
-                val = cm.group("val")
                 findings.append(
                     Finding(
                         kind="constant",
                         file=rel,
                         line=line,
                         name=full_name,
-                        detail=f"always returns {val}",
+                        detail=f"always returns {cm.group('val')}",
                         is_override=is_override,
                         is_virtual=is_virtual,
                         is_ctor_dtor=is_ctor_dtor,
@@ -235,11 +296,9 @@ def main() -> int:
                 )
                 continue
 
-            # 3. Possibly uncalled (exclude header declarations from call count)
             total = id_counts.get(short_name, 0)
             decls = decl_counts.get(short_name, 0)
-            # 1 definition in .cpp + 1 declaration in .h = 2 max with zero callers
-            expected_max = 1 if path.suffix in {".h", ".hpp"} else (1 + min(decls, 1))
+            expected_max = 1 if path.suffix in HEADER_EXTS else (1 + min(decls, 1))
             if total <= expected_max and not is_ctor_dtor:
                 findings.append(
                     Finding(
@@ -259,7 +318,10 @@ def main() -> int:
         return 0
 
     groups = [
-        ("empty", "EMPTY FUNCTIONS (safe candidates to remove if not required by ABI/interface)"),
+        ("unincluded", "UNINCLUDED HEADERS (safe candidates to delete)"),
+        ("uncompiled", "UNCOMPILED SOURCE FILES (not in compile_commands.json)"),
+        ("unused_type", "POSSIBLY UNUSED CLASSES / STRUCTS"),
+        ("empty", "EMPTY FUNCTIONS (safe candidates if not required by interface)"),
         ("constant", "CONSTANT-RETURNING FUNCTIONS (candidates for constexpr constants)"),
         ("uncalled", "POSSIBLY UNCALLED FUNCTIONS (verify before deleting)"),
     ]
@@ -270,11 +332,8 @@ def main() -> int:
         for f in items:
             print(f"  {f.file}:{f.line}: {f.name} -> {f.detail}")
 
-    print(
-        f"\nSummary: empty={sum(f.kind == 'empty' for f in findings)}, "
-        f"constant={sum(f.kind == 'constant' for f in findings)}, "
-        f"uncalled={sum(f.kind == 'uncalled' for f in findings)}"
-    )
+    summary = ", ".join(f"{k}={sum(f.kind == k for f in findings)}" for k, _ in groups)
+    print(f"\nSummary: {summary}")
     return 0
 
 

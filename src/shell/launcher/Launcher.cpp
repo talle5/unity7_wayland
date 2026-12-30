@@ -36,7 +36,7 @@ constexpr int kSpaceBetweenIcons = 6;
 
 }  // namespace
 
-Launcher::Launcher(MockableBaseWindow* parent)
+Launcher::Launcher(nux::BaseWindow* parent)
     : parent_(parent), options_(std::make_shared<Options>()) {}
 
 Launcher::~Launcher() {

@@ -30,13 +30,13 @@
 #include "LauncherOptions.h"
 #include "nux/graphics/TextureManager.h"
 #include "nux/ui/core/View.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::launcher {
 
 class Launcher : public nux::View {
 public:
-    explicit Launcher(MockableBaseWindow* parent = nullptr);
+    explicit Launcher(nux::BaseWindow* parent = nullptr);
     ~Launcher() override;
 
     Launcher(Launcher const&) = delete;
@@ -72,7 +72,7 @@ private:
     void ComputeIconGeometries();
     void ApplyIconTextures();
 
-    MockableBaseWindow* parent_ = nullptr;
+    nux::BaseWindow* parent_ = nullptr;
     LauncherModel::Ptr model_;
     Options::Ptr options_;
 

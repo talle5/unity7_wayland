@@ -260,8 +260,6 @@ void WindowButtons::DrawButtons(nux::GraphicsEngine& gfx, int origin_x, int orig
     }
 }
 
-void WindowButtons::Draw(nux::GraphicsEngine& /*GfxContext*/, bool /*force_draw*/) {}
-
 void WindowButtons::DrawContent(nux::GraphicsEngine& GfxContext, bool /*force_draw*/) {
     auto const& geo = GetGeometry();
     DrawButtons(GfxContext, geo.x, geo.y, geo.height);

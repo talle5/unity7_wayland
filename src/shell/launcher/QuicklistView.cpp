@@ -47,7 +47,7 @@ constexpr int SEP_HEIGHT = 9;
 
 }  // namespace
 
-QuicklistView::QuicklistView(MockableBaseWindow* parent) : nux::View(), parent_(parent) {
+QuicklistView::QuicklistView(nux::BaseWindow* parent) : nux::View(), parent_(parent) {
     SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
 }
 
@@ -149,7 +149,6 @@ void QuicklistView::ComputeLayout() {
         int const h =
             (item->GetItemType() == QuicklistMenuItemType::SEPARATOR) ? SEP_HEIGHT : ITEM_HEIGHT;
         nux::Geometry const g(x + 4, cy, est_w - 8, h);
-        item->SetGeometry(g);
         item_geos_.push_back(g);
         cy += h;
     }
@@ -284,10 +283,6 @@ bool QuicklistView::HandleKeyPress(uint32_t keyval) {
     }
 
     return false;
-}
-
-void QuicklistView::Draw(nux::GraphicsEngine& gfxContext, bool forceDraw) {
-    DrawContent(gfxContext, forceDraw);
 }
 
 void QuicklistView::DrawContent(nux::GraphicsEngine& gfxContext, bool /*forceDraw*/) {

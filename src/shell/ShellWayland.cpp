@@ -145,13 +145,77 @@ constexpr struct wl_output_listener kOutputListener = {
 // ============================================================================
 // wl_pointer listener (bound up to v5)
 // ============================================================================
-void OnPointerEnter(void* data, struct wl_pointer*, uint32_t /*serial*/, struct wl_surface* wl_surf,
-                    wl_fixed_t sx, wl_fixed_t sy) {
+void ApplyDefaultCursor(ShellClientState* state, struct wl_pointer* pointer, uint32_t serial) {
+    if (!pointer || !state->shm || !state->compositor) {
+        return;
+    }
+
+    int const scale = std::max(1, state->output_scale);
+    if (!state->cursor_theme || state->cursor_scale != scale) {
+        if (state->cursor_theme) {
+            wl_cursor_theme_destroy(state->cursor_theme);
+            state->cursor_theme = nullptr;
+            state->default_cursor = nullptr;
+        }
+
+        int base_size = 24;
+        if (char const* env_size = std::getenv("XCURSOR_SIZE"); env_size && *env_size) {
+            base_size = std::clamp(std::atoi(env_size), 16, 64);
+        }
+        int const pixel_size = base_size * scale;
+
+        if (char const* env_theme = std::getenv("XCURSOR_THEME"); env_theme && *env_theme) {
+            state->cursor_theme = wl_cursor_theme_load(env_theme, pixel_size, state->shm);
+        }
+        if (!state->cursor_theme) {
+            state->cursor_theme = wl_cursor_theme_load("Adwaita", pixel_size, state->shm);
+        }
+        if (!state->cursor_theme) {
+            state->cursor_theme = wl_cursor_theme_load(nullptr, pixel_size, state->shm);
+        }
+
+        if (state->cursor_theme) {
+            state->default_cursor = wl_cursor_theme_get_cursor(state->cursor_theme, "left_ptr");
+            if (!state->default_cursor) {
+                state->default_cursor = wl_cursor_theme_get_cursor(state->cursor_theme, "default");
+            }
+        }
+        state->cursor_scale = scale;
+    }
+
+    if (!state->cursor_surface) {
+        state->cursor_surface = wl_compositor_create_surface(state->compositor);
+    }
+    if (!state->default_cursor || state->default_cursor->image_count == 0 ||
+        !state->cursor_surface) {
+        return;
+    }
+
+    auto* image = state->default_cursor->images[0];
+    auto* buffer = wl_cursor_image_get_buffer(image);
+    if (!buffer) {
+        return;
+    }
+
+    wl_surface_set_buffer_scale(state->cursor_surface, scale);
+    wl_surface_attach(state->cursor_surface, buffer, 0, 0);
+    wl_surface_damage(state->cursor_surface, 0, 0, static_cast<int32_t>(image->width),
+                      static_cast<int32_t>(image->height));
+    wl_surface_commit(state->cursor_surface);
+    wl_pointer_set_cursor(pointer, serial, state->cursor_surface,
+                          static_cast<int32_t>(image->hotspot_x) / scale,
+                          static_cast<int32_t>(image->hotspot_y) / scale);
+}
+
+void OnPointerEnter(void* data, struct wl_pointer* pointer, uint32_t serial,
+                    struct wl_surface* wl_surf, wl_fixed_t sx, wl_fixed_t sy) {
     auto* state = static_cast<ShellClientState*>(data);
     auto* surf = state->FindSurface(wl_surf);
     state->pointer_focus = surf;
     state->pointer_x = wl_fixed_to_double(sx);
     state->pointer_y = wl_fixed_to_double(sy);
+
+    ApplyDefaultCursor(state, pointer, serial);
 
     if (!surf) {
         return;
@@ -537,6 +601,9 @@ void OnRegistryGlobal(void* data, struct wl_registry* registry, uint32_t name,
     if (std::strcmp(interface, wl_compositor_interface.name) == 0 && !state->compositor) {
         state->compositor = static_cast<struct wl_compositor*>(
             wl_registry_bind(registry, name, &wl_compositor_interface, std::min(version, 4u)));
+    } else if (std::strcmp(interface, wl_shm_interface.name) == 0 && !state->shm) {
+        state->shm = static_cast<struct wl_shm*>(
+            wl_registry_bind(registry, name, &wl_shm_interface, std::min(version, 1u)));
     } else if (std::strcmp(interface, zwlr_layer_shell_v1_interface.name) == 0 &&
                !state->layer_shell) {
         state->layer_shell = static_cast<struct zwlr_layer_shell_v1*>(wl_registry_bind(

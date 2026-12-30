@@ -40,7 +40,7 @@ nux::TextureId LoadAsset(std::string const& dir, char const* name, int w = 0, in
 
 }  // namespace
 
-SwitcherView::SwitcherView(MockableBaseWindow* parent) : nux::View(), parent_(parent) {
+SwitcherView::SwitcherView(nux::BaseWindow* parent) : nux::View(), parent_(parent) {
     SetGeometry(nux::Geometry(0, 0, view_width_, view_height_));
 }
 

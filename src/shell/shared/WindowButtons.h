@@ -66,7 +66,6 @@ public:
     std::function<void()> maximize_toggle_clicked;
 
 protected:
-    void Draw(nux::GraphicsEngine& GfxContext, bool force_draw) override;
     void DrawContent(nux::GraphicsEngine& GfxContext, bool force_draw) override;
 
 private:

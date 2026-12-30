@@ -241,7 +241,7 @@ nux::RGBA TileTintForName(std::string const& name) {
 
 }  // namespace
 
-DashView::DashView(MockableBaseWindow* parent) : parent_(parent) {
+DashView::DashView(nux::BaseWindow* parent) : parent_(parent) {
     RefreshApplications();
 }
 

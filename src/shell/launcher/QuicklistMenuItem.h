@@ -30,7 +30,10 @@
 #include <string>
 
 #include "nux/core/Rect.h"
-#include "nux/ui/core/View.h"
+
+namespace nux {
+class GraphicsEngine;
+}  // namespace nux
 
 namespace unity {
 
@@ -42,19 +45,18 @@ enum class QuicklistMenuItemType { UNKNOWN = 0, LABEL, SEPARATOR, CHECK, RADIO }
  * Modernized C++23 port: zero
  * Cairo/Pango/GLib/Dbusmenu/sigc++.
  */
-class QuicklistMenuItem : public nux::View {
+class QuicklistMenuItem {
 public:
     using Ptr = std::shared_ptr<QuicklistMenuItem>;
 
     explicit QuicklistMenuItem(QuicklistMenuItemType type, std::string label = "",
                                bool enabled = true, bool active = false)
-        : nux::View(),
-          item_type_(type),
+        : item_type_(type),
           label_(std::move(label)),
           enabled_(enabled),
           active_(active) {}
 
-    ~QuicklistMenuItem() = default;
+    virtual ~QuicklistMenuItem() = default;
 
     QuicklistMenuItem(QuicklistMenuItem const&) = delete;
     QuicklistMenuItem& operator=(QuicklistMenuItem const&) = delete;
@@ -78,9 +80,6 @@ public:
         return enabled_ && visible_ && item_type_ != QuicklistMenuItemType::SEPARATOR;
     }
 
-    void SetLabel(std::string label) {
-        label_ = std::move(label);
-    }
     void SetActive(bool active) {
         active_ = active;
     }
@@ -107,14 +106,6 @@ protected:
     static constexpr int ITEM_INDENT_ABS = 16;
     static constexpr int ITEM_CORNER_RADIUS_ABS = 3;
     static constexpr int ITEM_MARGIN = 4;
-
-    void Draw(nux::GraphicsEngine& gfx, bool force_draw) {
-        DrawContent(gfx, force_draw);
-    }
-
-    void DrawContent(nux::GraphicsEngine& gfx, bool /*force_draw*/) {
-        DrawItem(gfx, GetGeometry(), prelight_);
-    }
 
     QuicklistMenuItemType item_type_ = QuicklistMenuItemType::UNKNOWN;
     std::string label_;

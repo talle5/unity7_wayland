@@ -30,7 +30,7 @@
 #include "nux/core/Rect.h"
 #include "nux/graphics/TextureManager.h"
 #include "nux/ui/core/View.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::switcher {
 
@@ -45,7 +45,7 @@ class SwitcherView : public nux::View {
 public:
     using Ptr = std::shared_ptr<SwitcherView>;
 
-    explicit SwitcherView(MockableBaseWindow* parent = nullptr);
+    explicit SwitcherView(nux::BaseWindow* parent = nullptr);
     ~SwitcherView() override;
 
     SwitcherView(SwitcherView const&) = delete;
@@ -87,7 +87,7 @@ private:
     std::string TruncateText(nux::GraphicsEngine& gfx_context, std::string const& text,
                              float max_width) const;
 
-    MockableBaseWindow* parent_ = nullptr;
+    nux::BaseWindow* parent_ = nullptr;
     SwitcherModel::Ptr model_;
 
     int view_width_ = 1366;

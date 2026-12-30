@@ -135,6 +135,12 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
             wl_output_destroy(state.output);
         if (state.layer_shell)
             zwlr_layer_shell_v1_destroy(state.layer_shell);
+        if (state.cursor_surface)
+            wl_surface_destroy(state.cursor_surface);
+        if (state.cursor_theme)
+            wl_cursor_theme_destroy(state.cursor_theme);
+        if (state.shm)
+            wl_shm_destroy(state.shm);
         if (state.compositor)
             wl_compositor_destroy(state.compositor);
         if (state.registry)
@@ -158,7 +164,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 0. Classic Ubuntu Unity 7 Wallpaper background
     // layer
-    auto wallpaper_win = std::make_unique<unity::MockableBaseWindow>("UnityWallpaper");
+    auto wallpaper_win = std::make_unique<nux::BaseWindow>("UnityWallpaper");
     wallpaper_win->SetBackgroundLayer(&transparent_bg);
     auto* wallpaper_layout = new nux::Layout();
     wallpaper_win->SetLayout(wallpaper_layout);
@@ -176,7 +182,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.wallpaper->logical_height = state.output_height;
 
     // 1. Real Unity panel::PanelView
-    auto panel_win = std::make_unique<unity::MockableBaseWindow>("UnityPanel");
+    auto panel_win = std::make_unique<nux::BaseWindow>("UnityPanel");
     panel_win->SetBackgroundLayer(&transparent_bg);
     auto* panel_layout = new nux::Layout();
     panel_win->SetLayout(panel_layout);
@@ -195,7 +201,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 2. Real Unity launcher::Launcher + LauncherModel +
     // Options
-    auto launcher_win = std::make_unique<unity::MockableBaseWindow>("UnityLauncher");
+    auto launcher_win = std::make_unique<nux::BaseWindow>("UnityLauncher");
     launcher_win->SetBackgroundLayer(&transparent_bg);
     auto* launcher_layout = new nux::Layout();
     launcher_win->SetLayout(launcher_layout);
@@ -281,7 +287,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
     state.launcher->logical_height = std::max(1, state.output_height - kTopPanelHeight);
 
     // 3. Real Unity dash::DashView
-    auto dash_win = std::make_unique<unity::MockableBaseWindow>("UnityDash");
+    auto dash_win = std::make_unique<nux::BaseWindow>("UnityDash");
     dash_win->SetBackgroundLayer(&transparent_bg);
     auto* dash_layout = new nux::Layout();
     dash_win->SetLayout(dash_layout);
@@ -302,7 +308,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 4. Real Unity switcher::SwitcherView +
     // SwitcherController
-    auto switcher_win = std::make_unique<unity::MockableBaseWindow>("UnitySwitcher");
+    auto switcher_win = std::make_unique<nux::BaseWindow>("UnitySwitcher");
     switcher_win->SetBackgroundLayer(&transparent_bg);
     auto* switcher_layout = new nux::Layout();
     switcher_win->SetLayout(switcher_layout);
@@ -321,7 +327,7 @@ void NuxShellHost::RunOnDisplay(struct wl_display* display) {
 
     // 5. Original Unity 7 QuicklistView (modernized
     // C++23)
-    auto menu_win = std::make_unique<unity::MockableBaseWindow>("UnityContextMenu");
+    auto menu_win = std::make_unique<nux::BaseWindow>("UnityContextMenu");
     menu_win->SetBackgroundLayer(&transparent_bg);
     auto* menu_layout = new nux::Layout();
     menu_win->SetLayout(menu_layout);

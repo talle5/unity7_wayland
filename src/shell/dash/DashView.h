@@ -31,7 +31,7 @@
 
 #include "nux/graphics/TextureManager.h"
 #include "nux/ui/core/View.h"
-#include "shared/MockableBaseWindow.h"
+#include "nux/ui/core/BaseWindow.h"
 
 namespace unity::dash {
 
@@ -51,7 +51,7 @@ struct DashAppEntry {
 
 class DashView : public nux::View {
 public:
-    explicit DashView(MockableBaseWindow* parent = nullptr);
+    explicit DashView(nux::BaseWindow* parent = nullptr);
     ~DashView() override;
 
     DashView(DashView const&) = delete;
@@ -89,7 +89,7 @@ private:
     std::string TruncateText(nux::GraphicsEngine& gfx_context, std::string const& text,
                              float max_width) const;
 
-    MockableBaseWindow* parent_ = nullptr;
+    nux::BaseWindow* parent_ = nullptr;
 
     std::vector<DashAppEntry> all_apps_;
     std::vector<std::size_t> filtered_indices_;
